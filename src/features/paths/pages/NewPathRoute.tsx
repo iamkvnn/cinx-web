@@ -61,12 +61,12 @@ export function NewPathRoute() {
     seed()
       .then(async (payload) => {
         if (!payload) {
-          navigate(`/learning-paths/workspace/new${open}`, { replace: true });
+          void navigate(`/learning-paths/workspace/new${open}`, { replace: true });
           return;
         }
         const draft = await AssistantApi.createDraft({ type: draftTypeOf(payload), payload });
         await invalidate();
-        navigate(`/learning-paths/workspace/${draft.sessionId}`, { replace: true });
+        void navigate(`/learning-paths/workspace/${draft.sessionId}`, { replace: true });
       })
       .catch(() => setFailed(true));
   }, [params, navigate, invalidate, queryClient]);

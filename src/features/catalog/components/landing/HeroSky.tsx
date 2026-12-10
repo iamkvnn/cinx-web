@@ -29,7 +29,7 @@ export function HeroSky({ clock }: { clock: SkyClock }) {
   function search(event: FormEvent) {
     event.preventDefault();
     const q = query.trim();
-    if (q) navigate(`/courses?query=${encodeURIComponent(q)}`);
+    if (q) void navigate(`/courses?query=${encodeURIComponent(q)}`);
   }
 
   return (

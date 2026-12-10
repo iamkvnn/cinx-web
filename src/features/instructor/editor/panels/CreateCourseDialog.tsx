@@ -88,7 +88,7 @@ export function CreateCourseDialog({ onClose }: { onClose: () => void }) {
       if (!id) throw new Error("No id in the create response");
       void refresh();
       onClose();
-      navigate(editorPath(id, { kind: "page", page: "intro" }));
+      void navigate(editorPath(id, { kind: "page", page: "intro" }));
     } catch (error) {
       const e = toApiError(error);
       if (e?.status === 403 && e.code === "INSTRUCTOR_NOT_VERIFIED") setNotVerified(true);

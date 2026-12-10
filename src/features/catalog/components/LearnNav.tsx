@@ -85,7 +85,7 @@ export function LearnNav() {
 
   function goSearch(value: string) {
     const q = value.trim();
-    navigate(q ? `/courses?query=${encodeURIComponent(q)}` : "/courses");
+    void navigate(q ? `/courses?query=${encodeURIComponent(q)}` : "/courses");
   }
 
   function search(event: FormEvent) {

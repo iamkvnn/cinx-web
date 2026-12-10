@@ -81,7 +81,7 @@ export function CourseReviewsSection({ courseId, canWrite, currentUserId }: Cour
 
   async function toggleHelpful(review: ReviewResponse) {
     if (!currentUserId) {
-      navigate(`/login?returnUrl=${encodeURIComponent(`/courses/${courseId}`)}`);
+      void navigate(`/login?returnUrl=${encodeURIComponent(`/courses/${courseId}`)}`);
       return;
     }
     const id = review.id!;

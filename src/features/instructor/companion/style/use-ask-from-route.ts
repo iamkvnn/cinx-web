@@ -15,7 +15,7 @@ export function useAskFromRoute() {
     useCompanion.getState().set({ open: true, tab: "chat" });
     const timer = window.setTimeout(() => {
       useCompanion.getState().ask(text);
-      navigate({ pathname, search }, { replace: true, state: null });
+      void navigate({ pathname, search }, { replace: true, state: null });
     }, 80);
     return () => window.clearTimeout(timer);
   }, [text, pathname, search, navigate]);

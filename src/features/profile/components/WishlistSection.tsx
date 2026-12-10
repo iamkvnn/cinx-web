@@ -25,7 +25,7 @@ export function WishlistSection({ headingRef }: { headingRef?: Ref<HTMLHeadingEl
   const inCart = items.filter((w) => cartIds.has(w.courseId)).length;
 
   async function buy(courseId: string) {
-    if (cartIds.has(courseId) || (await actions.add(courseId))) navigate("/checkout");
+    if (cartIds.has(courseId) || (await actions.add(courseId))) void navigate("/checkout");
   }
 
   let body;

@@ -217,7 +217,7 @@ export function CourseDetailRoute() {
   const toLogin = () => navigate(`/login?returnUrl=${encodeURIComponent(`/courses/${courseId}`)}`);
 
   async function addToCart(): Promise<boolean> {
-    if (!signedIn) { toLogin(); return false; }
+    if (!signedIn) { void toLogin(); return false; }
     setBusy(true);
     try {
       await CartApi.addToCart(courseId);
@@ -238,7 +238,7 @@ export function CourseDetailRoute() {
 
   async function buyNow() {
     // checkout covers the whole cart, so "buy now" = make sure it is in the cart, then check out
-    if (inCart || (await addToCart())) navigate("/checkout");
+    if (inCart || (await addToCart())) void navigate("/checkout");
   }
 
   async function removeFromCart() {
@@ -254,7 +254,7 @@ export function CourseDetailRoute() {
   }
 
   async function toggleWishlist() {
-    if (!signedIn) { toLogin(); return; }
+    if (!signedIn) { void toLogin(); return; }
     try {
       if (wishlisted) await WishlistApi.removeFromWishlist(courseId);
       else await WishlistApi.addToWishlist(courseId);

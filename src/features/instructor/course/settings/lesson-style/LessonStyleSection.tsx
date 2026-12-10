@@ -27,7 +27,7 @@ export function LessonStyleSection({ course }: { course: Pick<InstructorCourseRo
 
   const change = () => {
     // the editor's column types the request into its composer, ready to send
-    navigate(coursePath(course.id, "edit"), { state: { ask: t("lessonStyle.settings.askChange") } });
+    void navigate(coursePath(course.id, "edit"), { state: { ask: t("lessonStyle.settings.askChange") } });
   };
   const useDefault = () =>
     save.mutate({ source: "DEFAULT" }, {

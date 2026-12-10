@@ -86,7 +86,7 @@ export function CoursesPage() {
 
   async function addToCart(courseId: string) {
     if (!signedIn) {
-      navigate(`/login?returnUrl=${encodeURIComponent(location.pathname + location.search)}`);
+      void navigate(`/login?returnUrl=${encodeURIComponent(location.pathname + location.search)}`);
       return;
     }
     setAdding(courseId);

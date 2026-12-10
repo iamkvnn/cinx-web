@@ -127,7 +127,7 @@ export function OrderPage() {
     setBusy(false);
     if (added) addToast(t("toast.readded", { n: added }), "success");
     if (skipped.length) addToast(t("toast.readdSkipped", { titles: skipped.join(", ") }), "error");
-    navigate("/cart");
+    void navigate("/cart");
   }
 
   let body: ReactNode;

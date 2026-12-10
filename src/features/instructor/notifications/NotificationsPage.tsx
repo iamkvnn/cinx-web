@@ -112,7 +112,7 @@ export function NotificationsPage() {
     }
     const url = mapNotificationUrl(n);
     if (/^https?:/.test(url)) window.location.assign(url);
-    else if (url !== "#") navigate(url);
+    else if (url !== "#") void navigate(url);
   }
 
   async function deleteIds(ids: string[]) {

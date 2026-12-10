@@ -148,7 +148,7 @@ export function PathWorkspacePage() {
   }, [routeSession]);
   // a `new` workspace gets its address once the first turn opens a session
   useEffect(() => {
-    if (!routeSession && turn.sessionId) navigate(`/learning-paths/workspace/${turn.sessionId}`, { replace: true });
+    if (!routeSession && turn.sessionId) void navigate(`/learning-paths/workspace/${turn.sessionId}`, { replace: true });
   }, [routeSession, turn.sessionId, navigate]);
 
   // the draft as the turn found it: the review compares against it, and the AI cursor sits on what is new
@@ -225,7 +225,7 @@ export function PathWorkspacePage() {
       if (remember && draft) setUndoStack((stack) => [...stack.slice(-19), draft.payload]);
       setDraft(saved);
       if (saved.sessionId) queryClient.setQueryData(draftKeys.session(saved.sessionId), saved);
-      if (!routeSession && saved.sessionId) navigate(`/learning-paths/workspace/${saved.sessionId}`, { replace: true });
+      if (!routeSession && saved.sessionId) void navigate(`/learning-paths/workspace/${saved.sessionId}`, { replace: true });
       return saved;
     } catch (error) {
       const code = toApiError(error)?.code;
@@ -314,7 +314,7 @@ export function PathWorkspacePage() {
         const previous = new Set((editedPath.data?.items ?? []).map((i) => i.courseId));
         const cart = editMode ? [...unpaid].filter((id) => !previous.has(id)).length : unpaid.size;
         await invalidate();
-        navigate(`/learning-paths?path=${pathId ?? ""}&${editMode ? "updated" : "created"}=1${cart ? `&cart=${cart}` : ""}`);
+        void navigate(`/learning-paths?path=${pathId ?? ""}&${editMode ? "updated" : "created"}=1${cart ? `&cart=${cart}` : ""}`);
         return;
       }
       if (done.errorCode === "LEARNING_PATH_ALREADY_ACTIVE" && !editMode) {
@@ -353,7 +353,7 @@ export function PathWorkspacePage() {
 
   const newSession = () => {
     turn.newSession();
-    navigate("/learning-paths/workspace/new?focus=ai");
+    void navigate("/learning-paths/workspace/new?focus=ai");
   };
 
   // ---------------------------------------------------------------- render

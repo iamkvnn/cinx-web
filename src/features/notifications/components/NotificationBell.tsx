@@ -233,7 +233,7 @@ export function NotificationBell({
       const url = mapNotificationUrl(n);
       if (url && url !== "#") {
         if (/^https?:\/\//.test(url)) window.location.assign(url);
-        else navigate(url);
+        else void navigate(url);
       }
     } catch (err) {
       console.error("Failed to handle notification click:", err);
@@ -283,7 +283,7 @@ export function NotificationBell({
             onDelete={(n) => n.id && handleDelete(n.id)}
             onReadAll={handleMarkAllAsRead}
             onUnreadAll={() => void handleMarkAllAsUnread()}
-            onSeeAll={() => { setIsOpen(false); navigate(allHref); }}
+            onSeeAll={() => { setIsOpen(false); void navigate(allHref); }}
           />
         </div>
       )}

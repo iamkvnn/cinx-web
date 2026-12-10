@@ -47,7 +47,7 @@ export function CourseRow({ course, revenue, selected, onSelect, onAction, now }
     // the menus and the notice card render in portals: their clicks bubble here through React but are not ours
     if (!event.currentTarget.contains(target) || target.closest("a, button, input, label, [role=menu]")) return;
     if (event.metaKey || event.ctrlKey) window.open(href, "_blank", "noopener");
-    else navigate(href);
+    else void navigate(href);
   }
 
   let money;
@@ -63,7 +63,7 @@ export function CourseRow({ course, revenue, selected, onSelect, onAction, now }
       onKeyDown={(e) => {
         if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
-          navigate(href);
+          void navigate(href);
         }
       }}
       onClick={open}

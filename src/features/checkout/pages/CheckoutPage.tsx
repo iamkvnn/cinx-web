@@ -58,7 +58,7 @@ export function CheckoutPage() {
       // a view transition swaps the route only after its snapshot, so the emptied cart can render here first
       if (order) {
         setLeaving(true);
-        navigate(`/orders/${order.id}?method=${method}`, { replace: true, viewTransition: true });
+        void navigate(`/orders/${order.id}?method=${method}`, { replace: true, viewTransition: true });
       }
       void queryClient.invalidateQueries({ queryKey: ["cart"] });
     } catch (failure) {

@@ -38,7 +38,7 @@ function dropRequest(client: QueryClient, direction: FriendRequestDirection, id:
 
 function editFriends(client: QueryClient, edit: (page: FriendPage, index: number) => FriendPage) {
   client.setQueryData<InfiniteData<FriendPage, string | null>>(friendKeys.list, (data) =>
-    data ? { ...data, pages: data.pages.map(edit) } : data,
+    data ? { ...data, pages: data.pages.map((page, index) => edit(page, index)) } : data,
   );
 }
 

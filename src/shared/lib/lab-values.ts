@@ -121,14 +121,23 @@ export function checkInput(input: string, params: LabParam[]): LabInputIssue[] {
 
 /** A pasted block of many test cases: separated by a line `---`; inside one, an optional `===` line splits input from expected. */
 export function splitPasted(text: string): { input: string; expected: string }[] {
-  return text
-    .split(/^[^\S\n]*---[^\S\n]*$/m)
+  return splitOnLine(text, "---")
     .map((block) => block.trim())
     .filter(Boolean)
     .map((block) => {
-      const [input, expected = ""] = block.split(/^[^\S\n]*===[^\S\n]*$/m);
+      const [input, expected = ""] = splitOnLine(block, "===");
       return { input: input.trim(), expected: expected.trim() };
     });
+}
+
+/** Splits text at every line that is only `marker` (blanks around allowed); linear, unlike a multiline regex. */
+function splitOnLine(text: string, marker: string): string[] {
+  const parts: string[][] = [[]];
+  for (const line of text.split(/\r?\n|\r/)) {
+    if (line.trim() === marker) parts.push([]);
+    else parts[parts.length - 1].push(line);
+  }
+  return parts.map((lines) => lines.join("\n"));
 }
 
 /** "slots = [[480,540],[600,660]]" — the input shown on one line, by parameter. */

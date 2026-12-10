@@ -121,7 +121,7 @@ export function PathPage() {
 
   async function addAll() {
     if (!signedIn) {
-      navigate(`/login?returnUrl=${encodeURIComponent(`/paths/${pathId}`)}`);
+      void navigate(`/login?returnUrl=${encodeURIComponent(`/paths/${pathId}`)}`);
       return;
     }
     setBusy(true);
@@ -140,7 +140,7 @@ export function PathPage() {
     await queryClient.invalidateQueries({ queryKey: ["cart"] });
     if (added === toBuy.length) {
       addToast(t("toast.added", { y: added }), "success");
-      navigate("/cart");
+      void navigate("/cart");
     } else if (added > 0) {
       addToast(t("toast.partial", { a: added, y: toBuy.length }), "warning");
     } else {
