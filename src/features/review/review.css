@@ -1,0 +1,53 @@
+/* /review (ReviewSession): the quiet stage and the deck. */
+
+/* a soft wash behind the session, so the focus page is a place, not a column on grey */
+.rv-stage {
+  min-height: calc(100dvh - 4rem);
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--color-brand) 10%, transparent), transparent 70%),
+    var(--color-canvas);
+}
+
+/* the cards still to come, as edges under the current one */
+.rv-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.rv-edge-1 {
+  transform: translateY(10px) scale(0.97);
+  opacity: 0.8;
+}
+
+.rv-edge-2 {
+  transform: translateY(20px) scale(0.94);
+  opacity: 0.5;
+}
+
+/* the next card rises from the deck */
+.rv-card {
+  animation: rv-rise var(--duration-base) var(--ease-standard) both;
+}
+
+@keyframes rv-rise {
+  from { transform: translateY(10px) scale(0.97); opacity: 0.6; }
+}
+
+/* a card dropped into its box on the summary */
+.rv-drop {
+  animation: rv-drop var(--duration-slow) var(--ease-standard) both;
+}
+
+@keyframes rv-drop {
+  from { transform: translateY(-14px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-card,
+  .rv-drop {
+    animation: none;
+  }
+}

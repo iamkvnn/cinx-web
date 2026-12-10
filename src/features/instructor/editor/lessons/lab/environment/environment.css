@@ -1,0 +1,24 @@
+/* Environment lab concepts of the Studio lab editor (flow 2026-11-15-lab-d-environment). Transform and opacity only. */
+
+/* a task's chip flips in when a run lands: it drops in from above and settles with a small overshoot (--d: its place in a cascade) */
+.se-flip { animation: se-flip var(--duration-slow) var(--ease-spring) both; animation-delay: var(--d, 0ms); }
+@keyframes se-flip { 0% { opacity: 0; transform: translateY(-5px) scale(.88); } 100% { opacity: 1; transform: none; } }
+
+/* a matrix row, and a boot stage, come in one after another */
+.se-rise { animation: se-rise var(--duration-base) var(--ease-standard) both; animation-delay: var(--d, 0ms); }
+@keyframes se-rise { from { opacity: 0; transform: translateY(4px); } }
+
+/* the machine pane's divider: a hairline that thickens under the pointer, drawn with transform so it never reflows */
+.se-grip::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; margin-left: -.5px; background: var(--color-line); }
+.se-grip::after { content: ""; position: absolute; inset: 0 auto 0 50%; width: 2px; margin-left: -1px; background: var(--color-brand); opacity: 0; transform: scaleY(.6); transition: opacity var(--duration-fast), transform var(--duration-base) var(--ease-standard); }
+.se-grip:hover::after, .se-grip:focus-visible::after, .se-grip[data-drag="true"]::after { opacity: 1; transform: none; }
+
+/* a row being dragged to a new place is dimmed; the row it would land on gets a brand line on its edge */
+.se-drop-before { box-shadow: inset 0 2px 0 var(--color-brand); }
+.se-drop-after { box-shadow: inset 0 -2px 0 var(--color-brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  .se-flip, .se-rise { animation: none; }
+  .se-grip::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; margin-left: -.5px; background: var(--color-line); }
+.se-grip::after { transition: none; }
+}

@@ -1,0 +1,17 @@
+/* The streak moments over Học tập của tôi (docs/overflow-moments.md): the big flame, its counter and the effects. */
+.sm-host { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.sm-flame { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; opacity: 0; }
+.sm-grow { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.sm-counter { position: absolute; left: 0; right: 0; text-align: center; color: #fff; font-weight: 800; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px var(--glow); opacity: 0; }
+.sm-counter small { display: block; margin-top: 6px; font-size: .24em; letter-spacing: .04em; }
+.sm-aura { position: absolute; width: 170px; height: 170px; margin: -85px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, var(--glow) 0, transparent 68%); transition: transform .16s ease-out, opacity .16s ease-out; }
+.sm-heat { position: absolute; width: 120px; height: 140px; margin-left: -60px; opacity: 0; }
+.sm-heat i { position: absolute; bottom: 0; width: 3px; height: 100%; border-radius: 2px; background: linear-gradient(0deg, transparent, rgb(255 255 255 / .4), transparent); animation: sm-heat .8s linear infinite; }
+.sm-heat i:nth-child(1) { left: 28%; }
+.sm-heat i:nth-child(2) { left: 50%; animation-delay: -.3s; }
+.sm-heat i:nth-child(3) { left: 70%; animation-delay: -.55s; }
+@keyframes sm-heat { from { transform: translateY(30px); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(-40px) scaleX(2.5); opacity: 0; } }
+.sm-pillar { position: absolute; top: 0; width: 72px; margin-left: -36px; transform-origin: 50% 100%; border-radius: 36px; filter: blur(3px); background: linear-gradient(0deg, rgb(253 224 71 / .95), rgb(253 224 71 / .4) 60%, rgb(253 224 71 / 0)); }
+.sm-crown { position: absolute; left: 0; top: 0; opacity: 0; filter: drop-shadow(0 3px 6px rgb(0 0 0 / .3)); }
+/* a tint only: a backdrop filter over the whole window cost a frame budget per frame */
+.sm-grey { opacity: 0; background: rgb(80 80 96 / .3); }

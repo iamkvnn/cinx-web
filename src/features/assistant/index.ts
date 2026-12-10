@@ -1,0 +1,18 @@
+export { AssistantFab } from "./components/AssistantFab";
+export { TimestampChip } from "./components/TimestampChip";
+export { useAssistantTurn, BLOCKING_CODES, type TurnView, type TurnStep, type TurnCard } from "./useAssistantTurn";
+export { assistantKeys, usePendingAction, useAssistantUsage, useAutomationSettings, useSetAutomation, useSuggestion, useSuggestionOutcome } from "./queries";
+export { clock } from "./lib";
+export { AgentDock } from "./agent/AgentDock";
+export { AgentChat } from "./lazy";
+export type { AgentChatCompanion } from "./agent/AgentChat";
+export { MaterialsPanel } from "./instructor/MaterialsPanel";
+export { PracticePanel } from "./instructor/PracticePanel";
+export { OutlinePlanCard } from "./instructor/OutlinePlanCard";
+export { AgentPage } from "./agent/AgentPage";
+export { useAgentStore } from "./agent/store";
+export { quickAsksFor, type QuickAsk } from "./agent/asks";
+export { useAgentChanges, useAgentMark, MARK_MS, type AgentChange } from "./agent/changes";
+export { AgentBadge } from "./agent/AgentMark";
+export { agentMarkClass } from "./agent/mark";
+export { AgentCard, AgentSays, UserSays, CardAction, QuestionCard, PlanCard, TodoCard, ChangeCard, PermissionCard, ResultCard, StyleOptionsCard, StyleChangedCard, type StyleOption, type PlanGroup, type PlanItem, type TodoItem, type QuestionOption, type Fact } from "./agent/cards/AgentCards";

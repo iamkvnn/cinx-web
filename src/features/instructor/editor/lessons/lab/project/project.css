@@ -1,0 +1,7 @@
+/* Project lab concepts of the Studio lab editor (flow 2026-11-15-lab-c-project): the code frame follows the file's length, up to 38rem. */
+.project-code .cm-editor { height: auto; min-height: 20rem; max-height: 38rem; }
+.project-fill .cm-editor { height: 100%; max-height: none; }
+
+/* the open-file tabs scroll sideways with no bar; the wheel and the overflow menu do the moving */
+.project-tabs { scrollbar-width: none; overflow-y: hidden; }
+.project-tabs::-webkit-scrollbar { display: none; }

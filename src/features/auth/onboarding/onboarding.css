@@ -1,0 +1,96 @@
+/* /onboarding (OnboardingStage): the stage, the owl corner, the simulations. */
+
+/* a warm wash, so each question sits in a place rather than on grey */
+.ob-a-stage {
+  background:
+    radial-gradient(60% 50% at 20% 10%, color-mix(in oklab, var(--color-brand) 14%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 100% 100%, color-mix(in oklab, var(--color-pop) 16%, transparent), transparent 70%),
+    var(--color-canvas);
+}
+
+/* the egg stands on a soft glow */
+.ob-a-nest::before {
+  content: "";
+  position: absolute;
+  inset: 12% 8% -4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-brand) 22%, transparent), transparent);
+  filter: blur(6px);
+}
+
+/* the bubble's tail points at the egg: left of it on a phone, above it on a wide screen */
+.ob-a-bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  bottom: 22px;
+  width: 14px;
+  height: 14px;
+  background: var(--color-surface);
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+@media (width >= 64rem) {
+  .ob-a-bubble::before {
+    left: 48px;
+    top: -7px;
+    bottom: auto;
+  }
+}
+
+/* screens slide with the direction of travel */
+.ob-next { animation: ob-from-right var(--duration-slow) var(--ease-standard) both; }
+.ob-back { animation: ob-from-left var(--duration-slow) var(--ease-standard) both; }
+.ob-fade { animation: ob-fade var(--duration-base) var(--ease-standard) both; }
+
+/* tiles arrive one after another (each sets its own delay) */
+.ob-tile { animation: ob-rise var(--duration-base) var(--ease-standard) both; }
+
+/* the tile just picked gives a small press and a ring of light */
+.ob-picked { animation: ob-press var(--duration-slow) var(--ease-spring) both, ob-ring 600ms var(--ease-standard) both; }
+
+/* something the owl has just remembered */
+.ob-remember { animation: ob-from-left var(--duration-base) var(--ease-standard) both; }
+
+/* the owl's line types out, left to right */
+.ob-type { animation: ob-type 700ms steps(28, end) both; }
+
+/* the bubble pops in for each new question */
+.ob-pop-in { animation: ob-pop-in var(--duration-slow) var(--ease-spring) both; transform-origin: 0 100%; }
+
+/* the egg warms as the ring fills */
+.ob-a-nest::before { opacity: calc(0.5 + var(--warmth, 0) * 0.5); }
+
+/* simulations: path stops light up, rows and covers deal in, bars grow */
+.ob-sim-node { animation: ob-light var(--duration-slow) var(--ease-spring) both; }
+.ob-sim-line { transform-origin: left; animation: ob-grow-x var(--duration-slow) var(--ease-standard) both; }
+.ob-sim-row { animation: ob-from-left var(--duration-base) var(--ease-standard) both; }
+.ob-sim-bar { transform-origin: bottom; animation: ob-grow-y var(--duration-slow) var(--ease-spring) both; }
+.ob-sim-card { animation: ob-deal var(--duration-slow) var(--ease-spring) both; }
+
+/* a value that just changed */
+.ob-pop { animation: ob-pop var(--duration-slow) var(--ease-spring) both; }
+
+/* the optional fields open by height */
+.ob-collapse { transition: grid-template-rows var(--duration-base) var(--ease-standard); }
+
+@keyframes ob-from-right { from { opacity: 0; transform: translateX(28px); } }
+@keyframes ob-from-left { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes ob-fade { from { opacity: 0; transform: translateY(6px); } }
+@keyframes ob-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ob-press { 40% { transform: scale(0.97); } }
+@keyframes ob-pop { from { opacity: 0.3; transform: scale(0.94); } }
+@keyframes ob-ring { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brand) 45%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+@keyframes ob-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ob-pop-in { from { opacity: 0; transform: scale(0.92); } }
+@keyframes ob-light { from { background-color: var(--color-line); scale: 0.7; } }
+@keyframes ob-grow-x { from { scale: 0 1; } }
+@keyframes ob-grow-y { from { scale: 1 0; } }
+@keyframes ob-deal { from { opacity: 0; translate: 0 18px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-next, .ob-back, .ob-fade, .ob-tile, .ob-picked, .ob-remember, .ob-pop, .ob-type, .ob-pop-in,
+  .ob-sim-node, .ob-sim-line, .ob-sim-row, .ob-sim-bar, .ob-sim-card { animation: none; }
+  .ob-collapse { transition: none; }
+}

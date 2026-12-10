@@ -1,0 +1,44 @@
+{
+  "listTitle": "Chính sách",
+  "readTitle": "{{title}} · cinx",
+  "list": {
+    "heading": "Chính sách của cinx",
+    "intro": "Các điều khoản và cam kết khi bạn học và dạy trên cinx. Mỗi chính sách ghi rõ ngày có hiệu lực.",
+    "label": "Danh sách chính sách",
+    "effectiveFrom": "Có hiệu lực từ",
+    "emptyTitle": "Chưa có chính sách nào được công bố",
+    "emptyText": "Khi cinx công bố chính sách, bạn sẽ thấy chúng ở đây.",
+    "errorTitle": "Không tải được danh sách chính sách",
+    "fresh": "Mới cập nhật"
+  },
+  "read": {
+    "breadcrumb": "Chính sách",
+    "breadcrumbLabel": "Đường dẫn",
+    "toc": "NỘI DUNG",
+    "tocLabel": "Mục lục",
+    "facts": "PHIÊN BẢN NÀY",
+    "effectiveFrom": "Có hiệu lực từ",
+    "updatedAt": "Cập nhật lần cuối",
+    "updated": "Cập nhật",
+    "version": "Phiên bản",
+    "others": "CHÍNH SÁCH KHÁC",
+    "othersLabel": "Chính sách khác",
+    "sectionFallback": "Phần {{n}}",
+    "loading": "Đang tải chính sách",
+    "emptyTitle": "Nội dung đang được cập nhật",
+    "emptyText": "Chính sách này đã được công bố nhưng chưa có phần nội dung. Vui lòng quay lại sau.",
+    "errorTitle": "Không tải được chính sách",
+    "notFoundTitle": "Không tìm thấy chính sách này",
+    "notFoundText": "Chính sách có thể đã bị gỡ hoặc đường dẫn không đúng.",
+    "seeAll": "Xem mọi chính sách"
+  },
+  "errorText": "Có lỗi khi tải nội dung. Kiểm tra kết nối rồi thử lại.",
+  "retry": "Thử lại",
+  "readBar": {
+    "position": "{{n}}/{{total}}"
+  },
+  "map": {
+    "title": "Văn bản gồm {{count}} phần",
+    "more": "Xem cả {{count}} phần"
+  }
+}

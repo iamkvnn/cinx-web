@@ -1,0 +1,164 @@
+{
+  "title": "Hoàn tất hồ sơ",
+  "aside": {
+    "stepsLabel": "Các bước"
+  },
+  "eyebrow": "BƯỚC {{step}} / 3",
+  "profile": {
+    "title": "Về bạn",
+    "name": "Họ và tên",
+    "namePlaceholder": "Họ và tên",
+    "gender": "Giới tính",
+    "male": "Nam",
+    "female": "Nữ",
+    "phone": "Số điện thoại",
+    "phonePlaceholder": "0901 234 567",
+    "bio": "Giới thiệu ngắn",
+    "bioPlaceholder": "Bạn đang làm gì, muốn học gì?",
+    "optional": "Không bắt buộc",
+    "nameError": "Hãy nhập họ và tên của bạn.",
+    "phoneError": "Số điện thoại chưa đúng. Nhập 9 đến 15 chữ số.",
+    "next": "Tiếp tục"
+  },
+  "interests": {
+    "groupLabel": "Chủ đề quan tâm",
+    "empty": "Chưa có chủ đề nào để chọn. Bạn có thể hoàn tất ngay.",
+    "error": "Không tải được danh sách chủ đề. Bạn vẫn có thể hoàn tất và chọn sau.",
+    "retry": "Thử lại",
+    "skip": "Bỏ qua sở thích",
+    "finish": "Hoàn tất",
+    "busy": "Đang tạo hồ sơ…",
+    "submitError": "Không tạo được hồ sơ. Kiểm tra kết nối rồi thử lại."
+  },
+  "agreement": {
+    "before": "Tôi đồng ý với",
+    "terms": "Điều khoản sử dụng",
+    "and": "và",
+    "privacy": "Chính sách bảo mật",
+    "after": "của cinx."
+  },
+  "done": {
+    "title": "Hồ sơ của bạn đã sẵn sàng",
+    "start": "Bắt đầu học"
+  },
+  "signOut": "Đăng xuất",
+  "scene": {
+    "skip": "Chạm để bỏ qua"
+  },
+  "v2": {
+    "back": "Quay lại",
+    "courses_one": "{{count}} khoá",
+    "courses_other": "{{count}} khoá",
+    "matchTail": "khoá hợp với bạn",
+    "perDay_one": "{{count}} phút mỗi ngày",
+    "perDay_other": "{{count}} phút mỗi ngày",
+    "minutesUnit": "phút",
+    "trail": "Bạn đã chọn",
+    "done": {
+      "titleName": "Xong rồi, {{name}}!"
+    },
+    "a": {
+      "hello": "Chào bạn! Mình nên gọi bạn là gì?",
+      "helloSub": "Tên này sẽ hiện trên hồ sơ và chứng chỉ của bạn.",
+      "more": "Thêm giới tính, số điện thoại, giới thiệu",
+      "greet": "Chào {{name}}!",
+      "skipQuestion": "Bỏ qua câu này",
+      "topicsTitle": "Bạn muốn học gì trước?",
+      "topicsSub": "Chọn vài chủ đề, CozX sẽ tìm khoá hợp với bạn.",
+      "why": {
+        "goal": "Để CozX gợi ý lộ trình đúng đích của bạn.",
+        "level": "Để bỏ qua những gì bạn đã biết.",
+        "minutes": "Để lịch học vừa với ngày của bạn.",
+        "language": "Để chọn bài giảng bạn nghe thoải mái."
+      },
+      "stepOf": "Bước {{n}} / {{total}}",
+      "allDone": "Đã xong",
+      "doneSub": "CozX sẽ dùng những điều này để gợi ý khoá và nhịp học cho bạn.",
+      "yourProfile": "Hồ sơ của bạn",
+      "keysPick": "chọn",
+      "keysNext": "tiếp"
+    },
+    "desc": {
+      "goal": {
+        "CAREER_START": "Từ nền tảng đến dự án để đi xin việc",
+        "SKILL_UP": "Khoá ngắn, dùng được ngay ở chỗ làm",
+        "CERTIFICATE": "Học xong có chứng chỉ để chứng minh",
+        "PERSONAL": "Học thong thả theo điều mình tò mò"
+      },
+      "level": {
+        "BEGINNER": "Bắt đầu từ những bài đầu tiên",
+        "BASIC": "Bỏ qua phần nhập môn",
+        "ADVANCED": "Đi thẳng vào chủ đề chuyên sâu"
+      },
+      "minutes": {
+        "15": "Nhẹ nhàng",
+        "30": "Đều đặn",
+        "45": "Chăm chỉ",
+        "60": "Nghiêm túc",
+        "90": "Tăng tốc",
+        "120": "Toàn lực"
+      },
+      "language": {
+        "VI": "Bài giảng bằng tiếng Việt",
+        "EN": "Bài giảng bằng tiếng Anh",
+        "BOTH": "Ngôn ngữ nào cũng được"
+      }
+    },
+    "sim": {
+      "label": "Xem trước",
+      "pick": "Chọn một ô để xem cinx đổi gì cho bạn.",
+      "goal": {
+        "CAREER_START": [
+          "Nền tảng",
+          "Dự án thật",
+          "Hồ sơ xin việc"
+        ],
+        "SKILL_UP": [
+          "Bài ngắn",
+          "Áp dụng ngay",
+          "Nâng cao"
+        ],
+        "CERTIFICATE": [
+          "Học đủ bài",
+          "Bài kiểm tra",
+          "Chứng chỉ"
+        ],
+        "PERSONAL": [
+          "Khám phá",
+          "Học theo nhịp mình",
+          "Đào sâu điều thích"
+        ]
+      },
+      "goalCaption": "Lộ trình gợi ý cho bạn sẽ đi theo các chặng này.",
+      "lessons": [
+        "Làm quen với công cụ",
+        "Cú pháp cơ bản",
+        "Bài tập nhập môn",
+        "Dự án nhỏ đầu tiên",
+        "Chủ đề chuyên sâu"
+      ],
+      "levelSkip_one": "Bỏ qua {{count}} bài nhập môn, bắt đầu ở bài phù hợp.",
+      "levelSkip_other": "Bỏ qua {{count}} bài nhập môn, bắt đầu ở bài phù hợp.",
+      "levelStart": "Bắt đầu từ bài đầu tiên, không bỏ qua gì.",
+      "startHere": "Bắt đầu ở đây",
+      "days": [
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "CN"
+      ],
+      "minutesCaption": "Khoảng {{hours}} giờ mỗi tuần; một khoá 20 giờ xong trong chừng {{weeks}} tuần.",
+      "subVi": "Mình bắt đầu với một ứng dụng nhỏ nhé.",
+      "subEn": "Let's start with a small app.",
+      "lang": {
+        "VI": "Bài giảng và phụ đề tiếng Việt.",
+        "EN": "Bài giảng tiếng Anh, phụ đề tiếng Anh.",
+        "BOTH": "Gợi ý cả hai, phụ đề song ngữ khi có."
+      },
+      "topicsCaption": "hợp với chủ đề bạn chọn."
+    }
+  }
+}

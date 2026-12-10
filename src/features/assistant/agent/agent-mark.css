@@ -1,0 +1,17 @@
+/* What the agent just added or changed: an AI bar on the left for MARK_MS (changes.ts), fading at the end; static under reduced motion. */
+.agent-mark { --mark-ms: 6000ms; animation: agent-mark var(--mark-ms) ease-out both; }
+.agent-mark__badge { animation: agent-mark-badge var(--mark-ms) ease-out both; }
+
+@keyframes agent-mark {
+  0%, 70% { box-shadow: inset 3px 0 0 var(--color-ai); background-color: color-mix(in srgb, var(--color-ai-subtle) 60%, transparent); }
+  100% { box-shadow: inset 3px 0 0 transparent; background-color: transparent; }
+}
+@keyframes agent-mark-badge { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* reduced motion, and a preview frame flagged "mark-hold": the highlight stays still while it is shown */
+@media (prefers-reduced-motion: reduce) {
+  .agent-mark, .agent-mark__badge { animation: none; }
+  .agent-mark { box-shadow: inset 3px 0 0 var(--color-ai); background-color: color-mix(in srgb, var(--color-ai-subtle) 60%, transparent); }
+}
+.agent-mark--hold, .agent-mark--hold .agent-mark__badge { animation: none; }
+.agent-mark.agent-mark--hold { box-shadow: inset 3px 0 0 var(--color-ai); background-color: color-mix(in srgb, var(--color-ai-subtle) 60%, transparent); }

@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+e2e/.out
+test-results
+playwright-report
+e2e/.auth
+
+# Poly Haven source assets for tools/landing-3d: downloaded, never committed (tools/landing-3d/README.md)
+tools/landing-3d/polyhaven/
+coverage

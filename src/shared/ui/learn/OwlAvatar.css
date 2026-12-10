@@ -1,0 +1,29 @@
+/* The owl avatar's states: idle blinks, thinking tilts and shows lime dots, talking moves the beak. */
+.owl-av { position: relative; display: inline-block; flex: none; width: var(--owl, 40px); height: var(--owl, 40px); }
+.owl-av svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* the Rive owl sits over the SVG and takes over once it has loaded; its artboard is 160 units round a 100-unit owl, so
+   the canvas is 160% of the box (the owl keeps its size, wings and hops may leave the box) and lets the pointer through */
+.owl-av .owl-rive { position: absolute; inset: -30%; width: 160%; height: 160%; pointer-events: none; }
+.owl-av:not(.is-rive) .owl-rive { opacity: 0; }
+.owl-av.is-rive > svg { visibility: hidden; }
+/* a white sticker rim and a soft shadow that follow the silhouette as it moves */
+.owl-av svg, .owl-av .owl-rive { filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff) drop-shadow(0 2px 2px rgb(22 20 58 / .22)); }
+.owl-av .owl-head { transform-origin: 50px 60px; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.owl-av .owl-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: owl-blink 4.6s infinite; }
+.owl-av .owl-lid.r { animation-delay: .03s; }
+.owl-av .owl-pupil { transition: transform .3s; }
+.owl-av .owl-beak { transform-box: fill-box; transform-origin: 50% 0; }
+.owl-av .owl-dots { opacity: 0; transition: opacity .2s; }
+.owl-av .owl-dots circle { animation: owl-dot 1s infinite; }
+.owl-av .owl-dots circle:nth-child(2) { animation-delay: .15s; }
+.owl-av .owl-dots circle:nth-child(3) { animation-delay: .3s; }
+.owl-av[data-state="thinking"] .owl-head { transform: rotate(-9deg); }
+.owl-av[data-state="thinking"] .owl-dots { opacity: 1; }
+.owl-av[data-state="thinking"] .owl-pupil { transform: translate(2px, -3px); }
+.owl-av[data-state="talking"] .owl-beak { animation: owl-talk .22s infinite alternate; }
+@keyframes owl-blink { 0%, 93%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+@keyframes owl-dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+@keyframes owl-talk { to { transform: scaleY(1.45); } }
+@media (prefers-reduced-motion: reduce) {
+  .owl-av .owl-lid, .owl-av .owl-dots circle, .owl-av[data-state="talking"] .owl-beak { animation: none; }
+}

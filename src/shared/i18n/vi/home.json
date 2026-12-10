@@ -1,0 +1,201 @@
+{
+  "pageTitle": "Học lập trình theo nghề, mỗi ngày 20 phút",
+  "hero": {
+    "eyebrowTag": "MỚI",
+    "eyebrow": "Lịch học tự xếp theo ngày bạn rảnh",
+    "titleBefore": "Học lập trình bằng cách ",
+    "titleEmphasis": "làm",
+    "titleAfter": ", mỗi ngày 20 phút.",
+    "lead": "Khoá học từ kỹ sư đang đi làm, bài tập được chấm thật, và một lộ trình học rõ ràng từ bài đầu đến chứng chỉ.",
+    "searchPlaceholder": "Bạn muốn học gì? Ví dụ: Spring Boot, React…",
+    "searchButton": "Tìm khoá học",
+    "proof": "<b>{{learners}} học viên</b> đang học cùng <b>{{instructors}} giảng viên</b>",
+    "cta": "Bắt đầu học miễn phí"
+  },
+  "quiz": {
+    "eyebrow": "THỬ NGAY · KHÔNG CẦN ĐĂNG KÝ",
+    "seconds": "30 giây",
+    "correct": "Chính xác!",
+    "wrong": "Chưa đúng — đáp án là {{key}}.",
+    "next": "Câu khác"
+  },
+  "sky": {
+    "hint": "Cuộn để đi qua các đảo",
+    "greeting": {
+      "night": "Đọc thêm một bài bên đèn",
+      "dawn": "Bình minh, một bài trước giờ làm",
+      "dusk": "Chạng vạng, 20 phút là xong",
+      "morning": "Chào buổi sáng",
+      "noon": "Học một bài giờ nghỉ trưa",
+      "afternoon": "Nắng chiều, 20 phút là xong"
+    }
+  },
+  "chapters": {
+    "rail": "Các chặng",
+    "goal": {
+      "tag": "Chọn mục tiêu",
+      "title": "Chọn nghề bạn muốn theo, cinx tính luôn ngày bạn học xong.",
+      "lead": "Mỗi nghề có một lộ trình gồm các khoá xếp theo thứ tự. Chọn số phút học mỗi ngày để biết khi nào bạn hoàn thành.",
+      "roleLabel": "Nghề bạn muốn theo",
+      "paceLabel": "Mỗi ngày học",
+      "minutes": "{{n}} phút",
+      "finishLabel": "Dự kiến hoàn thành",
+      "meta": "{{courses}} khoá · {{hours}} giờ học",
+      "months": "khoảng {{n}} tháng",
+      "foot": "Đổi nghề hoặc thời gian học bất cứ lúc nào",
+      "cta": "Bắt đầu lộ trình này",
+      "sample": {
+        "role": "Frontend Developer",
+        "courses": [
+          "HTML và CSS nền tảng",
+          "JavaScript hiện đại",
+          "React từ cơ bản đến nâng cao",
+          "TypeScript thực chiến",
+          "Dự án cuối khoá Frontend"
+        ],
+        "months": 6,
+        "hoursPerWeek": 3
+      }
+    },
+    "daily": {
+      "tag": "Học đều mỗi ngày",
+      "title": "Lịch học tự xếp, chuỗi ngày học giữ bạn đi tiếp.",
+      "lead": "Bạn chỉ chọn những ngày rảnh. Bận đột xuất thì bài tự dời sang buổi sau, và mỗi chuỗi ngày học liên tục mở thêm đồ mới cho CozX.",
+      "tabs": {
+        "week": "Lịch tự xếp",
+        "streak": "Chuỗi ngày học"
+      },
+      "days": [
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "CN"
+      ],
+      "lessons": [
+        [
+          "Bài 3.1",
+          18
+        ],
+        [
+          "Bài 3.2",
+          20
+        ],
+        [
+          "Bài 3.3",
+          16
+        ],
+        [
+          "Bài tập",
+          25
+        ]
+      ],
+      "busy": "Bận",
+      "moved": "Đã dời",
+      "steps": [
+        "① Bạn chọn những ngày rảnh trong tuần",
+        "② cinx xếp bài học vào từng ngày",
+        "③ Thứ Tư bận đột xuất? Bài tự dời sang thứ Năm",
+        "④ Tuần này vẫn đủ 4 buổi"
+      ],
+      "done": "Vẫn kịp hoàn thành đúng hạn",
+      "streakUnit": "ngày liên tục",
+      "unlock": "Mở khoá",
+      "mileDays": "{{n}} ngày",
+      "miles": [
+        "Kính tròn",
+        "Cú tuyết",
+        "Vệt lấp lánh",
+        "Vương miện"
+      ],
+      "foot": "Lịch tự cập nhật khi kế hoạch của bạn thay đổi",
+      "cta": "Bắt đầu học miễn phí"
+    },
+    "help": {
+      "tag": "Có người đồng hành",
+      "title": "Kẹt chỗ nào có CozX giải thích, bài làm có giảng viên chấm.",
+      "lead": "CozX, gia sư AI, trả lời ngay trong bài học, giảng viên xác nhận lại. Bài tập chạy test tự động, rồi giảng viên góp ý trên từng dòng code.",
+      "tabs": {
+        "tutor": "Hỏi CozX",
+        "grading": "Chấm bài tập"
+      },
+      "lesson": "Bài 3.2 · useEffect",
+      "course": "React từ cơ bản đến nâng cao",
+      "question": "Sao useEffect của mình chạy hai lần khi chạy ở chế độ dev?",
+      "answer": "Ở Strict Mode, React cố ý chạy effect hai lần để bạn phát hiện chỗ quên dọn dẹp (cleanup). Bản build thật chỉ chạy một lần.",
+      "confirmed": "Giảng viên Trần Minh Khoa đã xác nhận câu trả lời",
+      "reviewer": "Trần Minh Khoa",
+      "reviewerInitials": "MK",
+      "role": "giảng viên · dòng 6",
+      "sample": "Ví dụ minh hoạ",
+      "tests": [
+        "Trả 200 khi có đơn",
+        "Trả 404 khi không có đơn",
+        "Chặn id không hợp lệ",
+        "Không lộ chi tiết lỗi"
+      ],
+      "note": "Trả 404 đúng chuẩn REST. Bạn thử viết thêm một test cho id âm nhé.",
+      "foot": "Nội dung trong khung là ví dụ minh hoạ",
+      "cta": "Xem các khoá học"
+    },
+    "cert": {
+      "tag": "Về đích",
+      "title": "Hoàn thành lộ trình, nhận chứng chỉ mang tên bạn.",
+      "lead": "Chứng chỉ ghi rõ lộ trình bạn đã học, để gửi kèm hồ sơ xin việc.",
+      "eyebrow": "CHỨNG CHỈ HOÀN THÀNH",
+      "sample": "Nguyễn Minh Anh",
+      "path": "Lộ trình Frontend Developer",
+      "meta": "5 khoá học · 78 giờ học",
+      "input": "Nhập tên của bạn để xem thử",
+      "proof": "<b>{{learners}} học viên</b> đang học cùng {{instructors}} giảng viên",
+      "cta": "Bắt đầu học miễn phí"
+    }
+  },
+  "courses2": {
+    "title": "Khoá học được đánh giá cao",
+    "subtitle": "Do kỹ sư đang đi làm giảng dạy.",
+    "seeAll": "Xem tất cả khoá học",
+    "all": "Tất cả",
+    "learn": "Bạn sẽ học được",
+    "trailer": "Video giới thiệu",
+    "details": "Xem chi tiết khoá học"
+  },
+  "reviews2": {
+    "title": "Học viên nói gì về cinx",
+    "learners": "học viên",
+    "instructors": "giảng viên",
+    "courses": "khoá học"
+  },
+  "faq": {
+    "title": "Câu hỏi thường gặp",
+    "items": [
+      [
+        "Mình chưa biết gì về lập trình, có học được không?",
+        "Được. Mỗi lộ trình bắt đầu từ khoá nền tảng. Bài học là các video ngắn, xem xong có một câu hỏi nhanh để bạn kiểm tra lại."
+      ],
+      [
+        "Mỗi ngày cần học bao lâu?",
+        "Tuỳ bạn. Bạn chọn ngày rảnh và số phút mỗi ngày, cinx xếp bài vào lịch và tự dời khi bạn lỡ buổi."
+      ],
+      [
+        "Bài tập được chấm như thế nào?",
+        "Khi bạn nộp bài, test tự động chạy ngay. Sau đó giảng viên chấm và góp ý trực tiếp trên code của bạn."
+      ],
+      [
+        "Gặp chỗ khó thì hỏi ai?",
+        "CozX, gia sư AI, giải thích ngay trong bài học. Trong phần hỏi đáp, giảng viên trả lời và xác nhận câu trả lời."
+      ],
+      [
+        "Học xong có chứng chỉ không?",
+        "Có. Hoàn thành lộ trình là bạn nhận chứng chỉ để gửi nhà tuyển dụng. Trang của mỗi khoá học ghi rõ khoá đó có chứng chỉ hay không."
+      ]
+    ]
+  },
+  "closing": {
+    "title": "Bắt đầu bài học đầu tiên hôm nay",
+    "text": "Chọn mục tiêu, cinx xếp lịch, CozX đồng hành cùng bạn đến chứng chỉ.",
+    "cta": "Bắt đầu học miễn phí"
+  }
+}

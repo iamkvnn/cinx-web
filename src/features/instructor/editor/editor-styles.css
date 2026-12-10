@@ -1,0 +1,99 @@
+/* The Studio editor's glass finish (data-ed-style="glass" on the editor): frosted cards and bars over a calm lavender
+   ground, a staggered entrance, and the liquid-glass "next" island. */
+
+/* ---------- shared: the cards rise in, one after another ---------- */
+[data-ed-style] [data-ed-card] {
+  position: relative;
+  animation: ed-rise 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+[data-ed-style] [data-ed-card]:nth-child(2) { animation-delay: 60ms; }
+[data-ed-style] [data-ed-card]:nth-child(3) { animation-delay: 120ms; }
+[data-ed-style] [data-ed-card]:nth-child(4) { animation-delay: 180ms; }
+[data-ed-style] [data-ed-card]:nth-child(n + 5) { animation-delay: 240ms; }
+[data-ed-style] [data-ed-icon] { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-ed-style] [data-ed-card]:hover [data-ed-icon] { transform: translateY(-1px) scale(1.06); }
+@keyframes ed-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+}
+
+/* ---------- glass: frosted sheets over a calm lavender ground ---------- */
+/* one hue only: the learner area's canvas, a soft brand glow up top and a white bloom below give the glass
+   something to blur without colour noise */
+[data-ed-style="glass"] {
+  background:
+    radial-gradient(60% 45% at 50% -6%, color-mix(in oklab, var(--color-brand) 16%, transparent), transparent 72%),
+    radial-gradient(45% 40% at 85% 95%, rgb(255 255 255 / 0.85), transparent 70%),
+    radial-gradient(40% 40% at 10% 85%, color-mix(in oklab, var(--color-brand) 7%, transparent), transparent 70%),
+    var(--color-canvas);
+}
+[data-ed-style="glass"] [data-ed-centre] {
+  background: rgb(255 255 255 / 0.2);
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7), 0 24px 60px -30px rgb(46 36 140 / 0.35);
+}
+[data-ed-style="glass"] [data-ed-top] {
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+[data-ed-style="glass"] [data-ed-top],
+[data-ed-style="glass"] [data-ed-bar] {
+  background: rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border-color: rgb(255 255 255 / 0.7);
+}
+[data-ed-style="glass"] [data-ed-card] {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.55));
+  backdrop-filter: blur(22px) saturate(1.7);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  border-color: rgb(255 255 255 / 0.85);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.35),
+    0 1px 2px rgb(30 27 75 / 0.05),
+    0 14px 34px -18px rgb(46 36 140 / 0.28);
+}
+/* the liquid highlight: a soft specular sweep along the card's top-left edge */
+[data-ed-style="glass"] [data-ed-card]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.65), transparent 28%);
+  mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
+  padding: 1px;
+}
+[data-ed-style="glass"] [data-ed-icon] {
+  background-image: linear-gradient(150deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 6px -2px rgb(46 36 140 / 0.25);
+}
+[data-ed-style="glass"] [data-ed-card] :is(input, textarea, select) {
+  background-color: rgb(255 255 255 / 0.72);
+}
+[data-ed-style="glass"] [data-ed-centre] button.bg-brand {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 16px -6px color-mix(in oklab, var(--color-brand) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body [data-ed-island] { transition: none; }
+  [data-ed-style] [data-ed-card] { animation: none; }
+  [data-ed-style] [data-ed-card]:hover [data-ed-icon] { transform: none; }
+}
+
+/* ---------- the "next lesson" island: liquid glass in every finish ---------- */
+[data-ed-island] { transition: opacity 180ms ease, translate 180ms ease, visibility 180ms; }
+body[data-ed-controls-low] [data-ed-island] { opacity: 0; translate: 0 8px; visibility: hidden; }
+[data-ed-island] {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.66));
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.4),
+    0 0 0 1px rgb(20 19 43 / 0.08),
+    0 14px 34px -12px rgb(30 24 90 / 0.32);
+}

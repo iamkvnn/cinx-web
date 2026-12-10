@@ -1,0 +1,202 @@
+{
+  "nav": {
+    "explore": "Khám phá",
+    "searchPlaceholder": "Tìm khoá học, kỹ năng…",
+    "paths": "Lộ trình học",
+    "business": "Dành cho doanh nghiệp",
+    "teach": "Dạy trên cinx",
+    "cart": "Giỏ hàng",
+    "signIn": "Đăng nhập",
+    "start": "Bắt đầu học",
+    "week": "Tuần của tôi",
+    "streakTitle": "Chuỗi ngày học liên tiếp",
+    "streakDays": "{{n}} ngày",
+    "myLearning": "Học tập của tôi",
+    "myPlan": "Gói của tôi",
+    "notifications": "Thông báo",
+    "profile": "Hồ sơ",
+    "logout": "Đăng xuất",
+    "seeAllNotifications": "Xem tất cả thông báo",
+    "menu": "Menu điều hướng",
+    "learnerFallback": "Học viên cinx",
+    "account": "Menu tài khoản của {{name}}",
+    "tabs": "Điều hướng chính",
+    "tabWeek": "Tuần",
+    "home": "Trang chủ",
+    "tabHome": "Trang chủ",
+    "tabExplore": "Khám phá",
+    "tabLearning": "Học tập",
+    "tabPaths": "Lộ trình",
+    "tabAssistant": "CozX",
+    "search": "Tìm kiếm",
+    "searchTitle": "Tìm khoá học",
+    "searchGo": "Tìm",
+    "searchFor": "Tìm “{{q}}” trong mọi khoá học"
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "bell": "Thông báo",
+    "bellUnread": "Thông báo, {{n}} chưa đọc",
+    "markAllRead": "Đọc tất cả",
+    "markAllUnread": "Chưa đọc tất cả",
+    "newCount": "{{n}} mới",
+    "empty": "Chưa có thông báo nào.",
+    "markRead": "Đánh dấu là đã đọc",
+    "markUnread": "Đánh dấu là chưa đọc",
+    "delete": "Xoá thông báo",
+    "closeToast": "Đóng thông báo",
+    "deleted": "Đã xoá thông báo",
+    "allReadDone": "Đã đọc tất cả thông báo",
+    "swipeDelete": "Xoá",
+    "swipeRead": "Đã đọc",
+    "swipeUnread": "Chưa đọc",
+    "ago": {
+      "now": "vừa xong",
+      "minutes": "{{n}} phút trước",
+      "hours": "{{n}} giờ trước",
+      "days": "{{n}} ngày trước"
+    }
+  },
+  "confirm": {
+    "ok": "Xác nhận",
+    "cancel": "Huỷ",
+    "close": "Đóng"
+  },
+  "aiAssisted": {
+    "label": "Có AI hỗ trợ",
+    "hint": "Giảng viên viết nội dung này từ một bản nháp của AI"
+  },
+  "card": {
+    "learners": "{{n}} học viên",
+    "hours": "{{n}} giờ",
+    "certificate": "Có chứng chỉ",
+    "addToCart": "Thêm vào giỏ",
+    "goToCourse": "Vào học",
+    "wishlist": "Yêu thích",
+    "untitled": "Khoá học",
+    "instructor": "Giảng viên",
+    "bestseller": "Bán chạy",
+    "new": "Mới",
+    "inPlan": "Có trong gói"
+  },
+  "state": {
+    "retry": "Thử lại",
+    "loading": "Đang tải…"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "text": "Trang bạn tìm không tồn tại hoặc đã được chuyển.",
+    "home": "Về trang chủ",
+    "explore": "Khám phá khoá học"
+  },
+  "motion": {
+    "pause": "Tạm dừng tự chạy",
+    "play": "Tiếp tục tự chạy"
+  },
+  "toast": {
+    "addedToCart": "Đã thêm vào giỏ",
+    "addToCartFailed": "Chưa thêm được vào giỏ, thử lại nhé",
+    "close": "Đóng thông báo"
+  },
+  "chip": {
+    "remove": "Bỏ lọc"
+  },
+  "pagination": {
+    "label": "Phân trang",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {{page}}",
+    "more": "Xem thêm",
+    "end": "Đã hết"
+  },
+  "footer": {
+    "tagline": "Học lập trình bằng cách làm, với kỹ sư đang đi làm.",
+    "explore": "Khám phá",
+    "allCourses": "Tất cả khoá học",
+    "paths": "Lộ trình học",
+    "pricing": "Bảng giá",
+    "instructors": "Giảng viên",
+    "teach": "Dạy trên cinx",
+    "instructorGuide": "Hướng dẫn giảng viên",
+    "about": "Về cinx",
+    "aboutUs": "Giới thiệu",
+    "business": "Doanh nghiệp",
+    "contact": "Liên hệ",
+    "support": "Hỗ trợ",
+    "help": "Trung tâm trợ giúp",
+    "refund": "Hoàn tiền",
+    "terms": "Điều khoản",
+    "privacy": "Chính sách bảo mật",
+    "language": "Ngôn ngữ"
+  },
+  "owl": {
+    "pop": {
+      "praise": {
+        "answer": "Chính xác!",
+        "quiz": "Bạn qua bài rồi, giỏi lắm!"
+      },
+      "cheer": {
+        "answer": "Chưa đúng, thử lại nhé.",
+        "quiz": "Chưa đạt lần này. Ôn lại rồi thử tiếp nhé."
+      }
+    },
+    "items": {
+      "brown": "Cú nâu",
+      "snow": "Cú tuyết",
+      "tet-scarf": "Khăn Tết đỏ",
+      "grad-cap": "Mũ tốt nghiệp",
+      "crown": "Vương miện",
+      "non-la": "Nón lá",
+      "round-glasses": "Kính tròn",
+      "sparkle-trail": "Vệt lấp lánh",
+      "gold": "Cú vàng nắng",
+      "cinnamon": "Cú quế",
+      "peach": "Cú hồng đào",
+      "headphones": "Tai nghe",
+      "ear-pencil": "Bút chì cài tai",
+      "helmet": "Nón bảo hiểm",
+      "book": "Sách",
+      "star-lantern": "Đèn ông sao"
+    },
+    "caption": {
+      "lesson": "Xong bài!",
+      "milestone": "Chuỗi {{n}} ngày!",
+      "streak": "Chuỗi {{n}} ngày",
+      "unlocked": "Mở khoá món mới",
+      "relit": "Nhen lại lửa!",
+      "out": "Chuỗi đã tắt"
+    },
+    "unlock": {
+      "label": "MỞ KHOÁ",
+      "streakReason": "Đạt chuỗi {{n}} ngày học liên tiếp.",
+      "seasonReason": "Quà theo mùa: bạn đã học trong dịp này.",
+      "wear": "Mặc ngay",
+      "later": "Để sau",
+      "close": "Đóng"
+    }
+  },
+  "ux": {
+    "undo": "Hoàn tác",
+    "heatmap": {
+      "less": "Ít",
+      "more": "Nhiều",
+      "day": "{{date}}: {{minutes}} phút",
+      "none": "{{date}}: chưa học"
+    },
+    "sheet": {
+      "handle": "Kéo để đổi cỡ"
+    },
+    "palette": {
+      "open": "Tìm nhanh",
+      "placeholder": "Tìm khoá học, bài học hoặc lệnh…",
+      "commands": "Lệnh",
+      "courses": "Khoá học",
+      "pages": "Trang",
+      "empty": "Không thấy kết quả"
+    },
+    "swipe": {
+      "more": "Thêm"
+    },
+    "undoFailed": "Không lưu được. Đã hoàn lại."
+  }
+}

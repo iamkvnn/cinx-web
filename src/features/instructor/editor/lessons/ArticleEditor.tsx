@@ -1,0 +1,87 @@
+import { useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileText, RefreshCw } from "lucide-react";
+import { LessonAiEntry } from "../../lesson-ai/LessonAiEntry";
+import { useTranslation } from "react-i18next";
+import { ArticleLessonApi } from "@/shared/api/endpoints/course-api";
+import { btn } from "../../ui/classes";
+import { studioKeys } from "../../lib/studio-keys";
+import { useEditor } from "../editor-context";
+import { orNull404 } from "../editor-data";
+import type { FlatLesson } from "../editor-model";
+import { formatSize } from "../lib/format";
+import { useUploadJobs } from "../lib/upload-store";
+import { linkArticle } from "./content-links";
+import { DropZone, FileCard, PreviewSwitch, Section, TitleField, UploadCard } from "./LessonBits";
+import { PrerequisitesSection } from "./PrerequisitesSection";
+import { KIND_TINT } from "../ui/kind-tint";
+import { useLessonMeta } from "./use-lesson-meta";
+
+const ACCEPT = ".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+/** Bài đọc (ew-editor ?art): a PDF, Word or PowerPoint file the learner reads on the lesson page. */
+export function ArticleEditor({ lesson }: { lesson: FlatLesson }) {
+  const { t, i18n } = useTranslation("studio");
+  const { courseId, locked, uploads, refreshReadiness } = useEditor();
+  const qc = useQueryClient();
+  const meta = useLessonMeta(lesson);
+  const article = useQuery({
+    queryKey: studioKeys.editorArticle(courseId, lesson.id),
+    queryFn: ({ signal }) => orNull404(() => ArticleLessonApi.getArticleByLessonId(courseId, lesson.id, { signal })),
+    staleTime: 30_000,
+    retry: false,
+  });
+  const job = useUploadJobs(uploads).find((j) => j.lessonId === lesson.id && j.kind === "article" && j.status !== "done");
+  const replaceRef = useRef<HTMLInputElement>(null);
+  const data = article.data;
+
+  function pick(file: File) {
+    uploads.start({
+      file,
+      kind: "article",
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      link: (fileKey) => linkArticle({ courseId, qc, refreshReadiness }, lesson.id, file, fileKey),
+    });
+  }
+
+  let body;
+  if (article.isPending) body = <span aria-busy className="skeleton block h-16 rounded-xl" />;
+  else if (article.isError) {
+    body = (
+      <div role="alert" className="flex items-center gap-2.5 text-[13.5px] text-fg-muted">
+        {t("editor.lesson.loadFailed")}
+        <button type="button" onClick={() => void article.refetch()} className={btn("ghost", "sm")}><RefreshCw aria-hidden />{t("common.retry")}</button>
+      </div>
+    );
+  } else if (data?.articleUrl) {
+    body = (
+      <>
+        <FileCard
+          icon={FileText}
+          name={data.fileName ?? "file"}
+          meta={[data.fileSize ? formatSize(data.fileSize, i18n.language) : null, data.fileType?.split("/").pop()?.toUpperCase(), t("editor.video.uploaded")].filter(Boolean).join(" · ")}
+          action={t("editor.article.replace")}
+          onAction={() => replaceRef.current?.click()}
+          disabled={locked || Boolean(job)}
+        />
+        <input ref={replaceRef} type="file" accept={ACCEPT} hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }} />
+      </>
+    );
+  } else if (!job) {
+    body = <DropZone icon={FileText} title={t("editor.article.drop")} hint={t("editor.article.hint")} action={t("editor.article.choose")} accept={ACCEPT} onFile={pick} compact />;
+  }
+
+  return (
+    <div>
+      <Section title={t("editor.group.article")} info={t("editor.article.hint")} icon={FileText} tone={KIND_TINT.ARTICLE} actions={job || !article.isSuccess ? undefined : <LessonAiEntry courseId={courseId} lessonId={lesson.id} lessonTitle={lesson.title} lessonType="ARTICLE" hasMedia={Boolean(data?.articleUrl)} aiAssisted={Boolean(data?.aiAssisted)} />}>
+        <TitleField value={meta.title} onChange={meta.setTitle} invalid={!meta.valid} />
+        {job ? <UploadCard job={job} store={uploads} /> : null}
+        {body}
+        <PreviewSwitch checked={meta.isPreview} onChange={meta.setIsPreview} />
+      </Section>
+      <PrerequisitesSection lesson={lesson} />
+    </div>
+  );
+
+}

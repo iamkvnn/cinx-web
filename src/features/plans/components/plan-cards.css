@@ -1,0 +1,162 @@
+/* The plan cards' finish, rising with the tier: frosted glass (free), liquid glass on ink (the middle plan), liquid
+   gold (the top plan). Hover changes light only, never the card's place, so an action never moves under the pointer:
+   a deeper shadow (free), a soft light following the pointer (--mx, --my from PlanCards), a sheen and a lime rim
+   (middle), a warm light, a turning gold ring and running shine (top). Animation stops under reduced motion. */
+
+@property --plan-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* soft colour behind the row, so the glass has something to bend */
+[data-plan-stage] { position: relative; isolation: isolate; }
+[data-plan-stage]::before {
+  content: "";
+  position: absolute;
+  inset: 8% 4% 0;
+  z-index: -1;
+  border-radius: 48px;
+  background:
+    radial-gradient(40% 55% at 22% 40%, color-mix(in srgb, var(--color-brand) 22%, transparent), transparent 70%),
+    radial-gradient(35% 50% at 55% 70%, color-mix(in srgb, var(--color-pop) 26%, transparent), transparent 70%),
+    radial-gradient(40% 55% at 85% 35%, color-mix(in srgb, var(--color-ai) 22%, transparent), transparent 70%);
+  filter: blur(36px);
+  pointer-events: none;
+}
+
+[data-plan-tier] {
+  transition: box-shadow 320ms ease;
+  overflow: hidden;
+}
+[data-plan-tier] > * { position: relative; }
+
+/* the light that follows the pointer on the paid cards */
+[data-plan-tier] > [data-plan-light] {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--plan-light, rgb(255 255 255 / 0.18)), transparent 70%);
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+[data-plan-tier]:hover > [data-plan-light] { opacity: 1; }
+[data-plan-tier="metal"] { --plan-light: color-mix(in srgb, white 70%, var(--color-star) 30%); }
+
+/* ---------- free: frosted glass ---------- */
+[data-plan-tier="glass"] {
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.6), var(--elevation-sm);
+}
+[data-plan-tier="glass"]:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.7), var(--elevation-md); }
+
+/* ---------- middle: liquid glass on ink, a specular bloom and a sheen that sweeps on hover ---------- */
+[data-plan-tier="liquid"] {
+  background:
+    radial-gradient(70% 45% at 18% 0%, rgb(255 255 255 / 0.22), transparent 60%),
+    linear-gradient(165deg, color-mix(in srgb, var(--color-brand-depth) 92%, transparent), color-mix(in srgb, var(--color-ink) 96%, transparent));
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.14), var(--elevation-lg);
+}
+[data-plan-tier="liquid"]::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.16) 48%, rgb(255 255 255 / 0.32) 50%, rgb(255 255 255 / 0.16) 52%, transparent 60%);
+  transform: translateX(-60%);
+  pointer-events: none;
+}
+[data-plan-tier="liquid"]:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.2), 0 0 0 3px color-mix(in srgb, var(--color-pop) 45%, transparent), 0 24px 48px -12px color-mix(in srgb, var(--color-brand-depth) 60%, transparent);
+}
+[data-plan-tier="liquid"]:hover::after { animation: plan-sheen 1100ms cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+
+/* ---------- top: liquid gold, a polished face, a ring that turns and light that runs on hover ---------- */
+[data-plan-metal="gold"] {
+  /* champagne gold: light faces, a warm mid tone, bronze only in the deepest band; the ink is a solid dark bronze */
+  --m-hi: color-mix(in srgb, var(--color-star) 8%, white);
+  --m-mid: color-mix(in srgb, var(--color-star) 22%, white);
+  --m-lo: color-mix(in srgb, var(--color-star) 38%, color-mix(in srgb, var(--color-warn-strong) 18%, white));
+  --m-edge: color-mix(in srgb, var(--color-star) 62%, color-mix(in srgb, var(--color-warn-strong) 35%, white));
+  --m-deep: color-mix(in srgb, var(--color-warn-strong) 70%, var(--color-ink));
+  --m-ink: color-mix(in srgb, var(--color-warn-strong) 18%, var(--color-ink));
+}
+[data-plan-tier="metal"] {
+  color: var(--m-ink);
+  background:
+    radial-gradient(60% 40% at 80% 0%, rgb(255 255 255 / 0.85), transparent 60%),
+    linear-gradient(135deg, var(--m-edge) 0%, var(--m-lo) 12%, var(--m-mid) 26%, var(--m-hi) 42%, var(--m-mid) 60%, var(--m-hi) 72%, var(--m-lo) 88%, var(--m-edge) 100%);
+  background-size: 100% 100%, 220% 220%;
+  background-position: 0 0, 0% 0%;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(20 19 43 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.5), var(--elevation-md);
+  transition: box-shadow 320ms ease, background-position 1400ms ease;
+}
+/* text is struck into the metal: one solid dark tone with a 1px light edge below; small print one weight heavier */
+[data-plan-tier="metal"] { text-shadow: 0 1px 0 rgb(255 255 255 / 0.55); }
+[data-plan-tier="metal"] :is(.text-fg-muted, .text-fg-subtle) { color: color-mix(in srgb, var(--m-ink) 92%, var(--m-deep)); font-weight: 600; }
+[data-plan-tier="metal"] [data-plan-cta] { text-shadow: none; }
+[data-plan-tier="metal"] .bg-soft { background-color: rgb(255 255 255 / 0.45); }
+[data-plan-tier="metal"] .bg-brand { background-color: var(--m-deep); }
+[data-plan-tier="metal"] .text-brand { color: var(--m-deep); }
+[data-plan-tier="metal"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--plan-angle), var(--m-deep), var(--m-hi), var(--m-lo), var(--m-hi), var(--m-deep));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+[data-plan-tier="metal"]:hover {
+  background-position: 0 0, 100% 100%;
+  box-shadow: inset 0 1px 0 white, inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 28px 56px -14px color-mix(in srgb, var(--m-deep) 55%, transparent);
+}
+[data-plan-tier="metal"]:hover::before { opacity: 1; animation: plan-ring 2400ms linear infinite; }
+
+/* the metal card's action: a dark plate with the metal's light on its face and edge, and a glint on hover */
+[data-plan-cta] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-deep) 55%, var(--color-ink)), var(--color-ink));
+  color: var(--m-hi);
+  box-shadow: inset 0 0 0 1.5px var(--m-mid), inset 0 1px 0 rgb(255 255 255 / 0.25), 0 4px 0 color-mix(in srgb, var(--m-deep) 60%, var(--color-ink));
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+[data-plan-metal="gold"] [data-plan-cta] { color: var(--m-mid); }
+[data-plan-cta]::after {
+  content: "";
+  position: absolute;
+  inset: -50% -80%;
+  background: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--m-hi) 45%, transparent) 50%, transparent 58%);
+  transform: translateX(-60%);
+  pointer-events: none;
+}
+[data-plan-cta]:hover::after { animation: plan-sheen 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+[data-plan-cta]:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px var(--m-mid), 0 1px 0 color-mix(in srgb, var(--m-deep) 60%, var(--color-ink)); }
+[data-plan-cta][aria-disabled="true"] { opacity: 0.7; }
+
+/* the plan held: a brand ring drawn over the finish's own shadows */
+[data-plan-held]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--color-brand);
+  pointer-events: none;
+}
+
+@keyframes plan-sheen { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+@keyframes plan-ring { to { --plan-angle: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-plan-tier], [data-plan-tier] > [data-plan-light] { transition: none; }
+  [data-plan-tier="liquid"]:hover::after,
+  [data-plan-tier="metal"]:hover::before,
+  [data-plan-cta]:hover::after { animation: none; }
+  [data-plan-cta] { transition: none; }
+  [data-plan-tier="metal"] { transition: none; }
+}

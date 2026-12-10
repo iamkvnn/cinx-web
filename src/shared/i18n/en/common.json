@@ -1,0 +1,202 @@
+{
+  "nav": {
+    "explore": "Explore",
+    "searchPlaceholder": "Search courses, skills…",
+    "paths": "Learning paths",
+    "business": "For business",
+    "teach": "Teach on cinx",
+    "cart": "Cart",
+    "signIn": "Sign in",
+    "start": "Start learning",
+    "week": "My week",
+    "streakTitle": "Learning streak",
+    "streakDays": "{{n}} days",
+    "myLearning": "My learning",
+    "myPlan": "My plan",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "logout": "Log out",
+    "seeAllNotifications": "See all notifications",
+    "menu": "Navigation menu",
+    "learnerFallback": "cinx learner",
+    "account": "Account menu for {{name}}",
+    "tabs": "Main navigation",
+    "tabWeek": "Week",
+    "home": "Home",
+    "tabHome": "Home",
+    "tabExplore": "Explore",
+    "tabLearning": "Learning",
+    "tabPaths": "Paths",
+    "tabAssistant": "CozX",
+    "search": "Search",
+    "searchTitle": "Search courses",
+    "searchGo": "Search",
+    "searchFor": "Search all courses for “{{q}}”"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {{n}} unread",
+    "markAllRead": "Mark all read",
+    "markAllUnread": "Mark all unread",
+    "newCount": "{{n}} new",
+    "empty": "No notifications yet.",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "delete": "Delete notification",
+    "closeToast": "Close notification",
+    "deleted": "Notification deleted",
+    "allReadDone": "All notifications marked read",
+    "swipeDelete": "Delete",
+    "swipeRead": "Read",
+    "swipeUnread": "Unread",
+    "ago": {
+      "now": "just now",
+      "minutes": "{{n}} min ago",
+      "hours": "{{n}}h ago",
+      "days": "{{n}} days ago"
+    }
+  },
+  "confirm": {
+    "ok": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "aiAssisted": {
+    "label": "AI-assisted",
+    "hint": "The instructor wrote this from an AI draft"
+  },
+  "card": {
+    "learners": "{{n}} learners",
+    "hours": "{{n}} h",
+    "certificate": "Certificate",
+    "addToCart": "Add to cart",
+    "goToCourse": "Go to course",
+    "wishlist": "Wishlist",
+    "untitled": "Course",
+    "instructor": "Instructor",
+    "bestseller": "Bestseller",
+    "new": "New",
+    "inPlan": "In a plan"
+  },
+  "state": {
+    "retry": "Try again",
+    "loading": "Loading…"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home",
+    "explore": "Explore courses"
+  },
+  "motion": {
+    "pause": "Pause auto-play",
+    "play": "Resume auto-play"
+  },
+  "toast": {
+    "addedToCart": "Added to cart",
+    "addToCartFailed": "Couldn't add to cart, please try again",
+    "close": "Close notification"
+  },
+  "chip": {
+    "remove": "Remove filter"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "more": "Show more",
+    "end": "That is all"
+  },
+  "footer": {
+    "tagline": "Learn to code by doing, with working engineers.",
+    "explore": "Explore",
+    "allCourses": "All courses",
+    "paths": "Learning paths",
+    "pricing": "Pricing",
+    "instructors": "Instructors",
+    "teach": "Teach on cinx",
+    "instructorGuide": "Instructor guide",
+    "about": "About cinx",
+    "aboutUs": "About us",
+    "business": "Business",
+    "contact": "Contact",
+    "support": "Support",
+    "help": "Help center",
+    "refund": "Refunds",
+    "terms": "Terms",
+    "privacy": "Privacy policy",
+    "language": "Language"
+  },
+  "owl": {
+    "pop": {
+      "praise": {
+        "answer": "Correct!",
+        "quiz": "You passed, nice work!"
+      },
+      "cheer": {
+        "answer": "Not quite, try again.",
+        "quiz": "Not this time. Review and try again."
+      }
+    },
+    "items": {
+      "brown": "Brown owl",
+      "snow": "Snowy owl",
+      "tet-scarf": "Red Tết scarf",
+      "grad-cap": "Graduation cap",
+      "crown": "Crown",
+      "non-la": "Conical hat",
+      "round-glasses": "Round glasses",
+      "sparkle-trail": "Sparkle trail",
+      "gold": "Sunny owl",
+      "cinnamon": "Cinnamon owl",
+      "peach": "Peach owl",
+      "headphones": "Headphones",
+      "ear-pencil": "Pencil behind the ear",
+      "helmet": "Motorbike helmet",
+      "book": "Book",
+      "star-lantern": "Star lantern"
+    },
+    "caption": {
+      "lesson": "Lesson done!",
+      "milestone": "{{n}}-day streak!",
+      "streak": "{{n}}-day streak",
+      "unlocked": "New item unlocked",
+      "relit": "Streak relit!",
+      "out": "Your streak went out"
+    },
+    "unlock": {
+      "label": "UNLOCKED",
+      "streakReason": "You reached a {{n}}-day learning streak.",
+      "seasonReason": "A seasonal gift: you learned during this season.",
+      "wear": "Wear it now",
+      "later": "Later",
+      "close": "Close"
+    }
+  },
+  "ux": {
+    "undo": "Undo",
+    "heatmap": {
+      "less": "Less",
+      "more": "More",
+      "day": "{{date}}: {{minutes}} min",
+      "none": "{{date}}: no study"
+    },
+    "sheet": {
+      "handle": "Drag to resize"
+    },
+    "palette": {
+      "open": "Quick search",
+      "placeholder": "Search courses, lessons or commands…",
+      "commands": "Commands",
+      "courses": "Courses",
+      "pages": "Pages",
+      "empty": "No results"
+    },
+    "swipe": {
+      "more": "More"
+    },
+    "undoFailed": "Couldn't save. Change undone."
+  }
+}

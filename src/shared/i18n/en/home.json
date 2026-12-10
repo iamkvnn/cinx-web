@@ -1,0 +1,201 @@
+{
+  "pageTitle": "Career-focused online learning",
+  "hero": {
+    "eyebrowTag": "NEW",
+    "eyebrow": "A study plan that fits your free days",
+    "titleBefore": "Learn to code by ",
+    "titleEmphasis": "doing",
+    "titleAfter": ", 20 minutes a day.",
+    "lead": "Courses from working engineers, real graded assignments, and a clear path from the first lesson to a certificate.",
+    "searchPlaceholder": "What do you want to learn? e.g. Spring Boot, React…",
+    "searchButton": "Find courses",
+    "proof": "<b>{{learners}} learners</b> studying with <b>{{instructors}} instructors</b>",
+    "cta": "Start learning for free"
+  },
+  "quiz": {
+    "eyebrow": "TRY IT · NO SIGN-UP",
+    "seconds": "30 seconds",
+    "correct": "Correct!",
+    "wrong": "Not quite — the answer is {{key}}.",
+    "next": "Another one"
+  },
+  "sky": {
+    "hint": "Scroll to cross the islands",
+    "greeting": {
+      "night": "One more lesson by lamplight",
+      "dawn": "Dawn: one lesson before work",
+      "dusk": "Dusk: 20 minutes and you're done",
+      "morning": "Good morning",
+      "noon": "A lesson over lunch",
+      "afternoon": "Late sun: 20 minutes and you're done"
+    }
+  },
+  "chapters": {
+    "rail": "Chapters",
+    "goal": {
+      "tag": "Pick a goal",
+      "title": "Pick the job you want, and cinx tells you when you'll finish.",
+      "lead": "Every job has a path of courses in order. Choose how many minutes a day you study to see when you'll be done.",
+      "roleLabel": "The job you want",
+      "paceLabel": "Study each day",
+      "minutes": "{{n}} min",
+      "finishLabel": "Expected to finish",
+      "meta": "{{courses}} courses · {{hours}} hours",
+      "months": "about {{n}} months",
+      "foot": "Change the job or your time whenever you like",
+      "cta": "Start this path",
+      "sample": {
+        "role": "Frontend Developer",
+        "courses": [
+          "HTML and CSS basics",
+          "Modern JavaScript",
+          "React from basics to advanced",
+          "TypeScript in practice",
+          "Frontend capstone project"
+        ],
+        "months": 6,
+        "hoursPerWeek": 3
+      }
+    },
+    "daily": {
+      "tag": "Study every day",
+      "title": "A schedule that arranges itself, and a streak that keeps you going.",
+      "lead": "You only pick your free days. Something comes up and the lesson moves to the next session, and every streak opens a new item for CozX.",
+      "tabs": {
+        "week": "Self-arranging week",
+        "streak": "Study streak"
+      },
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "lessons": [
+        [
+          "Lesson 3.1",
+          18
+        ],
+        [
+          "Lesson 3.2",
+          20
+        ],
+        [
+          "Lesson 3.3",
+          16
+        ],
+        [
+          "Assignment",
+          25
+        ]
+      ],
+      "busy": "Busy",
+      "moved": "Moved",
+      "steps": [
+        "① You pick your free days this week",
+        "② cinx puts a lesson on each one",
+        "③ Busy on Wednesday? The lesson moves to Thursday",
+        "④ Still four sessions this week"
+      ],
+      "done": "Still on track to finish on time",
+      "streakUnit": "days in a row",
+      "unlock": "Unlocked",
+      "mileDays": "{{n}} days",
+      "miles": [
+        "Round glasses",
+        "Snow owl",
+        "Sparkle trail",
+        "Crown"
+      ],
+      "foot": "The schedule updates itself when your plans change",
+      "cta": "Start learning free"
+    },
+    "help": {
+      "tag": "Never alone",
+      "title": "Stuck? CozX explains. Your work? An instructor grades it.",
+      "lead": "CozX, the AI tutor, answers right in the lesson and an instructor confirms. Assignments run automated tests, then an instructor comments line by line.",
+      "tabs": {
+        "tutor": "Ask CozX",
+        "grading": "Graded work"
+      },
+      "lesson": "Lesson 3.2 · useEffect",
+      "course": "React from basics to advanced",
+      "question": "Why does my useEffect run twice in development?",
+      "answer": "In Strict Mode, React runs effects twice on purpose so you catch a missing cleanup. A production build runs them once.",
+      "confirmed": "Instructor Tran Minh Khoa confirmed this answer",
+      "reviewer": "Tran Minh Khoa",
+      "reviewerInitials": "MK",
+      "role": "instructor · line 6",
+      "sample": "Example",
+      "tests": [
+        "Returns 200 for an order",
+        "Returns 404 for no order",
+        "Rejects an invalid id",
+        "Hides error details"
+      ],
+      "note": "A proper REST 404. Try adding a test for a negative id.",
+      "foot": "What's in the frame is an example",
+      "cta": "Browse courses"
+    },
+    "cert": {
+      "tag": "The finish",
+      "title": "Finish the path, get a certificate with your name.",
+      "lead": "The certificate names the path you completed, to send with your job applications.",
+      "eyebrow": "CERTIFICATE OF COMPLETION",
+      "sample": "Minh Anh Nguyen",
+      "path": "Frontend Developer path",
+      "meta": "5 courses · 78 hours",
+      "input": "Type your name to try it",
+      "proof": "<b>{{learners}} learners</b> studying with {{instructors}} instructors",
+      "cta": "Start learning free"
+    }
+  },
+  "courses2": {
+    "title": "Top-rated courses",
+    "subtitle": "Taught by working engineers.",
+    "seeAll": "See all courses",
+    "all": "All",
+    "learn": "What you'll learn",
+    "trailer": "Trailer",
+    "details": "See the course"
+  },
+  "reviews2": {
+    "title": "What learners say about cinx",
+    "learners": "learners",
+    "instructors": "instructors",
+    "courses": "courses"
+  },
+  "faq": {
+    "title": "Questions people ask",
+    "items": [
+      [
+        "I know nothing about coding. Can I learn here?",
+        "Yes. Every path starts with a basics course. Lessons are short videos, each followed by a quick question to check yourself."
+      ],
+      [
+        "How long do I need each day?",
+        "Up to you. Pick your free days and minutes a day; cinx schedules the lessons and moves them when you miss a session."
+      ],
+      [
+        "How are assignments graded?",
+        "When you submit, automated tests run right away. Then an instructor grades it and comments right on your code."
+      ],
+      [
+        "Who do I ask when I'm stuck?",
+        "CozX, the AI tutor, explains right in the lesson. In Q&A, instructors answer and confirm answers."
+      ],
+      [
+        "Do I get a certificate?",
+        "Yes. Finish a path and you get a certificate to send to employers. Each course page says whether that course has one."
+      ]
+    ]
+  },
+  "closing": {
+    "title": "Start your first lesson today",
+    "text": "Pick a goal, cinx plans your schedule, and CozX stays with you to the certificate.",
+    "cta": "Start learning free"
+  }
+}
