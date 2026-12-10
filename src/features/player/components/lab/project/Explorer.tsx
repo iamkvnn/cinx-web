@@ -189,7 +189,7 @@ function Node(props: NodeProps) {
     const Icon = open ? FolderOpen : Folder;
     return (
       <li role="none">
-        <button type="button" role="treeitem" aria-expanded={open} data-tree-path={node.path} data-tree-kind="dir" onClick={() => onToggle(node.path)} style={{ paddingLeft: 4 + depth * 12 }} className={cn(rowBase, "font-medium text-fg-muted hover:bg-soft hover:text-fg", targeted && ctxClass)}>
+        <button type="button" role="treeitem" aria-selected={false} aria-expanded={open} data-tree-path={node.path} data-tree-kind="dir" onClick={() => onToggle(node.path)} style={{ paddingLeft: 4 + depth * 12 }} className={cn(rowBase, "font-medium text-fg-muted hover:bg-soft hover:text-fg", targeted && ctxClass)}>
           <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-fg-subtle transition-transform duration-fast ease-standard", open && "rotate-90")} />
           <Icon aria-hidden className="size-4 shrink-0 text-fg-subtle" />
           <span className="min-w-0 flex-1 truncate">{node.name}</span>

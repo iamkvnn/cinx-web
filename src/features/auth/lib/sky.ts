@@ -12,7 +12,7 @@ export function lightAt(hour: number): AuthLight {
 }
 
 function read(): AuthLight {
-  const pinned = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("t")) : NaN;
+  const pinned = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("t")) : Number.NaN;
   const now = new Date();
   return lightAt(Number.isFinite(pinned) && pinned > 0 ? pinned : now.getHours() + now.getMinutes() / 60);
 }

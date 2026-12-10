@@ -33,7 +33,7 @@ function seed(view: LabProjectView) {
     contents[f.path] = saved ?? f.content;
     if (saved !== undefined && saved !== f.content) changed.add(f.path);
   }
-  const own = Object.keys(view.workspace).filter((p) => !view.files.some((f) => f.path === p)).sort();
+  const own = Object.keys(view.workspace).filter((p) => !view.files.some((f) => f.path === p)).sort((a, b) => a.localeCompare(b));
   for (const p of own) { starters[p] = ""; contents[p] = view.workspace[p]; changed.add(p); }
   return { starters, contents, changed, own };
 }
@@ -161,7 +161,7 @@ export function useProjectSession(view: LabProjectView, onPassed?: () => void) {
     delete contents.current[from];
     starters.current[to] = "";
     delete starters.current[from];
-    setOwn((cur) => cur.map((p) => (p === from ? to : p)).sort());
+    setOwn((cur) => cur.map((p) => (p === from ? to : p)).sort((a, b) => a.localeCompare(b)));
     setChanged((cur) => new Set([...cur].map((p) => (p === from ? to : p))));
     setTabs((cur) => cur.map((p) => (p === from ? to : p)));
     setActive((a) => (a === from ? to : a));
@@ -174,7 +174,7 @@ export function useProjectSession(view: LabProjectView, onPassed?: () => void) {
     const path = raw.trim();
     starters.current[path] = "";
     contents.current[path] = "";
-    setOwn((cur) => [...cur, path].sort());
+    setOwn((cur) => [...cur, path].sort((a, b) => a.localeCompare(b)));
     setChanged((cur) => new Set([...cur, path]));
     open(path);
     touch();
@@ -197,7 +197,7 @@ export function useProjectSession(view: LabProjectView, onPassed?: () => void) {
       onClick: () => {
         starters.current[path] = "";
         contents.current[path] = text;
-        setOwn((cur) => [...cur, path].sort());
+        setOwn((cur) => [...cur, path].sort((a, b) => a.localeCompare(b)));
         setChanged((cur) => new Set([...cur, path]));
         open(path);
         touch();

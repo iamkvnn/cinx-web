@@ -21,7 +21,7 @@ export function QuizQuestion({ question, value, onChange }: QuizQuestionProps) {
     on ? "bg-brand-subtle shadow-[inset_0_0_0_2px_var(--color-brand)]" : "shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] hover:bg-soft",
   );
   const letter = (i: number, on: boolean) => (
-    <span className={cn("grid size-7 shrink-0 place-items-center rounded-[9px] text-[13px] font-extrabold", on ? "bg-brand text-on-brand" : "bg-soft text-fg-muted")}>{String.fromCharCode(65 + i)}</span>
+    <span className={cn("grid size-7 shrink-0 place-items-center rounded-[9px] text-[13px] font-extrabold", on ? "bg-brand text-on-brand" : "bg-soft text-fg-muted")}>{String.fromCodePoint(65 + i)}</span>
   );
 
   if (question.questionType === "MULTI_CHOICE") {

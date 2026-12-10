@@ -25,5 +25,5 @@ export function dayLabel(iso: string | undefined, language: string) {
 
 /** Lower case without diacritics, so "binh" finds "Bình" and "duc" finds "Đức". */
 export function searchable(text: string) {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d").replaceAll("Đ", "D").toLowerCase().trim();
 }

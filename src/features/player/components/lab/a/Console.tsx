@@ -187,7 +187,13 @@ function CustomInput({ view, value, onChange, onRun, disabled }: { view: LabView
   );
 }
 
-const oneLine = (v: string) => v.replace(/\s*\n\s*/g, " ");
+const oneLine = (v: string) => {
+  const parts = v.split("\n");
+  if (parts.length === 1) return v;
+  const last = parts.length - 1;
+  // each newline run, with the blanks around it, becomes one space
+  return parts.map((s, i) => (i === 0 ? s.trimEnd() : i === last ? s.trimStart() : s.trim())).filter((s, i) => i === 0 || i === last || s).join(" ");
+};
 
 /**
  * FUNCTION mode: one field per parameter, each checked as it is typed, or ("Văn bản") the whole input as text, one

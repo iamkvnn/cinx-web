@@ -22,7 +22,9 @@ export function PromoVideoDialog({ title, url, onClose }: PromoVideoDialogProps)
           <X aria-hidden className="size-[18px]" />
         </button>
       </div>
-      <video src={url} controls autoPlay playsInline className="block aspect-video w-full bg-black object-contain" />
+      <video src={url} controls autoPlay playsInline className="block aspect-video w-full bg-black object-contain">
+        <track kind="captions" />
+      </video>
     </CourseDialog>
   );
 }

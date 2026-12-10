@@ -10,6 +10,6 @@ const FACE_NAMES = ["Minh Anh", "Bảo", "Thảo Vy", "Khoa", "Ngọc", "Huy", "
 
 /** Stand-in faces for a count from the lobby API (which sends counts, not people). */
 export function facesFor(seed: string, count: number) {
-  const start = [...seed].reduce((n, ch) => n + ch.charCodeAt(0), 0);
+  const start = [...seed].reduce((n, ch) => n + (ch.codePointAt(0) ?? 0), 0);
   return Array.from({ length: Math.min(4, count) }, (_, i) => ({ name: FACE_NAMES[(start + i) % FACE_NAMES.length], color: FACE_COLORS[(start + i * 3) % FACE_COLORS.length] }));
 }

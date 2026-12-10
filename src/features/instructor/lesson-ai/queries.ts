@@ -190,7 +190,7 @@ export function kindChanges(scene: Scene, kind: SceneKind): SceneChanges {
   return { kind, lines: lines.slice(0, 6) };
 }
 
-const newSceneId = () => crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+const newSceneId = () => crypto.randomUUID().replaceAll("-", "").slice(0, 12);
 const contentOf = (scene: Scene): SceneContent => ({ kind: scene.kind, heading: scene.heading, lines: scene.lines, code: scene.code ?? null, columns: scene.columns ?? null, narration: scene.narration });
 
 /**
@@ -223,7 +223,7 @@ export function useDraftEditor(draft: LessonDraft, blank: () => SceneContent) {
     if (idle()) version.current = draft.version;
   }, [draft.version]);
 
-  const flushRef = useRef<() => Promise<void>>(async () => undefined);
+  const flushRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const flush = useCallback(async (): Promise<void> => {
     window.clearTimeout(timer.current);
     failed.current = false;

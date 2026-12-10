@@ -125,7 +125,7 @@ export function PlayerPage() {
     ?? outline.lessons.find((l) => !outline.completed.has(l.id))?.id ?? outline.lessons[0]?.id;
   const currentId = lessonParam && byId.has(lessonParam) ? lessonParam : fallbackId;
   // a deep link's moment (?t=, from the assistant's card): the video starts there; anything not a second is ignored
-  const startParam = Number(params.get("t") ?? NaN);
+  const startParam = Number(params.get("t") ?? Number.NaN);
   const startAt = lessonParam && lessonParam === currentId && Number.isFinite(startParam) && startParam >= 0 ? Math.floor(startParam) : null;
   const lesson = currentId ? byId.get(currentId) : undefined;
   const index = lesson ? outline.lessons.findIndex((l) => l.id === lesson.id) : -1;

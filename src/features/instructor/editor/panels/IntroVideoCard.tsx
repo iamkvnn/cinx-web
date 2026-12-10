@@ -109,7 +109,7 @@ export function IntroVideoCard() {
       {error ? <p role="alert" className="m-0 mt-2.5 text-xs font-medium text-bad">{error}</p> : null}
       {playing && url ? (
         <StudioDialog title={t("editor.intro.video")} closeLabel={t("common.close")} onClose={() => setPlaying(false)} className="w-[800px]">
-          <video src={url} controls autoPlay playsInline className="block aspect-video w-full bg-black" />
+          <video src={url} controls autoPlay playsInline className="block aspect-video w-full bg-black"><track kind="captions" /></video>
         </StudioDialog>
       ) : null}
     </Card>

@@ -66,6 +66,7 @@ export function TreeSectionBlock(p: TreeSectionBlockProps) {
       {sectionLine ? line : null}
         <div
           data-section-header
+          role="presentation"
           {...(p.locked || p.renamingSection || p.filtering ? {} : p.sectionDrag)}
           onClick={(e) => {
             // the whole header folds the chapter; its own buttons and the rename box keep their clicks

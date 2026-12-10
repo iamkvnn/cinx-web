@@ -88,7 +88,7 @@ export function BottomSheet({ open, onClose, label, detents, children }: BottomS
 
   // closed, the content stays mounted (hidden) so what it holds survives closing and reopening
   return createPortal(
-    <div hidden={!open} className="fixed inset-0 z-overlay bg-scrim font-learn" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div role="presentation" hidden={!open} className="fixed inset-0 z-overlay bg-scrim font-learn" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
         ref={panelRef}
         role="dialog"

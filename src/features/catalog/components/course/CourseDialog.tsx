@@ -48,6 +48,7 @@ export function CourseDialog({ labelledBy, onClose, className, children }: Cours
 
   return createPortal(
     <div
+      role="presentation"
       className="fixed inset-0 z-50 grid place-items-center bg-[rgba(8,7,24,.72)] p-4 font-learn"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >

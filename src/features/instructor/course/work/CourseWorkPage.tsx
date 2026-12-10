@@ -13,7 +13,7 @@ import { useNow } from "../../lib/use-now";
 import { useCourse } from "../course-context";
 
 /** Case- and accent-insensitive, as Hộp việc's search. */
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d").replaceAll("Đ", "D").toLowerCase();
 
 /**
  * Việc of one course (kz-course ?work, "Nhúng công cụ Hộp việc"): Hộp việc's queue locked to the course (330px) and

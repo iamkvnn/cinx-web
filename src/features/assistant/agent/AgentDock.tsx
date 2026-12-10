@@ -82,7 +82,7 @@ function useBottomNav() {
 
 /** A page that registered nothing still gets the assistant: the learner's general one, or the Studio's. */
 function fallbackPage(pathname: string): AgentPageInfo {
-  const title = document.title.replace(/\s*\|\s*Cinx\s*$/, "");
+  const title = document.title.replace(/\|\s*Cinx\s*$/, "").trimEnd();
   return {
     placement: pathname.startsWith("/instructor") ? "instructor_studio" : "home",
     pageName: title || "cinx",

@@ -56,7 +56,7 @@ function Step({ step, index, defaultOpen }: { step: LogStep; index: number; defa
         <CollapsibleContent>
           <pre className={cn("m-0 mx-1.5 mb-1.5 overflow-x-auto rounded-sm px-3.5 py-2.5 font-code text-sm leading-relaxed scrollbar-thin", "bg-ink text-white/70")}>
             {step.lines.map((l, i) => (
-              <span key={i} className={cn("block whitespace-break-spaces break-all", /\bFAIL\b|Error|failed/.test(l) && "font-semibold text-white", /^\s*\|?\s*\^+\s*$/.test(l) && "font-bold text-pop")}>{l || " "}</span>
+              <span key={i} className={cn("block whitespace-break-spaces break-all", /\bFAIL\b|Error|failed/.test(l) && "font-semibold text-white", /^\|?\s*\^+$/.test(l.trim()) && "font-bold text-pop")}>{l || " "}</span>
             ))}
           </pre>
         </CollapsibleContent>

@@ -76,7 +76,7 @@ export function PhaseList({ phases, locked, recentAi, marked, pending, onRemove,
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-xs font-extrabold text-white">{p + 1}</span>
         {editing === phase.start ? (
           <input
-            autoFocus
+            ref={focusOnMount}
             defaultValue={phase.name}
             maxLength={60}
             aria-label={t("phaseEdit.name")}
@@ -182,6 +182,8 @@ export function PhaseList({ phases, locked, recentAi, marked, pending, onRemove,
  * A phase the agent has not filled yet: the one being picked (named, or "Đang thêm giai đoạn n…"), one still to come,
  * or, once the build stopped (`idle`), one left without lessons.
  */
+const focusOnMount = (el: HTMLInputElement | null) => el?.focus();
+
 function PendingPhase({ name, n, current, idle }: { name: string | null; n: number; current: boolean; idle?: boolean }) {
   const { t } = useTranslation("paths");
   return (

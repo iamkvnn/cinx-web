@@ -1,3 +1,4 @@
+import { focusOnMount } from "../lib/focus-on-mount";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EditorLessonType } from "@/shared/types";
@@ -38,7 +39,7 @@ export function LessonComposer({ sectionId, onCreate, onPasteList, onClose }: Le
       className="my-1 ml-[22px] mr-1 grid gap-2 rounded-xl bg-surface p-2.5 shadow-[0_0_0_1.5px_var(--color-brand),0_6px_18px_rgba(67,56,202,.12)]"
     >
       <input
-        autoFocus
+        ref={focusOnMount}
         value={title}
         maxLength={255}
         placeholder={t("editor.composer.placeholder")}

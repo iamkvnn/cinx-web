@@ -103,7 +103,7 @@ export function useLearnerDirectory(rows: CertificateRequestResponse[]) {
   for (const r of rows) {
     if (r.courseId && r.userId) byCourse.set(r.courseId, [...(byCourse.get(r.courseId) ?? []), r.userId]);
   }
-  const entries = [...byCourse].map(([courseId, ids]) => [courseId, [...new Set(ids)].sort()] as const);
+  const entries = [...byCourse].map(([courseId, ids]) => [courseId, [...new Set(ids)].sort((a, b) => a.localeCompare(b))] as const);
   const results = useQueries({
     queries: entries.map(([courseId, ids]) => ({
       queryKey: studioKeys.learners(courseId, ids.join(",")),
@@ -119,7 +119,7 @@ export function useLearnerDirectory(rows: CertificateRequestResponse[]) {
 
 /** The conditions of each course on the page, to judge a row's lessons, quiz and assignments. */
 export function useConditionsByCourse(courseIds: string[]) {
-  const ids = [...new Set(courseIds)].sort();
+  const ids = [...new Set(courseIds)].sort((a, b) => a.localeCompare(b));
   const results = useQueries({
     queries: ids.map((courseId) => ({
       queryKey: studioKeys.certConditions(courseId),

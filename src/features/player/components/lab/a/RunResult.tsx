@@ -159,7 +159,7 @@ function Idle({ view, history, now, onRun, canRun }: { view: LabView; history: L
       <Verdict
         tone={last.passed ? "ok" : "neutral"}
         mark={<ScoreRing value={last.score} max={10} pass={view.passScore} tone={last.passed ? "ok" : "brand"} playKey={last.id} label={t("lab.result.lastRing", { score: short(last.score) })} />}
-        title={<>{t("lab.result.lastSubmit")} · <Tooltip content={at.exact}><span tabIndex={0} className="rounded-xs font-semibold text-fg-muted outline-none focus-visible:ring-2 focus-visible:ring-brand/40">{at.rel}</span></Tooltip></>}
+        title={<>{t("lab.result.lastSubmit")} · <Tooltip content={at.exact}><button type="button" className="rounded-xs font-semibold text-fg-muted outline-none focus-visible:ring-2 focus-visible:ring-brand/40">{at.rel}</button></Tooltip></>}
         sub={last.passed ? t("lab.result.lastPassed") : t("lab.result.lastFailed", { score: view.passScore })}
       />
       {how}
@@ -360,7 +360,7 @@ function ValueBox({ title, note, bad, className, children }: { title: string; no
 
 function IoBlock({ title, text, empty, className }: { title: string; text: string; empty?: string; className?: string }) {
   const { t } = useTranslation("player");
-  const lines = text.replace(/\s+$/, "").split("\n");
+  const lines = text.trimEnd().split("\n");
   return (
     <figure className={cn("m-0 flex min-w-0 flex-col gap-1.5", className)}>
       <figcaption className="text-xs font-semibold text-fg-subtle">{title}</figcaption>

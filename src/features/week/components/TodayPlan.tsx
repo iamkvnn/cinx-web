@@ -333,7 +333,7 @@ function CatchUp({ data, initial, saving, onSave }: { data: StudyPlan; initial: 
   const longDays = t("week:week.weekdays", { returnObjects: true }) as string[];
   const firstRestDay = [1, 2, 3, 4, 5, 6, 7].find((d) => !data.freeDays.includes(d));
   const raise: UpsertStudyPlan = { ...initial, minutesPerDay: Math.min(120, data.minutesPerDay + 10) };
-  const addDay: UpsertStudyPlan = { ...initial, freeDays: firstRestDay ? [...data.freeDays, firstRestDay].sort() : data.freeDays };
+  const addDay: UpsertStudyPlan = { ...initial, freeDays: firstRestDay ? [...data.freeDays, firstRestDay].sort((a, b) => a - b) : data.freeDays };
   const raisePreview = usePlanPreview(raise, data.minutesPerDay < 120).preview;
   const dayPreview = usePlanPreview(addDay, Boolean(firstRestDay)).preview;
   const option = (label: string, value: UpsertStudyPlan, finish?: string) => (

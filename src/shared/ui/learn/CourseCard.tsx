@@ -57,7 +57,7 @@ const BESTSELLER = 10_000;
 function badgeOf(course: CourseResponse): "inPlan" | "bestseller" | "new" | null {
   if (course.isInSubscription) return "inPlan";
   if ((course.enrollmentCount ?? 0) >= BESTSELLER) return "bestseller";
-  const published = course.publishedAt ? Date.parse(course.publishedAt) : NaN;
+  const published = course.publishedAt ? Date.parse(course.publishedAt) : Number.NaN;
   return Number.isFinite(published) && Date.now() - published < NEW_DAYS * 86_400_000 ? "new" : null;
 }
 

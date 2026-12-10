@@ -49,7 +49,7 @@ function cachedRelations(client: QueryClient, ids: string[]): FriendRelations | 
  */
 export function useFriendRelations(userIds: string[]) {
   const client = useQueryClient();
-  const key = [...new Set(userIds.filter(Boolean))].sort().join(",");
+  const key = [...new Set(userIds.filter(Boolean))].sort((a, b) => a.localeCompare(b)).join(",");
   const ids = useMemo(() => (key ? key.split(",") : []), [key]);
   return useQuery({
     queryKey: friendKeys.relations(ids),

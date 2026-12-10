@@ -114,7 +114,7 @@ function schedule() {
   window.clearTimeout(timer);
   const { session } = useAuthStore.getState();
   if (!session?.refreshToken || isEmbedded()) return;
-  const wait = Math.min(MAX_WAIT_MS, Math.max(1_000, session.expiresAt - Date.now() - RENEW_AHEAD_MS) + Math.random() * 3_000);
+  const wait = Math.min(MAX_WAIT_MS, Math.max(1_000, session.expiresAt - Date.now() - RENEW_AHEAD_MS) + (crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) * 3_000);
   timer = window.setTimeout(() => {
     const current = useAuthStore.getState().session;
     if (!current || current.refreshToken !== session.refreshToken) return;

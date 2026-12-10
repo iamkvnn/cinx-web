@@ -23,7 +23,7 @@ export function EnvFacts({ view }: { view: LabEnvironmentView }) {
     <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 text-sm text-fg-muted">
       <li>
         <Tooltip content={t("lab.env.meta.toolsTip", { tools: view.image.tools.join(", ") })}>
-          <span tabIndex={0} className="inline-flex items-center gap-1.5 rounded-sm bg-brand-subtle px-2 py-0.5 font-semibold text-brand outline-none focus-visible:ring-2 focus-visible:ring-brand/40"><Server aria-hidden className="size-3.5" />{view.image.label}</span>
+          <button type="button" className="inline-flex items-center gap-1.5 rounded-sm bg-brand-subtle px-2 py-0.5 font-semibold text-brand outline-none focus-visible:ring-2 focus-visible:ring-brand/40"><Server aria-hidden className="size-3.5" />{view.image.label}</button>
         </Tooltip>
       </li>
       <li className={li}><Cpu aria-hidden className="size-4 text-fg-subtle" />{t("lab.env.meta.size", { cpus: view.image.cpus, ram: gb(view.image.memoryMb), disk: gb(view.image.diskMb) })}</li>
@@ -33,7 +33,7 @@ export function EnvFacts({ view }: { view: LabEnvironmentView }) {
       {view.sudo ? null : (
         <li>
           <Tooltip content={t("lab.env.meta.noSudoTip")}>
-            <span tabIndex={0} className={cn(li, "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40")}><Lock aria-hidden className="size-4 text-fg-subtle" />{t("lab.env.meta.noSudo")}</span>
+            <button type="button" className={cn(li, "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40")}><Lock aria-hidden className="size-4 text-fg-subtle" />{t("lab.env.meta.noSudo")}</button>
           </Tooltip>
         </li>
       )}
@@ -145,7 +145,7 @@ export function EnvHistory({ view, history, now, compact }: { view: LabEnvironme
               <span className="text-sm font-semibold tabular-nums text-fg-subtle">#{history.length - i}</span>
               <span className="flex min-w-0 flex-col">
                 <span className="flex items-center gap-2">
-                  <Tooltip content={at.exact}><span tabIndex={0} className="text-sm font-semibold text-fg outline-none focus-visible:underline">{at.rel}</span></Tooltip>
+                  <Tooltip content={at.exact}><button type="button" className="text-sm font-semibold text-fg outline-none focus-visible:underline">{at.rel}</button></Tooltip>
                   {h.id === bestId ? <Badge tone="pop" size="sm"><Star aria-hidden />{t("lab.history.best")}</Badge> : null}
                 </span>
                 <span className="truncate text-xs text-fg-subtle">{t("lab.env.history.line", { passed: h.passedSteps, total: h.totalSteps })}</span>

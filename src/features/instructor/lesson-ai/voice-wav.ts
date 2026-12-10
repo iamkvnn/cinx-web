@@ -6,7 +6,7 @@ export function encodeWav(samples: Float32Array, sampleRate: number): ArrayBuffe
   const bytes = samples.length * 2;
   const buffer = new ArrayBuffer(44 + bytes);
   const view = new DataView(buffer);
-  const text = (offset: number, value: string) => [...value].forEach((char, i) => view.setUint8(offset + i, char.charCodeAt(0)));
+  const text = (offset: number, value: string) => [...value].forEach((char, i) => view.setUint8(offset + i, char.codePointAt(0)!));
   text(0, "RIFF");
   view.setUint32(4, 36 + bytes, true);
   text(8, "WAVE");

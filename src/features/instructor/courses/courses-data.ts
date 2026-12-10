@@ -220,7 +220,7 @@ export function csvCell(value: string | number | null | undefined) {
   if (value === null || value === undefined) return "";
   if (typeof value === "number") return String(value);
   const text = value && "=+-@".includes(value[0]) ? `'${value}` : value;
-  return `"${text.replace(/"/g, '""')}"`;
+  return `"${text.replaceAll('"', '""')}"`;
 }
 
 export function downloadCsv(filename: string, header: string[], rows: (string | number | null | undefined)[][]) {

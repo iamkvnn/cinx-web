@@ -55,11 +55,18 @@ export function QuizTable({ courseId, quizzes, open, onToggle, grading, onGrade,
             <Fragment key={q.lessonId}>
               <div
                 role="row"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      onToggle(q.lessonId);
+                    }
+                  }}
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest("button, a")) return;
                   onToggle(q.lessonId);
                 }}
-                className={cn(QUIZ_COLS, "min-h-14 cursor-pointer border-b border-line text-[13px] font-normal tabular-nums", expanded ? "bg-brand-subtle/45" : "hover:bg-canvas/70")}
+                className={cn(QUIZ_COLS, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand min-h-14 cursor-pointer border-b border-line text-[13px] font-normal tabular-nums", expanded ? "bg-brand-subtle/45" : "hover:bg-canvas/70")}
               >
                 <span role="cell" className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
                   <b className="truncate font-medium">{q.title}</b>

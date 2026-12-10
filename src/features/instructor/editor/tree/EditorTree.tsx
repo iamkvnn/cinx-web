@@ -305,7 +305,7 @@ export const EditorTree = memo(function EditorTree(props: EditorTreeProps) {
         onEnter={() => ordered[0] && props.onSelect(ordered[0].id)}
       />
 
-      <div role="tree" aria-label={t("editor.tree.label")} className="min-h-0 flex-1 pb-4" onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && dnd.reset()}>
+      <div role="tree" tabIndex={-1} aria-label={t("editor.tree.label")} className="min-h-0 flex-1 pb-4 focus-visible:outline-none" onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && dnd.reset()}>
         {sections.length === 0 && !filtering ? (
           <div className="px-2.5 py-4 text-[13px] leading-relaxed text-fg-muted">
             {t("editor.tree.empty")}

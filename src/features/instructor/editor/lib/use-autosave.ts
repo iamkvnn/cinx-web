@@ -32,7 +32,7 @@ export function useAutosave<T>({ id, value, save, baselineOf, tracker, delayMs =
   const timer = useRef<number | undefined>(undefined);
   const running = useRef(false);
   const again = useRef(false);
-  const runRef = useRef<() => Promise<void>>(async () => undefined);
+  const runRef = useRef<() => Promise<void>>(() => Promise.resolve());
 
   useEffect(() => {
     latest.current = { value, serialized, save, baselineOf, enabled };

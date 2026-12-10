@@ -4,12 +4,12 @@ import { FONT_FAMILY, MONO_FAMILY, type LessonStyle, type LessonStylePalette } f
 
 /** "#RRGGBB" at an opacity. */
 export function alpha(hex: string, opacity: number) {
-  const n = parseInt(hex.slice(1), 16);
+  const n = Number.parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${opacity})`;
 }
 
 function luminance(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
+  const n = Number.parseInt(hex.slice(1), 16);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -20,8 +20,8 @@ function luminance(hex: string) {
 export const isDark = (hex: string) => luminance(hex) < 0.18;
 
 function mix(hex: string, into: string, share: number) {
-  const a = parseInt(hex.slice(1), 16);
-  const b = parseInt(into.slice(1), 16);
+  const a = Number.parseInt(hex.slice(1), 16);
+  const b = Number.parseInt(into.slice(1), 16);
   const channel = (shift: number) => Math.round(((a >> shift) & 255) * share + ((b >> shift) & 255) * (1 - share));
   return `#${[16, 8, 0].map((shift) => channel(shift).toString(16).padStart(2, "0")).join("")}`;
 }

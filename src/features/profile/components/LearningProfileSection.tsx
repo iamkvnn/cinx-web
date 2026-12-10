@@ -39,7 +39,7 @@ function LearningEditor({ profile }: { profile: LearningProfile }) {
   const [answers, setAnswers] = useState<LearningProfileAnswers>(() => pick(profile));
   const [topicIds, setTopicIds] = useState<string[]>(profile.categoryIds);
   const consent = profile.personalizationConsent;
-  const dirty = JSON.stringify(pick(answers)) !== JSON.stringify(pick(profile)) || [...topicIds].sort().join() !== [...profile.categoryIds].sort().join();
+  const dirty = JSON.stringify(pick(answers)) !== JSON.stringify(pick(profile)) || [...topicIds].sort((a, b) => a.localeCompare(b)).join() !== [...profile.categoryIds].sort((a, b) => a.localeCompare(b)).join();
 
   // a privacy switch applies at once, with the stored answers rather than unsaved edits
   function toggle(change: { personalizationConsent?: boolean; usageAnalyticsConsent?: boolean }) {

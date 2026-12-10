@@ -143,7 +143,7 @@ function Idle({ view, history, now, onRun, canRun }: ResultHeadProps) {
       <Verdict
         tone={last.passed ? "ok" : "neutral"}
         mark={<ScoreRing value={last.score} max={10} pass={view.passScore} tone={last.passed ? "ok" : "brand"} playKey={last.id} label={t("lab.result.lastRing", { score: short(last.score) })} />}
-        title={<>{t("lab.result.lastSubmit")} · <Tooltip content={at.exact}><span tabIndex={0} className="rounded-xs font-semibold text-fg-muted outline-none focus-visible:ring-2 focus-visible:ring-brand/40">{at.rel}</span></Tooltip></>}
+        title={<>{t("lab.result.lastSubmit")} · <Tooltip content={at.exact}><button type="button" className="rounded-xs font-semibold text-fg-muted outline-none focus-visible:ring-2 focus-visible:ring-brand/40">{at.rel}</button></Tooltip></>}
         sub={last.passed ? t("lab.result.lastPassed") : t("lab.result.lastFailed", { score: view.passScore })}
       />
       <HowTo count={view.visibleTests.length} />

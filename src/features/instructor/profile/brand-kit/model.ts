@@ -32,8 +32,8 @@ export const sameDraft = (a: KitDraft, b: KitDraft) =>
   && a.brandColor.toLowerCase() === b.brandColor.toLowerCase() && a.accentColor.toLowerCase() === b.accentColor.toLowerCase();
 
 function mix(hex: string, into: string, share: number) {
-  const a = parseInt(hex.slice(1), 16);
-  const b = parseInt(into.slice(1), 16);
+  const a = Number.parseInt(hex.slice(1), 16);
+  const b = Number.parseInt(into.slice(1), 16);
   const channel = (shift: number) => Math.round(((a >> shift) & 255) * share + ((b >> shift) & 255) * (1 - share));
   return `#${[16, 8, 0].map((shift) => channel(shift).toString(16).padStart(2, "0")).join("")}`;
 }

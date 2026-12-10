@@ -86,7 +86,7 @@ export function PlanFields({ value, onChange, pathTitle, courses }: PlanFieldsPr
                 key={label}
                 type="button"
                 aria-pressed={on}
-                onClick={() => set({ freeDays: on ? value.freeDays.filter((d) => d !== iso) : [...value.freeDays, iso].sort() })}
+                onClick={() => set({ freeDays: on ? value.freeDays.filter((d) => d !== iso) : [...value.freeDays, iso].sort((a, b) => a - b) })}
                 className={cn("grid h-11 w-[52px] place-items-center rounded-xl text-sm font-extrabold transition max-sm:w-auto", on ? "bg-brand text-on-brand shadow-[0_3px_0_var(--color-brand-depth)]" : "bg-soft text-fg-muted hover:text-fg")}
               >
                 {label}

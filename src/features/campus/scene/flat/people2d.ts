@@ -67,7 +67,7 @@ function shade(hex: string, k: number) {
   if (!m) out = hex;
   else {
     const h = m[1].length === 3 ? m[1].replace(/./g, (c) => c + c) : m[1];
-    const n = parseInt(h, 16);
+    const n = Number.parseInt(h, 16);
     const ch = (v: number) => Math.min(255, Math.round(v * k));
     out = `rgb(${ch((n >> 16) & 255)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
   }
@@ -79,7 +79,7 @@ function shade(hex: string, k: number) {
 function hash(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
+    h ^= s.codePointAt(i) ?? 0;
     h = Math.imul(h, 16777619);
   }
   return (h >>> 0) / 4294967296;

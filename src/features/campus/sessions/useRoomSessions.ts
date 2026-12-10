@@ -18,7 +18,7 @@ const INVITE_SECONDS = 30, CHAT_KEEP = 100;
 /** A steady colour for a face from the person's account id; the room does not send looks with a session. */
 function colorOf(id: string) {
   let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + (id.codePointAt(i) ?? 0)) >>> 0;
   return TOP_COLORS[h % TOP_COLORS.length];
 }
 

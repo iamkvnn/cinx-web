@@ -10,10 +10,10 @@ export function StackChip({ stack, className }: { stack: LabStack | undefined; c
   if (!stack) return null;
   return (
     <Tip label={<span className="block max-w-72 font-normal leading-snug">{t("editor.labProject.stack.libs", { list: stack.libraries.join(" · ") })}</span>}>
-      <span tabIndex={0} className={cn("inline-flex h-7 max-w-full items-center gap-1.5 rounded-ctl bg-canvas px-2 text-xs font-medium text-fg-muted ring-1 ring-inset ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&_svg]:size-3.5 [&_svg]:text-fg-subtle", className)}>
+      <button type="button" className={cn("inline-flex h-7 max-w-full items-center gap-1.5 rounded-ctl bg-canvas px-2 text-xs font-medium text-fg-muted ring-1 ring-inset ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&_svg]:size-3.5 [&_svg]:text-fg-subtle", className)}>
         <Layers aria-hidden />
         <span className="truncate">{stack.label} · {stack.testFramework.split(" ")[0]}</span>
-      </span>
+      </button>
     </Tip>
   );
 }

@@ -44,7 +44,7 @@ export function deriveStarter(solution: string, path: string): string {
 /** The solution with a marker pair added at its end, for the author to move around the part learners write. */
 export function withMarkers(code: string, path: string): string {
   const { begin, end } = markerOf(path);
-  return `${code.replace(/\s*$/, "")}\n${begin}\n${end}\n`;
+  return `${code.trimEnd()}\n${begin}\n${end}\n`;
 }
 
 /** Per line of a text: the CSS class that tints the marker lines and, fainter, the part between them. */

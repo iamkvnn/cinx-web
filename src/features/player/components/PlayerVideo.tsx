@@ -148,7 +148,7 @@ export function PlayerVideo({ courseId, lessonId, poster, video, resumeSeconds, 
       if (cancelled) return;
       if (qs?.success) setQuestions([...(qs.data ?? [])].sort((a: VideoQuestionResponse, b: VideoQuestionResponse) => (a.timestampSeconds ?? 0) - (b.timestampSeconds ?? 0)));
       if (subs?.success) setAnswered(new Set((subs.data ?? []).map((s) => s.videoAssessmentId).filter((id): id is string => Boolean(id))));
-    });
+    }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [courseId, lessonId]);
 
@@ -229,7 +229,7 @@ export function PlayerVideo({ courseId, lessonId, poster, video, resumeSeconds, 
 
   async function answer(optionIds: string[]) {
     if (!active?.id) return false;
-    const res = await submitVideoQuestionAnswerAction(courseId, lessonId, { videoAssessmentId: active.id, userAnswer: `[${[...optionIds].sort().join(", ")}]` });
+    const res = await submitVideoQuestionAnswerAction(courseId, lessonId, { videoAssessmentId: active.id, userAnswer: `[${[...optionIds].sort((a, b) => a.localeCompare(b)).join(", ")}]` });
     if (!res.success) {
       if (res.code === "VIDEO_QUESTION_ANSWER_INCORRECT") emitOwlCue("cheer", "answer");
       return false;

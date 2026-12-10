@@ -18,26 +18,26 @@ export function StatusBar({ view, language, now }: { view: LabView; language: La
     <div className="flex h-8 shrink-0 items-center gap-4 px-2 text-xs font-medium text-fg-muted">
       <span className={item}><CircleDot aria-hidden className="text-brand" />{language.label}</span>
       <Tooltip content={t("lab.bar.limitTip")}>
-        <span tabIndex={0} className={item}><Gauge aria-hidden className="text-fg-subtle" />{t("lab.bar.limit", { s: view.timeLimitMs / 1000, mb: view.memoryLimitMb })}</span>
+        <button type="button" className={item}><Gauge aria-hidden className="text-fg-subtle" />{t("lab.bar.limit", { s: view.timeLimitMs / 1000, mb: view.memoryLimitMb })}</button>
       </Tooltip>
       <Tooltip content={cmp.long}>
-        <span tabIndex={0} className={cn(item, "max-xl:hidden")}><Scale aria-hidden className="text-fg-subtle" />{cmp.short}</span>
+        <button type="button" className={cn(item, "max-xl:hidden")}><Scale aria-hidden className="text-fg-subtle" />{cmp.short}</button>
       </Tooltip>
       <span className="flex-1" />
       {runs !== null ? (
         <Tooltip content={t("lab.bar.runsTip")}>
-          <span tabIndex={0} className={cn(item, runs === 0 ? "font-semibold text-warn-strong" : runs < 20 && "text-warn-strong")}>
+          <button type="button" className={cn(item, runs === 0 ? "font-semibold text-warn-strong" : runs < 20 && "text-warn-strong")}>
             <Zap aria-hidden className={runs === 0 ? "text-warn" : "text-fg-subtle"} />
             {runs === 0 ? t("lab.bar.runsOut", { date: nextMonth(now) }) : <Trans t={t} i18nKey="lab.bar.runsLeft" count={runs} components={{ b: <strong className="font-semibold text-fg" /> }} />}
-          </span>
+          </button>
         </Tooltip>
       ) : null}
       <Tooltip content={t("lab.bar.scoreTip", { score: view.passScore })}>
-        <span tabIndex={0} className={cn(item, view.passed && "text-ok-strong")}>
+        <button type="button" className={cn(item, view.passed && "text-ok-strong")}>
           <Trophy aria-hidden className={view.passed ? "text-ok" : "text-fg-subtle"} />
           {best === null ? t("lab.bar.none", { score: view.passScore }) : <Trans t={t} i18nKey="lab.bar.best" values={{ score: score1(best), need: view.passScore }} components={{ b: <strong className={cn("font-bold tabular-nums", view.passed ? "text-ok-strong" : "text-fg")} /> }} />}
           <ScoreMeter value={(best ?? 0) * 10} pass={view.passScore * 10} tone={view.passed ? "ok" : "brand"} className="w-14" />
-        </span>
+        </button>
       </Tooltip>
     </div>
   );

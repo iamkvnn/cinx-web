@@ -51,7 +51,7 @@ export const newFile = (path: string, role: LabFileRole = roleOfPath(path)): Lab
 
 /** A path the author typed, cleaned; null when it cannot be a project path. */
 export function cleanPath(raw: string): string | null {
-  const p = raw.trim().replace(/\\/g, "/").replace(/^\.?\//, "");
+  const p = raw.trim().replaceAll("\\", "/").replace(/^\.?\//, "");
   if (!p || p.endsWith("/") || p.includes("..") || p.length > 120 || /[^\w./@-]/.test(p)) return null;
   return p;
 }

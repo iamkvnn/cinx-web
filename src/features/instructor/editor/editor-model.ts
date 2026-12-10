@@ -107,7 +107,7 @@ export function keyFromUrl(url: string) {
 }
 
 /** Case- and accent-insensitive matching for the tree filter and the palette. */
-export const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+export const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d").replaceAll("Đ", "D").toLowerCase();
 
 /** Reads the video's length in seconds from the file itself (0 when the browser cannot tell). */
 export function readVideoSeconds(file: File): Promise<number> {

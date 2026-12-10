@@ -34,7 +34,7 @@ function rgb(hex: string): [number, number, number] {
   let v = rgbCache.get(hex);
   if (!v) {
     const h = hex.replace("#", "");
-    const n = parseInt(h.length === 3 ? h.replace(/./g, (c) => c + c) : h, 16);
+    const n = Number.parseInt(h.length === 3 ? h.replace(/./g, (c) => c + c) : h, 16);
     v = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     rgbCache.set(hex, v);
   }

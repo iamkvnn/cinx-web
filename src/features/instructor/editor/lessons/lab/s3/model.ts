@@ -60,7 +60,7 @@ export function markedLines(code: string, id: LabRuntimeId): number | null {
 /** The solution with the two marker lines added at its end, for the author to move around the part learners write. */
 export function withMarkers(code: string, id: LabRuntimeId) {
   const { begin, end } = markerOf(id);
-  return `${code.replace(/\s*$/, "")}\n${begin}\n${end}\n`;
+  return `${code.trimEnd()}\n${begin}\n${end}\n`;
 }
 
 export const hasSolution = (l: { solutionCode: string | null }) => l.solutionCode !== null && l.solutionCode.trim() !== "";
@@ -212,7 +212,7 @@ export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 
 /** A motion token's length in ms, read from the theme so WAAPI plays what the CSS would. */
 export function tokenMs(name: "fast" | "base" | "slow") {
-  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--duration-${name}`));
+  const v = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--duration-${name}`));
   return Number.isFinite(v) ? v : name === "fast" ? 120 : name === "base" ? 180 : 320;
 }
 
@@ -236,7 +236,7 @@ export const inCode = (target: EventTarget) => Boolean((target as HTMLElement).c
 /** A short stable key for a text, so a read-only editor remounts when the server derives new text for it. */
 export function textKey(text: string) {
   let h = 0;
-  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.codePointAt(i)!) | 0;
   return (h >>> 0).toString(36);
 }
 

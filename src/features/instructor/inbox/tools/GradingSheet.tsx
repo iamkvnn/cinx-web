@@ -96,7 +96,8 @@ export function GradingSheet(props: GradingSheetProps) {
   );
 
   return (
-    <aside aria-label={t("grade.sheet")} onKeyDown={onKeyDown} className="flex min-h-0 min-w-0 flex-col bg-surface shadow-[-1px_0_0_var(--color-line)] max-lg:shadow-[0_-1px_0_var(--color-line)]">
+    <aside aria-label={t("grade.sheet")} className="flex min-h-0 min-w-0 flex-col bg-surface shadow-[-1px_0_0_var(--color-line)] max-lg:shadow-[0_-1px_0_var(--color-line)]">
+  <div role="presentation" onKeyDown={onKeyDown} className="contents">
       {/* the form scrolls; the action bar below is its own row, so it never covers a field */}
       <div
         // a field peeking at the bottom edge counts as visible to the browser, so focus would stay under the action bar
@@ -261,6 +262,7 @@ export function GradingSheet(props: GradingSheetProps) {
         </button>
         {nextLabel ? <small className="basis-full text-right text-[11.5px] font-medium text-fg-subtle">{nextLabel}</small> : null}
       </div>
+  </div>
     </aside>
   );
 }

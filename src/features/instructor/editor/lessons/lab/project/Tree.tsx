@@ -73,11 +73,11 @@ function NameField({ initial, depth, icon, onSubmit, onCancel, label }: { initia
         {icon}
         <input
           data-esc-local
-          autoFocus
           ref={(el) => {
             ref.current = el;
             if (el && !el.dataset.sel) {
               el.dataset.sel = "1";
+              el.focus();
               const dot = initial.lastIndexOf(".");
               el.setSelectionRange(0, dot > 0 ? dot : initial.length);
             }

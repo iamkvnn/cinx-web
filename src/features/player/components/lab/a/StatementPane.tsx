@@ -169,7 +169,7 @@ export function HistoryList({ view, history, now, compact }: { view: LabView; hi
               <span className="text-sm font-semibold tabular-nums text-fg-subtle">#{history.length - i}</span>
               <span className="flex min-w-0 flex-col">
                 <span className="flex items-center gap-2">
-                  <Tooltip content={at.exact}><span tabIndex={0} className="text-sm font-semibold text-fg outline-none focus-visible:underline">{at.rel}</span></Tooltip>
+                  <Tooltip content={at.exact}><button type="button" className="text-sm font-semibold text-fg outline-none focus-visible:underline">{at.rel}</button></Tooltip>
                   {h.id === bestId ? <Badge tone="pop" size="sm"><Star aria-hidden />{t("lab.history.best")}</Badge> : null}
                 </span>
                 <span className="truncate text-xs text-fg-subtle">{t("lab.history.line", { lang: label(h.runtimeId), passed: h.passedCases, total: h.totalCases })}</span>

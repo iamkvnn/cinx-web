@@ -91,7 +91,7 @@ function FullSky({ clock, coverRef, onFallback, painted }: Omit<SkyStageProps, "
     };
   }, [clock, coverRef, painted]);
 
-  return <canvas ref={canvasRef} aria-hidden className="ld-sky" />;
+  return <canvas ref={canvasRef} role="presentation" className="ld-sky" />;
 }
 
 /** Where WebGL cannot keep up, or motion is reduced: the hill's stills for the hour's two lights, cross-faded, with a

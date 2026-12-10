@@ -1,3 +1,4 @@
+import { focusOnMount } from "../../../lib/focus-on-mount";
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, CopyPlus, GripVertical, ListChecks, PencilLine, Plus, Server, Trash } from "lucide-react";
@@ -19,7 +20,7 @@ function NameField({ initial, label, onCommit, onCancel }: { initial: string; la
   const finish = (v: string | null) => { if (done.current) return; done.current = true; if (v === null) onCancel(); else onCommit(v); };
   return (
     <input
-      autoFocus
+      ref={focusOnMount}
       data-esc-local
       aria-label={label}
       defaultValue={initial}

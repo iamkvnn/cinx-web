@@ -46,7 +46,6 @@ export function UploadTray({ uploads, onCancel, onRetry, onClear }: UploadTrayPr
 
   return (
     <section
-      role="region"
       aria-label={t("editor.tray.label")}
       className="fixed bottom-5 right-[316px] z-[35] w-[360px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] bg-surface shadow-[0_0_0_1px_var(--color-line),0_16px_40px_rgba(20,19,43,.2)] max-[1099px]:right-4"
     >

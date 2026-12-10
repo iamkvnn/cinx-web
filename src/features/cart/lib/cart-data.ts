@@ -39,7 +39,7 @@ export function useWishlistLines() {
 
 /** The cart's identity for the voucher check and the checkout key: its course ids. */
 export function cartSignature(lines: CartLine[]) {
-  return lines.map((l) => l.courseId).sort().join(",");
+  return lines.map((l) => l.courseId).sort((a, b) => a.localeCompare(b)).join(",");
 }
 
 /** The voucher preview, re-checked whenever the cart changes. */

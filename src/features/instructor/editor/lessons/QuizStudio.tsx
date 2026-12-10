@@ -123,7 +123,7 @@ export function QuizStudio(props: QuizStudioProps) {
         </>
       }
     >
-      <div className="grid min-h-0 flex-1 grid-cols-[19rem_minmax(0,1fr)] max-md:block max-md:overflow-y-auto" onKeyDown={onKeyDown}>
+      <div role="presentation" className="grid min-h-0 flex-1 grid-cols-[19rem_minmax(0,1fr)] max-md:block max-md:overflow-y-auto" onKeyDown={onKeyDown}>
         <aside aria-label={t("editor.quiz.questions")} className="flex min-h-0 flex-col border-r border-line bg-canvas max-md:border-b max-md:border-r-0">
           <div className="p-3 pb-2">
             <Tip label={t("editor.quiz.v2.filter")} keys="/">

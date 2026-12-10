@@ -27,7 +27,7 @@ export function StatementBody({ view }: { view: LabProjectView }) {
       <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 text-sm text-fg-muted">
         <li>
           <Tooltip content={t("lab.project.statement.stackTip", { libs: view.stack.libraries.join(", ") })}>
-            <span tabIndex={0} className="inline-block rounded-sm bg-brand-subtle px-2 py-0.5 font-semibold text-brand outline-none focus-visible:ring-2 focus-visible:ring-brand/40">{view.stack.label} <span className="font-medium text-fg-muted">· {view.stack.testFramework}</span></span>
+            <button type="button" className="inline-block rounded-sm bg-brand-subtle px-2 py-0.5 font-semibold text-brand outline-none focus-visible:ring-2 focus-visible:ring-brand/40">{view.stack.label} <span className="font-medium text-fg-muted">· {view.stack.testFramework}</span></button>
           </Tooltip>
         </li>
         <li className={li}><Clock aria-hidden className="size-4 text-fg-subtle" /><Trans t={t} i18nKey="lab.statement.minutes" values={{ n: view.estimatedMinutes }} components={bold} /></li>
@@ -90,7 +90,7 @@ export function ProjectHistory({ view, history, now, compact }: { view: LabProje
               <span className="text-sm font-semibold tabular-nums text-fg-subtle">#{history.length - i}</span>
               <span className="flex min-w-0 flex-col">
                 <span className="flex items-center gap-2">
-                  <Tooltip content={at.exact}><span tabIndex={0} className="text-sm font-semibold text-fg outline-none focus-visible:underline">{at.rel}</span></Tooltip>
+                  <Tooltip content={at.exact}><button type="button" className="text-sm font-semibold text-fg outline-none focus-visible:underline">{at.rel}</button></Tooltip>
                   {h.id === bestId ? <Badge tone="pop" size="sm"><Star aria-hidden />{t("lab.history.best")}</Badge> : null}
                 </span>
                 <span className="truncate text-xs text-fg-subtle">{t("lab.project.history.line", { passed: h.passedTests ?? 0, total })}</span>

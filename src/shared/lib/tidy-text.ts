@@ -8,5 +8,5 @@ export function tidyText(text: string, lang = "vi") {
   const locale = localeOf(lang);
   return text
     .replace(UUID, "$1")
-    .replace(VND, (_, amount: string) => `${Math.round(Number(amount.replace(/,/g, ""))).toLocaleString(locale)} ₫`);
+    .replace(VND, (_, amount: string) => `${Math.round(Number(amount.replaceAll(",", ""))).toLocaleString(locale)} ₫`);
 }

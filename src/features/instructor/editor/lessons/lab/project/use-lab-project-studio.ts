@@ -103,7 +103,7 @@ export function useLabProjectStudio(lessonId: string) {
     tracker,
     ready: Boolean(local),
     enabled: Boolean(local) && !locked,
-    save: async (sent) => (sent ? saveNow(sent) : null),
+    save: (sent) => (sent ? saveNow(sent) : Promise.resolve(null)),
     baselineOf: (result) => (result as { baseline: LabProjectContent } | null)?.baseline,
   });
 

@@ -122,11 +122,11 @@ export function checkInput(input: string, params: LabParam[]): LabInputIssue[] {
 /** A pasted block of many test cases: separated by a line `---`; inside one, an optional `===` line splits input from expected. */
 export function splitPasted(text: string): { input: string; expected: string }[] {
   return text
-    .split(/^\s*---\s*$/m)
+    .split(/^[^\S\n]*---[^\S\n]*$/m)
     .map((block) => block.trim())
     .filter(Boolean)
     .map((block) => {
-      const [input, expected = ""] = block.split(/^\s*===\s*$/m);
+      const [input, expected = ""] = block.split(/^[^\S\n]*===[^\S\n]*$/m);
       return { input: input.trim(), expected: expected.trim() };
     });
 }

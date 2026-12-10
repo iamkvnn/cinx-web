@@ -194,6 +194,7 @@ function Workspace({ lessonId, track, videoUrl, seconds, onChanged, onClose, ini
       }
     >
       <div
+        role="presentation"
         ref={rootRef}
         className="group/studio grid min-h-0 flex-1 grid-cols-5 bg-canvas max-lg:block max-lg:overflow-y-auto max-sm:scroll-pt-80 max-sm:has-[ol_textarea:focus]:scroll-pt-4 max-lg:[@media(max-height:640px)]:scroll-pt-4"
         onFocus={(e) => {
@@ -202,7 +203,7 @@ function Workspace({ lessonId, track, videoUrl, seconds, onChanged, onClose, ini
           if (!root || root.scrollHeight <= root.clientHeight + 1) return;
           const r = (e.target as HTMLElement).getBoundingClientRect();
           const c = root.getBoundingClientRect();
-          const top = c.top + (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0);
+          const top = c.top + (Number.parseFloat(getComputedStyle(root).scrollPaddingTop) || 0);
           if (r.bottom > c.bottom - 8) root.scrollTop += r.bottom - c.bottom + 16;
           else if (r.top < top) root.scrollTop -= top - r.top + 8;
         }}
@@ -325,7 +326,7 @@ function Workspace({ lessonId, track, videoUrl, seconds, onChanged, onClose, ini
                     {issue.errors.length || issue.warnings.length || doubtful[index]?.length ? (
                       <ul className="m-0 mt-1.5 flex list-none flex-wrap gap-1.5 p-0">
                         {issue.errors.map((e) => <li key={e} className="rounded-md bg-bad-subtle px-1.5 py-0.5 text-xs font-semibold text-bad-strong">{t(`editor.sub.review.error.${e}`)}</li>)}
-                        {issue.warnings.filter((w) => w === "LINE_TOO_LONG").map((w) => <li key={w} className="px-0.5 py-0.5 text-xs text-fg-subtle">{t("editor.sub.studio.length", { n: cue.text.replace(/\n/g, "").length, max: limits.maxLineChars })}</li>)}
+                        {issue.warnings.filter((w) => w === "LINE_TOO_LONG").map((w) => <li key={w} className="px-0.5 py-0.5 text-xs text-fg-subtle">{t("editor.sub.studio.length", { n: cue.text.replaceAll("\n", "").length, max: limits.maxLineChars })}</li>)}
                         {issue.warnings.filter((w) => w !== "LINE_TOO_LONG").map((w) => <li key={w} className="rounded-md bg-warn-subtle px-1.5 py-0.5 text-xs font-semibold text-warn-strong">{t(`editor.sub.review.warn.${w}`, { cps: issue.cps.toFixed(0), max: w === "CPS_HIGH" ? limits.maxCps : limits.maxLineChars, min: limits.minSeconds })}</li>)}
                         {doubtful[index]?.length ? <li className="rounded-md bg-soft px-1.5 py-0.5 text-xs font-semibold text-fg-muted">{t("editor.sub.review.doubtful", { words: doubtful[index].join(", ") })}</li> : null}
                       </ul>

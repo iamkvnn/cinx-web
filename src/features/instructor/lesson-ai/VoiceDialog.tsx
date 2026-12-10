@@ -28,7 +28,7 @@ function previewFrame(): RecorderPreview | null {
 }
 
 /** The audio of a recording or of the cloned voice's sample. */
-const Player = ({ src, name }: { src: string; name: string }) => <audio controls preload="metadata" src={src} aria-label={name} className="h-10 w-full" />;
+const Player = ({ src, name }: { src: string; name: string }) => <audio controls preload="metadata" src={src} aria-label={name} className="h-10 w-full"><track kind="captions" /></audio>;
 
 /** UC-AIC-07: record the consent sentence and a short text in the browser, hear it, send it, and hear the cloned voice. No file can be chosen (BR-AIC-11). */
 export function VoiceDialog({ voice, onUse, onClose }: VoiceDialogProps) {

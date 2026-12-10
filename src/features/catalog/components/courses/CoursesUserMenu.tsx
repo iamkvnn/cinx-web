@@ -95,6 +95,7 @@ export function CoursesUserMenu({ user }: { user: UserDto }) {
           ref={menuRef}
           id={menuId}
           role="menu"
+          tabIndex={-1}
           aria-label={name}
           onKeyDown={onMenuKeyDown}
           className="absolute right-0 top-[calc(100%+10px)] z-30 w-56 overflow-hidden rounded-[14px] border border-line bg-surface py-2 shadow-[0_18px_48px_rgba(20,19,43,0.16)]"

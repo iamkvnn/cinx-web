@@ -381,7 +381,7 @@ export function WeekPage() {
                         </button>
                       ) : null}
                       {firstRestDay ? (
-                        <button type="button" disabled={saving} onClick={() => void save({ ...settingsInitial, freeDays: [...data.freeDays, firstRestDay].sort() }, "updated")} className="font-extrabold hover:underline">
+                        <button type="button" disabled={saving} onClick={() => void save({ ...settingsInitial, freeDays: [...data.freeDays, firstRestDay].sort((a, b) => a - b) }, "updated")} className="font-extrabold hover:underline">
                           {t("late.addDay", { day: longDays[firstRestDay - 1] })}
                         </button>
                       ) : null}

@@ -21,7 +21,7 @@ export function skyAt(hour: number): { light: HomeLight; greeting: HomeGreeting 
 export function useSky() {
   const read = () => {
     const now = new Date();
-    const pinned = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("t")) : NaN;
+    const pinned = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("t")) : Number.NaN;
     const hour = Number.isFinite(pinned) && pinned > 0 ? pinned : now.getHours() + now.getMinutes() / 60;
     const h = Math.floor(hour), m = Math.floor((hour - h) * 60);
     return { ...skyAt(hour), time: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}` };

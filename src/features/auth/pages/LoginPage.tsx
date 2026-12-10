@@ -15,7 +15,7 @@ import { preview, previewErrorCode } from "../lib/preview";
 import { useCountdown } from "../lib/use-countdown";
 import { safeReturnUrl } from "../session";
 
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 /** /login: email and password, the way back to a forgotten password, and Google. */
 export function LoginPage() {

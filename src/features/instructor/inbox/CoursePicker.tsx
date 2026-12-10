@@ -1,3 +1,4 @@
+import { focusOnMount } from "../editor/lib/focus-on-mount";
 import { useState } from "react";
 import { BookOpen, ChevronDown, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -101,7 +102,7 @@ export function CoursePicker({ courses, selected, onSelect, hideCounts = false }
             <label className="mb-1.5 flex h-9 items-center gap-2 rounded-[10px] px-2.5 shadow-[inset_0_0_0_1px_var(--color-line)] [&_svg]:size-[15px] [&_svg]:text-fg-subtle">
               <Search aria-hidden />
               <input
-                autoFocus
+                ref={focusOnMount}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("inbox.searchCourses", { n: courses.length })}

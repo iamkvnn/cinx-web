@@ -52,7 +52,7 @@ export function CaseEditor({ s, kase: k, index, waiting }: CaseEditorProps) {
   const n = index + 1;
 
   const values = sig ? valuesOf(k.input, sig.params) : [];
-  const setValue = (i: number, text: string) => set({ input: values.map((v, j) => (j === i ? text.replace(/\n/g, " ") : v)).join("\n") });
+  const setValue = (i: number, text: string) => set({ input: values.map((v, j) => (j === i ? text.replaceAll("\n", " ") : v)).join("\n") });
   const textIssues = sig ? checkInput(k.input, sig.params).map((i) => lineIssue(i, t)) : [];
   // what the server refused in the last save, under the field it names
   const refused = s.fieldErrors.filter((f) => f.caseId === k.id);
@@ -121,7 +121,7 @@ export function CaseEditor({ s, kase: k, index, waiting }: CaseEditorProps) {
               {failures.map((f) => (
                 <li key={f.rt}>
                   {t("editor.lab.caseEditor.failure", { language: RUNTIME_SHORT[f.rt], status: statusLabel(t, f.status).toLowerCase() })}
-                  {f.stdout ? <> · {t("editor.lab.caseEditor.returned")} <code className="whitespace-pre-wrap font-code text-fg">{f.stdout.replace(/\n/g, " · ")}</code></> : null}
+                  {f.stdout ? <> · {t("editor.lab.caseEditor.returned")} <code className="whitespace-pre-wrap font-code text-fg">{f.stdout.replaceAll("\n", " · ")}</code></> : null}
                 </li>
               ))}
             </ul>

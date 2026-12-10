@@ -116,7 +116,7 @@ export function NotificationsSection({ headingRef }: { headingRef?: Ref<HTMLHead
       : <StateCard icon={<OwlAvatar size={56} />} title={t("v2.notes.filterEmpty")} actions={<Button variant="secondary" onClick={() => setFilter("all")}>{t("v2.notes.clearFilter")}</Button>} className="py-10" />;
   } else {
     body = (
-      <div ref={list} onKeyDown={keys} className="flex flex-col pb-2">
+      <div ref={list} role="presentation" onKeyDown={keys} className="flex flex-col pb-2">
         {groups.map((g) => (
           <section key={g.d} aria-label={t(`v2.notes.day.${g.d}`)}>
             <h3 className="m-0 px-5 pb-1 pt-4 text-xs font-bold uppercase tracking-wider text-fg-subtle">{t(`v2.notes.day.${g.d}`)} <span className="tabular-nums">· {g.rows.length}</span></h3>

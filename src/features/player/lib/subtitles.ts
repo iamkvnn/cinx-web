@@ -8,7 +8,7 @@ export interface Cue {
 }
 
 const TIME = /(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/;
-const ARROW = /^(.*?)\s*-->\s*(\S+)/;
+const TARGET = /^\S+/;
 
 function seconds(raw: string): number | null {
   const m = TIME.exec(raw);
@@ -21,7 +21,7 @@ const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">
 
 function clean(text: string) {
   return text
-    .replace(/<[^>]*>/g, "")
+    .replace(/<[^<>]*>/g, "")
     .replace(/&(?:amp|lt|gt|quot|nbsp|lrm|rlm|#39);/g, (e) => ENTITIES[e] ?? e)
     .replace(/\{\\an?\d\}/g, "")
     .trim();
@@ -35,9 +35,10 @@ export function parseSubtitles(source: string): Cue[] {
     const lines = block.split("\n").filter((l) => l.length > 0);
     const at = lines.findIndex((l) => l.includes("-->"));
     if (at < 0 || lines[0].startsWith("NOTE") || lines[0].startsWith("STYLE") || lines[0].startsWith("REGION")) continue;
-    const arrow = ARROW.exec(lines[at]);
-    const start = arrow ? seconds(arrow[1]) : null;
-    const end = arrow ? seconds(arrow[2]) : null;
+    const cut = lines[at].indexOf("-->");
+    const target = TARGET.exec(lines[at].slice(cut + 3).trimStart());
+    const start = seconds(lines[at].slice(0, cut).trimEnd());
+    const end = target ? seconds(target[0]) : null;
     if (start === null || end === null) continue;
     const text = clean(lines.slice(at + 1).join("\n"));
     if (text) cues.push({ start, end, text });

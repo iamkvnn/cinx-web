@@ -34,7 +34,7 @@ export function ProjectPhone({ view, history, lesson, chapterSize, now }: Props)
   // the lab's files, then the ones the learner made (read-only here)
   const files: ProjectFile[] = [
     ...view.files.map((f) => ({ path: f.path, role: f.role, own: false })),
-    ...Object.keys(view.workspace).filter((p) => !view.files.some((f) => f.path === p)).sort().map((p): ProjectFile => ({ path: p, role: "EDITABLE", own: true })),
+    ...Object.keys(view.workspace).filter((p) => !view.files.some((f) => f.path === p)).sort((a, b) => a.localeCompare(b)).map((p): ProjectFile => ({ path: p, role: "EDITABLE", own: true })),
   ];
   return (
     <div className="flex flex-col gap-4 pt-4">

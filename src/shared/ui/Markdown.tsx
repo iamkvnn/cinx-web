@@ -115,7 +115,7 @@ function parseMarkdown(text: string, extra?: InlineRule): React.ReactNode[] {
           const numMatch = trimmed.match(/^(\d+)\.\s(.*)/);
           if (numMatch) {
             return (
-              <ol key={`ol-${lIdx}`} className="list-decimal pl-5 text-sm text-fg space-y-1 my-1" start={parseInt(numMatch[1], 10)}>
+              <ol key={`ol-${lIdx}`} className="list-decimal pl-5 text-sm text-fg space-y-1 my-1" start={Number.parseInt(numMatch[1], 10)}>
                 <li>{inline(numMatch[2])}</li>
               </ol>
             );

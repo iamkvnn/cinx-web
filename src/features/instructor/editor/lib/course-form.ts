@@ -30,7 +30,7 @@ export function fromCourse(course: CourseResponse): CourseForm {
     discounted: course.discountedPrice ? String(Math.round(course.discountedPrice)) : "",
     hasCertificate: Boolean(course.hasCertificate),
     certificateTitle: course.certificateTitle ?? "",
-    outcomes: [...(course.outcomes ?? []), ...Array<string>(OUTCOME_SLOTS).fill("")].slice(0, OUTCOME_SLOTS),
+    outcomes: [...(course.outcomes ?? []), ...new Array<string>(OUTCOME_SLOTS).fill("")].slice(0, OUTCOME_SLOTS),
   };
 }
 

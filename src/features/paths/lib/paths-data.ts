@@ -27,7 +27,7 @@ export function usePaths() {
 
 /** Covers for the panel's mini 3D covers: one batched course lookup for every path and draft listed. */
 export function useCourseCovers(courseIds: string[]) {
-  const ids = [...new Set(courseIds)].sort();
+  const ids = [...new Set(courseIds)].sort((a, b) => a.localeCompare(b));
   return useQuery({
     queryKey: ["learning-paths", "covers", ids.join(",")],
     queryFn: async () => {
@@ -188,7 +188,7 @@ const DAY = 86_400_000;
 /** Server dates are UTC without an offset. */
 export function parseServerDate(value: string | null | undefined): Date | null {
   if (!value) return null;
-  const date = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`);
+  const date = new Date(/(?:[zZ]|[+-]\d\d:?\d\d)$/.test(value) ? value : `${value}Z`);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 

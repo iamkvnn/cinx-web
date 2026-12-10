@@ -69,11 +69,18 @@ export function LearnerTable({ rows, loading, children, current, dir, sorted, on
                 <div
                   key={row.userId}
                   role="row"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      onOpen(row.userId);
+                    }
+                  }}
                   onClick={(e) => {
                     if ((e.target as HTMLElement).closest("button")) return;
                     onOpen(row.userId);
                   }}
-                  className={cn(LEARNER_COLS, "min-h-14 cursor-pointer border-b border-line text-[13px] font-normal", current === row.userId ? "bg-brand-subtle/45" : "hover:bg-canvas/70")}
+                  className={cn(LEARNER_COLS, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand min-h-14 cursor-pointer border-b border-line text-[13px] font-normal", current === row.userId ? "bg-brand-subtle/45" : "hover:bg-canvas/70")}
                 >
                   <span role="cell" className="flex min-w-0 items-center gap-2.5">
                     <Avatar src={row.avatarUrl} name={row.name ?? ""} size={32} />

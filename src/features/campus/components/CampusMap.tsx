@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Armchair, BookOpen, Clock, Coffee, DoorOpen, Droplets, Fish, Lock, Megaphone, PartyPopper, Presentation, Signpost, Trophy, type LucideIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
 import type { CampusSnapshot } from "../scene/engine";
 import { ARENA, LANDMARKS, LECTURE, STREETS, STUDY, ZONE_LOTS, ZX } from "../scene/world";
@@ -45,6 +46,7 @@ export function CampusMap({ snap, places, counts, variant, onPick, onOpen, class
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const { t } = useTranslation("campus");
   const unit = size / (r * 2);
   const spin = snap.camYaw;
   const full = variant === "full";
@@ -69,7 +71,7 @@ export function CampusMap({ snap, places, counts, variant, onPick, onOpen, class
   const me = snap.dots.find((d) => d.me);
 
   return (
-    <svg ref={box} viewBox={`0 0 ${size} ${size}`} className={cn("campus-map block size-full touch-none select-none", full ? "cursor-crosshair" : "cursor-zoom-in", className)} onPointerDown={pick}>
+    <svg ref={box} role="img" aria-label={t("lobby.map")} viewBox={`0 0 ${size} ${size}`} className={cn("campus-map block size-full touch-none select-none", full ? "cursor-crosshair" : "cursor-zoom-in", className)} onPointerDown={pick}>
       <rect width={size} height={size} className="campus-map-sea" />
       <g ref={turn} transform={world}>
         {snap.area === "plaza" ? <PlazaGround /> : <ZoneGround />}

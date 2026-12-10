@@ -63,7 +63,7 @@ function Facts({ view }: { view: LabEnvironmentView }) {
         <li className={li}><Moon aria-hidden className={cn("size-4", K.icon)} />{t("lab.env.meta.idle", { n: view.idleMinutes })}</li>
         <li>
           <Tooltip content={<span className="flex max-w-64 flex-col gap-0.5"><span>{t("lab.env.meta.egressTip")}</span><span className="font-code text-white/80">{view.image.egress.join(", ")}</span></span>}>
-            <span tabIndex={0} className={cn(li, "rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-brand/40")}><Globe aria-hidden className={cn("size-4", K.icon)} />{t("lab.env.meta.egress", { count: view.image.egress.length })}</span>
+            <button type="button" className={cn(li, "rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-brand/40")}><Globe aria-hidden className={cn("size-4", K.icon)} />{t("lab.env.meta.egress", { count: view.image.egress.length })}</button>
           </Tooltip>
         </li>
       </ul>

@@ -17,7 +17,7 @@ export function TitleField({ value, onChange, invalid }: { value: string; onChan
   return (
     <Field id="lesson-title" label={t("editor.lesson.title")} error={invalid ? t("editor.lesson.titleRequired") : undefined}>
       {/* a long name wraps instead of hiding its end; Enter never adds a line */}
-      <textarea id="lesson-title" rows={1} value={value} maxLength={255} onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} onKeyDown={(e) => { if (e.code === "Enter" || e.code === "NumpadEnter") e.preventDefault(); }} aria-invalid={invalid || undefined} aria-describedby="lesson-title-d" className={inputClass(invalid, "block resize-none field-sizing-content")} />
+      <textarea id="lesson-title" rows={1} value={value} maxLength={255} onChange={(e) => onChange(e.target.value.replaceAll("\n", " "))} onKeyDown={(e) => { if (e.code === "Enter" || e.code === "NumpadEnter") e.preventDefault(); }} aria-invalid={invalid || undefined} aria-describedby="lesson-title-d" className={inputClass(invalid, "block resize-none field-sizing-content")} />
     </Field>
   );
 }

@@ -294,9 +294,9 @@ export function useAssistantTurn({ placement, context, onDone, surface, origin =
   );
 
   const send = useCallback(
-    async (message: string, mode?: TutorMode | null, attachments?: AssistantContextRef[], withPage = true, card?: AssistantCardReply, model?: string) => {
+    (message: string, mode?: TutorMode | null, attachments?: AssistantContextRef[], withPage = true, card?: AssistantCardReply, model?: string) => {
       const text = message.trim();
-      if (!text || abort.current) return undefined;
+      if (!text || abort.current) return Promise.resolve<TurnView | undefined>(undefined);
       const idempotencyKey = newIdempotencyKey();
       // the learner can drop the page's context for one question (the ✕ on its chip)
       const pageContext = withPage ? latest.current.context?.() : undefined;

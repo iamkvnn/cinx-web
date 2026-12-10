@@ -85,7 +85,7 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
       setSessions(list);
       const running = list.find((s) => s.status === "IN_PROGRESS" && (!quiz?.duration || !s.endTime || utcMillis(s.endTime) > Date.now()));
       if (running && (await open(running))) setMessage(t("quiz.resumed"));
-    }).finally(() => { if (!cancelled) setLoading(false); });
+    }).catch(() => undefined).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [lessonId, quiz?.duration, open, t]);
 

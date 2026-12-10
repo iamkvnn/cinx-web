@@ -37,7 +37,7 @@ export function PackageMenu({ s, lessonTitle }: { s: LabEnvSession; lessonTitle:
       add(t("editor.labEnv.package.exportFailed"), "error");
     }
   };
-  const file = `${lessonTitle.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40)}.lab.yaml`;
+  const file = `${lessonTitle.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40)}.lab.yaml`;
   return (
     <>
       <DropdownMenu>
@@ -168,7 +168,7 @@ function ImportDialog({ s, open, onOpenChange }: { s: LabEnvSession; open: boole
                   <tr className="text-xs text-fg-subtle">
                     <th className="py-1.5 pr-3 font-semibold" scope="col"><span className="sr-only">{t("editor.labEnv.package.field")}</span></th>
                     <th className="py-1.5 pr-3 font-semibold" scope="col">{t("editor.labEnv.package.now")}</th>
-                    <th className="w-6" aria-hidden />
+                    <td className="w-6" />
                     <th className="py-1.5 font-semibold" scope="col">{t("editor.labEnv.package.after")}</th>
                   </tr>
                 </thead>
@@ -177,7 +177,7 @@ function ImportDialog({ s, open, onOpenChange }: { s: LabEnvSession; open: boole
                     <tr key={k} className={cn("border-t border-line", a !== b && "bg-brand-subtle/40")}>
                       <th scope="row" className="py-2 pr-3 text-xs font-semibold text-fg-muted">{t(`editor.labEnv.package.rows.${k}`)}</th>
                       <td className="py-2 pr-3 text-fg-muted">{a}</td>
-                      <td aria-hidden className="py-2 text-fg-subtle">{a !== b ? <ArrowRight className="size-3.5" /> : null}</td>
+                      <td className="py-2 text-fg-subtle">{a !== b ? <ArrowRight aria-hidden className="size-3.5" /> : null}</td>
                       <td className={cn("py-2", a !== b ? "font-semibold text-fg" : "text-fg-muted")}>{b}</td>
                     </tr>
                   ))}

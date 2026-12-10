@@ -36,8 +36,8 @@ function useRecipeLink(s: LabEnvSession): MachineLink {
     const none = () => undefined;
     return {
       input: none, resize: none, subscribe: () => none, retry: none, close: none,
-      exec: async (): Promise<ExecResult> => { throw new MachineFsError("FAILED"); },
-      list: async (dir) => {
+      exec: (): Promise<ExecResult> => Promise.reject(new MachineFsError("FAILED")),
+      list: (dir) => {
         const at = rel(dir);
         const prefix = at ? `${at}/` : "";
         const seen = new Map<string, FsEntry>();
@@ -47,32 +47,36 @@ function useRecipeLink(s: LabEnvSession): MachineLink {
           const [name, ...more] = f.path.slice(prefix.length).split("/");
           seen.set(name, more.length ? { name, dir: true, size: 0, writable: true } : { name, dir: false, size: f.content.length, writable: true });
         }
-        return [...seen.values()];
+        return Promise.resolve([...seen.values()]);
       },
-      read: async (path) => {
+      read: (path) => {
         const f = files().find((x) => x.path === rel(path));
-        if (!f) throw new MachineFsError("NOT_FOUND");
-        return { content: f.content, writable: true };
+        if (!f) return Promise.reject(new MachineFsError("NOT_FOUND"));
+        return Promise.resolve({ content: f.content, writable: true });
       },
-      write: async (path, content) => {
+      write: (path, content) => {
         const p = rel(path);
         put((cur) => (cur.some((f) => f.path === p) ? cur.map((f) => (f.path === p ? { ...f, content } : f)) : [...cur, { path: p, content, executable: p.endsWith(".sh") }]));
+        return Promise.resolve();
       },
-      mkdir: async (path) => {
+      mkdir: (path) => {
         const p = rel(path);
         if (!files().some((f) => within(f.path, p))) empty.current.add(p);
+        return Promise.resolve();
       },
-      rename: async (path, to) => {
+      rename: (path, to) => {
         const a = rel(path);
         const b = rel(to);
         const mv = (p: string) => (within(p, a) ? b + p.slice(a.length) : p);
         put((cur) => cur.map((f) => ({ ...f, path: mv(f.path) })));
         empty.current = new Set([...empty.current].map(mv));
+        return Promise.resolve();
       },
-      remove: async (path) => {
+      remove: (path) => {
         const p = rel(path);
         put((cur) => cur.filter((f) => !within(f.path, p)));
         empty.current = new Set([...empty.current].filter((d) => !within(d, p)));
+        return Promise.resolve();
       },
     };
   }, []);

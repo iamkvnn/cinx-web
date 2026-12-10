@@ -247,8 +247,10 @@ export function InboxQueue(props: InboxQueueProps) {
   }
 
   return (
-    <aside aria-label={t("inbox.queue.label")} onKeyDown={onKeyDown} className="h-full min-h-0 overflow-y-auto bg-surface p-3 shadow-[1px_0_0_var(--color-line)]">
-      {body}
+    <aside aria-label={t("inbox.queue.label")} className="h-full min-h-0 overflow-y-auto bg-surface p-3 shadow-[1px_0_0_var(--color-line)]">
+      <div role="presentation" onKeyDown={onKeyDown} className="contents">
+        {body}
+      </div>
     </aside>
   );
 }

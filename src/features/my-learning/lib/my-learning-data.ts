@@ -117,7 +117,7 @@ const TINTS = ["#4338ca", "#0284c7", "#0d9488", "#d97706", "#be185d", "#7c3aed"]
 export function tintOf(course: MyCourse) {
   const key = course.category?.id ?? course.courseId;
   let hash = 0;
-  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + (key.codePointAt(i) ?? 0)) >>> 0;
   return TINTS[hash % TINTS.length];
 }
 

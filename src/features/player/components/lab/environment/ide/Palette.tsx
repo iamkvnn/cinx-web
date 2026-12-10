@@ -14,7 +14,7 @@ export interface PaletteEntry {
   run: () => void;
 }
 
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d").replaceAll("Đ", "D").toLowerCase();
 
 /**
  * ⌘P and ⌘K, as an IDE's quick open and command palette: one box that filters as you type (accents ignored), arrows
@@ -58,7 +58,6 @@ export function Palette({ mode, entries, onClose }: { mode: "files" | "commands"
         <div className="flex h-12 items-center gap-3 border-b border-line px-4">
           <Search aria-hidden className="size-4 shrink-0 text-fg-subtle" />
           <input
-            autoFocus
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActive(0); }}
             role="combobox"
@@ -80,10 +79,12 @@ export function Palette({ mode, entries, onClose }: { mode: "files" | "commands"
                 key={entry.id}
                 id={`${listId}-${i}`}
                 role="option"
+                tabIndex={-1}
                 aria-selected={i === current}
                 data-index={i}
                 onMouseMove={() => setActive(i)}
                 onClick={() => run(entry)}
+                onKeyDown={(e) => { if (e.key === "Enter") run(entry); }}
                 className={cn("mx-1.5 flex h-10 cursor-pointer items-center gap-3 rounded-md px-3 text-sm", i === current && "bg-brand-subtle")}
               >
                 <Icon aria-hidden className={cn("size-4 shrink-0", i === current ? "text-brand" : "text-fg-subtle")} />

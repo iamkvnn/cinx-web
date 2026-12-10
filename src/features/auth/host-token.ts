@@ -54,6 +54,8 @@ function accept(token: HostToken) {
 export function startHostToken(cb: (token: HostToken) => void) {
   onToken = cb;
   window.addEventListener("message", (e: MessageEvent) => {
+    // the app injects a synthetic event (empty origin) into this page; any other origin must be our own
+    if (e.origin !== "" && e.origin !== window.location.origin) return;
     let data: unknown = e.data;
     if (typeof data === "string") {
       try {

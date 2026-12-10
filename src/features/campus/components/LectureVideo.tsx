@@ -118,6 +118,7 @@ function Player({ src, title, playing, position, poster, demo, className }: Prop
       aria-modal={expanded || undefined}
       aria-label={expanded ? title : t("lecture.video")}
       onClick={expanded ? (e) => e.target === e.currentTarget && setExpanded(false) : undefined}
+      onKeyDown={expanded ? (e) => e.key === "Escape" && setExpanded(false) : undefined}
       className={cn("pointer-events-auto", expanded ? "fixed inset-0 z-modal grid grid-cols-1 place-items-center bg-scrim p-4 animate-fade-in md:p-10" : className)}
     >
       <section className={cn("campus-chunk p-1.5", expanded && "w-full max-w-[min(64rem,calc((100dvh_-_9rem)*16/9))] animate-pop-in p-2")}>
@@ -154,7 +155,9 @@ function Player({ src, title, playing, position, poster, demo, className }: Prop
             onCanPlay={() => setBuffering(false)}
             onError={() => setFailed(true)}
             className="size-full object-contain"
-          />
+          >
+            <track kind="captions" />
+          </video>
           {failed ? (
             <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 bg-ink/80 p-4 text-center">
               <p className="m-0 max-w-xs text-sm font-semibold text-white">{t("lecture.error")}</p>

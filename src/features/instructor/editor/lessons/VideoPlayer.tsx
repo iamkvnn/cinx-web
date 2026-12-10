@@ -112,6 +112,7 @@ export function VideoPlayer({ src, title, seconds, tracks, questions, playerRef,
   return (
     <div
       ref={frameRef}
+      role="presentation"
       tabIndex={-1}
       onKeyDown={(e) => {
         // the player's keys stay in the player; the editor's own keys (J, F, N) keep working elsewhere
@@ -146,7 +147,7 @@ export function VideoPlayer({ src, title, seconds, tracks, questions, playerRef,
           className="size-full cursor-pointer"
         >
           {tracks.filter((tr) => tr.fileUrl).map((tr) => (
-            <track key={tr.id ?? tr.languageCode} kind="subtitles" src={tr.fileUrl} srcLang={tr.languageCode} label={tr.displayName ?? tr.languageCode} />
+            <track key={tr.id ?? tr.languageCode} kind="captions" src={tr.fileUrl} srcLang={tr.languageCode} label={tr.displayName ?? tr.languageCode} />
           ))}
         </video>
         {playing ? null : (

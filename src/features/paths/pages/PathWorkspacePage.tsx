@@ -189,7 +189,7 @@ export function PathWorkspacePage() {
     document.body.dataset.fabLift = "";
     return () => { delete document.body.dataset.fabLift; };
   }, [pinned]);
-  const records = useQuery({ queryKey: ["course", "records", [...courseIds].sort().join(",")], queryFn: () => fetchCoursesById(courseIds), enabled: courseIds.length > 0, staleTime: 5 * 60_000 });
+  const records = useQuery({ queryKey: ["course", "records", [...courseIds].sort((a, b) => a.localeCompare(b)).join(",")], queryFn: () => fetchCoursesById(courseIds), enabled: courseIds.length > 0, staleTime: 5 * 60_000 });
   const owned = useMemo(() => new Set((myCourses.data ?? []).map((c) => c.courseId)), [myCourses.data]);
   const toBuy = courseIds.filter((id) => !owned.has(id));
   const priceOfCourse = (id: string) => {
@@ -426,7 +426,7 @@ export function PathWorkspacePage() {
                 <div className="min-w-0 flex-1">
                   {renaming ? (
                     <input
-                      autoFocus
+                      ref={focusOnMount}
                       defaultValue={proposal.title}
                       aria-label={t("ws.rename")}
                       onBlur={(e) => {
@@ -616,6 +616,8 @@ export function PathWorkspacePage() {
     </Shell>
   );
 }
+
+const focusOnMount = (el: HTMLInputElement | null) => el?.focus();
 
 function Shell({ children }: { children: ReactNode }) {
   return (

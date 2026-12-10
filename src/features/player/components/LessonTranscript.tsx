@@ -94,6 +94,7 @@ export function LessonTranscript({ tracks, time, onSeek, lessonTitle }: LessonTr
             <li key={`${cue.start}-${i}`} aria-current={on ? "true" : undefined} className="relative [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:inset-x-3 [&:not(:first-child)]:before:top-0 [&:not(:first-child)]:before:h-px [&:not(:first-child)]:before:bg-line">
               {/* a div, not a button: text inside a button cannot be selected, and a selection is how a learner asks CozX */}
               <div
+                role="presentation"
                 onClick={() => { if (onSeek && !window.getSelection()?.toString()) onSeek(cue.start); }}
                 className={cn("flex items-start gap-3 px-3 py-2.5 transition-colors duration-fast ease-standard", on ? "bg-brand-subtle" : onSeek && "cursor-pointer hover:bg-soft")}
               >

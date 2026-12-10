@@ -84,12 +84,12 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
   }
 
   /** Writes one question; false when it is incomplete (and says so when asked to) or the server refused. */
-  async function save(draft: QuestionDraft, explicit: boolean): Promise<boolean> {
+  function save(draft: QuestionDraft, explicit: boolean): Promise<boolean> {
     if (hasProblems(draftProblems(draft))) {
       if (explicit) setTried(true);
-      return false;
+      return Promise.resolve(false);
     }
-    if (draft.id && snapshot(draft) === clean.current) return true;
+    if (draft.id && snapshot(draft) === clean.current) return Promise.resolve(true);
     const run = async () => {
       setSavingKey(draft.key);
       try {

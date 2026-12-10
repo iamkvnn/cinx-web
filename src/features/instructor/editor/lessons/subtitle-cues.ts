@@ -34,11 +34,11 @@ const newKey = () => `cue-${++nextKey}`;
 /** Seconds from "hh:mm:ss.mmm", "mm:ss.mmm" or "ss.mmm"; NaN when it is not a time. */
 export function parseTime(value: string): number {
   const match = /^(?:(\d+):)?(?:(\d{1,2}):)?(\d{1,2})(?:[.,](\d{1,3}))?$/.exec(value.trim());
-  if (!match) return NaN;
+  if (!match) return Number.NaN;
   const [, a, b, s, ms] = match;
   const hours = a !== undefined && b !== undefined ? Number(a) : 0;
   const minutes = b !== undefined ? Number(b) : a !== undefined ? Number(a) : 0;
-  if (minutes > 59 || Number(s) > 59) return NaN;
+  if (minutes > 59 || Number(s) > 59) return Number.NaN;
   return hours * 3600 + minutes * 60 + Number(s) + Number((ms ?? "0").padEnd(3, "0")) / 1000;
 }
 
@@ -107,7 +107,7 @@ export function cueIssues(cues: Cue[], limits: Thresholds): CueIssues[] {
     const previous = index > 0 ? cues[index - 1] : undefined;
     const duration = cue.end - cue.start;
     const lines = cue.text.split("\n");
-    const visible = chars(cue.text.replace(/\n/g, ""));
+    const visible = chars(cue.text.replaceAll("\n", ""));
     const cps = duration > 0 ? visible / duration : Infinity;
     const warnings: CueWarning[] = [];
     const errors: CueError[] = [];

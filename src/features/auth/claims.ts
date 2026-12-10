@@ -32,8 +32,8 @@ export function decodeAccessToken(token: string | undefined): AccessClaims | und
   const payload = token.split(".")[1];
   if (!payload) return undefined;
   try {
-    const binary = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const binary = atob(payload.replaceAll("-", "+").replaceAll("_", "/"));
+    const bytes = Uint8Array.from(binary, (c) => c.codePointAt(0) ?? 0);
     return JSON.parse(new TextDecoder().decode(bytes)) as AccessClaims;
   } catch {
     return undefined;

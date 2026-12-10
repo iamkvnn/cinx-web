@@ -1,3 +1,4 @@
+import { focusOnMount } from "../lib/focus-on-mount";
 import { useState } from "react";
 import { cn } from "@/shared/lib/utils";
 
@@ -19,7 +20,7 @@ export function InlineInput({ initial, label, onDone, className, placeholder }: 
   };
   return (
     <input
-      autoFocus
+      ref={focusOnMount}
       value={draft}
       maxLength={255}
       placeholder={placeholder}

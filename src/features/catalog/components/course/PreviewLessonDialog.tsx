@@ -68,7 +68,9 @@ export function PreviewLessonDialog({ course, lessons, firstLocked, remaining, o
               </button>
             </div>
           ) : content.data.kind === "video" ? (
-            <video key={lesson.id} src={content.data.url} controls autoPlay playsInline className="size-full bg-black object-contain" />
+            <video key={lesson.id} src={content.data.url} controls autoPlay playsInline className="size-full bg-black object-contain">
+              <track kind="captions" />
+            </video>
           ) : (
             <iframe key={lesson.id} src={content.data.url} title={lesson.title} className="size-full border-0 bg-white" />
           )}

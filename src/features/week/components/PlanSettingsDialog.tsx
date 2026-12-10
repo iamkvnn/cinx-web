@@ -67,7 +67,7 @@ export function PlanSettingsDialog({ initial, currentFinish, pathTitle, courses,
   const shift = preview ? daysBetween(currentFinish, preview.finishDate) : 0;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 grid grid-cols-1 place-items-center bg-[rgba(20,19,43,.45)] p-4 font-learn max-sm:place-items-end max-sm:p-0" onMouseDown={(e) => { if (e.target === e.currentTarget) void requestClose(); }}>
+    <div role="presentation" className="fixed inset-0 z-50 grid grid-cols-1 place-items-center bg-[rgba(20,19,43,.45)] p-4 font-learn max-sm:place-items-end max-sm:p-0" onMouseDown={(e) => { if (e.target === e.currentTarget) void requestClose(); }}>
       <div
         ref={panelRef}
         role="dialog"

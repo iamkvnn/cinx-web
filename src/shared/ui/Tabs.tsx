@@ -156,7 +156,7 @@ export function Segmented<T extends string>({ value, onChange, options, size = "
   }
 
   return (
-    <div ref={ref} role="radiogroup" aria-label={rest["aria-label"]} onKeyDown={onKeyDown} className={cn(trackClass, className)}>
+    <div ref={ref} role="radiogroup" tabIndex={-1} aria-label={rest["aria-label"]} onKeyDown={onKeyDown} className={cn(trackClass, className)}>
       <Thumb box={box} />
       {options.map((option) => {
         const active = option.value === value;

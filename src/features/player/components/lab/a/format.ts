@@ -75,10 +75,10 @@ export function nextMonth(now: number) {
 
 /** Side-by-side line diff: the two sides line up by index; a line differs when its tokens differ. */
 export function lineDiff(expected: string, actual: string) {
-  const a = expected.replace(/\s+$/, "").split("\n");
-  const b = actual.replace(/\s+$/, "").split("\n");
+  const a = expected.trimEnd().split("\n");
+  const b = actual.trimEnd().split("\n");
   const n = Math.max(a.length, b.length);
-  const norm = (s: string | undefined) => (s ?? "").trim().split(/\s+/).join(" ");
+  const norm = (s: string | undefined) => (s ?? "").trim().replaceAll(/\s+/g, " ");
   return Array.from({ length: n }, (_, i) => ({ expected: a[i], actual: b[i], same: a[i] !== undefined && b[i] !== undefined && norm(a[i]) === norm(b[i]) }));
 }
 
@@ -120,7 +120,7 @@ function parse(text: string): { ok: true; v: unknown } | { ok: false } {
   try { return { ok: true, v: JSON.parse(text) }; } catch { return { ok: false }; }
 }
 
-const norm = (s: string) => s.trim().split(/\s+/).join(" ");
+const norm = (s: string) => s.trim().replaceAll(/\s+/g, " ");
 
 /** Compares the expected value with the returned one; arrays are compared element by element. */
 export function valueDiff(expected: string, actual: string | undefined): ValueDiff {

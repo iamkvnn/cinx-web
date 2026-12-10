@@ -26,8 +26,8 @@ export const RecommendationApi = {
   },
 
   /** Recommended course ids for the caller (the user comes from the token). */
-  getRecommendedCourseIds(params: { top_k?: number } = { top_k: 10 }): Promise<{ userId: string; recommendations: { courseId: string }[] }> {
-    return apiClient.get("/api/v1/recommendations/me", { params });
+  getRecommendedCourseIds(params?: { top_k?: number }): Promise<{ userId: string; recommendations: { courseId: string }[] }> {
+    return apiClient.get("/api/v1/recommendations/me", { params: params ?? { top_k: 10 } });
   },
 
   /** Recommended ids, then their full course records. Empty on any failure: recommendations are optional UI. */

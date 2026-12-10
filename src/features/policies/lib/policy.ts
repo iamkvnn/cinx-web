@@ -46,6 +46,6 @@ export function policyPath(list: PolicySummaryResponse[] | undefined, type: NonN
 
 /** A policy published within the last 45 days of `now` is marked as recently updated. */
 export function isFresh(publishedAt: string | undefined, now = Date.now()) {
-  const at = publishedAt ? new Date(publishedAt).getTime() : NaN;
+  const at = publishedAt ? new Date(publishedAt).getTime() : Number.NaN;
   return Number.isFinite(at) && now - at < 45 * 86_400_000;
 }

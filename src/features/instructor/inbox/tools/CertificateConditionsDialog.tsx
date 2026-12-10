@@ -67,7 +67,7 @@ export function CertificateConditionsDialog({ courseTitle, value, impact, onSave
   }
 
   const row = (field: Field, title: string, unit: string, hint: string) => (
-    <label className="flex items-center gap-4 border-b border-line py-3">
+    <label aria-label={title} className="flex items-center gap-4 border-b border-line py-3">
       <span className="flex-1">
         <b className="block text-[13.5px] font-bold leading-snug">{title}</b>
         <small className="mt-0.5 block text-xs font-medium leading-snug text-fg-subtle">{hint}</small>

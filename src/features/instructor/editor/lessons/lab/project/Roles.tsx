@@ -22,9 +22,9 @@ export function RoleChip({ role, locked, onRole, open, onOpenChange }: { role: L
   if (role === "STACK") {
     return (
       <Tip label={t("editor.labProject.role.info.STACK")}>
-        <span tabIndex={0} className={cn(CHIP, "text-fg-muted ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40")}>
+        <button type="button" className={cn(CHIP, "text-fg-muted ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40")}>
           <Lock aria-hidden className="size-3.5 text-fg-subtle" />{t("editor.labProject.role.STACK")}
-        </span>
+        </button>
       </Tip>
     );
   }

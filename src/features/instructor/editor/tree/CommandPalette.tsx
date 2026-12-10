@@ -78,10 +78,17 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
         key={item.id}
         id={`${listId}-${index}`}
         role="option"
+        tabIndex={-1}
         aria-selected={index === current}
         data-index={index}
         onMouseMove={() => setActive(index)}
         onClick={() => run(item)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          e.stopPropagation();
+          run(item);
+        }}
         className={cn("mx-2 flex h-[42px] cursor-pointer items-center gap-3 rounded-[9px] px-2.5 text-[13.5px] font-medium", index === current && "bg-canvas")}
       >
         <Icon aria-hidden className="size-4 shrink-0 text-fg-subtle" />
@@ -93,8 +100,9 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-modal bg-[rgba(12,11,30,.38)] font-learn" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={t("editor.palette.label")} onKeyDown={onKeyDown} className="mx-auto mt-[14vh] w-[620px] max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl bg-surface text-fg shadow-[0_24px_70px_rgba(20,19,43,.35)]">
+    <div role="presentation" className="fixed inset-0 z-modal bg-[rgba(12,11,30,.38)] font-learn" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label={t("editor.palette.label")} className="mx-auto mt-[14vh] w-[620px] max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl bg-surface text-fg shadow-[0_24px_70px_rgba(20,19,43,.35)]">
+  <div role="presentation" onKeyDown={onKeyDown} className="contents">
         <div className="flex h-[54px] items-center gap-3 border-b border-line px-[18px]">
           <Search aria-hidden className="size-[18px] text-fg-subtle" />
           <input
@@ -125,6 +133,7 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
           <span className="inline-flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd>{t("editor.palette.choose")}</span>
           <span className="inline-flex items-center gap-1"><Kbd>↵</Kbd>{t("editor.palette.open")}</span>
           <span className="inline-flex items-center gap-1"><Kbd>Esc</Kbd>{t("editor.palette.close")}</span>
+  </div>
         </div>
       </div>
     </div>,

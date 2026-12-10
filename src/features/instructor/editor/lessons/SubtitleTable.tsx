@@ -79,7 +79,7 @@ export function SubtitleTable({ tracks, failedJobs, orphanJobs, locked, stateOf,
                     <span className="text-xs uppercase text-fg-subtle">{track.languageCode}</span>
                     {track.isDefault ? (
                       <Tip label={t("editor.sub.defaultTip")}>
-                        <span tabIndex={0} className="inline-flex h-5 shrink-0 items-center rounded-sm px-1.5 text-xs font-medium text-fg-muted ring-1 ring-line">{t("editor.sub.default")}</span>
+                        <button type="button" className="inline-flex h-5 shrink-0 items-center rounded-sm px-1.5 text-xs font-medium text-fg-muted ring-1 ring-line">{t("editor.sub.default")}</button>
                       </Tip>
                     ) : null}
                   </span>

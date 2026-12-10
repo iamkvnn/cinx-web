@@ -26,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * day without waiting for it.
  */
 export function createSkyClock(): SkyClock {
-  const pinned = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("t") ?? NaN) : NaN;
+  const pinned = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("t") ?? Number.NaN) : Number.NaN;
   const hourNow = () => {
     if (Number.isFinite(pinned)) return pinned;
     const d = new Date();

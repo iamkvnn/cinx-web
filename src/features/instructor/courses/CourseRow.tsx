@@ -59,10 +59,17 @@ export function CourseRow({ course, revenue, selected, onSelect, onAction, now }
   return (
     <div
       role="row"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          navigate(href);
+        }
+      }}
       onClick={open}
       className={cn(
         COURSE_COLS,
-        "group relative min-h-[88px] cursor-pointer border-b border-line py-2.5 text-[13px] font-medium tabular-nums",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand group relative min-h-[88px] cursor-pointer border-b border-line py-2.5 text-[13px] font-medium tabular-nums",
         selected ? "bg-brand-subtle/45" : "hover:bg-canvas/70 focus-within:bg-canvas/70",
       )}
     >

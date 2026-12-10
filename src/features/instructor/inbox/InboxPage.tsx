@@ -18,7 +18,7 @@ import { groupTitle } from "./use-count-label";
 import { useHotkey } from "@/shared/ui/use-hotkey";
 
 /** Case- and accent-insensitive ("helm" finds "Helm", "chung chi" finds "Chứng chỉ"). */
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d").replaceAll("Đ", "D").toLowerCase();
 
 /**
  * Hộp việc (/instructor/inbox, SA4-B in sg-studio): the course chips on top, the queue of work groups on the left,

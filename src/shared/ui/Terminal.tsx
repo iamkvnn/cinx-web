@@ -137,7 +137,7 @@ export const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Termi
       const sub = x.onData((d) => data.current?.(d));
       // where the selection ends, from xterm's cell grid to pixels inside the padded box
       const sel = x.onSelectionChange(() => {
-        const text = x.getSelection().replace(/\s+$/, "");
+        const text = x.getSelection().trimEnd();
         const pos = x.getSelectionPosition();
         const screen = el.querySelector<HTMLElement>(".xterm-screen");
         if (!text || !pos || !screen || !box.current) { selected.current?.(null); return; }

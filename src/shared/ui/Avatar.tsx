@@ -24,7 +24,7 @@ function initials(name: string) {
 /** A person's photo, or their initials on a tint when there is none or it fails to load. */
 export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   const [failed, setFailed] = useState(false);
-  const tint = tints[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % tints.length];
+  const tint = tints[[...name].reduce((sum, c) => sum + (c.codePointAt(0) ?? 0), 0) % tints.length];
   return (
     <span className={cn("relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-bold", sizes[size], !src || failed ? tint : "bg-soft", className)}>
       {src && !failed ? <img src={src} alt={name} className="size-full object-cover" onError={() => setFailed(true)} /> : <span role="img" aria-label={name}>{initials(name)}</span>}

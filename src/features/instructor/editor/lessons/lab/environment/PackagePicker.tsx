@@ -1,3 +1,4 @@
+import { focusOnMount } from "../../../lib/focus-on-mount";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Activity, Check, Code, Database, Globe, Package, Plus, Search, SquareTerminal, X, type LucideIcon } from "lucide-react";
@@ -13,7 +14,7 @@ import type { LabEnvSession } from "./use-lab-env-studio";
 
 const CATEGORIES: PackageCategory[] = ["network", "database", "build", "cli", "web", "monitor"];
 
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d").toLowerCase();
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d").toLowerCase();
 const CATEGORY_ICON: Record<PackageCategory, LucideIcon> = { network: Globe, database: Database, build: Code, cli: SquareTerminal, web: Package, monitor: Activity };
 const has = (p: PackageInfo, image: string) => (p.preinstalled as string[]).includes(image);
 
@@ -93,7 +94,7 @@ function PackageDialog({ open, onOpenChange, imageId, packages: PACKAGES, max, c
         <div className="grid gap-3">
           <div className="relative">
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
-            <input type="search" autoFocus aria-label={t("editor.labEnv.steps.packages.search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("editor.labEnv.steps.packages.search")} spellCheck={false} className={inputClass(false, "h-10 w-full pl-9")} />
+            <input type="search" ref={focusOnMount} aria-label={t("editor.labEnv.steps.packages.search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("editor.labEnv.steps.packages.search")} spellCheck={false} className={inputClass(false, "h-10 w-full pl-9")} />
           </div>
           <div role="radiogroup" aria-label={t("editor.labEnv.steps.packages.filter")} className="flex flex-wrap gap-1.5">
             {(["all", ...CATEGORIES] as const).map((c) => {

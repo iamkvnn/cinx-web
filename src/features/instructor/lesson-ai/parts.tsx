@@ -16,11 +16,11 @@ export const KIND_ICON: Record<SceneKind, LucideIcon> = { title: Heading, bullet
 /** A source as a chip: file and page; the quoted passage on hover. */
 export function SourceChip({ source }: { source: SceneSource }) {
   const chip = (
-    <span tabIndex={0} className="inline-flex h-6 min-w-0 max-w-full items-center gap-1.5 rounded-sm bg-soft px-2 text-xs font-medium text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&_svg]:size-3.5 [&_svg]:shrink-0">
+    <button type="button" className="inline-flex h-6 min-w-0 max-w-full items-center gap-1.5 rounded-sm bg-soft px-2 text-xs font-medium text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&_svg]:size-3.5 [&_svg]:shrink-0">
       <BookOpen aria-hidden />
       <span className="truncate">{source.file}</span>
       <span className="shrink-0 tabular-nums text-fg-subtle">{source.locator}</span>
-    </span>
+    </button>
   );
   return source.quote ? <Tooltip content={<span className="block max-w-72 font-normal leading-snug">“{source.quote}”</span>}>{chip}</Tooltip> : chip;
 }
@@ -55,10 +55,10 @@ export function Transport({ playing, onToggle, at, total, voice }: { playing: bo
       </div>
       <span className="shrink-0 text-xs font-medium tabular-nums text-fg-muted">{clock(at)} / {clock(total)}</span>
       <Tip label={t("lessonAi.voice.label")}>
-        <span tabIndex={0} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ctl px-2 text-xs font-semibold text-fg-muted ring-1 ring-inset ring-line max-sm:hidden [&_svg]:size-3.5">
+        <button type="button" className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ctl px-2 text-xs font-semibold text-fg-muted ring-1 ring-inset ring-line max-sm:hidden [&_svg]:size-3.5">
           <Volume2 aria-hidden />
           {voice}
-        </span>
+        </button>
       </Tip>
     </div>
   );
@@ -70,11 +70,11 @@ export function MinutesMeter({ plan }: { plan: PlanAllowance }) {
   if (!plan.known || !plan.video) return null;
   return (
     <Tooltip content={t("lessonAi.minutesTip", { date: shortDay(plan.resetsAt, i18n.language), cap: plan.maxVideoMinutes })}>
-      <span tabIndex={0} className="inline-flex items-center gap-2 rounded-ctl px-2 py-1 text-xs font-medium text-fg-muted max-md:hidden">
+      <button type="button" className="inline-flex items-center gap-2 rounded-ctl px-2 py-1 text-xs font-medium text-fg-muted max-md:hidden">
         {t("lessonAi.minutes")}
         <span aria-hidden className="h-1 w-16 overflow-hidden rounded-full bg-soft"><span className="block h-full rounded-full bg-pop" style={{ width: `${plan.minutesTotal ? (plan.minutesLeft / plan.minutesTotal) * 100 : 0}%` }} /></span>
         <b className="font-semibold tabular-nums text-fg">{t("lessonAi.minutesLeft", { left: plan.minutesLeft, total: plan.minutesTotal })}</b>
-      </span>
+      </button>
     </Tooltip>
   );
 }

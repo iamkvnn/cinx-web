@@ -1,3 +1,4 @@
+import { focusOnMount } from "../../editor/lib/focus-on-mount";
 import { Fragment, useState } from "react";
 import { Download, FileCode, FileText, Image as ImageIcon, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -129,7 +130,7 @@ function TextFile({ submissionId, attachment, comments, onAddComment, onDeleteCo
   }
   if (text.isError) return <FileLink attachment={attachment} failed />;
 
-  const lines = (text.data ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = (text.data ?? "").replaceAll("\r\n", "\n").split("\n");
   const byLine = new Map<number, SubmissionLineComment[]>();
   for (const c of comments) byLine.set(c.line, [...(byLine.get(c.line) ?? []), c]);
 
@@ -205,7 +206,7 @@ function LineCommentEditor({ line, onSave, onCancel }: { line: number; onSave: (
       <label className="grid gap-1.5">
         <b className="text-[11.5px] font-extrabold text-brand">{t("grade.commentLine", { n: line })}</b>
         <textarea
-          autoFocus
+          ref={focusOnMount}
           rows={2}
           maxLength={2000}
           value={value}

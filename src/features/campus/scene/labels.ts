@@ -47,7 +47,7 @@ export function wrap(ctx: CanvasRenderingContext2D, text: string, width: number,
   if (line) lines.push(line);
   if (lines.length > max) {
     lines.length = max;
-    lines[max - 1] = `${lines[max - 1].replace(/\s*\S*$/, "")}…`;
+    lines[max - 1] = `${lines[max - 1].slice(0, Math.max(0, lines[max - 1].lastIndexOf(" ")))}…`;
   }
   return lines;
 }

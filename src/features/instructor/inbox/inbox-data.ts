@@ -71,7 +71,7 @@ export function useCertificateConditions(courseId: string) {
 
 /** Names and avatars of learners the list carries only as ids (certificate requests). */
 export function useLearnerNames(courseId: string, userIds: string[]) {
-  const ids = [...new Set(userIds.filter(Boolean))].sort();
+  const ids = [...new Set(userIds.filter(Boolean))].sort((a, b) => a.localeCompare(b));
   return useQuery({
     queryKey: studioKeys.learners(courseId, ids.join(",")),
     queryFn: () => CourseLearnerApi.getSummaries(courseId, ids),

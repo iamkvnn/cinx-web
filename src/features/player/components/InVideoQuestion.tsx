@@ -96,7 +96,7 @@ export function InVideoQuestion({ question, index, total, atSeconds, onAnswer, o
               )}
             >
               <span className={cn("grid size-[30px] shrink-0 place-items-center rounded-[10px] text-[13px] font-extrabold", on ? "bg-pop text-on-pop" : "bg-white/[.12]")}>
-                {on ? <Check aria-hidden className="size-4" /> : String.fromCharCode(65 + i)}
+                {on ? <Check aria-hidden className="size-4" /> : String.fromCodePoint(65 + i)}
               </span>
               <span className="font-code text-[13.5px] font-semibold leading-snug">{option.optionText}</span>
             </button>
