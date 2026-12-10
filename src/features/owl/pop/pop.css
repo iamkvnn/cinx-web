@@ -1,0 +1,15 @@
+/* The corner owl (plan owl-wire): lower left, above the phone tab bar; it rises in, holds, and sinks out. */
+.owl-pop { position: fixed; left: 16px; bottom: calc(var(--bottom-offset) + 12px); display: flex; align-items: flex-end;
+  opacity: 0; visibility: hidden; transform: translateY(24px); pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-standard), visibility 0s linear var(--duration-base); }
+.owl-pop.is-on { opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+  transition: opacity var(--duration-slow) var(--ease-standard), transform var(--duration-slow) var(--ease-spring), visibility 0s; }
+.owl-pop__owl { position: relative; flex: none; width: 104px; height: 104px; filter: drop-shadow(0 8px 12px rgb(22 20 58 / .18)); }
+.owl-pop__say { max-width: 220px; margin-bottom: 56px; transform: scale(.92); transform-origin: 0 100%;
+  transition: transform var(--duration-slow) var(--ease-spring) 80ms; }
+.owl-pop.is-on .owl-pop__say { transform: none; }
+/* a pinned bar (the player's next-lesson bar on phones) keeps its 6.5rem clearance, as scroll padding does */
+@media (width < 48rem) { html:has([data-pinned-bar]) .owl-pop { bottom: calc(var(--bottom-offset) + 6.5rem); } }
+@media (prefers-reduced-motion: reduce) {
+  .owl-pop, .owl-pop.is-on, .owl-pop__say, .owl-pop.is-on .owl-pop__say { transform: none; }
+}

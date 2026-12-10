@@ -1,0 +1,201 @@
+/* The path scene (preview wle-paths, D65–D69). Its own art direction: a night road, not the app's light surfaces.
+   Motion is CSS transforms and opacity only, and all of it stops under prefers-reduced-motion. */
+
+.pscene {
+  --px: 0;
+  --py: 0;
+  position: relative;
+  /* keeps the z 600–1000 layers inside; the entrance animation alone made it a stacking context until it was removed */
+  isolation: isolate;
+  height: 580px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(180deg, #07061c 0%, #151150 34%, #2b1f8c 52%, #1a1458 64%, #0d0b2e 100%);
+  animation: pscene-enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (max-width: 759px) {
+  .pscene { height: 420px; }
+}
+/* no dot per lesson: a long path turned the road into beads */
+.pscene:not(.pscene--empty) .pscene__dot { display: none; }
+/* on a phone the scene is a short band without boards or lamps */
+@media (max-width: 639px) {
+  .pscene { height: 400px; }
+  .pscene .pscene__board { display: none; }
+  /* the title, the eyebrow and the buttons shrink so the road keeps most of the band */
+  .pscene h1 { margin-top: 4px; font-size: 1.25rem; line-height: 1.2; }
+  .pscene .pscene-glass { height: 36px; min-width: 36px; }
+  .pscene .pscene__lamp, .pscene .pscene__post { display: none; }
+}
+.pscene--draft { background: linear-gradient(180deg, #06112b 0%, #0d2556 45%, #15408a 56%, #0b1d45 70%, #06112b 100%); }
+.pscene--completed { background: linear-gradient(180deg, #1e1b4b 0%, #6d28d9 34%, #f472b6 52%, #7c2d92 64%, #1e1045 100%); }
+.pscene--dropped .pscene__lay, .pscene--dropped .pscene__floor { filter: saturate(0.55); }
+@keyframes pscene-enter { from { opacity: 0.2; scale: 1.06; filter: blur(8px); } }
+
+.pscene__lay { position: absolute; inset: 0; pointer-events: none; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pscene__sky { transform: translate(calc(var(--px) * -10px), calc(var(--py) * -6px)); }
+.pscene__far { transform: translate(calc(var(--px) * -16px), 0); }
+.pscene__near { transform: translate(calc(var(--px) * 10px), calc(var(--py) * 4px)); pointer-events: none; }
+.pscene__near > * { pointer-events: auto; }
+
+.pscene__stars {
+  position: absolute; inset: 0 0 55% 0; opacity: 0.55;
+  background-image: radial-gradient(1.4px 1.4px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 40% 70%, #fff, transparent), radial-gradient(1px 1px at 85% 60%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 55% 45%, #e9d5ff, transparent);
+  background-size: 180px 120px;
+  animation: pscene-twinkle 4s ease-in-out infinite alternate;
+}
+.pscene__stars--b { background-size: 260px 170px; background-position: 60px 40px; animation-duration: 5.5s; animation-delay: -2s; opacity: 0.35; }
+@keyframes pscene-twinkle { from { opacity: 0.2; } to { opacity: 0.7; } }
+.pscene__shoot { position: absolute; top: 60px; left: 40%; width: 140px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); rotate: -18deg; opacity: 0; animation: pscene-shoot 9s ease-in 2.5s infinite; }
+@keyframes pscene-shoot { 0% { opacity: 0; translate: 0 0; } 3% { opacity: 1; } 9%, 100% { opacity: 0; translate: 420px -130px; } }
+
+.pscene__glow { position: absolute; width: 640px; height: 250px; border-radius: 50%; translate: -50% -50%; background: radial-gradient(closest-side, rgba(217, 249, 157, 0.7), rgba(132, 204, 22, 0.25) 40%, rgba(124, 58, 237, 0.12) 70%, transparent); animation: pscene-breathe 5s ease-in-out infinite; }
+.pscene--draft .pscene__glow { background: radial-gradient(closest-side, rgba(191, 219, 254, 0.55), rgba(96, 165, 250, 0.2) 45%, transparent); }
+@keyframes pscene-breathe { 50% { opacity: 0.75; scale: 1.06; } }
+.pscene__sun {
+  position: absolute; width: 200px; height: 200px; border-radius: 50%; translate: -50% -58%;
+  background: linear-gradient(180deg, #fef08a 0%, #fda4af 48%, #c084fc 78%, #7c3aed 100%); box-shadow: 0 0 80px rgba(253, 164, 175, 0.45);
+  -webkit-mask-image: linear-gradient(180deg, #000 0 50%, transparent 50% 53%, #000 53% 61%, transparent 61% 65%, #000 65% 71%, transparent 71% 77%, #000 77% 82%, transparent 82% 89%, #000 89% 93%, transparent 93%);
+  mask-image: linear-gradient(180deg, #000 0 50%, transparent 50% 53%, #000 53% 61%, transparent 61% 65%, #000 65% 71%, transparent 71% 77%, #000 77% 82%, transparent 82% 89%, #000 89% 93%, transparent 93%);
+  animation: pscene-sunrise 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pscene--draft .pscene__sun { background: linear-gradient(180deg, #e0f2fe, #93c5fd 55%, #3b82f6); box-shadow: 0 0 80px rgba(147, 197, 253, 0.4); }
+.pscene--completed .pscene__sun { box-shadow: 0 0 120px rgba(253, 224, 71, 0.6); }
+@keyframes pscene-sunrise { from { translate: -50% -40%; opacity: 0; } }
+.pscene__cloud { position: absolute; height: 26px; border-radius: 99px; background: rgba(196, 181, 253, 0.16); filter: blur(6px); animation: pscene-cloud 70s linear infinite alternate; }
+.pscene__cloud--1 { left: 48%; top: 118px; width: 220px; }
+.pscene__cloud--2 { left: 70%; top: 150px; width: 300px; animation-duration: 90s; animation-delay: -30s; }
+.pscene__cloud--3 { left: 86%; top: 96px; width: 160px; animation-duration: 60s; animation-delay: -12s; }
+@keyframes pscene-cloud { to { translate: -260px 0; } }
+.pscene__hills { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pscene__hill { fill: #231a78; opacity: 0.9; }
+.pscene__hill--near { fill: #170f55; opacity: 1; }
+.pscene--draft .pscene__hill { fill: #0e2a5c; }
+.pscene--draft .pscene__hill--near { fill: #0a1f47; }
+
+.pscene__floor { position: absolute; left: 0; right: 0; bottom: 0; height: 340px; perspective: 700px; perspective-origin: 62% -30%; pointer-events: none; }
+.pscene__plane {
+  position: absolute; left: -40%; right: -40%; bottom: -10px; height: 1100px; transform-origin: 50% 100%; transform: rotateX(66deg);
+  background-image: linear-gradient(rgba(167, 139, 250, 0.24) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(167, 139, 250, 0.24) 1.5px, transparent 1.5px);
+  background-size: 90px 90px;
+  -webkit-mask-image: linear-gradient(0deg, #000 25%, transparent 88%);
+  mask-image: linear-gradient(0deg, #000 25%, transparent 88%);
+  animation: pscene-drift 7s linear infinite;
+}
+.pscene--draft .pscene__plane { background-image: linear-gradient(rgba(147, 197, 253, 0.3) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(147, 197, 253, 0.3) 1.5px, transparent 1.5px); }
+@keyframes pscene-drift { to { background-position: 0 90px, 0 0; } }
+
+.pscene__road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pscene__edge { fill: none; stroke-width: 3; opacity: 0.8; }
+.pscene__pulse { fill: none; stroke: #fff; stroke-width: 4; stroke-dasharray: 4 60; stroke-linecap: round; opacity: 0.85; animation: pscene-pulse 2.2s linear infinite; }
+@keyframes pscene-pulse { to { stroke-dashoffset: -64; } }
+.pscene__litedge { fill: none; stroke-width: 4; }
+.pscene__lit { animation: pscene-fade 1.4s ease-out 0.3s both; }
+@keyframes pscene-fade { from { opacity: 0; } }
+.pscene__flow { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 3; stroke-dasharray: 18 30; stroke-linecap: round; animation: pscene-flow 1.6s linear infinite; }
+@keyframes pscene-flow { to { stroke-dashoffset: 48; } }
+.pscene__draw { fill: none; stroke: #ecfccb; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; animation: pscene-draw 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s both; }
+@keyframes pscene-draw { from { stroke-dashoffset: var(--len); } }
+.pscene__dot { transform-box: fill-box; transform-origin: center; animation: pscene-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(0.4s + var(--i) * 0.07s); }
+@keyframes pscene-pop { from { scale: 0; } }
+.pscene__lamp { filter: drop-shadow(0 0 6px #fff); animation: pscene-flicker 3.2s ease-in-out infinite alternate; }
+@keyframes pscene-flicker { 80% { opacity: 1; } 90% { opacity: 0.75; } }
+.pscene__arch { transform-box: fill-box; transform-origin: 50% 100%; animation: pscene-arch 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; animation-delay: calc(0.45s + var(--i) * 0.12s); }
+.pscene__arch text { font-family: inherit; }
+@keyframes pscene-arch { from { opacity: 0; scale: 1 0.4; } }
+
+.pscene__tree { position: absolute; translate: -50% -100%; pointer-events: none; }
+.pscene__tree svg { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; animation: pscene-sway 5s ease-in-out infinite alternate; animation-delay: var(--d); }
+.pscene__tree path { fill: #3a2eab; }
+.pscene__tree rect { fill: #140f4d; }
+.pscene--draft .pscene__tree path { fill: #1a4280; }
+@keyframes pscene-sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+.pscene__fly { position: absolute; z-index: 600; width: 5px; height: 5px; border-radius: 50%; background: #d9f99d; box-shadow: 0 0 10px 3px rgba(190, 242, 100, 0.7); opacity: 0; pointer-events: none; animation: pscene-fly var(--t) ease-in-out var(--d) infinite; }
+.pscene--draft .pscene__fly { background: #bfdbfe; box-shadow: 0 0 10px 3px rgba(147, 197, 253, 0.7); }
+@keyframes pscene-fly { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 0.9; } 80% { opacity: 0.6; } 100% { opacity: 0; translate: var(--dx) -90px; } }
+.pscene__confetti { position: absolute; top: -20px; z-index: 900; width: 8px; height: 13px; border-radius: 2px; background: var(--c); pointer-events: none; animation: pscene-fall var(--t) cubic-bezier(0.2, 0.6, 0.4, 1) var(--d) both; }
+@keyframes pscene-fall { to { translate: var(--x) 640px; rotate: var(--r); opacity: 0; } }
+
+/* the billboards */
+.pscene__board { position: absolute; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; animation: pscene-rise 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; animation-delay: calc(0.55s + var(--i) * 0.14s); }
+@keyframes pscene-rise { from { opacity: 0; translate: 0 40px; } }
+.pscene__board:focus-visible { outline: 3px solid #84cc16; outline-offset: 4px; border-radius: 16px; }
+.pscene__board:focus-visible .pscene__cover { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #84cc16; }
+.pscene__cover { position: relative; display: block; width: calc(180px * var(--k)); aspect-ratio: 16 / 10; border-radius: calc(16px * var(--k)); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 26px 44px rgba(0, 0, 0, 0.55); transform: perspective(700px) rotateY(var(--ry)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s; }
+.pscene__board:hover .pscene__cover, .pscene__board:focus-visible .pscene__cover { transform: perspective(700px) rotateY(0deg) translateY(-8px) scale(1.05); }
+.pscene__cover img, .pscene__cover-blank { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; background: #2a2280; }
+.pscene__board.is-todo .pscene__cover img { filter: saturate(0.35) brightness(0.72); }
+.pscene__board:hover .pscene__cover img { filter: none; }
+.pscene__board.is-locked .pscene__cover img { filter: grayscale(0.8) brightness(0.55); }
+.pscene--draft .pscene__cover { box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.95), 0 26px 44px rgba(0, 0, 0, 0.55); }
+.pscene__caption { position: absolute; left: 0; right: 0; bottom: 0; padding: calc(22px * var(--k)) 10px 8px; border-radius: 0 0 calc(16px * var(--k)) calc(16px * var(--k)); background: linear-gradient(180deg, transparent, rgba(8, 7, 26, 0.92)); text-align: left; }
+/* a long phase name takes two lines */
+.pscene__caption b { display: -webkit-box; overflow: hidden; font-size: 13px; font-weight: 800; line-height: 1.15; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pscene__caption small { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 11px; font-weight: 700; line-height: 1; color: rgba(255, 255, 255, 0.75); }
+.pscene__caption small i { flex: 1; height: 4px; overflow: hidden; border-radius: 99px; background: rgba(255, 255, 255, 0.2); }
+.pscene__caption small i::before { content: ""; display: block; width: var(--p); height: 100%; background: #84cc16; }
+.pscene__badge { position: absolute; left: -8px; top: -9px; display: grid; place-items: center; height: 24px; padding: 0 9px; border-radius: 99px; background: #fff; color: #14132b; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 0 0 3px #1b1560; }
+.pscene__ok { position: absolute; right: -9px; top: -9px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #84cc16; color: #1f3a05; box-shadow: 0 0 0 3px #1b1560; }
+.pscene__ok svg { width: 15px; height: 15px; }
+.pscene__ok--lock { background: #e2e8f0; color: #334155; }
+.pscene__post { width: calc(6px * var(--k)); height: calc(18px * var(--k)); border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #cfc8ff, #6d5fd8); }
+.pscene__shadow { width: calc(120px * var(--k)); height: calc(12px * var(--k)); margin-top: calc(-6px * var(--k)); border-radius: 50%; background: rgba(0, 0, 0, 0.5); filter: blur(5px); }
+
+/* the pin and the finish */
+.pscene__pin { position: absolute; translate: -50% -100%; pointer-events: none; }
+.pscene__drop { display: flex; flex-direction: column; align-items: center; animation: pscene-drop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) 1.6s both; }
+@keyframes pscene-drop { from { opacity: 0; translate: 0 -120px; } }
+.pscene__bob { display: flex; flex-direction: column; align-items: center; animation: pscene-bob 2.4s ease-in-out 2.6s infinite; }
+@keyframes pscene-bob { 50% { translate: 0 -7px; } }
+.pscene__tag { margin-bottom: 8px; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 99px; background: #fff; color: #14132b; font-size: 11.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); }
+.pscene__pinhead { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #84cc16; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
+.pscene__pinhead img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; rotate: 45deg; }
+.pscene__ring { width: 22px; height: 8px; margin-top: 6px; border-radius: 50%; background: rgba(132, 204, 22, 0.85); animation: pscene-ring 1.8s infinite; }
+@keyframes pscene-ring { 0% { box-shadow: 0 0 0 0 rgba(132, 204, 22, 0.6); } 100% { box-shadow: 0 0 0 18px rgba(132, 204, 22, 0); } }
+.pscene__finish { position: absolute; z-index: 1; translate: -50% -100%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; animation: pscene-bob 3s ease-in-out infinite; }
+.pscene__rays { position: absolute; left: 50%; top: 23px; width: 120px; height: 120px; translate: -50% -50%; border-radius: 50%; background: repeating-conic-gradient(rgba(253, 230, 138, 0.28) 0 8deg, transparent 8deg 24deg); -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); animation: pscene-spin 18s linear infinite; }
+@keyframes pscene-spin { to { rotate: 360deg; } }
+.pscene__flag { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: #fde68a; color: #92400e; box-shadow: 0 0 0 4px rgba(253, 230, 138, 0.25), 0 0 44px rgba(253, 230, 138, 0.9); }
+.pscene__flag svg { width: 22px; height: 22px; }
+.pscene__finish small { position: relative; padding: 5px 9px; border-radius: 99px; background: rgba(11, 10, 36, 0.78); color: #fde68a; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+
+/* overlay controls on the dark scene */
+.pscene-glass { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; border-radius: 13px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2); backdrop-filter: blur(6px); color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.pscene-glass:hover { background: rgba(255, 255, 255, 0.14); }
+.pscene-glass svg { width: 15px; height: 15px; }
+.pscene-glass--sq { width: 42px; padding: 0; justify-content: center; }
+.pscene-pop { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 14px; background: var(--color-pop, #84cc16); color: var(--color-on-pop, #1f3a05); font-size: 15px; font-weight: 800; box-shadow: 0 4px 0 color-mix(in srgb, var(--color-pop, #84cc16) 55%, #000); }
+.pscene-pop:active { translate: 0 3px; box-shadow: 0 1px 0 color-mix(in srgb, var(--color-pop, #84cc16) 55%, #000); }
+.pscene-pop svg { width: 17px; height: 17px; }
+.pscene-link { display: inline-flex; align-items: center; align-self: center; gap: 6px; margin-top: -4px; color: var(--color-brand, #4338ca); font-size: 13px; font-weight: 800; }
+.pscene-link svg { width: 14px; height: 14px; }
+.pscene-card, .pscene-fact { animation: pscene-slidein 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+@keyframes pscene-slidein { from { opacity: 0; translate: -24px 0; } }
+.pscene-ways { position: absolute; left: 32px; top: 214px; display: grid; grid-template-columns: repeat(3, 196px); gap: 12px; }
+@media (max-width: 1099px) { .pscene-ways { grid-template-columns: 1fr; width: 260px; top: 190px; } }
+.pscene-way { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 20px; background: rgba(11, 10, 36, 0.6); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); color: #fff; text-align: left; animation: pscene-slidein 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pscene-way:hover, .pscene-way:focus-visible { box-shadow: inset 0 0 0 1.5px var(--color-pop, #84cc16); outline: none; }
+.pscene-way--ai { background: rgba(132, 204, 22, 0.16); box-shadow: inset 0 0 0 1.5px rgba(190, 242, 100, 0.5); }
+.pscene-way__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: rgba(255, 255, 255, 0.12); color: #d9f99d; }
+.pscene-way__icon svg { width: 17px; height: 17px; }
+.pscene-way b { margin-top: 4px; font-size: 15px; font-weight: 800; }
+.pscene-way span:last-child { font-size: 12.5px; font-weight: 600; line-height: 1.45; color: rgba(255, 255, 255, 0.7); }
+.pscene-error { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(380px, calc(100% - 32px)); padding: 26px; border-radius: 24px; background: rgba(255, 255, 255, 0.97); color: var(--color-fg, #14132b); text-align: center; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); }
+.pscene--error .pscene__lay, .pscene--error .pscene__floor { filter: saturate(0.3) brightness(0.55); }
+@media (prefers-reduced-motion: reduce) { .pscene-card, .pscene-fact, .pscene-way { animation: none; } }
+
+/* overlay UI slot */
+.pscene__ui { position: absolute; inset: 0; z-index: 1000; pointer-events: none; }
+.pscene__ui > * { pointer-events: auto; }
+
+/* a rebuild after a resize does not replay the entrance */
+.pscene--still, .pscene--still .pscene__board, .pscene--still .pscene__dot, .pscene--still .pscene__draw, .pscene--still .pscene__drop,
+.pscene--still .pscene__arch, .pscene--still .pscene__lit, .pscene--still .pscene__sun { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pscene, .pscene *, .pscene *::before { animation: none !important; transition: none !important; }
+  .pscene__lay { transform: none !important; }
+  .pscene__confetti, .pscene__fly, .pscene__shoot { display: none; }
+}

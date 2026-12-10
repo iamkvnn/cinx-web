@@ -1,0 +1,21 @@
+/* ENVIRONMENT lab concepts: the boot lines, the machine's reveal and the clock's pulse (transform and opacity only). */
+
+/* a boot stage appears in its turn (--d is its delay) */
+.env-boot-line { animation: env-line var(--duration-slow) var(--ease-standard) both; animation-delay: var(--d, 0ms); }
+@keyframes env-line { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+/* a card or a gate rises into place */
+.env-rise { animation: env-rise var(--duration-slow) var(--ease-standard) both; }
+@keyframes env-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* the terminal fades in once the machine has booted */
+.env-reveal { animation: env-reveal 520ms var(--ease-standard) both; }
+@keyframes env-reveal { from { opacity: 0; transform: scale(.992); } to { opacity: 1; transform: none; } }
+
+/* the last minutes: the clock breathes */
+.env-tick { animation: env-tick 1400ms var(--ease-standard) infinite; }
+@keyframes env-tick { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .env-boot-line, .env-rise, .env-reveal, .env-tick { animation: none; }
+}

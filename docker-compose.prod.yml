@@ -1,0 +1,8 @@
+# Production container for the learner web app; host nginx proxies the main domain to 127.0.0.1:3000.
+services:
+  web:
+    container_name: cinx-web
+    image: ${IMAGE_PREFIX}cinx-web:${TAG}
+    ports:
+      - "127.0.0.1:3000:80"
+    restart: unless-stopped

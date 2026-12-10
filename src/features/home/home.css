@@ -1,0 +1,38 @@
+/* The learner's home. The hero wears the landing's hill (public/landing/hill stills) so guest → sign-in → home is one place. */
+/* the still is the hero's own backdrop too, under the moving copy of it, so nothing dark shows before it paints */
+.lh-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-xl); background: var(--color-ink) var(--still) right 86% / cover no-repeat; box-shadow: var(--elevation-md); }
+.lh-hero-sky { position: absolute; inset: 0; z-index: -2; background: var(--still) right 86% / cover no-repeat; animation: lh-breathe 46s ease-in-out infinite alternate; transform-origin: 72% 80%; }
+.lh-hero-wash { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(255 250 240 / .9) 0%, rgb(255 250 240 / .86) 38%, rgb(255 250 240 / .45) 56%, transparent 72%); }
+.lh-hero[data-light="night"] .lh-hero-wash { background: linear-gradient(90deg, rgb(10 12 40 / .82) 0%, rgb(10 12 40 / .74) 38%, rgb(10 12 40 / .36) 56%, transparent 72%); }
+.lh-hero { --lh-title: var(--color-ink); --lh-text: var(--color-fg-muted); --lh-em: var(--color-brand); --lh-chip: rgb(255 255 255 / .78); --lh-chip-fg: var(--color-ink); --lh-track: rgb(20 19 43 / .14); }
+.lh-hero[data-light="night"] { --lh-title: #fff; --lh-text: rgb(226 228 255 / .92); --lh-em: #c5f36b; --lh-chip: rgb(12 14 44 / .68); --lh-chip-fg: #fff; --lh-track: rgb(255 255 255 / .22); }
+.lh-hero-title { color: var(--lh-title); text-wrap: balance; }
+.lh-hero-title em { font-style: normal; color: var(--lh-em); }
+.lh-hero-text { color: var(--lh-text); }
+.lh-hero-strong { color: var(--lh-title); }
+.lh-chip { background: var(--lh-chip); color: var(--lh-chip-fg); }
+.lh-hero-track { background: var(--lh-track); }
+.lh-leaf { position: absolute; z-index: -1; left: calc(62% + var(--i) * 4.5%); top: calc(18% + var(--i) * 6%); width: 10px; height: 6px; border-radius: 80% 10% 80% 10%; background: #a6d63c; opacity: 0; animation: lh-leaf calc(9s + var(--i) * 1.4s) linear calc(var(--i) * -2.6s) infinite; }
+.lh-leaf:nth-child(odd) { background: #6fb53a; }
+.lh-hero[data-light="night"] .lh-leaf { width: 4px; height: 4px; border-radius: 50%; background: #e6ff8a; box-shadow: 0 0 8px 3px rgb(214 255 110 / .6); animation-name: lh-fly; animation-timing-function: ease-in-out; animation-direction: alternate; top: calc(52% + var(--i) * 5%); }
+@keyframes lh-breathe { to { transform: scale(1.05); } }
+@keyframes lh-leaf { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: .95; } 85% { opacity: .9; } 100% { transform: translate(-22vw, 240px) rotate(520deg); opacity: 0; } }
+@keyframes lh-fly { 0% { opacity: .2; } 30% { transform: translate(24px, -30px); opacity: 1; } 65% { transform: translate(-16px, -52px); opacity: .5; } 100% { transform: translate(30px, -10px); opacity: 1; } }
+.lh-rise > * { animation: lh-rise 420ms cubic-bezier(.2, .8, .2, 1) backwards; }
+.lh-rise > :nth-child(2) { animation-delay: 60ms; }
+.lh-rise > :nth-child(3) { animation-delay: 120ms; }
+.lh-rise > :nth-child(4) { animation-delay: 180ms; }
+@keyframes lh-rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* below lg the copy runs the hero's full width, so the wash lies across it instead of beside it */
+@media (max-width: 1023px) {
+  .lh-hero-wash { background: linear-gradient(180deg, rgb(255 250 240 / .5) 0%, rgb(255 250 240 / .9) 46%); }
+  .lh-hero[data-light="night"] .lh-hero-wash { background: linear-gradient(180deg, rgb(10 12 40 / .4) 0%, rgb(10 12 40 / .82) 46%); }
+}
+@media (max-width: 767px) {
+  .lh-hero-sky { background-image: var(--still-phone); background-position: center 20%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-hero-sky, .lh-rise > * { animation: none; }
+  .lh-leaf { display: none; }
+}

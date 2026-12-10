@@ -1,0 +1,7 @@
+/* the page size comes from main.tsx, which writes the @page rule for the mode the worker asked for */
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+}

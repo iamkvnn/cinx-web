@@ -1,0 +1,2 @@
+/* xterm keeps a hidden textarea to receive keys and resizes it to a cell; it stays out of sight and out of the way of the touch-target audit */
+.cinx-terminal .xterm-helper-textarea { width: 1px !important; height: 1px !important; }

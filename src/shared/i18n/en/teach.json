@@ -1,0 +1,103 @@
+{
+  "pageTitle": "Apply to teach",
+  "title": "Apply to teach",
+  "lead": "Send your CV and a few lines about you. Once approved, you create your first course in the Studio.",
+  "formTitle": "Application",
+  "cv": {
+    "label": "CV",
+    "pick": "Choose a PDF or drop it here",
+    "hint": "Up to 5 MB",
+    "remove": "Remove file",
+    "required": "Choose your CV before sending.",
+    "notPdf": "The CV must be a PDF.",
+    "tooBig": "The file is over 5 MB. Shorten or compress it, then choose it again.",
+    "onFile": "The CV you sent last time",
+    "replace": "Change file"
+  },
+  "bio": {
+    "label": "About you",
+    "hint": "Shown on your instructor page once you are approved.",
+    "placeholder": "What you teach and where you have worked. For example: 5 years in frontend, want to teach React to beginners.",
+    "tooShort": "Write a little more, at least {{count}} characters."
+  },
+  "private": "Only you and the reviewer can see your CV.",
+  "submit": "Send application",
+  "submitAgain": "Send again",
+  "steps": {
+    "apply": {
+      "title": "Send the application",
+      "text": "CV and introduction"
+    },
+    "review": {
+      "title": "Wait for review",
+      "text": "You get a notification with the result"
+    },
+    "teach": {
+      "title": "Create your first course",
+      "text": "Build it in the Studio, then send it for review"
+    },
+    "here": "You are here"
+  },
+  "guest": {
+    "title": "Sign in to apply",
+    "text": "The application belongs to your cinx account. No account yet? Register from the sign-in screen.",
+    "action": "Sign in"
+  },
+  "pending": {
+    "title": "Your application is waiting for review",
+    "action": "Browse courses",
+    "text": "cinx notifies you when there is a result. Meanwhile, keep learning as usual."
+  },
+  "approved": {
+    "title": "Your application is approved",
+    "text": "Sign in once more to open the Studio, then create your first course.",
+    "action": "Open the Studio"
+  },
+  "rejected": {
+    "title": "Your application was not approved",
+    "next": "Revise the application below and send it again."
+  },
+  "terminated": {
+    "title": "You no longer teach on cinx",
+    "next": "To teach again, send a new application below."
+  },
+  "error": {
+    "title": "Could not load your application",
+    "text": "Your connection may be unstable.",
+    "retry": "Retry"
+  },
+  "summary": {
+    "cv": "CV",
+    "bio": "About you",
+    "sentOn": "Sent on {{date}}",
+    "reason": "Reason:",
+    "cvSent": "CV sent",
+    "viewCv": "View CV",
+    "cvFailed": "Couldn't open the CV. Try again."
+  },
+  "faq": {
+    "title": "Before you apply",
+    "prepare": {
+      "q": "What do I need?",
+      "a": "A PDF CV up to 5 MB, and an introduction of at least {{count}} characters."
+    },
+    "privacy": {
+      "q": "Who can see my CV?",
+      "a": "Only you and the reviewer. The CV is not on your instructor page; learners see your name, photo and introduction."
+    },
+    "rejected": {
+      "q": "What if I am not approved?",
+      "a": "The reason shows on this page. Revise and send again; there is no need to upload the CV again unless you change it."
+    },
+    "teach": {
+      "q": "What can instructors do on cinx?",
+      "a": "Build courses with video, readings, quizzes, assignments and coding labs; let CozX draft; grade, answer questions and see revenue per course."
+    },
+    "cost": {
+      "q": "Does teaching on cinx cost anything?",
+      "a": "The basic instructor plan is free. Paid plans add CozX credits and slide and video lecture export."
+    }
+  },
+  "sending": "Sending…",
+  "sendFailed": "Couldn't send your application. The connection may be unstable."
+}

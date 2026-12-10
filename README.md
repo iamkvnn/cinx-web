@@ -2,17 +2,17 @@
 
 The learner and instructor web app for Cinx, built with React 19, Vite, React
 Router 7, TanStack Query, Zustand and Tailwind CSS v4. It replaces the Next.js
-`cinx-frontend`. The app talks to the `cinx` backend through its gateway. Sign-in
-goes through Keycloak (OIDC, Authorization Code + PKCE) using `oidc-client-ts`.
+`cinx-frontend`. The app talks to the `cinx` backend through its gateway. Sign-in,
+registration, Google and password reset are the app's own screens (`src/features/auth`)
+against the gateway's `/api/v1/auth/**`; the `auth` service issues the tokens.
 
 ## Run locally
 
 Prerequisites:
 
 - Node 24 and pnpm 11.
-- The `cinx` backend running locally: the gateway on `:9090`, and Keycloak on
-  `:8180` with the `cinx` realm.
-- The realm's `cinx-web` client must allow `http://localhost:5174`.
+- The `cinx` backend running locally: the gateway on `:9090` and the `auth` service on `:8888`.
+- A mail catcher on port 1025 (Mailpit) to receive the registration code; see `cinx/docs/guides/auth.md`.
 
 Copy `.env.example` to `.env.local` and adjust it if your backend runs elsewhere.
 Then:
@@ -25,8 +25,8 @@ pnpm dev        # http://localhost:5174
 | Variable | Default | Meaning |
 |---|---|---|
 | `VITE_API_URL` | `http://localhost:9090` | gateway base URL |
-| `VITE_OIDC_AUTHORITY` | `http://localhost:8180/realms/cinx` | Keycloak realm; must equal the issuer the services validate |
-| `VITE_OIDC_CLIENT_ID` | `cinx-web` | public OIDC client |
+| `VITE_GOOGLE_CLIENT_ID` | empty | Google OAuth web client id; empty hides "Tiếp tục với Google" |
+| `VITE_CAMPUS_URL` | the gateway's `/campus` route | the campus service, when it is not behind the gateway |
 
 ## Scripts
 
@@ -42,7 +42,7 @@ pnpm dev        # http://localhost:5174
 ```bash
 docker build -t cinx-web \
   --build-arg VITE_API_URL=https://api.example.com \
-  --build-arg VITE_OIDC_AUTHORITY=https://auth.example.com/realms/cinx .
+  --build-arg VITE_GOOGLE_CLIENT_ID=<google-web-client-id> .
 docker run -p 8080:80 cinx-web
 ```
 

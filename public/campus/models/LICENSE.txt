@@ -1,0 +1,19 @@
+kaykit.glb is built from these asset packs by Kay Lousberg (KayKit, www.kaylousberg.com):
+
+- KayKit : City Builder Bits (1.0), free tier
+  https://kaylousberg.itch.io/city-builder-bits
+  Mirror used: https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+- KayKit : Furniture Bits (1.0), free tier
+  https://kaylousberg.itch.io/furniture-bits
+  Mirror used: https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0
+- KayKit : Forest Nature Pack (1.0), free tier
+  https://kaylousberg.itch.io/kaykit-forest
+  Source: the free download from that page, fetched in a browser
+
+License (all three): Creative Commons Zero v1.0 Universal (CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+"This content is free to use in personal, educational and commercial projects."
+
+Changes: selected pieces merged into one GLB, rescaled to metres, recentred,
+atlases resized to 256 px with a slight saturation/brightness adjustment,
+meshes quantised (KHR_mesh_quantization).

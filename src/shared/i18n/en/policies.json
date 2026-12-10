@@ -1,0 +1,44 @@
+{
+  "listTitle": "Policies",
+  "readTitle": "{{title}} · cinx",
+  "list": {
+    "heading": "cinx policies",
+    "intro": "The terms and commitments for learning and teaching on cinx. Each policy states the date it takes effect.",
+    "label": "Policies",
+    "effectiveFrom": "Effective from",
+    "emptyTitle": "No policy has been published yet",
+    "emptyText": "When cinx publishes a policy, you will see it here.",
+    "errorTitle": "Could not load the policies",
+    "fresh": "Recently updated"
+  },
+  "read": {
+    "breadcrumb": "Policies",
+    "breadcrumbLabel": "Breadcrumb",
+    "toc": "CONTENTS",
+    "tocLabel": "Table of contents",
+    "facts": "THIS VERSION",
+    "effectiveFrom": "Effective from",
+    "updatedAt": "Last updated",
+    "updated": "Updated",
+    "version": "Version",
+    "others": "OTHER POLICIES",
+    "othersLabel": "Other policies",
+    "sectionFallback": "Part {{n}}",
+    "loading": "Loading the policy",
+    "emptyTitle": "Content is being updated",
+    "emptyText": "This policy is published but has no sections yet. Please check back later.",
+    "errorTitle": "Could not load the policy",
+    "notFoundTitle": "We could not find this policy",
+    "notFoundText": "The policy may have been removed or the link is wrong.",
+    "seeAll": "See all policies"
+  },
+  "errorText": "Something went wrong loading the content. Check your connection and try again.",
+  "retry": "Try again",
+  "readBar": {
+    "position": "{{n}}/{{total}}"
+  },
+  "map": {
+    "title": "{{count}} sections in this policy",
+    "more": "See all {{count}} sections"
+  }
+}

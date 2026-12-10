@@ -1,0 +1,40 @@
+{
+  "title": "{{name}} path",
+  "breadcrumb": "Featured paths",
+  "eyebrow": "LEARNING PATH · {{name}}",
+  "heading": "Become a <role>{{role}}</role>",
+  "figures": {
+    "courses": "courses",
+    "months": "~{{n}} months",
+    "perWeek": "at {{n}} h/week",
+    "rating": "average rating"
+  },
+  "ownedPill": "You own {{x}} of {{n}} courses",
+  "outcomes": "After this path, you can",
+  "cards": "Courses in this path",
+  "ownedCard": "Owned",
+  "goToCourse": "Go to course →",
+  "bar": {
+    "label": "Buy this path",
+    "subtitle": "{{n}} courses · {{h}} hours",
+    "ownedNote": "{{x}} owned courses left out",
+    "addAll": "Add the whole path to cart",
+    "addRest": "Add the remaining {{y}} courses to cart",
+    "allOwned": "You own the whole {{name}} path",
+    "continue": "Continue"
+  },
+  "toast": {
+    "added": "Added {{y}} courses to your cart",
+    "partial": "Added {{a}} of {{y}} courses, try the rest again"
+  },
+  "error": {
+    "title": "Couldn't load this path",
+    "text": "Your connection may be unstable. Try again, or browse other courses meanwhile.",
+    "explore": "Explore courses"
+  },
+  "notfound": {
+    "title": "This path is no longer available",
+    "text": "It may have been replaced by a new one. Current featured paths are on the Explore page.",
+    "cta": "See featured paths"
+  }
+}

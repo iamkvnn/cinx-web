@@ -1,0 +1,164 @@
+{
+  "title": "Complete your profile",
+  "aside": {
+    "stepsLabel": "Steps"
+  },
+  "eyebrow": "STEP {{step}} / 3",
+  "profile": {
+    "title": "About you",
+    "name": "Full name",
+    "namePlaceholder": "Full name",
+    "gender": "Gender",
+    "male": "Male",
+    "female": "Female",
+    "phone": "Phone number",
+    "phonePlaceholder": "0901 234 567",
+    "bio": "Short bio",
+    "bioPlaceholder": "What do you do, and what do you want to learn?",
+    "optional": "Optional",
+    "nameError": "Enter your full name.",
+    "phoneError": "That phone number looks wrong. Use 9 to 15 digits.",
+    "next": "Continue"
+  },
+  "interests": {
+    "groupLabel": "Topics of interest",
+    "empty": "There are no topics to pick yet. You can finish now.",
+    "error": "Could not load the topics. You can still finish and choose later.",
+    "retry": "Try again",
+    "skip": "Skip interests",
+    "finish": "Finish",
+    "busy": "Creating your profile…",
+    "submitError": "Could not create your profile. Check your connection and try again."
+  },
+  "agreement": {
+    "before": "I agree to the cinx",
+    "terms": "Terms of use",
+    "and": "and",
+    "privacy": "Privacy policy",
+    "after": "."
+  },
+  "done": {
+    "title": "Your profile is ready",
+    "start": "Start learning"
+  },
+  "signOut": "Sign out",
+  "scene": {
+    "skip": "Tap to skip"
+  },
+  "v2": {
+    "back": "Back",
+    "courses_one": "{{count}} course",
+    "courses_other": "{{count}} courses",
+    "matchTail": "courses fit you",
+    "perDay_one": "{{count}} minute a day",
+    "perDay_other": "{{count}} minutes a day",
+    "minutesUnit": "minutes",
+    "trail": "Your answers",
+    "done": {
+      "titleName": "All set, {{name}}!"
+    },
+    "a": {
+      "hello": "Hi! What should we call you?",
+      "helloSub": "This name shows on your profile and certificates.",
+      "more": "Add gender, phone, a short bio",
+      "greet": "Hi {{name}}!",
+      "skipQuestion": "Skip this question",
+      "topicsTitle": "What do you want to learn first?",
+      "topicsSub": "Pick a few topics and CozX finds courses for you.",
+      "why": {
+        "goal": "So CozX suggests a path to where you're heading.",
+        "level": "So you skip what you already know.",
+        "minutes": "So your schedule fits your day.",
+        "language": "So you get lessons you're comfortable with."
+      },
+      "stepOf": "Step {{n}} of {{total}}",
+      "allDone": "All done",
+      "doneSub": "CozX uses these to suggest courses and a pace for you.",
+      "yourProfile": "Your profile",
+      "keysPick": "pick",
+      "keysNext": "next"
+    },
+    "desc": {
+      "goal": {
+        "CAREER_START": "From the basics to projects for a job",
+        "SKILL_UP": "Short courses you can use at work",
+        "CERTIFICATE": "A certificate to show when you finish",
+        "PERSONAL": "Learn at ease, following your curiosity"
+      },
+      "level": {
+        "BEGINNER": "Start from the very first lessons",
+        "BASIC": "Skip the introductions",
+        "ADVANCED": "Go straight to in-depth topics"
+      },
+      "minutes": {
+        "15": "Light",
+        "30": "Steady",
+        "45": "Keen",
+        "60": "Serious",
+        "90": "Fast track",
+        "120": "All in"
+      },
+      "language": {
+        "VI": "Lessons in Vietnamese",
+        "EN": "Lessons in English",
+        "BOTH": "Either language"
+      }
+    },
+    "sim": {
+      "label": "Preview",
+      "pick": "Pick one to see what cinx changes for you.",
+      "goal": {
+        "CAREER_START": [
+          "Foundations",
+          "Real projects",
+          "Job portfolio"
+        ],
+        "SKILL_UP": [
+          "Short lessons",
+          "Use it at work",
+          "Go further"
+        ],
+        "CERTIFICATE": [
+          "All lessons",
+          "Final test",
+          "Certificate"
+        ],
+        "PERSONAL": [
+          "Explore",
+          "Your own pace",
+          "Go deep on what you like"
+        ]
+      },
+      "goalCaption": "Your suggested path follows these stops.",
+      "lessons": [
+        "Getting to know the tools",
+        "Basic syntax",
+        "Starter exercises",
+        "Your first small project",
+        "In-depth topics"
+      ],
+      "levelSkip_one": "Skips {{count}} intro lesson and starts where it fits.",
+      "levelSkip_other": "Skips {{count}} intro lessons and starts where it fits.",
+      "levelStart": "Starts from the first lesson, skipping nothing.",
+      "startHere": "Start here",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "minutesCaption": "About {{hours}} hours a week; a 20-hour course takes around {{weeks}} weeks.",
+      "subVi": "Mình bắt đầu với một ứng dụng nhỏ nhé.",
+      "subEn": "Let's start with a small app.",
+      "lang": {
+        "VI": "Lessons and subtitles in Vietnamese.",
+        "EN": "Lessons and subtitles in English.",
+        "BOTH": "Both, with bilingual subtitles when there are."
+      },
+      "topicsCaption": "fit the topics you picked."
+    }
+  }
+}

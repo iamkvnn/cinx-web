@@ -1,0 +1,124 @@
+{
+  "hero": {
+    "eyebrow": "LỘ TRÌNH NỔI BẬT",
+    "title": "Bạn muốn trở thành",
+    "lead": "cinx chỉ ra các khoá cần học, theo đúng thứ tự.",
+    "cta": "Xem lộ trình {{name}}",
+    "meta": "<b>{{n}} khoá</b> · ~{{months}} tháng với {{hours}} giờ/tuần",
+    "start": "BẮT ĐẦU Ở ĐÂY",
+    "step": "CHẶNG {{n}}",
+    "goal": "ĐÍCH",
+    "owned": "ĐÃ CÓ",
+    "more": "{{n}} khoá nữa",
+    "moreRange": "CHẶNG {{from}}–{{to}}",
+    "between": "CÁC CHẶNG Ở GIỮA",
+    "fallbackTitle": "Khám phá khoá học",
+    "breadcrumb": "Khám phá"
+  },
+  "search": {
+    "placeholder": "Tìm trong {{total}} khoá học…",
+    "clear": "Xoá từ khoá",
+    "resultsTitle": "Kết quả cho “{{q}}”",
+    "resultsTitleNoQuery": "Khám phá khoá học",
+    "countAll": "<b>{{n}}</b> khoá học · tất cả chủ đề",
+    "count": "<b>{{n}}</b> khoá học"
+  },
+  "filters": {
+    "topic": "Chủ đề",
+    "instructor": "Cùng giảng viên",
+    "all": "Tất cả",
+    "rating": "Đánh giá",
+    "ratingAny": "Tất cả",
+    "rating4": "Từ 4 trở lên",
+    "rating3": "Từ 3 trở lên",
+    "price": "Giá",
+    "priceAny": "Mọi mức giá",
+    "priceUnder300": "Dưới 300.000đ",
+    "price300to500": "300.000đ – 500.000đ",
+    "priceOver500": "Trên 500.000đ",
+    "from": "Từ",
+    "to": "Đến",
+    "apply": "Áp dụng",
+    "more": "Khác",
+    "certificate": "Có chứng chỉ",
+    "onSale": "Đang giảm giá",
+    "chipRating": "Từ {{n}}★",
+    "chipPrice": "{{label}}",
+    "clearAll": "Xoá tất cả",
+    "open": "Bộ lọc",
+    "applied": "{{count}} bộ lọc đang áp dụng",
+    "close": "Đóng bộ lọc",
+    "showResults": "Xem {{n}} kết quả",
+    "showResultsNoCount": "Xem kết quả",
+    "reset": "Bỏ chọn",
+    "duration": "Thời lượng",
+    "durationLt2": "Dưới 2 giờ",
+    "duration2to5": "2–5 giờ",
+    "duration5to10": "5–10 giờ",
+    "durationGt10": "Trên 10 giờ",
+    "priceAndUp": "{{price}} trở lên",
+    "certificateHint": "Nhận chứng chỉ khi hoàn thành",
+    "onSaleHint": "Đang có giá ưu đãi"
+  },
+  "sort": {
+    "label": "Sắp xếp:",
+    "relevance": "Liên quan nhất",
+    "rating": "Đánh giá cao nhất",
+    "learners": "Nhiều người học",
+    "newest": "Mới nhất",
+    "priceAsc": "Giá thấp → cao",
+    "priceDesc": "Giá cao → thấp"
+  },
+  "view": {
+    "label": "Kiểu hiển thị",
+    "grid": "Dạng lưới",
+    "list": "Dạng danh sách"
+  },
+  "pagination": {
+    "label": "Phân trang khoá học",
+    "prev": "Trang trước",
+    "next": "Trang sau"
+  },
+  "nores": {
+    "title": "Không có khoá nào khớp “{{q}}” với {{n}} bộ lọc",
+    "titleNoQuery": "Không có khoá nào khớp {{n}} bộ lọc",
+    "titleQueryOnly": "Không có khoá nào khớp “{{q}}”",
+    "hint": "Thử bỏ bớt một bộ lọc:",
+    "remove": "Bỏ “{{filter}}”",
+    "allTopics": "Tìm “{{q}}” trong mọi chủ đề",
+    "courses": "{{n}} khoá",
+    "clearAll": "Xoá tất cả bộ lọc",
+    "suggested": "Có thể bạn quan tâm"
+  },
+  "error": {
+    "title": "Chưa tải được danh sách khoá học",
+    "text": "Có thể mạng đang chập chờn. Bộ lọc bạn chọn vẫn được giữ nguyên."
+  },
+  "spotlight": {
+    "eyebrow": "Nổi bật · {{category}}",
+    "learners": "{{n}} học viên"
+  },
+  "band": {
+    "eyebrow": "Chưa biết bắt đầu từ đâu?",
+    "title": "Đi theo lộ trình {{role}}",
+    "lead": "{{n}} khoá theo đúng thứ tự, khoảng {{months}} tháng với {{hours}} giờ mỗi tuần."
+  },
+  "cardMenu": {
+    "open": "Mở khoá học",
+    "wish": "Thêm vào yêu thích",
+    "unwish": "Bỏ yêu thích",
+    "add": "Thêm vào giỏ",
+    "share": "Chia sẻ",
+    "copied": "Đã sao chép liên kết",
+    "wished": "Đã thêm vào yêu thích"
+  },
+  "commands": {
+    "resume": "Học tiếp",
+    "resumeHint": "Khoá của tôi",
+    "review": "Ôn tập hôm nay",
+    "week": "Tuần của tôi",
+    "cart": "Giỏ hàng",
+    "notifications": "Thông báo",
+    "courses": "Khoá học"
+  }
+}

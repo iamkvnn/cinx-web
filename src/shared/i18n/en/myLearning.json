@@ -1,0 +1,290 @@
+{
+  "title": "My learning",
+  "hero": {
+    "eyebrow": "MY LEARNING · TODAY",
+    "greeting": "Let's keep going, {{name}}!",
+    "greetingNoName": "Let's keep going!",
+    "next": "Chapter {{ch}} · Lesson {{b}} — {{lesson}}",
+    "stoppedAt": " · stopped at {{at}}",
+    "resume": "Continue",
+    "start": "Start learning",
+    "progress": "{{pct}}% · {{done}}/{{total}} lessons",
+    "allDone": "You have finished every course",
+    "allDoneText": "Pick the next one to keep your streak going.",
+    "explore": "Explore courses"
+  },
+  "week": {
+    "ring": "{{time}}",
+    "ringOf": "/ {{goal}} this week",
+    "steady": "You're on a steady week",
+    "left": "{{left}} left to reach this week's goal.",
+    "reached": "Weekly goal reached",
+    "reachedText": "Keep this pace to the end of the week.",
+    "noPlanRing": "studied this week",
+    "noPlan": "No weekly goal yet",
+    "noPlanText": "Set hours per week and cinx turns them into a schedule and reminds you at the right time.",
+    "setPlan": "Plan my week",
+    "streak": "{{n}}-day streak",
+    "relight": "Study a lesson to relight it",
+    "unknown": "—",
+    "days": [
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr",
+      "Sa",
+      "Su"
+    ],
+    "ringLabel": "Studied {{time}} this week"
+  },
+  "time": {
+    "hm": "{{h}}h{{m}}′",
+    "h": "{{h}} h",
+    "m": "{{m}} min",
+    "hmLong": "{{h}} h {{m}} min"
+  },
+  "when": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "days": "{{n}} days ago",
+    "weeks": "{{n}} weeks ago",
+    "months": "{{n}} months ago"
+  },
+  "rail": {
+    "title": "In progress",
+    "meta": "{{n}} more courses · one tap opens the right lesson",
+    "studied": "STUDIED {{when}}",
+    "next": "Next: <b>{{lesson}}</b>",
+    "meta2": "Chapter {{ch}} · {{done}}/{{total}} lessons"
+  },
+  "library": {
+    "title": "All my courses",
+    "titleCertificates": "My certificates",
+    "tabs": {
+      "all": "All",
+      "doing": "In progress",
+      "new": "Not started",
+      "done": "Finished",
+      "certificates": "Certificates"
+    },
+    "search": "Search courses…",
+    "searchCertificates": "Search certificates…",
+    "clear": "Clear search",
+    "sortLabel": "Sort",
+    "sort": {
+      "recent": "Recently studied",
+      "granted": "Recently bought",
+      "title": "Title A–Z",
+      "issued": "Newest first"
+    },
+    "view": "View",
+    "grid": "Cards",
+    "list": "List",
+    "more": "Show {{n}} more",
+    "head": {
+      "course": "COURSE",
+      "progress": "PROGRESS",
+      "last": "LAST STUDIED"
+    }
+  },
+  "course": {
+    "pill": {
+      "new": "New",
+      "certified": "Certified",
+      "pending": "Certificate pending",
+      "rejected": "Not issued",
+      "done": "Finished",
+      "notStarted": "Not started"
+    },
+    "next": "Next: <b>{{lesson}}</b>",
+    "newMeta": "{{total}} lessons · {{instructor}}",
+    "newMetaNoInstructor": "{{total}} lessons",
+    "doneMeta": "Finished {{date}}",
+    "doneScore": " · score {{score}}",
+    "resume": "Continue",
+    "start": "Start learning",
+    "startShort": "Start",
+    "review": "Review",
+    "notStudied": "Not studied",
+    "lessons": "{{n}} lessons",
+    "score": "Score {{score}}",
+    "path": "Step {{step}} · {{path}}",
+    "pathCap": "STEP {{step}} · {{path}}",
+    "progressLabel": "Progress {{pct}}%",
+    "actionLabel": "{{action}}: {{title}}"
+  },
+  "noMatch": {
+    "title": "None of your courses match “{{q}}”",
+    "text": "Try a shorter word, or search every course on cinx.",
+    "clear": "Clear search",
+    "explore": "Search “{{q}}” in Explore",
+    "filter": "No course here yet"
+  },
+  "empty": {
+    "eyebrow": "MY LEARNING",
+    "title": "No courses yet — start here!",
+    "text": "Pick a course or a learning path. Your progress, streak and certificates will show up on this page.",
+    "explore": "Explore courses",
+    "paths": "See learning paths",
+    "steps": [
+      {
+        "title": "Pick a course",
+        "text": "try free lessons before you buy"
+      },
+      {
+        "title": "Study a little every day",
+        "text": "a few lessons a day keeps the streak"
+      },
+      {
+        "title": "Earn a certificate",
+        "text": "when you finish, the instructor confirms it"
+      }
+    ],
+    "hello": "Hi, {{name}}!",
+    "helloNoName": "Hi there!"
+  },
+  "error": {
+    "title": "Couldn't load your courses",
+    "text": "The connection may be unstable. Your progress is saved — try again in a moment.",
+    "explore": "Explore courses"
+  },
+  "loading": "Loading your courses",
+  "habits": {
+    "title": "Achievements",
+    "meta": "your study habits",
+    "streak": "{{n}} days",
+    "streakLabel": "current streak",
+    "longest": "{{n}} days",
+    "longestLabel": "longest streak",
+    "hours": "{{n}} h",
+    "hoursLabel": "studied on cinx",
+    "done": "{{n}} courses",
+    "doneLabel": "finished"
+  },
+  "certs": {
+    "title": "Certificates",
+    "issuedChip": "{{n}} issued",
+    "pendingChip": "{{n}} pending",
+    "rejectedChip": "{{n}} to redo",
+    "all": "See all",
+    "requests": "REQUESTS",
+    "requestsMeta": "{{n}} requests",
+    "issued": "ISSUED",
+    "issuedMeta": "{{n}} certificates · newest first",
+    "prev": "Previous",
+    "next": "Next",
+    "steps": {
+      "studied": "Finished",
+      "sent": "Sent {{date}}",
+      "review": "Instructor review",
+      "issue": "Issued"
+    },
+    "usually": "usually answered within 3 days",
+    "reason": "Instructor: {{reason}}",
+    "noReason": "The instructor left no reason",
+    "openCourse": "Open course",
+    "reapply": "Apply again",
+    "paper": {
+      "kind": "CERTIFICATE OF COMPLETION",
+      "certifies": "This certifies that",
+      "completed": "has completed the course",
+      "issuedOn": "Issued",
+      "score": " · score {{score}}/10",
+      "instructor": "Instructor",
+      "code": "Verification {{code}}",
+      "label": "Certificate of completion for {{title}}, issued {{date}}"
+    },
+    "download": "Download",
+    "copy": "Copy link",
+    "nextKind": "NEXT CERTIFICATE",
+    "nextLeft": "{{n}} lessons left to qualify",
+    "tab": {
+      "all": "All",
+      "issued": "Issued",
+      "pending": "Pending",
+      "rejected": "To redo",
+      "empty": "No certificates yet",
+      "emptyText": "Finish a course that offers a certificate to earn one"
+    }
+  },
+  "toast": {
+    "reapplied": "Certificate request sent again",
+    "notCompleted": "Finish and pass the course before applying again",
+    "reapplyFailed": "Couldn't send it, try again later",
+    "copied": "Certificate link copied",
+    "copyFailed": "Couldn't copy, try Download instead"
+  },
+  "plan": {
+    "eyebrowLeft": "TODAY · {{done}}/{{n}} SESSIONS · {{m}} MIN LEFT",
+    "eyebrowRest": "REST DAY",
+    "eyebrowDone": "DONE FOR TODAY",
+    "restTitle": "Rest day, {{name}}",
+    "restText": "Nothing planned ahead yet. Enjoy the rest.",
+    "doneTitle": "Great, {{name}}! Done for today",
+    "left": " · {{m}} min left",
+    "studyAhead": "Study ahead",
+    "studyMore": "Study more",
+    "weekTitle": "This week · {{from}} – {{to}}",
+    "weekOther": "Week {{from}} – {{to}}",
+    "settings": "Free days & duration",
+    "catchUpTitle": "{{n}} days behind plan",
+    "catchUpPick": "Pick a way to catch up; the schedule updates at once:",
+    "newFinish": "New finish: {{date}}",
+    "finish": "Finish {{date}}",
+    "finishLate": "{{n}} days late",
+    "toPaths": "See path"
+  },
+  "views": {
+    "today": "Today",
+    "courses": "Courses · {{n}}",
+    "achievements": "Achievements",
+    "myCourses": "My courses",
+    "seeAll": "See all {{n}} courses",
+    "certRow": "Certificates · {{n}} issued"
+  },
+  "streakMoment": {
+    "days": "DAYS IN A ROW"
+  },
+  "heatmap": {
+    "title": "Study calendar",
+    "summary": "{{count}} study days",
+    "label": "Study calendar by day"
+  },
+  "recap": {
+    "title": "Last week",
+    "text": "Look back at your week",
+    "close": "Close",
+    "progress": "Page {{n}} of {{total}}",
+    "minutes": {
+      "lead": "This week you studied",
+      "value": "{{n}} min"
+    },
+    "lessons": {
+      "lead": "You finished",
+      "value": "{{count}} lessons",
+      "some": "One lesson at a time.",
+      "none": "None yet this week; tomorrow is a fine start."
+    },
+    "streak": {
+      "lead": "Your streak",
+      "value": "{{n}} days",
+      "some": "Keep it going.",
+      "none": "Study a lesson today to relight it."
+    },
+    "course": {
+      "lead": "The course you studied last",
+      "progress": "{{pct}}% done"
+    },
+    "end": {
+      "title": "A week to remember",
+      "text": "A new week is waiting."
+    },
+    "share": "Share",
+    "done": "Done",
+    "copied": "Week summary copied",
+    "shareText": "My week on cinx: {{minutes}} min studied, {{lessons}} lessons finished, a {{streak}}-day streak.",
+    "prev": "Previous page",
+    "next": "Next page"
+  }
+}

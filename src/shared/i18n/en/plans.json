@@ -1,0 +1,152 @@
+{
+  "title": "Plans",
+  "hero": {
+    "title": "Choose the plan that fits you",
+    "sub": "Start free. Upgrade when you need more CozX credits and catalog courses."
+  },
+  "tabs": {
+    "label": "Plan line",
+    "learner": "Learner",
+    "creator": "Instructor"
+  },
+  "table": {
+    "title": "Compare plans",
+    "feature": "Feature",
+    "yes": "Yes",
+    "no": "No",
+    "unlimited": "Unlimited"
+  },
+  "features": {
+    "catalogAccess": "Learn the courses in the plan catalog",
+    "advancedAgent": "Advanced CozX",
+    "agentRequests": "CozX credits a month",
+    "aiVideoMinutes": "AI video minutes a month",
+    "aiVideoMax": "Longest AI video",
+    "aiSlides": "Export slides from an AI draft"
+  },
+  "cycle": {
+    "label": "Billing cycle",
+    "month": "Monthly",
+    "year": "Yearly",
+    "perMonth": "/month",
+    "perYear": "/year",
+    "monthlyNote": "Billed every month",
+    "yearlyNote": "≈ {{price}}/month · save {{saving}}",
+    "noCard": "No card needed",
+    "savePct": "−{{p}}%",
+    "savePctLabel": "Save up to {{p}}%"
+  },
+  "action": {
+    "upgrade": "Upgrade",
+    "downgrade": "Switch down",
+    "choose": "Choose plan",
+    "switch": "Switch to this plan",
+    "current": "Current plan",
+    "cancel": "Cancel {{name}}",
+    "pending": "Confirming…",
+    "closed": "Not on sale yet",
+    "signin": "Sign in to upgrade",
+    "register": "Start free",
+    "resume": "Keep my plan",
+    "cancelPlan": "Cancel plan",
+    "busy": "Working…"
+  },
+  "mine": {
+    "eyebrow": "MY PLAN",
+    "label": "My plan",
+    "tagCurrent": "Current",
+    "tagPending": "Confirming",
+    "tagEnding": "Ends {{date}}",
+    "tagGrace": "Renewal unpaid",
+    "status": "Status",
+    "statusActive": "Active",
+    "statusCanceled": "Cancelled",
+    "statusGrace": "In grace period",
+    "renewal": "Renews",
+    "ends": "Ends",
+    "notApplicable": "Not applicable",
+    "free": "A free plan that does not renew.",
+    "renews": "Renews automatically on {{date}}.",
+    "ending": "You keep full access until {{date}}, after which the plan does not renew.",
+    "grace": "The renewal payment did not go through. You can still use the plan during the grace period.",
+    "pending": "We are waiting to confirm your payment. Your new plan will show here as soon as it is done.",
+    "noneTitle": "No plan",
+    "noneText": "You have no plan in force. Pick one in the table next to this.",
+    "loadError": "Could not load your plan.",
+    "usage": "CozX credits",
+    "resets": "Resets {{date}}"
+  },
+  "banner": {
+    "billingOff": "Plan payments are paused. You can still view the plans and manage your current one.",
+    "ending": "Your {{name}} plan ends on {{date}} and will not renew.",
+    "grace": "The renewal payment for {{name}} did not go through. Update your payment method to keep the plan.",
+    "pending": "Confirming your payment. This usually takes a few seconds.",
+    "timeout": "We could not confirm the payment yet.",
+    "refresh": "Refresh"
+  },
+  "dialog": {
+    "upgradeTitle": "Upgrade to {{name}}",
+    "upgradeText": "{{price}}{{per}}. The new plan starts once payment succeeds. You will be taken to a secure payment page.",
+    "upgradeConfirm": "Continue to payment",
+    "downgradeTitle": "Switch down to {{name}}",
+    "downgradeText": "Your {{from}} plan stays available until {{date}}. From then you move to {{to}}, {{price}}{{per}}.",
+    "downgradeConfirm": "Switch down",
+    "downgradeKeep": "Keep {{name}}",
+    "switchTitle": "Switch to {{name}}",
+    "switchText": "This is a free plan, no payment needed.",
+    "switchConfirm": "Switch to this plan",
+    "cancelTitle": "Cancel {{name}}?",
+    "cancelText": "You keep full access until {{date}} and will not be charged again. You can keep the plan any time before then.",
+    "cancelConfirm": "Cancel plan",
+    "cancelKeep": "Keep plan",
+    "dismiss": "Cancel"
+  },
+  "note": "You can cancel any time and keep using the plan until the period you paid for ends. An upgrade starts once payment succeeds; a switch down starts when the current period ends.",
+  "error": {
+    "loadTitle": "Could not load the plans",
+    "loadText": "Something went wrong loading the plans. Check your connection and try again.",
+    "action": "That did not work. Try again in a few minutes.",
+    "billingClosed": "Plan payments are not open yet.",
+    "retry": "Try again"
+  },
+  "empty": {
+    "title": "No plan has been published yet",
+    "text": "When cinx publishes plans, you will see them here."
+  },
+  "toast": {
+    "upgraded": "You are now on {{name}}.",
+    "cancelled": "Cancelled. Your plan stays available until {{date}}.",
+    "resumed": "Your plan will continue.",
+    "changed": "Your plan change was sent."
+  },
+  "cards": {
+    "recommended": "Recommended",
+    "credits": "CozX credits a month",
+    "includes": "Includes",
+    "everything": "Everything in {{name}}, plus",
+    "moreCredits": "{{times}}× the CozX credits",
+    "compareTitle": "Compare in detail",
+    "notIncluded": "Not included"
+  },
+  "stage": {
+    "here": "You are here"
+  },
+  "strip": {
+    "noneText": "You have no plan in force. Choose one below."
+  },
+  "compare": {
+    "groupPrice": "Price",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "group_learn": "Learning",
+    "group_ai": "CozX",
+    "closeAll": "Collapse all",
+    "openAll": "Expand all",
+    "hidden_one": "{{count}} row",
+    "hidden_other": "{{count}} rows",
+    "sub": "Everything each plan includes, by group.",
+    "perMonthCaption": "per month",
+    "perYearCaption": "per year",
+    "creditsCaption": "credits / month"
+  }
+}

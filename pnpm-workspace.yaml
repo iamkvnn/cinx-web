@@ -1,0 +1,6 @@
+# msgpackr-extract only speeds up decoding on Node; the browser build never loads it, so its native build stays off
+# es5-ext (a dependency of Sandpack) only prints a donation notice in its postinstall
+allowBuilds:
+  es5-ext: false
+  esbuild: true
+  msgpackr-extract: false

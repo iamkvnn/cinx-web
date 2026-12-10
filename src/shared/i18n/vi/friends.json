@@ -1,0 +1,65 @@
+{
+  "button": {
+    "add": "Kết bạn",
+    "addLabel": "Kết bạn với {{name}}",
+    "sent": "Đã gửi lời mời",
+    "cancel": "Huỷ",
+    "cancelLabel": "Huỷ lời mời kết bạn gửi {{name}}",
+    "accept": "Chấp nhận",
+    "acceptLabel": "Chấp nhận lời mời của {{name}}",
+    "decline": "Từ chối",
+    "declineLabel": "Từ chối lời mời của {{name}}",
+    "friends": "Bạn bè",
+    "unfriend": "Huỷ kết bạn",
+    "unfriendLabel": "Huỷ kết bạn với {{name}}"
+  },
+  "confirm": {
+    "unfriendTitle": "Huỷ kết bạn với {{name}}?",
+    "unfriendText": "{{name}} sẽ không còn thấy bạn đang ở đâu trên Campus. Họ không nhận được thông báo nào.",
+    "unfriendOk": "Huỷ kết bạn",
+    "keep": "Giữ lại"
+  },
+  "toast": {
+    "sent": "Đã gửi lời mời kết bạn tới {{name}}",
+    "nowFriends": "Bạn và {{name}} đã là bạn bè",
+    "declined": "Đã từ chối lời mời của {{name}}",
+    "cancelled": "Đã huỷ lời mời gửi {{name}}",
+    "unfriended": "Đã huỷ kết bạn với {{name}}"
+  },
+  "error": {
+    "daily": "Hôm nay bạn đã gửi đủ 20 lời mời. Thử lại vào ngày mai nhé.",
+    "limit": "Chưa kết bạn được. Một trong hai bạn đã có đủ 500 bạn bè.",
+    "sendBlocked": "Chưa gửi được lời mời. Người này chưa nhận thêm lời mời từ bạn lúc này.",
+    "noUser": "Chưa gửi được lời mời. Không tìm thấy người này.",
+    "gone": "Lời mời này không còn nữa. Danh sách đã được làm mới.",
+    "send": "Chưa gửi được lời mời. Có thể mạng đang chập chờn, thử lại nhé.",
+    "accept": "Chưa chấp nhận được. Có thể mạng đang chập chờn, thử lại nhé.",
+    "decline": "Chưa từ chối được. Có thể mạng đang chập chờn, thử lại nhé.",
+    "cancel": "Chưa huỷ được lời mời. Có thể mạng đang chập chờn, thử lại nhé.",
+    "unfriend": "Chưa huỷ kết bạn được. Có thể mạng đang chập chờn, thử lại nhé."
+  },
+  "section": {
+    "title": "Bạn bè",
+    "meta": "{{count}} bạn bè",
+    "metaWaiting": "{{count}} bạn bè · {{m}} lời mời đang chờ",
+    "incoming": "Lời mời kết bạn",
+    "incomingEmpty": "Chưa có lời mời nào. Khi ai đó muốn kết bạn, lời mời sẽ hiện ở đây.",
+    "incomingError": "Không tải được lời mời kết bạn. Có thể mạng đang chập chờn.",
+    "asked": "Gửi {{when}}",
+    "friends": "Danh sách bạn bè",
+    "search": "Tìm bạn bè",
+    "searchPlaceholder": "Tìm theo tên",
+    "since": "Bạn bè từ {{date}}",
+    "noName": "Người dùng CINX",
+    "searchEmpty": "Không có bạn nào khớp \"{{q}}\"",
+    "clearSearch": "Xoá tìm kiếm",
+    "empty": "Chưa có bạn bè nào",
+    "emptyText": "Gặp nhau ở Campus và bấm vào tên để kết bạn. Bạn bè thấy nhau đang ở đâu và tham gia cùng nhau.",
+    "toCampus": "Vào Campus",
+    "error": "Không tải được danh sách bạn bè",
+    "errorText": "Có thể mạng đang chập chờn.",
+    "outgoing": "Đã gửi",
+    "outgoingHint": "Lời mời chờ người nhận trả lời. Bạn có thể huỷ bất cứ lúc nào.",
+    "moreAtCampus": "Gặp thêm bạn mới ở Campus"
+  }
+}

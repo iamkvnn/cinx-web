@@ -1,0 +1,91 @@
+import type { DragEvent, KeyboardEvent, Ref } from "react";
+import { Flag, GripVertical, LoaderCircle, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { cn } from "@/shared/lib/utils";
+import { TYPE_ICON, type FlatLesson } from "../editor-model";
+import { LessonDot, type DotState } from "../ui/StatusGlyphs";
+import { KIND_TINT } from "../ui/kind-tint";
+import { InlineInput } from "./InlineInput";
+import { useLessonAiStatus } from "../../companion/ai-status";
+import { Tooltip } from "@/shared/ui/Tooltip";
+
+interface TreeRowProps {
+  lesson: FlatLesson;
+  current: boolean;
+  dot: DotState;
+  percent: number;
+  flagged: boolean;
+  /** the row is being renamed in place (F2, double click) */
+  renaming: boolean;
+  /** roving tabindex: one row of the tree takes Tab */
+  tabbable: boolean;
+  locked: boolean;
+  /** an add that has not come back yet: the row is already there, dimmed */
+  pending?: boolean;
+  dragProps: { draggable: boolean; onDragStart: (e: DragEvent<HTMLElement>) => void; onDragEnd: () => void };
+  rowRef: Ref<HTMLDivElement>;
+  onOpen: () => void;
+  onRenameStart: () => void;
+  onRenameEnd: (title: string | null) => void;
+  onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
+  onContextMenu?: (at: { x: number; y: number }) => void;
+}
+
+/** One lesson of the tree: grip on hover, type icon, title, "Xem thử" and flag chips, and the status dot. */
+export function TreeRow({ lesson, current, dot, percent, flagged, renaming, tabbable, locked, pending, dragProps, rowRef, onOpen, onRenameStart, onRenameEnd, onKeyDown, onContextMenu }: TreeRowProps) {
+  const { t } = useTranslation("studio");
+  const Icon = TYPE_ICON[lesson.type];
+  const label = `${lesson.title}, ${t(`editor.type.${lesson.type}`)}, ${t(dot === "ok" ? "editor.tree.hasContent" : "editor.tree.noContent")}`;
+  const ai = useLessonAiStatus(lesson.id);
+  const dotLabel = dot === "uploading" ? t("editor.tray.uploading") : dot === "ok" ? t("editor.tree.hasContent") : dot === "none" ? t("editor.tree.noContent") : t("common.loading");
+
+  return (
+    <div
+      ref={rowRef}
+      role="treeitem"
+      aria-selected={current}
+      aria-label={label}
+      aria-busy={pending || undefined}
+      tabIndex={tabbable ? 0 : -1}
+      data-lesson-id={lesson.id}
+      onClick={() => !renaming && !pending && onOpen()}
+      onDoubleClick={() => !locked && !pending && onRenameStart()}
+      onContextMenu={(e) => {
+        if (!onContextMenu || renaming || pending) return;
+        e.preventDefault();
+        onContextMenu({ x: e.clientX, y: e.clientY });
+      }}
+      onKeyDown={(e) => {
+        if (!renaming) onKeyDown(e);
+      }}
+      {...(renaming || pending || locked ? { draggable: false } : dragProps)}
+      className={cn(
+        "group relative flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-lg py-0 pl-2.5 pr-2 text-[13px] leading-snug text-fg outline-none",
+        "focus-visible:ring-2 focus-visible:ring-brand/30",
+        "transition-[background-color,box-shadow] duration-fast hover:bg-surface/70",
+        current && "bg-surface shadow-sm ring-1 ring-brand/30",
+        pending && "opacity-60",
+      )}
+    >
+      <GripVertical aria-hidden className={cn("size-3.5 shrink-0 text-line-strong opacity-0 group-hover:opacity-100", locked && "hidden")} />
+      <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center rounded-md [&_svg]:size-3.5", KIND_TINT[lesson.type])}><Icon /></span>
+      {renaming ? (
+        <InlineInput initial={lesson.title} label={t("editor.lesson.title")} onDone={onRenameEnd} />
+      ) : (
+        <span className="min-w-0 flex-1 truncate">{lesson.title}</span>
+      )}
+      {!renaming && lesson.isPreview ? <span className="shrink-0 rounded-[5px] bg-soft px-[5px] py-[3px] text-xs font-semibold leading-none text-fg-muted">{t("editor.tree.preview")}</span> : null}
+      {!renaming && ai && ai.kind !== "attached" ? (
+        <span className={cn("inline-flex h-5 shrink-0 items-center gap-1 rounded-sm px-1.5 text-xs font-bold leading-none tabular-nums [&_svg]:size-3", ai.kind === "building" ? "bg-brand-subtle text-brand" : "bg-ai-subtle text-ai")}>
+          {ai.kind === "draft" ? <Sparkles aria-hidden /> : <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />}
+          {ai.kind === "draft" ? t("companion.chip.draft") : ai.percent === undefined ? <span className="sr-only">{t("companion.chip.writingShort")}</span> : <span aria-label={t(`companion.chip.${ai.kind}`, { percent: ai.percent })}>{ai.percent}%</span>}
+        </span>
+      ) : null}
+      {!renaming && ai?.kind === "attached" ? (
+        <Tooltip content={t("companion.chip.attached")}><Sparkles tabIndex={0} aria-label={t("companion.chip.attached")} className="size-3.5 shrink-0 text-ai" /></Tooltip>
+      ) : null}
+      {!renaming && flagged ? <Flag aria-label={t("editor.tree.flagged")} className="size-[13px] shrink-0 text-bad" /> : null}
+      {pending ? <LoaderCircle aria-hidden className="size-3.5 shrink-0 animate-spin text-fg-subtle motion-reduce:animate-none" /> : renaming ? null : <LessonDot state={ai?.kind === "attached" ? "ok" : dot} percent={percent} label={dotLabel} />}
+    </div>
+  );
+}

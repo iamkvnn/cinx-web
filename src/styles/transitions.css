@@ -1,0 +1,32 @@
+/* Route transitions (ui-spec "page-transitions", D6 "Tactile toàn bộ"): the page slides the way the learner goes and
+   settles with a light spring; the nav and its tab underline stay put. Direction comes from html[data-nav-dir]
+   (shared/lib/view-transition.ts). */
+:root {
+  /* spring, period 0.5s, bounce 0.25 (same physics as the approved preview) */
+  --vt-spring: linear(0, 0.029, 0.102, 0.201, 0.312, 0.426, 0.534, 0.633, 0.721, 0.795, 0.857, 0.907, 0.946, 0.976, 0.997, 1.012, 1.021, 1.026, 1.028, 1.028, 1.026, 1.024, 1.021, 1.018, 1.014, 1.012, 1.009, 1.007, 1.005, 1.003, 1);
+  --vt-dir: 1;
+}
+html[data-nav-dir="back"] { --vt-dir: -1; }
+
+::view-transition-old(root) { animation: vt-out 160ms cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-in-move 616ms var(--vt-spring) both, vt-in-fade 180ms ease-out both; }
+::view-transition-group(learn-nav), ::view-transition-group(tab-indicator) { animation-duration: 420ms; animation-timing-function: var(--vt-spring); }
+
+@keyframes vt-out { to { opacity: 0; transform: translateX(calc(-36px * var(--vt-dir))); } }
+@keyframes vt-in-move { from { transform: translateX(calc(56px * var(--vt-dir))); } }
+@keyframes vt-in-fade { from { opacity: 0; } }
+
+/* The studio cross-fades instead (step 2, "Fade nhẹ chung"): no slide, the header stays put, motion tokens.
+   Only with motion allowed, so the reduced-motion rules below keep winning. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-area="studio"]::view-transition-old(root) { animation: vt-fade-out var(--duration-fast) var(--ease-standard) both; }
+  [data-area="studio"]::view-transition-new(root) { animation: vt-in-fade var(--duration-base) var(--ease-standard) both; }
+}
+
+/* the global reduced-motion rule (globals.css) uses *, which does not reach these pseudo-elements */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) { animation: vt-fade-out 100ms ease-in both; }
+  ::view-transition-new(root) { animation: vt-in-fade 140ms ease-out both; }
+  ::view-transition-group(*) { animation-duration: 0s; }
+}
+@keyframes vt-fade-out { to { opacity: 0; } }

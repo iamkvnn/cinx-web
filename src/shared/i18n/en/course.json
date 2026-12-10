@@ -1,0 +1,215 @@
+{
+  "title": "{{name}} · cinx",
+  "breadcrumb": "Explore",
+  "pathChip": "Step {{n}}/{{N}} · {{name}} path",
+  "meta": {
+    "ratings": "({{c}} reviews)",
+    "learners": "{{n}} learners",
+    "lessons": "{{k}} lessons",
+    "cert": "Certificate",
+    "updated": "Updated {{date}}",
+    "instructor": "Instructor"
+  },
+  "hero": {
+    "tryTag": "TRY FREE",
+    "tryMeta": "{{m}} min · no purchase needed",
+    "tryMetaNoTime": "no purchase needed",
+    "play": "Watch the first free preview",
+    "promo": "Watch the intro",
+    "promoTag": "COURSE INTRO"
+  },
+  "road": {
+    "label": "{{name}} path",
+    "start": "START",
+    "finish": "FINISH",
+    "here": "YOU'RE HERE · STEP {{n}}/{{N}}",
+    "hereStart": "YOU'RE HERE · START",
+    "hereFinish": "YOU'RE HERE · FINISH {{n}}/{{N}}",
+    "more": "{{k}} more courses",
+    "moreSteps": "STEPS {{a}}–{{b}}",
+    "hidden": "HIDDEN STEPS",
+    "banner": {
+      "eyebrow": "FINISH · {{role}}",
+      "name": "{{name}} path",
+      "count": "{{N}} steps · this course is step {{n}}",
+      "cta": "See the whole path"
+    }
+  },
+  "resume": {
+    "eyebrow": "CONTINUE · CHAPTER {{c}} · LESSON {{b}}",
+    "start": "START LEARNING",
+    "at": "Stopped at {{t}}",
+    "percent": "{{x}}% of the course done"
+  },
+  "journey": {
+    "title": "Course journey",
+    "total": "{{c}} chapters · {{l}} lessons",
+    "legendPreview": "Watch now, no purchase needed",
+    "legendLocked": "Unlocks when you buy",
+    "previews": "{{p}} free previews",
+    "moreLessons": "{{k}} more lessons in this chapter",
+    "try": "PREVIEW",
+    "start": "START",
+    "rewatch": "REWATCH",
+    "open": "Open chapter",
+    "fold": "Collapse chapter",
+    "rowPreview": "Preview: {{title}}",
+    "rowLocked": "{{title}}, unlocks when you buy",
+    "minutes": "{{m}} min",
+    "hours": "{{h}} h",
+    "hoursMinutes": "{{h}} h {{m}} min",
+    "type": {
+      "VIDEO": "Video",
+      "ARTICLE": "Reading",
+      "QUIZ": "Quiz",
+      "ASSIGNMENT": "Exercise",
+      "LAB": "Coding lab"
+    },
+    "mix": {
+      "VIDEO": "{{n}} videos",
+      "ARTICLE": "{{n}} readings",
+      "QUIZ": "{{n}} quizzes",
+      "ASSIGNMENT": "{{n}} exercises",
+      "LAB": "{{n}} coding labs"
+    },
+    "empty": "No lessons have been published yet."
+  },
+  "side": {
+    "outcomes": "YOU WILL BE ABLE TO",
+    "instructor": "INSTRUCTOR",
+    "courses": "{{n}} courses →"
+  },
+  "reviews": {
+    "title": "Learner reviews",
+    "count": "{{c}} reviews",
+    "outOf": "out of 5",
+    "helpful": "Helpful · {{n}}",
+    "replied": "{{name}} replied:",
+    "more": "Show more reviews",
+    "empty": "No reviews yet",
+    "emptyText": "The first learner to finish the course gets to go first.",
+    "emptyTextWrite": "Be the first to share what you think.",
+    "report": "Report",
+    "reported": "Reported",
+    "mine": "Your review",
+    "edit": "Edit",
+    "anonymous": "Learner"
+  },
+  "composer": {
+    "title": "How was this course?",
+    "text": "Your review helps future learners choose.",
+    "stars": "Stars",
+    "star": "{{n}} stars",
+    "score": "{{n}}/5 · {{word}}",
+    "words": [
+      "Poor",
+      "Fair",
+      "Okay",
+      "Good",
+      "Excellent"
+    ],
+    "placeholder": "What helped you learn, and what could be better?",
+    "min": "At least 10 characters",
+    "submit": "Submit review",
+    "save": "Save",
+    "cancel": "Cancel",
+    "thanks": "Thanks for your review",
+    "failed": "Couldn't submit your review, try again"
+  },
+  "report": {
+    "title": "Report this review",
+    "text": "The cinx team reviews it within 24 hours. The author won't know who reported it.",
+    "reason": "Reason",
+    "reasons": [
+      "Spam or advertising",
+      "Offensive language",
+      "Not about this course",
+      "Other"
+    ],
+    "note": "More detail (optional)",
+    "noteRequired": "More detail (required for Other)",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Report sent, thank you",
+    "failed": "Couldn't send the report, try again"
+  },
+  "related": "More {{category}} courses",
+  "rail": { "prev": "Previous courses", "next": "More courses" },
+  "bar": {
+    "label": "Buy this course",
+    "lessons": "{{l}} lessons",
+    "subtitlePreviews": " · {{p}} previews",
+    "subtitleCert": " · certificate",
+    "buyNow": "Buy now",
+    "add": "Add to cart",
+    "inCart": "In your cart",
+    "remove": "Remove from cart",
+    "viewCart": "View cart",
+    "owned": "You own this course",
+    "progress": "{{x}}% done · {{a}}/{{b}} lessons",
+    "continue": "Continue learning",
+    "wishlist": "Wishlist",
+    "unwishlist": "Remove from wishlist",
+    "removeFailed": "Couldn't remove it from your cart, try again",
+    "wishlistFailed": "Couldn't update your wishlist"
+  },
+  "preview": {
+    "eyebrow": "FREE PREVIEW · NO PURCHASE NEEDED",
+    "list": "PREVIEW LESSONS",
+    "after": "AFTER PURCHASE",
+    "footer": "Like this teaching style? <b>{{r}}</b> more lessons in the course.",
+    "failed": "Couldn't open this preview",
+    "close": "Close"
+  },
+  "error": {
+    "title": "Couldn't load this course",
+    "text": "Your connection may be unstable. Try again, or browse other courses meanwhile.",
+    "explore": "Explore courses"
+  },
+  "notfound": {
+    "title": "This course is no longer available",
+    "text": "It may have been withdrawn, or the link is wrong. Courses on the same topic are still open.",
+    "category": "See {{category}} courses"
+  },
+  "section": {
+    "failed": "Couldn't load this part"
+  },
+  "card": {
+    "inPlan": "Included in your plan",
+    "learnNow": "Learn now",
+    "planUpsell": "Included in {{plan}}"
+  },
+  "stage": {
+    "tabOverview": "Overview",
+    "tabOutline": "Outline · {{n}} lessons",
+    "tabReviews": "Reviews · {{n}}",
+    "includes": "This course includes",
+    "tabInstructor": "Instructor",
+    "outcomesTitle": "What you will build"
+  },
+  "v4": {
+    "ticketStop": "Ticket · stop {{n}}/{{N}} · {{name}}",
+    "ticketCourse": "Course ticket",
+    "secure": "Secure payment",
+    "goal": "Goal",
+    "finish": "Course complete",
+    "openAll": "Expand all",
+    "foldAll": "Collapse all",
+    "afterCourse": "After this course",
+    "chapter": "Chapter {{n}}",
+    "fieldLength": "Length",
+    "fieldLessons": "Lessons",
+    "fieldAccess": "Access",
+    "fieldLifetime": "Lifetime",
+    "pathEyebrow": "Part of a path",
+    "pathMeta": "This course is stop {{n}}/{{N}}. Take them in order so each builds on the last.",
+    "pathAll": "See the whole path",
+    "navPath": "Path",
+    "statCourses": "courses",
+    "statMonths": "to finish",
+    "statMonthsValue": "~{{n}} months",
+    "statHours": "a week",
+    "statHoursValue": "{{n}} hours",
+    "nextStop": "Next stop · {{n}}"
+  }
+}

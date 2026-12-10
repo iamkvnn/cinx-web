@@ -1,0 +1,67 @@
+{
+  "button": {
+    "add": "Add friend",
+    "addLabel": "Add {{name}} as a friend",
+    "sent": "Request sent",
+    "cancel": "Cancel",
+    "cancelLabel": "Cancel your friend request to {{name}}",
+    "accept": "Accept",
+    "acceptLabel": "Accept {{name}}'s request",
+    "decline": "Decline",
+    "declineLabel": "Decline {{name}}'s request",
+    "friends": "Friends",
+    "unfriend": "Unfriend",
+    "unfriendLabel": "Unfriend {{name}}"
+  },
+  "confirm": {
+    "unfriendTitle": "Unfriend {{name}}?",
+    "unfriendText": "{{name}} will no longer see where you are on the Campus. They are not notified.",
+    "unfriendOk": "Unfriend",
+    "keep": "Keep"
+  },
+  "toast": {
+    "sent": "Friend request sent to {{name}}",
+    "nowFriends": "You and {{name}} are now friends",
+    "declined": "Declined {{name}}'s request",
+    "cancelled": "Cancelled your request to {{name}}",
+    "unfriended": "Unfriended {{name}}"
+  },
+  "error": {
+    "daily": "You have sent 20 requests today. Try again tomorrow.",
+    "limit": "Couldn't add the friend. One of you already has 500 friends.",
+    "sendBlocked": "Couldn't send the request. This person isn't taking requests from you right now.",
+    "noUser": "Couldn't send the request. This person wasn't found.",
+    "gone": "This request is no longer there. The list has been refreshed.",
+    "send": "Couldn't send the request. The connection may be unstable, try again.",
+    "accept": "Couldn't accept. The connection may be unstable, try again.",
+    "decline": "Couldn't decline. The connection may be unstable, try again.",
+    "cancel": "Couldn't cancel the request. The connection may be unstable, try again.",
+    "unfriend": "Couldn't unfriend. The connection may be unstable, try again."
+  },
+  "section": {
+    "title": "Friends",
+    "meta_one": "{{count}} friend",
+    "meta_other": "{{count}} friends",
+    "metaWaiting_one": "{{count}} friend · {{m}} waiting",
+    "metaWaiting_other": "{{count}} friends · {{m}} waiting",
+    "incoming": "Friend requests",
+    "incomingEmpty": "No requests yet. When someone wants to be friends, their request shows up here.",
+    "incomingError": "Couldn't load friend requests. The connection may be unstable.",
+    "asked": "Sent {{when}}",
+    "friends": "Your friends",
+    "search": "Search friends",
+    "searchPlaceholder": "Search by name",
+    "since": "Friends since {{date}}",
+    "noName": "CINX user",
+    "searchEmpty": "No friend matches \"{{q}}\"",
+    "clearSearch": "Clear search",
+    "empty": "No friends yet",
+    "emptyText": "Meet people on the Campus and tap their name to add them. Friends see where each other are and join in.",
+    "toCampus": "Go to Campus",
+    "error": "Couldn't load your friends",
+    "errorText": "The connection may be unstable.",
+    "outgoing": "Sent",
+    "outgoingHint": "These wait for an answer. You can cancel any time.",
+    "moreAtCampus": "Meet more people on the Campus"
+  }
+}

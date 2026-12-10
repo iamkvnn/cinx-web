@@ -1,0 +1,67 @@
+{
+  "title": "Ôn tập hôm nay",
+  "progress": "Câu {{n}} / {{total}}",
+  "progressLabel": "Tiến độ buổi ôn",
+  "check": "Kiểm tra",
+  "tryAgain": "Thử lại",
+  "failed": "Chưa gửi được câu trả lời. Kiểm tra kết nối rồi thử lại.",
+  "nextQuestion": "Câu tiếp",
+  "finish": "Xong buổi ôn",
+  "loadFailed": "Không tải được câu cần ôn.",
+  "retry": "Thử lại",
+  "card": {
+    "title": "{{count}} câu cần ôn",
+    "start": "Ôn ngay"
+  },
+  "v2": {
+    "box": "Hộp {{n}}",
+    "boxOf": "Hộp {{n}} trên 5",
+    "interval_one": "{{count}} ngày",
+    "interval_other": "{{count}} ngày",
+    "graduated": "Đã thuộc",
+    "left": "Còn {{count}} thẻ",
+    "keys": {
+      "pick": "chọn",
+      "check": "kiểm tra"
+    },
+    "verdict": {
+      "right": "Đúng",
+      "wrong": "Chưa đúng",
+      "graduated": "Thuộc rồi"
+    },
+    "move": {
+      "up": "Lên hộp {{to}}",
+      "reset": "Về hộp 1",
+      "graduate": "Ra khỏi hàng ôn"
+    },
+    "when": {
+      "tomorrow": "ôn lại ngày mai",
+      "days_one": "ôn lại sau {{count}} ngày",
+      "days_other": "ôn lại sau {{count}} ngày",
+      "never": "không cần ôn nữa"
+    },
+    "summary": {
+      "title": "Xong buổi ôn",
+      "score": "<b>{{right}}</b>/{{total}} câu đúng",
+      "boxes": "Câu của buổi này đã về hộp",
+      "next": "Lần ôn tới",
+      "tomorrow": "Ngày mai",
+      "count_one": "{{count}} câu",
+      "count_other": "{{count}} câu",
+      "left_one": "Còn {{count}} câu tới hạn, để dành cho mai.",
+      "left_other": "Còn {{count}} câu tới hạn, để dành cho mai.",
+      "none": "Mọi câu của buổi này đã thuộc.",
+      "back": "Về Hôm nay"
+    },
+    "card": {
+      "minutes_one": "khoảng {{count}} phút",
+      "minutes_other": "khoảng {{count}} phút",
+      "courses_one": "từ {{count}} khoá",
+      "courses_other": "từ {{count}} khoá"
+    },
+    "empty": {
+      "title": "Hôm nay không có câu nào cần ôn",
+      "text": "Câu bạn làm chưa đúng trong quiz sẽ quay lại đây theo lịch: sau 1, 3, 7, 14 rồi 30 ngày."
+    }
+  }
+}

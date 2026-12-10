@@ -1,0 +1,215 @@
+{
+  "title": "{{name}} · cinx",
+  "breadcrumb": "Khám phá",
+  "pathChip": "Chặng {{n}}/{{N}} · Lộ trình {{name}}",
+  "meta": {
+    "ratings": "({{c}} đánh giá)",
+    "learners": "{{n}} học viên",
+    "lessons": "{{k}} bài",
+    "cert": "Có chứng chỉ",
+    "updated": "Cập nhật {{date}}",
+    "instructor": "Giảng viên"
+  },
+  "hero": {
+    "tryTag": "HỌC THỬ",
+    "tryMeta": "{{m}} phút · không cần mua",
+    "tryMetaNoTime": "không cần mua",
+    "play": "Xem bài học thử đầu tiên",
+    "promo": "Xem giới thiệu",
+    "promoTag": "VIDEO GIỚI THIỆU"
+  },
+  "road": {
+    "label": "Lộ trình {{name}}",
+    "start": "BẮT ĐẦU",
+    "finish": "ĐÍCH",
+    "here": "BẠN ĐANG XEM · CHẶNG {{n}}/{{N}}",
+    "hereStart": "BẠN ĐANG XEM · BẮT ĐẦU",
+    "hereFinish": "BẠN ĐANG XEM · ĐÍCH {{n}}/{{N}}",
+    "more": "{{k}} khoá nữa",
+    "moreSteps": "CHẶNG {{a}}–{{b}}",
+    "hidden": "CÁC CHẶNG ẨN",
+    "banner": {
+      "eyebrow": "ĐÍCH · {{role}}",
+      "name": "Lộ trình {{name}}",
+      "count": "{{N}} chặng · khoá này là chặng {{n}}",
+      "cta": "Xem cả lộ trình"
+    }
+  },
+  "resume": {
+    "eyebrow": "HỌC TIẾP · CHƯƠNG {{c}} · BÀI {{b}}",
+    "start": "BẮT ĐẦU HỌC",
+    "at": "Dừng ở {{t}}",
+    "percent": "đã học {{x}}% khoá"
+  },
+  "journey": {
+    "title": "Hành trình của khoá",
+    "total": "{{c}} chương · {{l}} bài",
+    "legendPreview": "Xem thử được ngay, không cần mua",
+    "legendLocked": "Mở khi mua khoá",
+    "previews": "{{p}} bài xem thử",
+    "moreLessons": "{{k}} bài nữa trong chương này",
+    "try": "XEM THỬ",
+    "start": "HỌC",
+    "rewatch": "XEM LẠI",
+    "open": "Mở chương",
+    "fold": "Thu gọn chương",
+    "rowPreview": "Xem thử: {{title}}",
+    "rowLocked": "{{title}}, mở khi mua",
+    "minutes": "{{m}} phút",
+    "hours": "{{h}} giờ",
+    "hoursMinutes": "{{h}} giờ {{m}} phút",
+    "type": {
+      "VIDEO": "Video",
+      "ARTICLE": "Bài đọc",
+      "QUIZ": "Quiz",
+      "ASSIGNMENT": "Bài tập",
+      "LAB": "Lab lập trình"
+    },
+    "mix": {
+      "VIDEO": "{{n}} video",
+      "ARTICLE": "{{n}} bài đọc",
+      "QUIZ": "{{n}} quiz",
+      "ASSIGNMENT": "{{n}} bài tập",
+      "LAB": "{{n}} lab"
+    },
+    "empty": "Khoá chưa có bài học nào được công bố."
+  },
+  "side": {
+    "outcomes": "BẠN SẼ LÀM ĐƯỢC",
+    "instructor": "GIẢNG VIÊN",
+    "courses": "{{n}} khoá →"
+  },
+  "reviews": {
+    "title": "Học viên đánh giá",
+    "count": "{{c}} đánh giá",
+    "outOf": "trên 5",
+    "helpful": "Hữu ích · {{n}}",
+    "replied": "{{name}} trả lời:",
+    "more": "Xem thêm đánh giá",
+    "empty": "Chưa có đánh giá nào",
+    "emptyText": "Học viên đầu tiên hoàn thành khoá sẽ là người mở màn.",
+    "emptyTextWrite": "Hãy là người đầu tiên chia sẻ cảm nhận.",
+    "report": "Báo cáo",
+    "reported": "Đã báo cáo",
+    "mine": "Đánh giá của bạn",
+    "edit": "Sửa",
+    "anonymous": "Học viên"
+  },
+  "composer": {
+    "title": "Bạn thấy khoá này thế nào?",
+    "text": "Đánh giá của bạn giúp học viên sau chọn đúng khoá.",
+    "stars": "Số sao",
+    "star": "{{n}} sao",
+    "score": "{{n}}/5 · {{word}}",
+    "words": [
+      "Tệ",
+      "Chưa tốt",
+      "Ổn",
+      "Tốt",
+      "Tuyệt vời"
+    ],
+    "placeholder": "Điều gì giúp bạn học tốt, điều gì nên cải thiện?",
+    "min": "Tối thiểu 10 ký tự",
+    "submit": "Gửi đánh giá",
+    "save": "Lưu",
+    "cancel": "Huỷ",
+    "thanks": "Cảm ơn bạn đã đánh giá",
+    "failed": "Chưa gửi được đánh giá, thử lại nhé"
+  },
+  "report": {
+    "title": "Báo cáo đánh giá này",
+    "text": "Đội ngũ cinx sẽ xem trong 24 giờ. Người viết không biết ai đã báo cáo.",
+    "reason": "Lý do",
+    "reasons": [
+      "Spam hoặc quảng cáo",
+      "Ngôn từ xúc phạm",
+      "Không liên quan đến khoá học",
+      "Khác"
+    ],
+    "note": "Mô tả thêm (không bắt buộc)",
+    "noteRequired": "Mô tả thêm (bắt buộc khi chọn Khác)",
+    "send": "Gửi báo cáo",
+    "cancel": "Huỷ",
+    "sent": "Đã gửi báo cáo, cảm ơn bạn",
+    "failed": "Chưa gửi được báo cáo, thử lại nhé"
+  },
+  "related": "Khoá cùng chủ đề {{category}}",
+  "rail": { "prev": "Xem các khoá trước", "next": "Xem thêm khoá" },
+  "bar": {
+    "label": "Mua khoá học",
+    "lessons": "{{l}} bài",
+    "subtitlePreviews": " · {{p}} bài xem thử",
+    "subtitleCert": " · có chứng chỉ",
+    "buyNow": "Mua ngay",
+    "add": "Thêm vào giỏ",
+    "inCart": "Đã có trong giỏ",
+    "remove": "Bỏ khỏi giỏ",
+    "viewCart": "Xem giỏ hàng",
+    "owned": "Bạn đã sở hữu khoá này",
+    "progress": "đã học {{x}}% · {{a}}/{{b}} bài",
+    "continue": "Vào học tiếp",
+    "wishlist": "Yêu thích",
+    "unwishlist": "Bỏ yêu thích",
+    "removeFailed": "Chưa bỏ được khỏi giỏ, thử lại nhé",
+    "wishlistFailed": "Chưa cập nhật được danh sách yêu thích"
+  },
+  "preview": {
+    "eyebrow": "HỌC THỬ · KHÔNG CẦN MUA",
+    "list": "BÀI HỌC THỬ",
+    "after": "SAU KHI MUA",
+    "footer": "Thích cách dạy này? Còn <b>{{r}}</b> bài nữa trong khoá.",
+    "failed": "Chưa mở được bài học thử",
+    "close": "Đóng"
+  },
+  "error": {
+    "title": "Chưa tải được khoá học",
+    "text": "Có thể mạng đang chập chờn. Thử lại, hoặc xem các khoá khác trong lúc chờ.",
+    "explore": "Khám phá khoá học"
+  },
+  "notfound": {
+    "title": "Khoá học này không còn nữa",
+    "text": "Khoá có thể đã ngừng bán hoặc đường dẫn bị sai. Các khoá cùng chủ đề vẫn đang mở.",
+    "category": "Xem khoá {{category}}"
+  },
+  "section": {
+    "failed": "Chưa tải được phần này"
+  },
+  "card": {
+    "inPlan": "Có trong gói của bạn",
+    "learnNow": "Học ngay",
+    "planUpsell": "Có trong gói {{plan}}"
+  },
+  "stage": {
+    "tabOverview": "Tổng quan",
+    "tabOutline": "Nội dung · {{n}} bài",
+    "tabReviews": "Đánh giá · {{n}}",
+    "includes": "Khoá học gồm",
+    "tabInstructor": "Giảng viên",
+    "outcomesTitle": "Bạn sẽ làm được"
+  },
+  "v4": {
+    "ticketStop": "Vé chặng {{n}}/{{N}} · {{name}}",
+    "ticketCourse": "Vé vào khoá",
+    "secure": "Thanh toán an toàn",
+    "goal": "Đích",
+    "finish": "Hoàn thành khoá",
+    "openAll": "Mở tất cả",
+    "foldAll": "Thu gọn",
+    "afterCourse": "Sau khoá học này",
+    "chapter": "Chương {{n}}",
+    "fieldLength": "Thời lượng",
+    "fieldLessons": "Bài học",
+    "fieldAccess": "Hạn dùng",
+    "fieldLifetime": "Trọn đời",
+    "pathEyebrow": "Nằm trong lộ trình",
+    "pathMeta": "Khoá này là chặng {{n}}/{{N}}. Học theo đúng thứ tự để mỗi khoá dựa trên khoá trước.",
+    "pathAll": "Xem cả lộ trình",
+    "navPath": "Lộ trình",
+    "statCourses": "khoá học",
+    "statMonths": "để hoàn thành",
+    "statMonthsValue": "~{{n}} tháng",
+    "statHours": "mỗi tuần",
+    "statHoursValue": "{{n}} giờ",
+    "nextStop": "Chặng tiếp theo · {{n}}"
+  }
+}

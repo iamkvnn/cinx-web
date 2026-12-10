@@ -1,0 +1,151 @@
+{
+  "title": "Gói đăng ký",
+  "hero": {
+    "title": "Chọn gói phù hợp với bạn",
+    "sub": "Bắt đầu miễn phí. Nâng cấp khi bạn cần thêm credit CozX và các khoá trong catalog."
+  },
+  "tabs": {
+    "label": "Dòng gói",
+    "learner": "Học viên",
+    "creator": "Giảng viên"
+  },
+  "table": {
+    "title": "So sánh các gói",
+    "feature": "Tính năng",
+    "yes": "Có",
+    "no": "Không",
+    "unlimited": "Không giới hạn"
+  },
+  "features": {
+    "catalogAccess": "Học các khoá trong catalog gói",
+    "advancedAgent": "CozX nâng cao",
+    "agentRequests": "Credit CozX mỗi tháng",
+    "aiVideoMinutes": "Phút video AI mỗi tháng",
+    "aiVideoMax": "Độ dài tối đa của mỗi video AI",
+    "aiSlides": "Xuất slides từ bản nháp AI"
+  },
+  "cycle": {
+    "label": "Chu kỳ thanh toán",
+    "month": "Theo tháng",
+    "year": "Theo năm",
+    "perMonth": "/tháng",
+    "perYear": "/năm",
+    "monthlyNote": "Thanh toán mỗi tháng",
+    "yearlyNote": "≈ {{price}}/tháng · tiết kiệm {{saving}}",
+    "noCard": "Không cần thẻ",
+    "savePct": "−{{p}}%",
+    "savePctLabel": "Tiết kiệm đến {{p}}%"
+  },
+  "action": {
+    "upgrade": "Nâng cấp",
+    "downgrade": "Hạ xuống",
+    "choose": "Chọn gói",
+    "switch": "Chuyển sang gói này",
+    "current": "Gói hiện tại",
+    "cancel": "Huỷ gói {{name}}",
+    "pending": "Đang xác nhận…",
+    "closed": "Chưa mở bán",
+    "signin": "Đăng nhập để nâng cấp",
+    "register": "Bắt đầu miễn phí",
+    "resume": "Tiếp tục gói",
+    "cancelPlan": "Huỷ gói",
+    "busy": "Đang xử lý…"
+  },
+  "mine": {
+    "eyebrow": "GÓI CỦA TÔI",
+    "label": "Gói của tôi",
+    "tagCurrent": "Đang dùng",
+    "tagPending": "Đang xác nhận",
+    "tagEnding": "Sẽ kết thúc {{date}}",
+    "tagGrace": "Chưa trả gia hạn",
+    "status": "Trạng thái",
+    "statusActive": "Đang dùng",
+    "statusCanceled": "Đã đặt huỷ",
+    "statusGrace": "Trong thời gian gia hạn",
+    "renewal": "Gia hạn",
+    "ends": "Kết thúc",
+    "notApplicable": "Không áp dụng",
+    "free": "Gói miễn phí, không tự gia hạn.",
+    "renews": "Gia hạn tự động ngày {{date}}.",
+    "ending": "Bạn vẫn dùng đầy đủ đến hết {{date}}, sau đó gói không tự gia hạn.",
+    "grace": "Thanh toán gia hạn chưa thành công. Bạn vẫn dùng được trong thời gian gia hạn.",
+    "pending": "Chúng tôi đang chờ xác nhận thanh toán của bạn. Gói mới sẽ hiện ở đây ngay khi xong.",
+    "noneTitle": "Chưa có gói",
+    "noneText": "Bạn chưa có gói nào đang hiệu lực. Chọn một gói ở bảng bên cạnh.",
+    "loadError": "Không tải được gói của bạn.",
+    "usage": "credit CozX",
+    "resets": "Làm mới {{date}}"
+  },
+  "banner": {
+    "billingOff": "Thanh toán gói đang tạm đóng. Bạn vẫn xem được các gói và quản lý gói hiện tại.",
+    "ending": "Gói {{name}} của bạn sẽ kết thúc vào {{date}} và không tự gia hạn.",
+    "grace": "Thanh toán gia hạn gói {{name}} chưa thành công. Hãy cập nhật phương thức thanh toán để giữ gói.",
+    "pending": "Đang xác nhận thanh toán của bạn. Việc này thường mất vài giây.",
+    "timeout": "Chưa xác nhận được thanh toán.",
+    "refresh": "Làm mới"
+  },
+  "dialog": {
+    "upgradeTitle": "Nâng cấp lên {{name}}",
+    "upgradeText": "{{price}}{{per}}. Gói mới có hiệu lực sau khi thanh toán thành công. Bạn sẽ được chuyển tới trang thanh toán bảo mật.",
+    "upgradeConfirm": "Tiếp tục thanh toán",
+    "downgradeTitle": "Hạ xuống {{name}}",
+    "downgradeText": "Gói {{from}} của bạn vẫn dùng được đến {{date}}. Từ ngày đó bạn chuyển sang gói {{to}}, {{price}}{{per}}.",
+    "downgradeConfirm": "Hạ xuống",
+    "downgradeKeep": "Giữ gói {{name}}",
+    "switchTitle": "Chuyển sang {{name}}",
+    "switchText": "Đây là gói miễn phí, không cần thanh toán.",
+    "switchConfirm": "Chuyển sang gói này",
+    "cancelTitle": "Huỷ gói {{name}}?",
+    "cancelText": "Bạn vẫn dùng đầy đủ đến hết {{date}} và sẽ không bị tính tiền kỳ sau. Có thể tiếp tục gói bất kỳ lúc nào trước ngày đó.",
+    "cancelConfirm": "Huỷ gói",
+    "cancelKeep": "Giữ gói",
+    "dismiss": "Huỷ"
+  },
+  "note": "Bạn có thể huỷ gói bất kỳ lúc nào và vẫn dùng đến hết kỳ đã trả. Nâng cấp có hiệu lực sau khi thanh toán thành công; hạ gói có hiệu lực khi kỳ hiện tại kết thúc.",
+  "error": {
+    "loadTitle": "Không tải được các gói",
+    "loadText": "Có lỗi khi tải danh sách gói. Kiểm tra kết nối rồi thử lại.",
+    "action": "Không thực hiện được. Thử lại sau ít phút.",
+    "billingClosed": "Thanh toán gói chưa được mở.",
+    "retry": "Thử lại"
+  },
+  "empty": {
+    "title": "Chưa có gói nào được công bố",
+    "text": "Khi cinx công bố các gói, bạn sẽ thấy chúng ở đây."
+  },
+  "toast": {
+    "upgraded": "Đã nâng cấp lên {{name}}.",
+    "cancelled": "Đã đặt huỷ. Gói của bạn dùng được đến {{date}}.",
+    "resumed": "Đã tiếp tục gói.",
+    "changed": "Đã gửi yêu cầu đổi gói."
+  },
+  "cards": {
+    "recommended": "Đề xuất",
+    "credits": "Credit CozX mỗi tháng",
+    "includes": "Gồm",
+    "everything": "Mọi thứ của {{name}}, thêm",
+    "moreCredits": "Gấp {{times}} lần credit CozX",
+    "compareTitle": "So sánh chi tiết",
+    "notIncluded": "Chưa có"
+  },
+  "stage": {
+    "here": "Bạn ở đây"
+  },
+  "strip": {
+    "noneText": "Bạn chưa có gói nào đang hiệu lực. Chọn một gói bên dưới."
+  },
+  "compare": {
+    "groupPrice": "Giá",
+    "monthly": "Theo tháng",
+    "yearly": "Theo năm",
+    "group_learn": "Học tập",
+    "group_ai": "CozX",
+    "closeAll": "Thu gọn tất cả",
+    "openAll": "Mở tất cả",
+    "hidden": "{{count}} mục",
+    "sub": "Mọi quyền lợi của từng gói, theo nhóm.",
+    "perMonthCaption": "mỗi tháng",
+    "perYearCaption": "mỗi năm",
+    "creditsCaption": "credit / tháng"
+  }
+}

@@ -1,0 +1,24 @@
+/* The celebration layer over the page (ui-spec "Celebration overlay"): confetti from the top, the flying owl, a caption
+   pill. It never takes the pointer; the unlock card does. Above dialogs (z-50), below the toasts (z-[9999]). */
+.owl-cel { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.owl-cel__conf i { position: absolute; top: -24px; left: var(--x); width: 9px; height: 15px; border-radius: 2px; background: var(--c); opacity: 0;
+  animation: owl-cel-fall var(--d) cubic-bezier(.25, .6, .4, 1) var(--t) 1 both; }
+.owl-cel__conf i.r { width: 10px; height: 10px; border-radius: 50%; }
+@keyframes owl-cel-fall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); }
+  4%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx), 92vh, 0) rotate(var(--r)); }
+}
+.owl-cel__flyer { position: absolute; left: 0; top: 0; width: 230px; height: 230px; opacity: 0; will-change: transform; }
+.owl-cel__flyer.is-on { opacity: 1; }
+.owl-cel__flyer > div { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 14px rgb(22 20 58 / .25)); }
+.owl-cel__cap { position: absolute; left: 50%; top: 92px; width: max-content; max-width: calc(100vw - 32px); opacity: 0; transform: translateX(-50%) translateY(-12px) scale(.94);
+  transition: opacity .25s ease-out, transform .35s cubic-bezier(.2, .9, .3, 1.25); }
+.owl-cel__cap.is-on { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+/* a relit streak: a spark drops onto the grey flame */
+.owl-cel__spark { position: absolute; left: 50%; top: -6px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff7d6;
+  box-shadow: 0 0 8px 3px #fb923c, 0 0 18px 6px rgb(251 146 60 / .5); animation: owl-cel-spark .75s cubic-bezier(.5, 0, .9, .6) both; }
+@keyframes owl-cel-spark { 0% { opacity: 0; transform: translate(22px, -70px); } 15% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0) scale(1.6); } }
+.owl-unlock { animation: owl-unlock-in .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes owl-unlock-in { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .owl-unlock { animation: none; } }

@@ -1,0 +1,124 @@
+{
+  "hero": {
+    "eyebrow": "FEATURED PATHS",
+    "title": "You want to become a",
+    "lead": "cinx shows the courses you need, in the right order.",
+    "cta": "See the {{name}} path",
+    "meta": "<b>{{n}} courses</b> · ~{{months}} months at {{hours}} h/week",
+    "start": "START HERE",
+    "step": "STEP {{n}}",
+    "goal": "GOAL",
+    "owned": "OWNED",
+    "more": "{{n}} more courses",
+    "moreRange": "STEPS {{from}}–{{to}}",
+    "between": "STEPS IN BETWEEN",
+    "fallbackTitle": "Explore courses",
+    "breadcrumb": "Explore"
+  },
+  "search": {
+    "placeholder": "Search {{total}} courses…",
+    "clear": "Clear search",
+    "resultsTitle": "Results for “{{q}}”",
+    "resultsTitleNoQuery": "Explore courses",
+    "countAll": "<b>{{n}}</b> courses · all topics",
+    "count": "<b>{{n}}</b> courses"
+  },
+  "filters": {
+    "topic": "Topic",
+    "instructor": "Same instructor",
+    "all": "All",
+    "rating": "Rating",
+    "ratingAny": "Any",
+    "rating4": "4 & up",
+    "rating3": "3 & up",
+    "price": "Price",
+    "priceAny": "Any price",
+    "priceUnder300": "Under 300,000₫",
+    "price300to500": "300,000–500,000₫",
+    "priceOver500": "Over 500,000₫",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "more": "More",
+    "certificate": "With certificate",
+    "onSale": "On sale",
+    "chipRating": "{{n}}★ & up",
+    "chipPrice": "{{label}}",
+    "clearAll": "Clear all",
+    "open": "Filters",
+    "applied": "{{count}} filters applied",
+    "close": "Close filters",
+    "showResults": "Show {{n}} results",
+    "showResultsNoCount": "Show results",
+    "reset": "Clear",
+    "duration": "Length",
+    "durationLt2": "Under 2 hours",
+    "duration2to5": "2–5 hours",
+    "duration5to10": "5–10 hours",
+    "durationGt10": "Over 10 hours",
+    "priceAndUp": "{{price}} and up",
+    "certificateHint": "Certificate on completion",
+    "onSaleHint": "At a reduced price now"
+  },
+  "sort": {
+    "label": "Sort:",
+    "relevance": "Most relevant",
+    "rating": "Highest rated",
+    "learners": "Most learners",
+    "newest": "Newest",
+    "priceAsc": "Price low → high",
+    "priceDesc": "Price high → low"
+  },
+  "view": {
+    "label": "View",
+    "grid": "Grid view",
+    "list": "List view"
+  },
+  "pagination": {
+    "label": "Course pages",
+    "prev": "Previous page",
+    "next": "Next page"
+  },
+  "nores": {
+    "title": "No courses match “{{q}}” with {{n}} filters",
+    "titleNoQuery": "No courses match {{n}} filters",
+    "titleQueryOnly": "No courses match “{{q}}”",
+    "hint": "Try removing one:",
+    "remove": "Remove “{{filter}}”",
+    "allTopics": "Search “{{q}}” in all topics",
+    "courses": "{{n}} courses",
+    "clearAll": "Clear all filters",
+    "suggested": "You might like"
+  },
+  "error": {
+    "title": "Couldn't load the course list",
+    "text": "Your connection may be unstable. Your filters are kept."
+  },
+  "spotlight": {
+    "eyebrow": "Featured · {{category}}",
+    "learners": "{{n}} learners"
+  },
+  "band": {
+    "eyebrow": "Not sure where to start?",
+    "title": "Follow the {{role}} path",
+    "lead": "{{n}} courses in order, about {{months}} months at {{hours}} hours a week."
+  },
+  "cardMenu": {
+    "open": "Open course",
+    "wish": "Add to saved",
+    "unwish": "Remove from saved",
+    "add": "Add to cart",
+    "share": "Share",
+    "copied": "Link copied",
+    "wished": "Added to saved"
+  },
+  "commands": {
+    "resume": "Continue learning",
+    "resumeHint": "My learning",
+    "review": "Review today",
+    "week": "My week",
+    "cart": "Cart",
+    "notifications": "Notifications",
+    "courses": "Courses"
+  }
+}
