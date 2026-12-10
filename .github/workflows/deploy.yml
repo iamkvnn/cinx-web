@@ -1,0 +1,125 @@
+name: CI/CD Pipeline
+
+# Quality gate on every push and pull request; on main the image goes to GHCR and is rolled out on the VPS.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+jobs:
+  quality:
+    name: Lint, type-check, test, analyse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm exec tsc -b --noEmit
+      - name: Unit tests with coverage
+        run: pnpm test
+      - name: Static analysis (SonarCloud)
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: -Dsonar.qualitygate.wait=true
+
+  secrets-scan:
+    name: Secret scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan the full history
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest             git /repo --redact --exit-code 1 --no-banner
+
+  build-and-push:
+    runs-on: ubuntu-latest
+    needs: [quality, secrets-scan]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lowercase owner
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER }}/cinx-web:${{ github.sha }}
+            ghcr.io/${{ env.OWNER }}/cinx-web:latest
+          build-args: |
+            VITE_API_URL=${{ vars.VITE_API_URL }}
+            VITE_GOOGLE_CLIENT_ID=${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lowercase owner
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - name: Copy the compose file
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ vars.VPS_HOST }}
+          username: ${{ vars.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: docker-compose.prod.yml
+          target: /opt/cinx-web
+      - name: Roll out and check the container is up
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          TAG: ${{ github.sha }}
+          IMAGE_PREFIX: ghcr.io/${{ env.OWNER }}/
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ vars.VPS_HOST }}
+          username: ${{ vars.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: TAG,IMAGE_PREFIX,GHCR_USER,GHCR_TOKEN
+          script_stop: true
+          script: |
+            set -u
+            cd /opt/cinx-web
+            PREV=$(cat .tag 2>/dev/null || true)
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d
+            sleep 5
+            if curl -fsS -o /dev/null http://127.0.0.1:3000/; then
+              echo "$TAG" > .tag; docker logout ghcr.io; exit 0
+            fi
+            [ -n "$PREV" ] && TAG="$PREV" docker compose -f docker-compose.prod.yml up -d
+            docker logout ghcr.io
+            exit 1
