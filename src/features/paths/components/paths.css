@@ -1,0 +1,37 @@
+/* Bespoke pieces of the path pages that utilities would make unreadable: the mini 3D cover and the timeline rail. */
+
+.pcover { position: relative; display: block; flex: none; width: 64px; height: 50px; perspective: 300px; }
+.pcover__card {
+  position: absolute; left: 50%; top: 50%; display: grid; place-items: center; overflow: hidden;
+  width: 42px; aspect-ratio: 16 / 11; border-radius: 6px; background: var(--color-soft, #eeeef7);
+  box-shadow: 0 0 0 1.5px #fff, 0 4px 10px rgba(20, 19, 43, 0.25);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pcover__card img { width: 100%; height: 100%; object-fit: cover; }
+.pcover__card--0 { transform: translate(-50%, -50%) translateX(-11px) rotate(-12deg) rotateY(20deg) scale(0.86); }
+.pcover__card--1 { transform: translate(-50%, -50%) translateX(11px) rotate(12deg) rotateY(-20deg) scale(0.86); }
+.pcover__card--2 { transform: translate(-50%, -54%); }
+.group:hover .pcover__card--0 { transform: translate(-50%, -50%) translateX(-15px) rotate(-18deg) rotateY(20deg) scale(0.86); }
+.group:hover .pcover__card--1 { transform: translate(-50%, -50%) translateX(15px) rotate(18deg) rotateY(-20deg) scale(0.86); }
+.group:hover .pcover__card--2 { transform: translate(-50%, -60%); }
+.pcover__slot { width: 36px; border: 1.5px dashed #b9b7e6; background: #fbfbfe; box-shadow: none; color: #5f5bc4; font-size: 13px; font-weight: 800; }
+.pcover--dropped .pcover__card img { filter: grayscale(1) opacity(0.7); }
+.pcover__seal { position: absolute; right: -2px; bottom: -2px; z-index: 2; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fde68a; color: #92400e; box-shadow: 0 0 0 2px #fff; }
+.pcover__seal svg { width: 11px; height: 11px; }
+
+/* the lesson rail of the timeline: a line between the checks, lime where done */
+.ptl__row { position: relative; }
+.ptl__row::before { content: ""; position: absolute; left: 11px; top: 30px; bottom: -8px; width: 2px; background: var(--color-line, #e4e4f0); }
+.ptl__row:last-child::before { display: none; }
+.ptl__row.is-done::before { background: var(--color-pop, #84cc16); }
+.ptl__stage.is-flash { animation: ptl-flash 1.4s ease-out; }
+@keyframes ptl-flash { 0%, 30% { background: color-mix(in srgb, var(--color-pop, #84cc16) 22%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .ptl__stage.is-flash { animation: none; } .pcover__card { transition: none; } }
+
+/* workspace: a lesson the assistant just added, and its cursor */
+@keyframes pws-glow { from { background-color: color-mix(in srgb, var(--color-pop, #84cc16) 30%, transparent); } }
+@keyframes pws-cursor { to { translate: -6px -2px; } }
+/* the library drawer slides and fades; static under reduced motion */
+.pws-drawer { transform: translateX(calc(-100% - 64px)); opacity: 0; visibility: hidden; transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s, visibility 0s linear 0.32s; }
+.pws-drawer.is-open { transform: none; opacity: 1; visibility: visible; transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .pws-drawer, .pws-drawer.is-open { transition: none; } }

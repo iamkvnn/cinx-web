@@ -1,0 +1,427 @@
+{
+  "launcher": "CozX",
+  "launcherLabel": "Open CozX",
+  "pages": {
+    "home": "My week",
+    "myLearning": "My learning",
+    "learningPaths": "Learning paths"
+  },
+  "drawer": {
+    "title": "CozX",
+    "titleInstructor": "CozX · Teaching assistant",
+    "on": "On {{page}}",
+    "close": "Close CozX",
+    "tabs": "CozX sections",
+    "tab": { "chat": "Chat", "materials": "Materials", "practice": "Practice questions" },
+    "chatHint": "Every change waits for your approval"
+  },
+  "disclosure": {
+    "tutor": "You are chatting with AI. CozX reads the lesson's subtitles to answer and can be wrong.",
+    "drawer": "You are chatting with AI, which can be wrong.",
+    "instructor": "You are working with AI. CozX uses only your materials and the course content and can be wrong; always review before approving."
+  },
+  "empty": {
+    "tutor": {
+      "title": "Learn this lesson with CozX",
+      "text": "Ask about the part you are watching, get a summary, or let CozX quiz you. CozX works from the lesson's subtitles."
+    },
+    "drawer": {
+      "title": "Hi, what are we learning today?",
+      "text": "CozX looks at your progress and weekly plan to suggest what's next, finds courses, answers policy questions, or plans a learning path."
+    },
+    "instructor": {
+      "title": "Build and follow your course together",
+      "text": "Upload your files in Materials, then ask CozX for a description, a section outline, practice questions, or how the class is doing."
+    }
+  },
+  "asks": {
+    "labError": { "chip": "What does this error mean?", "text": "What does this error mean?" },
+    "labConcept": { "chip": "Which lesson covers this?", "text": "Which lesson of the course explains the idea in this excerpt?" },
+    "labReview": { "chip": "What should I review?", "text": "What should I review to do this lab?" },
+    "summary": { "chip": "Summarise", "text": "Summarise this lesson for me" },
+    "quiz": { "chip": "Check I understood", "text": "Check whether I understood this lesson" },
+    "explain": { "chip": "Explain this part", "text": "Explain the part I'm watching" },
+    "hint": { "chip": "Give me a hint", "text": "Give me a hint for the next step, not the answer" },
+    "today": { "chip": "What today?", "text": "What should I learn today?" },
+    "findCourse": { "chip": "Find a course", "text": "Find me a course that fits" },
+    "plan": { "chip": "Plan a path", "text": "Plan a learning path for me" },
+    "classOverview": { "chip": "How are my classes?", "text": "What needs my attention in my courses?" },
+    "draftSummary": { "chip": "Write the description", "text": "Write this course's description and outcomes from my materials" },
+    "draftOutline": { "chip": "Outline sections", "text": "Outline this course's sections and lessons from my materials" },
+    "dropOff": { "chip": "Where do learners stop?", "text": "At which lesson do learners stop, and which quiz is hardest?" },
+    "subtitles": { "chip": "Course subtitles", "text": "Which video lessons have no subtitles or wait for review? Create subtitles for the ones without." }
+  },
+  "placeholder": {
+    "tutor": "Ask CozX about this lesson…",
+    "drawer": "Ask CozX…",
+    "instructor": "Ask CozX to draft or analyse…",
+    "quota": "Out of credits this month",
+    "off": "Can't send right now"
+  },
+  "send": "Send",
+  "stop": "Stop",
+  "retry": "Try again",
+  "excerpt": {
+    "lines_one": "{{count}} line",
+    "lines_other": "{{count}} lines",
+    "remove": "Remove the excerpt",
+    "greeting": "Ask about your selection",
+    "greetingText": "Pick a quick question below or type your own. CozX explains; it does not do the task for you.",
+    "placeholder": "Ask about this excerpt, e.g. what does this error mean?"
+  },
+  "stopped": "Stopped",
+  "mode": {
+    "label": "Mode: {{mode}}",
+    "clear": "Clear the mode",
+    "EXPLAIN": "Explain",
+    "GIVE_HINT": "Hint",
+    "CHECK_UNDERSTANDING": "Check understanding"
+  },
+  "report": {
+    "action": "Report a mistake",
+    "sent": "Reported · edit",
+    "title": "What is wrong with this answer?",
+    "reasons": {
+      "WRONG_CONTENT": "Wrong content",
+      "WRONG_CITATION": "Wrong video moment",
+      "NOT_WHAT_I_ASKED": "Not what I asked",
+      "OTHER": "Something else"
+    },
+    "note": "Add a note (optional)",
+    "send": "Send",
+    "cancel": "Cancel",
+    "failed": "Could not send it, try again"
+  },
+  "seekTo": "Jump to {{time}}",
+  "status": {
+    "tutor": "Reading the lesson…",
+    "drawer": "Answering…",
+    "instructor": "Working…"
+  },
+  "tools": {
+    "default": { "run": "Thinking…", "done": "Done" },
+    "learning_get_lesson_transcript": {
+      "run": "Reading the lesson's subtitles",
+      "run_at": "Reading the subtitles around {{time}}",
+      "done": "Read the lesson",
+      "done_at": "Read the lesson around {{time}}"
+    },
+    "learning_get_course_curriculum": { "run": "Looking at the course outline", "done": "Looked at the course outline" },
+    "learning_get_my_learning_overview": { "run": "Looking at your progress", "done": "Looked at your progress and weekly plan" },
+    "learning_search_courses": { "run": "Searching courses", "done": "Searched courses" },
+    "learning_get_my_paths": { "run": "Looking at your paths", "done": "Looked at your paths" },
+    "learning_path_start": { "run": "Planning the phases of your path", "done": "Planned the phases of your path" },
+    "learning_path_add_phase": { "run": "Picking lessons for a phase", "done": "Added a phase" },
+    "learning_path_propose_changes": { "run": "Drafting changes to your path", "done": "Drafted changes to your path" },
+    "knowledge_search_policy": { "run": "Checking the policies", "done": "Checked the policies" },
+    "learning_get_my_quiz_attempts": { "run": "Looking at your quiz attempts", "done": "Looked at your quiz attempts" },
+    "learning_get_quiz_attempt_review": { "run": "Looking at your quiz answers", "done": "Looked at your quiz answers" },
+    "learning_search_course_transcripts": { "run": "Searching this course's lessons", "done": "Searched this course's lessons" },
+    "remember": { "run": "Offering to remember", "done": "Offered to remember" },
+    "coach_suggest_lesson": { "run": "Picking your next lesson", "done": "Picked your next lesson" },
+    "study_plan_propose": { "run": "Drafting a new study plan", "done": "Drafted a new study plan" },
+    "learning_get_course_draft": { "run": "Reading the course draft", "done": "Read the course draft" },
+    "learning_get_draft_curriculum": { "run": "Reading the draft curriculum", "done": "Read the draft curriculum" },
+    "materials_search": { "run": "Searching your materials", "done": "Searched your materials" },
+    "course_propose_summary": { "run": "Drafting the description", "done": "Drafted the description" },
+    "course_propose_outline": { "run": "Outlining sections", "done": "Outlined sections" },
+    "learning_course_insights": { "run": "Looking at class figures", "done": "Looked at class figures" },
+    "qna_get_question": { "run": "Reading the question", "done": "Read the question" },
+    "lesson_transcript_search": { "run": "Searching the course videos", "done": "Searched the course videos" },
+    "subtitles_status": { "run": "Checking the lessons' subtitles", "done": "Checked the lessons' subtitles" },
+    "subtitles_propose_generate": { "run": "Drafting a subtitle request", "done": "Drafted a subtitle request" },
+    "subtitles_propose_translate": { "run": "Drafting a translation request", "done": "Drafted a translation request" }
+  },
+  "instructor": {
+    "kind": {
+      "course.update_summary": "Proposed description and outcomes · not saved",
+      "course.add_outline": "Proposed section outline · not created",
+      "quiz.add_question": "Practice question · not in the quiz yet",
+      "subtitle.generate": "AI subtitles · not started",
+      "subtitle.translate": "AI subtitle translation · not started"
+    },
+    "approve": {
+      "course.update_summary": "Save to the course draft",
+      "course.add_outline": "Create the sections and lessons",
+      "quiz.add_question": "Add to the quiz",
+      "subtitle.generate": "Start the subtitles",
+      "subtitle.translate": "Start translating"
+    },
+    "subtitleLanguages": {
+      "subtitle.generate": "Spoken language: {{languages}}",
+      "subtitle.translate": "Into: {{languages}}"
+    },
+    "languageAuto": "detected by the AI",
+    "moreLessons_one": "and {{count}} more lesson",
+    "moreLessons_other": "and {{count}} more lessons",
+    "subtitleReviewNote": "Finished AI subtitles wait for your review in the lesson editor before learners see them.",
+    "jobsResult": "Started {{started}} · skipped {{skipped}} · failed {{failed}}",
+    "edit": "Edit",
+    "saveEdit": "Save edits",
+    "cancel": "Cancel",
+    "dismiss": "Dismiss",
+    "done": "Saved to the course",
+    "dismissed": "Dismissed",
+    "failed": "Could not do that, try again",
+    "draftChanged": "The course draft just changed (price or category). Ask CozX to propose again.",
+    "sources": "Sources",
+    "lessonCount_one": "{{count}} lesson",
+    "lessonCount_other": "{{count}} lessons",
+    "explanation": "Explanation",
+    "description": "Description",
+    "outcome": "Outcome {{n}}",
+    "question": "Question",
+    "option": "Option {{n}}",
+    "correct": "Correct answer",
+    "possibleDuplicate": "May repeat: “{{text}}”",
+    "materials": {
+      "title": "Materials",
+      "hint": "PDF, DOCX or PPTX up to 25 MB. CozX writes only from these and cites each passage.",
+      "upload": "Upload a file",
+      "uploading": "Uploading…",
+      "tooLarge": "The file is larger than 25 MB",
+      "unsupported": "Only PDF, DOCX and PPTX can be read",
+      "empty": "No materials for this course yet",
+      "loadFailed": "Could not load the materials",
+      "ready_one": "Read {{count}} page/slide",
+      "ready_other": "Read {{count}} pages/slides",
+      "reading": "Reading…",
+      "delete": "Delete {{name}}"
+    },
+    "practice": {
+      "title": "Practice questions",
+      "hint": "CozX writes questions from the course's materials and videos. Each waits for you to approve, edit or dismiss it.",
+      "quiz": "Add to quiz",
+      "pickQuiz": "Pick a quiz",
+      "loadingQuizzes": "Loading quizzes…",
+      "count": "Questions",
+      "topic": "Topic (optional)",
+      "topicPlaceholder": "For example: exception handling",
+      "start": "Generate questions",
+      "noCredits": "Out of teaching AI credits this month",
+      "running": "Writing {{produced}}/{{requested}} questions…",
+      "status": {
+        "DONE": "Wrote {{produced}}/{{requested}} questions",
+        "STOPPED": "Stopped at {{produced}}/{{requested}} (out of credits or material)",
+        "FAILED": "Failed after {{produced}} questions",
+        "QUEUED": "Waiting…",
+        "RUNNING": "Writing…"
+      }
+    }
+  },
+  "decided": {
+    "expired": "This suggestion has expired.",
+    "failed": "It could not be done. Ask CozX again to retry."
+  },
+  "memory": {
+    "kicker": "Remember this?",
+    "save": "Save",
+    "dismiss": "Dismiss",
+    "saved": "Remembered. See or delete it in Profile › CozX memory.",
+    "dismissed": "Dismissed",
+    "failed": "Could not save"
+  },
+  "nextLesson": {
+    "label": "Next lesson: {{lesson}}",
+    "fallback": "Open the next lesson"
+  },
+  "studyPlan": {
+    "kicker": "New study plan · not saved",
+    "current": "Current",
+    "proposed": "New",
+    "first": "Study plan",
+    "path": "Following the path: {{title}}",
+    "activePath": "Following your active path",
+    "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "minutes_one": "{{count}} min a day",
+    "minutes_other": "{{count}} min a day",
+    "finish": "Expected to finish {{date}}",
+    "resets": "Approving replaces your current plan and reschedules it from today. The original finish date moves to the new plan too, so days behind are counted afresh.",
+    "approve": "Use this plan",
+    "dismiss": "Dismiss",
+    "saved": "Study plan saved.",
+    "openWeek": "Open My week",
+    "dismissed": "Dismissed",
+    "failed": "Could not save, try again"
+  },
+  "mark": {
+    "added": "Added by the agent",
+    "changed": "Changed by the agent"
+  },
+  "jobs": {
+    "answered": "CozX answered",
+    "failed": "CozX did not finish",
+    "pathFailed": "Your path was not finished",
+    "pathFailedText": "Open the conversation to try again.",
+    "openChat": "Open conversation",
+    "pathReady": "Your path is ready",
+    "pathReadyText": "{{title}} · {{phases}} phases, {{lessons}} lessons"
+  },
+  "link": {
+    "openPath": "Open path",
+    "openDraft": "Open draft",
+    "studyAt": "Study from {{time}}"
+  },
+  "proposal": {
+    "kicker": "Draft path · not saved",
+    "untitled": "New path",
+    "lessons_one": "{{count}} lesson",
+    "lessons_other": "{{count}} lessons",
+    "building_one": "Building · {{count}} phase",
+    "building_other": "Building · {{count}} phases",
+    "open": "Review and approve the draft"
+  },
+  "credits": {
+    "left": "{{left}} credits",
+    "used": "{{used}} credits used",
+    "tooltip": "{{left}} of {{limit}} credits left this month",
+    "resets": "resets {{date}}"
+  },
+  "policy": {
+    "title": {
+      "tutor": "Before you ask CozX",
+      "drawer": "Before you ask CozX",
+      "instructor": "Before you use CozX"
+    },
+    "text": {
+      "tutor": "CozX is an AI tutor. It reads the course you are taking and your progress to make suggestions, and it can be wrong. It never saves or buys anything on its own: every change waits for your approval. Questions you ask in a course, and assignments you submit when the instructor turns grading suggestions on, are also sent to CozX to draft for the instructor, without your name; the instructor always answers and grades.",
+      "drawer": "CozX is an AI assistant. It reads the courses you are taking and your progress to make suggestions, and it can be wrong. It never saves or buys anything on its own: every change waits for your approval. Questions you ask in a course, and assignments you submit when the instructor turns grading suggestions on, are also sent to CozX to draft for the instructor, without your name; the instructor always answers and grades.",
+      "instructor": "CozX is an AI assistant. It reads the files you upload, the course content, class aggregates, learners' questions and, when you turn grading suggestions on, their submissions, always without learners' names, and it can be wrong. It never edits the course, answers or grades on its own: every change waits for your approval."
+    },
+    "accept": "Agree and start",
+    "read": "Read the AI policy",
+    "failed": "Couldn't save that, try again"
+  },
+  "history": {
+    "title": "Chat history",
+    "new": "New chat",
+    "empty": "No chats yet",
+    "error": "Couldn't load your history",
+    "untitled": "Chat"
+  },
+  "errors": {
+    "failed": {
+      "tutor": "CozX couldn't answer",
+      "drawer": "CozX couldn't answer",
+      "instructor": "CozX did not finish",
+      "text": {
+        "tutor": "The AI server is busy. Your question is still here; you are only charged for what CozX managed to use.",
+        "drawer": "The AI server is busy. Your question is still here; you are only charged for what CozX managed to use.",
+        "instructor": "The AI server is busy. Your request is still here; you are only charged for what CozX managed to use."
+      }
+    },
+    "quota": {
+      "title": "Out of AI credits this month",
+      "text": "You have used {{used}}/{{limit}} credits. They reset on {{date}}.",
+      "qna": "Meanwhile, ask the instructor and other learners in Q&A.",
+      "openQnA": "Open Q&A"
+    },
+    "entitled": {
+      "title": "CozX isn't in your plan",
+      "plans": "See plans"
+    },
+    "stale": {
+      "title": "Updating your plan",
+      "text": "CozX needs your current allowance before it answers. This usually takes a few seconds."
+    }
+  },
+  "models": {
+    "label": "Model: {{model}}",
+    "tip": "Pick the model for the next turn",
+    "auto": "Automatic",
+    "gone": "Pick again",
+    "platform": "Cinx models",
+    "own": "Your keys",
+    "weight": "×{{n}} credits for output",
+    "noCredit": "no credits spent",
+    "useOwn": "Use your own key",
+    "ownFooter": "Your key · no credits spent",
+    "fellBack": "The model you picked is no longer available, so this turn ran on Automatic.",
+    "invalid": { "title": "Your key no longer works", "fix": "Replace key" },
+    "limit": { "title": "Your key is being limited", "next": "Pick another model or try again later." }
+  },
+  "agent": {
+    "title": "CozX",
+    "newChat": "New conversation",
+    "context": "This page: {{place}}",
+    "contextRemove": "Drop this page's context",
+    "attach": "Add context",
+    "stepsDone": "{{count}} steps done",
+    "approve": "Approve",
+    "dismiss": "Dismiss",
+    "approved": "Approved",
+    "dismissed": "Dismissed",
+    "needsApproval": "Needs your approval",
+    "placeholder": "Ask, or have CozX do it…",
+    "askBar": "Ask CozX about this page…",
+    "credits": "{{used}}/{{limit}} credits",
+    "historyTitle": "Conversations",
+    "open": "Open CozX",
+    "stepsIn": "{{count}} steps done · {{seconds}} s",
+    "greeting": "How can I help on this page?",
+    "greetingText": "I can read the page you have open. Every change waits for your approval.",
+    "startNew": "Start a new one",
+    "contextLimit": "Up to 3 context items per question, so CozX reads them carefully",
+    "copy": "Copy",
+    "report": "Report a wrong answer",
+    "like": "Helpful answer",
+    "liked": "Marked helpful",
+    "likedToast": "Thanks, CozX noted this answer as helpful",
+    "disclaimer": "CozX can make mistakes",
+    "lessonMeta": "Next lesson · {{m}} min",
+    "study": "Study",
+    "untilApproved": "Nothing changes until you approve",
+    "back": "Back",
+    "collapse": "Collapse",
+    "resize": "Drag to resize",
+    "contextMeter": "Context {{pct}}%",
+    "contextTip": "{{used}} of {{limit}} context tokens used. Compact when it is nearly full so CozX remembers correctly.",
+    "compact": "Compact the conversation",
+    "nearFull": "Context nearly full ({{pct}}%)",
+    "compacted": "{{count}} earlier messages compacted",
+    "summaryText": "You study 5 days a week and are 2 days behind. You asked how to catch up; CozX suggested adding Saturday and the lesson Route, layout and loader.",
+    "contextHelp": "Context: this page and up to 2 items",
+    "attachLeft": "Attach to the question · {{count}} left",
+    "ready": "Ready to help",
+    "copied": "Answer copied",
+    "nothingToCompact": "The conversation is still short enough to keep whole",
+    "compactFailed": "Could not compact it, try again later",
+    "attachLesson": "Latest lesson",
+    "attachPath": "Active learning path",
+    "attachPlan": "This week's study plan"
+  },
+  "panel": { "history": "Conversation history", "collapse": "Collapse CozX", "close": "Close CozX", "context": "On: {{place}}" },
+  "cards": {
+    "question": { "orType": "Or type your own answer below." },
+    "plan": { "approve": "Approve and start", "revise": "Ask for changes", "nothingYet": "Nothing created yet", "declined": "Dismissed, nothing created", "approved": "Approved at {{time}}", "new": "New" },
+    "todo": { "count": "{{done}}/{{total}}", "stop": "Stop" },
+    "change": { "open": "Show", "undo": "Undo", "redo": "Redo", "undone": "Undone" },
+    "permit": { "later": "Not now", "waiting": "Waiting for your go-ahead", "allowed": "You allowed this at {{time}}" }
+  },
+  "lessonStyle": {
+    "locked": "The course owner or a manager changes the look.",
+    "forbidden": "Only the course owner or a manager can change the look.",
+    "saveFailed": "Could not save the look. Try again in a few minutes.",
+    "reattach": "Needs re-attaching",
+    "reattachHint": "The narration was edited, so a line no longer points at a sentence and shows from the start of the scene. Ask CozX to attach it again.",
+    "frames": { "title": "Title page", "content": "Content page", "template": "Layout taken from your PowerPoint template" },
+    "sample": { "lesson": "Lesson introduction", "subtitle": "Chapter 1 · Getting started", "heading": "Three key ideas", "line1": "What the lesson covers", "line2": "An example to go with it", "line3": "What to do next", "codeHeading": "Filter paid orders", "codeNotice": "Only the paid orders" },
+    "options": { "title": "Pick a look for the course's lessons", "pick": "Pick", "skip": "Skip", "skipped": "Skipped, using the default", "pickedMessage": "I pick the “{{label}}” look.", "skipMessage": "Skip, use the default look." },
+    "changed": { "title": "Look changed", "undone": "Look change undone", "before": "Before", "after": "After", "lessonTitle": "Lesson layout changed", "lessonUndone": "Lesson layout change undone", "pageTitle": "Scene page changed", "pageUndone": "Scene page change undone", "artTitle": "Design idea changed", "artUndone": "Design idea change undone", "retry": "Try another", "retryMessage": "Try another idea for the course design", "draftFailed": "Could not undo. The draft just changed; reopen the lesson and try again.", "componentsTitle": "Page parts changed", "componentsUndone": "Page parts change undone" },
+    "settings": {
+      "title": "Lesson look",
+      "lead": "The course's AI videos, slides and readings are built in this look.",
+      "source": { "COZX": "Made by CozX", "TEMPLATE": "From my template", "DEFAULT": "Cinx default" },
+      "version": "Version {{n}}",
+      "change": "Change look",
+      "useDefault": "Use default",
+      "askChange": "Change the look of this course's lessons and show me a few other options.",
+      "defaultSaved": "Using the default look",
+      "outdated_one": "{{count}} lesson uses the old look",
+      "outdated_other": "{{count}} lessons use the old look",
+      "error": "Could not load the lesson look. The connection may be unstable.",
+      "retry": "Retry"
+    },
+    "parts": {"title": "Page parts", "needIdea": "Page parts come with the course's design idea. Ask CozX for an idea first.", "ask": "Ask CozX", "askIdea": "Design a look of its own for this course", "saved": "{{part}} changed", "undo": "Undo", "undone": "Undone", "names": {"frame": "Page frame", "background": "Background", "code": "Code block", "card": "Cards", "list": "Lists", "heading": "Headings"}, "styles": {"frame": {"classic": "Classic", "ledger": "Report", "margin": "Margin", "tab": "Tab", "minimal": "Minimal"}, "background": {"none": "Plain", "glow": "Glow", "dots": "Dots", "grid": "Grid", "paper": "Paper"}, "code": {"card": "Dark card", "terminal": "Terminal", "numbered": "Line numbers", "paper": "Printed", "slab": "Slab"}, "card": {"soft": "Soft", "flat": "Flat", "outline": "Outline", "offset": "Offset", "tab": "Strip"}, "list": {"plain": "Plain", "numerals": "Big numerals", "dash": "Dash", "check": "Check box", "rows": "Rows"}, "heading": {"plain": "Plain", "underline": "Underline", "bar": "Bar", "kicker": "Kicker", "number": "Scene number"}}}
+  }
+}

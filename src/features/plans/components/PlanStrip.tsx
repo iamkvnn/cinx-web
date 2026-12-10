@@ -1,0 +1,105 @@
+import { Loader } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
+import type { AssistantUsage, PublishedPlan, SubscriptionResponse } from "@/shared/types";
+import { Skeleton } from "@/shared/ui/learn/Skeleton";
+import { formatPlanDate } from "../lib/format";
+import { isFree } from "../lib/plans";
+
+interface PlanStripProps {
+  status: "loading" | "error" | "ready";
+  subscription: SubscriptionResponse | null;
+  plan?: PublishedPlan;
+  usage?: AssistantUsage;
+  pending: boolean;
+  busy: boolean;
+  onCancel: () => void;
+  onResume: () => void;
+  onRetry: () => void;
+}
+
+/** "Gói của tôi" as one band above the plans: the plan and its state, this month's credits, then cancel or resume. */
+export function PlanStrip({ status, subscription, plan, usage, pending, busy, onCancel, onResume, onRetry }: PlanStripProps) {
+  const { t } = useTranslation("plans");
+  const shell = "flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl bg-surface px-6 py-5 shadow-sm max-sm:px-4";
+
+  if (status === "loading") {
+    return (
+      <section aria-busy aria-label={t("mine.label")} className={shell}>
+        <Skeleton className="h-10 w-56" />
+        <Skeleton className="h-3 min-w-48 flex-1" />
+      </section>
+    );
+  }
+  if (status === "error") {
+    return (
+      <section aria-label={t("mine.label")} className={shell}>
+        <p role="alert" className="m-0 text-sm font-semibold text-bad-strong">{t("mine.loadError")}</p>
+        <button type="button" onClick={onRetry} className="min-h-11 text-sm font-extrabold text-brand">{t("error.retry")}</button>
+      </section>
+    );
+  }
+  if (!subscription) {
+    return (
+      <section aria-label={t("mine.label")} className={shell}>
+        <div className="grid gap-1">
+          <span className="text-xs font-extrabold uppercase tracking-wide text-fg-subtle">{t("mine.eyebrow")}</span>
+          <b className="text-lg font-extrabold">{t("mine.noneTitle")}</b>
+        </div>
+        <p className="m-0 min-w-0 flex-1 text-sm text-fg-muted">{t("strip.noneText")}</p>
+      </section>
+    );
+  }
+
+  const name = plan?.name ?? subscription.planCode;
+  const end = formatPlanDate(subscription.currentPeriodEnd);
+  const ending = subscription.cancelAtPeriodEnd;
+  const grace = subscription.billingStatus === "GRACE" || subscription.billingStatus === "PAST_DUE";
+  const paid = Boolean(end) && !(plan && isFree(plan));
+  const tag = pending ? t("mine.tagPending") : ending ? t("mine.tagEnding", { date: end }) : grace ? t("mine.tagGrace") : t("mine.tagCurrent");
+  const warn = !pending && (ending || grace);
+  const message = ending ? t("mine.ending", { date: end }) : grace ? t("mine.grace") : pending ? t("mine.pending") : paid ? t("mine.renews", { date: end }) : t("mine.free");
+  const used = usage?.limit ? Math.min(100, (usage.used / usage.limit) * 100) : null;
+
+  return (
+    <section aria-label={t("mine.label")} className={shell}>
+      <div className="grid min-w-0 gap-1">
+        <span className="text-xs font-extrabold uppercase tracking-wide text-fg-subtle">{t("mine.eyebrow")}</span>
+        <h2 className="m-0 flex flex-wrap items-center gap-2 text-xl font-extrabold leading-tight">
+          {name}
+          <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold", warn ? "bg-warn-subtle text-warn-strong" : "bg-brand-subtle text-brand")}>
+            {pending ? <Loader aria-hidden className="size-3.5 animate-spin" /> : null}
+            {tag}
+          </span>
+        </h2>
+        <p className="m-0 text-sm text-fg-muted">{message}</p>
+      </div>
+
+      {usage && used !== null ? (
+        <div className="grid min-w-56 flex-1 gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-fg-muted">
+            <b className="text-base font-extrabold tabular-nums text-fg">{formatNumber(usage.used)} / {formatNumber(usage.limit ?? 0)}</b>
+            {t("mine.usage")}
+            <small className="ml-auto text-xs font-semibold text-fg-subtle">{t("mine.resets", { date: formatPlanDate(usage.resetsAt) })}</small>
+          </div>
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={usage.limit ?? 0} aria-valuenow={Math.min(usage.used, usage.limit ?? 0)} aria-label={t("mine.usage")} className="h-2 overflow-hidden rounded-full bg-soft">
+            <i className={cn("block h-full rounded-full", used >= 90 ? "bg-warn" : "bg-brand")} style={{ width: `${used}%` }} />
+          </div>
+        </div>
+      ) : null}
+
+      {paid ? (
+        ending ? (
+          <button type="button" aria-disabled={busy} onClick={onResume} className="tactile inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-extrabold text-on-brand hover:bg-brand-hover aria-disabled:opacity-60">
+            {busy ? t("action.busy") : t("action.resume")}
+          </button>
+        ) : (
+          <button type="button" aria-disabled={busy || pending} onClick={onCancel} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-fg-muted hover:bg-soft hover:text-fg aria-disabled:opacity-50">
+            {t("action.cancelPlan")}
+          </button>
+        )
+      ) : null}
+    </section>
+  );
+}

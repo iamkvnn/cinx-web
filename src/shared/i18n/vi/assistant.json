@@ -1,0 +1,425 @@
+{
+  "launcher": "CozX",
+  "launcherLabel": "Mở CozX",
+  "pages": {
+    "home": "Tuần của tôi",
+    "myLearning": "Học tập của tôi",
+    "learningPaths": "Lộ trình học"
+  },
+  "drawer": {
+    "title": "CozX",
+    "titleInstructor": "CozX · Trợ lý giảng dạy",
+    "on": "Trên trang {{page}}",
+    "close": "Đóng CozX",
+    "tabs": "Phần của CozX",
+    "tab": { "chat": "Trò chuyện", "materials": "Tài liệu", "practice": "Câu hỏi luyện tập" },
+    "chatHint": "Mọi thay đổi chờ bạn duyệt"
+  },
+  "disclosure": {
+    "tutor": "Bạn đang trò chuyện với AI. CozX đọc phụ đề của bài để trả lời và có thể nhầm.",
+    "drawer": "Bạn đang trò chuyện với AI, có thể nhầm.",
+    "instructor": "Bạn đang làm việc với AI. CozX chỉ dùng tài liệu của bạn và nội dung khoá, có thể nhầm; luôn xem lại trước khi duyệt."
+  },
+  "empty": {
+    "tutor": {
+      "title": "Học bài này cùng CozX",
+      "text": "Hỏi về đoạn bạn đang xem, nhờ tóm tắt, hay để CozX đố bạn vài câu. CozX dựa trên phụ đề của bài."
+    },
+    "drawer": {
+      "title": "Chào bạn, hôm nay học gì?",
+      "text": "CozX xem tiến độ và kế hoạch tuần của bạn để gợi ý, tìm khoá phù hợp, trả lời về chính sách, hoặc lập lộ trình."
+    },
+    "instructor": {
+      "title": "Cùng soạn và theo dõi khoá học",
+      "text": "Tải tài liệu ở tab Tài liệu, rồi nhờ CozX viết mô tả, khung chương bài, câu hỏi luyện tập, hoặc xem lớp đang học ra sao."
+    }
+  },
+  "asks": {
+    "labError": { "chip": "Lỗi này nghĩa là gì?", "text": "Lỗi này nghĩa là gì?" },
+    "labConcept": { "chip": "Khái niệm này học ở bài nào?", "text": "Khái niệm trong đoạn này được giảng ở bài nào của khoá?" },
+    "labReview": { "chip": "Mình nên ôn lại gì?", "text": "Để làm bài lab này mình nên ôn lại kiến thức nào?" },
+    "summary": { "chip": "Tóm tắt bài", "text": "Tóm tắt bài này giúp mình" },
+    "quiz": { "chip": "Kiểm tra mình hiểu chưa", "text": "Kiểm tra xem mình hiểu bài này chưa" },
+    "explain": { "chip": "Giải thích đoạn này", "text": "Giải thích đoạn mình đang xem" },
+    "hint": { "chip": "Gợi ý cho mình", "text": "Gợi ý cho mình bước tiếp theo, đừng nói đáp án" },
+    "today": { "chip": "Hôm nay học gì?", "text": "Hôm nay mình nên học gì?" },
+    "findCourse": { "chip": "Tìm khoá học", "text": "Tìm giúp mình một khoá học phù hợp" },
+    "plan": { "chip": "Lập lộ trình", "text": "Lập giúp mình một lộ trình học" },
+    "classOverview": { "chip": "Lớp học thế nào?", "text": "Các khoá của tôi đang có điểm gì cần chú ý?" },
+    "draftSummary": { "chip": "Viết mô tả khoá", "text": "Viết mô tả và kết quả đầu ra cho khoá này từ tài liệu của tôi" },
+    "draftOutline": { "chip": "Dựng khung chương bài", "text": "Dựng khung chương và bài cho khoá này từ tài liệu của tôi" },
+    "dropOff": { "chip": "Học viên dừng ở đâu?", "text": "Học viên thường dừng ở bài nào, và quiz nào khó nhất?" },
+    "subtitles": { "chip": "Phụ đề của khoá", "text": "Bài video nào chưa có phụ đề hoặc đang chờ duyệt? Tạo phụ đề cho các bài chưa có giúp tôi." }
+  },
+  "placeholder": {
+    "tutor": "Hỏi CozX về bài này…",
+    "drawer": "Hỏi CozX…",
+    "instructor": "Nhờ CozX soạn hoặc phân tích…",
+    "quota": "Hết credit tháng này",
+    "off": "Chưa gửi được lúc này"
+  },
+  "send": "Gửi",
+  "stop": "Dừng",
+  "retry": "Thử lại",
+  "excerpt": {
+    "lines_one": "{{count}} dòng",
+    "lines_other": "{{count}} dòng",
+    "remove": "Bỏ đoạn đính kèm",
+    "greeting": "Hỏi về đoạn bạn chọn",
+    "greetingText": "Chọn một câu hỏi nhanh bên dưới hoặc tự gõ. CozX giải thích, không làm hộ.",
+    "placeholder": "Hỏi về đoạn này, ví dụ: lỗi này nghĩa là gì?"
+  },
+  "stopped": "Đã dừng",
+  "mode": {
+    "label": "Chế độ: {{mode}}",
+    "clear": "Bỏ chế độ",
+    "EXPLAIN": "Giải thích",
+    "GIVE_HINT": "Gợi ý",
+    "CHECK_UNDERSTANDING": "Kiểm tra hiểu bài"
+  },
+  "report": {
+    "action": "Báo sai",
+    "sent": "Đã báo · sửa",
+    "title": "Câu trả lời này chưa đúng ở đâu?",
+    "reasons": {
+      "WRONG_CONTENT": "Sai kiến thức",
+      "WRONG_CITATION": "Trích sai mốc thời gian",
+      "NOT_WHAT_I_ASKED": "Không đúng điều mình hỏi",
+      "OTHER": "Lý do khác"
+    },
+    "note": "Ghi chú thêm (không bắt buộc)",
+    "send": "Gửi",
+    "cancel": "Huỷ",
+    "failed": "Chưa gửi được, thử lại nhé"
+  },
+  "seekTo": "Tua tới {{time}}",
+  "status": {
+    "tutor": "Đang đọc bài…",
+    "drawer": "Đang trả lời…",
+    "instructor": "Đang làm…"
+  },
+  "tools": {
+    "default": { "run": "Đang suy nghĩ…", "done": "Đã xong" },
+    "learning_get_lesson_transcript": {
+      "run": "Đang đọc phụ đề của bài",
+      "run_at": "Đang đọc phụ đề quanh {{time}}",
+      "done": "Đã đọc bài",
+      "done_at": "Đã đọc bài quanh {{time}}"
+    },
+    "learning_get_course_curriculum": { "run": "Đang xem đề cương khoá", "done": "Đã xem đề cương khoá" },
+    "learning_get_my_learning_overview": { "run": "Đang xem tiến độ của bạn", "done": "Đã xem tiến độ và kế hoạch tuần" },
+    "learning_search_courses": { "run": "Đang tìm khoá học", "done": "Đã tìm khoá học" },
+    "learning_get_my_paths": { "run": "Đang xem lộ trình của bạn", "done": "Đã xem lộ trình của bạn" },
+    "learning_path_start": { "run": "Đang chia giai đoạn cho lộ trình", "done": "Đã chia giai đoạn cho lộ trình" },
+    "learning_path_add_phase": { "run": "Đang chọn bài cho một giai đoạn", "done": "Đã thêm một giai đoạn" },
+    "learning_path_propose_changes": { "run": "Đang soạn thay đổi cho lộ trình", "done": "Đã soạn thay đổi cho lộ trình" },
+    "knowledge_search_policy": { "run": "Đang tra chính sách", "done": "Đã tra chính sách" },
+    "learning_get_my_quiz_attempts": { "run": "Đang xem các lần làm quiz", "done": "Đã xem các lần làm quiz" },
+    "learning_get_quiz_attempt_review": { "run": "Đang xem bài làm quiz", "done": "Đã xem bài làm quiz" },
+    "learning_search_course_transcripts": { "run": "Đang tìm trong các bài của khoá", "done": "Đã tìm trong các bài của khoá" },
+    "remember": { "run": "Đang đề nghị ghi nhớ", "done": "Đã đề nghị ghi nhớ" },
+    "coach_suggest_lesson": { "run": "Đang chọn bài cho bạn", "done": "Đã chọn bài học tiếp" },
+    "study_plan_propose": { "run": "Đang soạn lịch học mới", "done": "Đã soạn lịch học mới" },
+    "learning_get_course_draft": { "run": "Đang đọc bản nháp khoá", "done": "Đã đọc bản nháp khoá" },
+    "learning_get_draft_curriculum": { "run": "Đang đọc giáo trình nháp", "done": "Đã đọc giáo trình nháp" },
+    "materials_search": { "run": "Đang tìm trong tài liệu của bạn", "done": "Đã tìm trong tài liệu của bạn" },
+    "course_propose_summary": { "run": "Đang soạn mô tả khoá", "done": "Đã soạn mô tả khoá" },
+    "course_propose_outline": { "run": "Đang dựng khung chương bài", "done": "Đã dựng khung chương bài" },
+    "learning_course_insights": { "run": "Đang xem số liệu lớp", "done": "Đã xem số liệu lớp" },
+    "qna_get_question": { "run": "Đang đọc câu hỏi", "done": "Đã đọc câu hỏi" },
+    "lesson_transcript_search": { "run": "Đang tìm trong video của khoá", "done": "Đã tìm trong video của khoá" },
+    "subtitles_status": { "run": "Đang xem phụ đề các bài", "done": "Đã xem phụ đề các bài" },
+    "subtitles_propose_generate": { "run": "Đang soạn đề xuất tạo phụ đề", "done": "Đã soạn đề xuất tạo phụ đề" },
+    "subtitles_propose_translate": { "run": "Đang soạn đề xuất dịch phụ đề", "done": "Đã soạn đề xuất dịch phụ đề" }
+  },
+  "instructor": {
+    "kind": {
+      "course.update_summary": "Đề xuất mô tả và kết quả đầu ra · chưa lưu",
+      "course.add_outline": "Đề xuất khung chương bài · chưa tạo",
+      "quiz.add_question": "Câu hỏi luyện tập · chưa thêm vào quiz",
+      "subtitle.generate": "Tạo phụ đề bằng AI · chưa chạy",
+      "subtitle.translate": "Dịch phụ đề bằng AI · chưa chạy"
+    },
+    "approve": {
+      "course.update_summary": "Lưu vào bản nháp khoá",
+      "course.add_outline": "Tạo các chương và bài",
+      "quiz.add_question": "Thêm vào quiz",
+      "subtitle.generate": "Bắt đầu tạo phụ đề",
+      "subtitle.translate": "Bắt đầu dịch"
+    },
+    "subtitleLanguages": {
+      "subtitle.generate": "Ngôn ngữ nói: {{languages}}",
+      "subtitle.translate": "Dịch sang: {{languages}}"
+    },
+    "languageAuto": "AI tự nhận biết",
+    "moreLessons": "và {{count}} bài nữa",
+    "subtitleReviewNote": "Phụ đề AI làm xong sẽ chờ bạn duyệt trong trình sửa bài rồi học viên mới thấy.",
+    "jobsResult": "Đã bắt đầu {{started}} · bỏ qua {{skipped}} · lỗi {{failed}}",
+    "edit": "Sửa",
+    "saveEdit": "Lưu chỉnh sửa",
+    "cancel": "Huỷ",
+    "dismiss": "Bỏ",
+    "done": "Đã lưu vào khoá",
+    "dismissed": "Đã bỏ",
+    "failed": "Chưa làm được, thử lại",
+    "draftChanged": "Bản nháp khoá vừa đổi (giá hoặc danh mục). Nhờ CozX đề xuất lại.",
+    "sources": "Nguồn",
+    "lessonCount_one": "{{count}} bài",
+    "lessonCount_other": "{{count}} bài",
+    "explanation": "Lời giải",
+    "description": "Mô tả",
+    "outcome": "Kết quả đầu ra {{n}}",
+    "question": "Câu hỏi",
+    "option": "Phương án {{n}}",
+    "correct": "Đáp án đúng",
+    "possibleDuplicate": "Có thể trùng với: «{{text}}»",
+    "materials": {
+      "title": "Tài liệu",
+      "hint": "PDF, DOCX hoặc PPTX đến 25 MB. CozX chỉ viết từ những tài liệu này và ghi nguồn từng đoạn.",
+      "upload": "Tải tài liệu lên",
+      "uploading": "Đang tải lên…",
+      "tooLarge": "Tệp lớn hơn 25 MB",
+      "unsupported": "Chỉ đọc được PDF, DOCX và PPTX",
+      "empty": "Chưa có tài liệu nào cho khoá này",
+      "loadFailed": "Chưa tải được danh sách tài liệu",
+      "ready_one": "Đã đọc {{count}} trang/slide",
+      "ready_other": "Đã đọc {{count}} trang/slide",
+      "reading": "Đang đọc…",
+      "delete": "Xoá {{name}}"
+    },
+    "practice": {
+      "title": "Câu hỏi luyện tập",
+      "hint": "CozX viết câu hỏi từ tài liệu và video của khoá. Mỗi câu chờ bạn duyệt, sửa hoặc bỏ.",
+      "quiz": "Thêm vào quiz",
+      "pickQuiz": "Chọn quiz",
+      "loadingQuizzes": "Đang tải các quiz…",
+      "count": "Số câu",
+      "topic": "Chủ đề (tuỳ chọn)",
+      "topicPlaceholder": "Ví dụ: xử lý ngoại lệ",
+      "start": "Sinh câu hỏi",
+      "noCredits": "Hết credit AI giảng dạy tháng này",
+      "running": "Đang viết {{produced}}/{{requested}} câu…",
+      "status": {
+        "DONE": "Đã viết {{produced}}/{{requested}} câu",
+        "STOPPED": "Dừng ở {{produced}}/{{requested}} câu (hết credit hoặc hết tài liệu)",
+        "FAILED": "Gặp lỗi sau {{produced}} câu",
+        "QUEUED": "Đang chờ…",
+        "RUNNING": "Đang viết…"
+      }
+    }
+  },
+  "decided": {
+    "expired": "Đề xuất này đã hết hạn.",
+    "failed": "Chưa thực hiện được. Hỏi lại CozX để thử lại."
+  },
+  "memory": {
+    "kicker": "Ghi nhớ điều này?",
+    "save": "Lưu",
+    "dismiss": "Bỏ",
+    "saved": "Đã nhớ. Xem hoặc xoá trong Hồ sơ › CozX ghi nhớ.",
+    "dismissed": "Đã bỏ qua",
+    "failed": "Chưa lưu được"
+  },
+  "nextLesson": {
+    "label": "Học bài tiếp: {{lesson}}",
+    "fallback": "Học bài tiếp"
+  },
+  "studyPlan": {
+    "kicker": "Lịch học mới · chưa lưu",
+    "current": "Đang dùng",
+    "proposed": "Lịch mới",
+    "first": "Lịch học",
+    "path": "Theo lộ trình: {{title}}",
+    "activePath": "Theo lộ trình đang học",
+    "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+    "minutes_one": "{{count}} phút/ngày",
+    "minutes_other": "{{count}} phút/ngày",
+    "finish": "Dự kiến xong {{date}}",
+    "resets": "Duyệt sẽ thay kế hoạch hiện tại và xếp lại từ hôm nay. Mốc hoàn thành ban đầu cũng đổi theo lịch mới, nên số ngày trễ được tính lại từ đầu.",
+    "approve": "Dùng lịch này",
+    "dismiss": "Bỏ",
+    "saved": "Đã lưu lịch học.",
+    "openWeek": "Xem Tuần của tôi",
+    "dismissed": "Đã bỏ qua",
+    "failed": "Chưa lưu được, thử lại"
+  },
+  "mark": {
+    "added": "Agent vừa thêm",
+    "changed": "Agent vừa sửa"
+  },
+  "jobs": {
+    "answered": "CozX đã trả lời",
+    "failed": "CozX chưa trả lời xong",
+    "pathFailed": "Chưa dựng xong lộ trình",
+    "pathFailedText": "Mở lại cuộc trò chuyện để thử lại.",
+    "openChat": "Mở trò chuyện",
+    "pathReady": "Lộ trình đã dựng xong",
+    "pathReadyText": "{{title}} · {{phases}} giai đoạn, {{lessons}} bài"
+  },
+  "link": {
+    "openPath": "Mở lộ trình",
+    "openDraft": "Mở bản nháp",
+    "studyAt": "Học từ {{time}}"
+  },
+  "proposal": {
+    "kicker": "Bản nháp lộ trình · chưa lưu",
+    "untitled": "Lộ trình mới",
+    "lessons_one": "{{count}} bài",
+    "lessons_other": "{{count}} bài",
+    "building_one": "Đang dựng · {{count}} giai đoạn",
+    "building_other": "Đang dựng · {{count}} giai đoạn",
+    "open": "Xem và duyệt bản nháp"
+  },
+  "credits": {
+    "left": "{{left}} credit",
+    "used": "Đã dùng {{used}} credit",
+    "tooltip": "Còn {{left}} trên {{limit}} credit tháng này",
+    "resets": "làm mới {{date}}"
+  },
+  "policy": {
+    "title": {
+      "tutor": "Trước khi hỏi CozX",
+      "drawer": "Trước khi hỏi CozX",
+      "instructor": "Trước khi dùng CozX"
+    },
+    "text": {
+      "tutor": "CozX là gia sư AI. CozX đọc nội dung khoá bạn đang học và tiến độ của bạn để gợi ý, và có thể trả lời sai. CozX không tự lưu hay mua gì: mọi thay đổi chờ bạn duyệt. Câu hỏi bạn đặt trong khoá, và bài tập bạn nộp khi giảng viên bật gợi ý chấm, cũng được gửi tới CozX để soạn nháp cho giảng viên, không kèm tên của bạn; giảng viên luôn là người trả lời và chấm điểm.",
+      "drawer": "CozX là trợ lý AI. CozX đọc các khoá bạn đang học và tiến độ của bạn để gợi ý, và có thể trả lời sai. CozX không tự lưu hay mua gì: mọi thay đổi chờ bạn duyệt. Câu hỏi bạn đặt trong khoá, và bài tập bạn nộp khi giảng viên bật gợi ý chấm, cũng được gửi tới CozX để soạn nháp cho giảng viên, không kèm tên của bạn; giảng viên luôn là người trả lời và chấm điểm.",
+      "instructor": "CozX là trợ lý AI. CozX đọc tài liệu bạn tải lên, nội dung khoá, số liệu tổng hợp của lớp, câu hỏi của học viên và (khi bạn bật gợi ý chấm) bài nộp, luôn không kèm tên học viên, và có thể sai. CozX không tự sửa khoá, không tự trả lời hay chấm: mọi thay đổi chờ bạn duyệt."
+    },
+    "accept": "Đồng ý và bắt đầu",
+    "read": "Đọc chính sách AI",
+    "failed": "Chưa lưu được, thử lại"
+  },
+  "history": {
+    "title": "Lịch sử trò chuyện",
+    "new": "Cuộc trò chuyện mới",
+    "empty": "Chưa có cuộc trò chuyện nào",
+    "error": "Chưa tải được lịch sử",
+    "untitled": "Cuộc trò chuyện"
+  },
+  "errors": {
+    "failed": {
+      "tutor": "CozX chưa trả lời được",
+      "drawer": "CozX chưa trả lời được",
+      "instructor": "CozX chưa làm xong",
+      "text": {
+        "tutor": "Máy chủ AI đang bận. Câu hỏi của bạn vẫn còn đây; bạn chỉ bị trừ phần CozX đã kịp dùng.",
+        "drawer": "Máy chủ AI đang bận. Câu hỏi của bạn vẫn còn đây; bạn chỉ bị trừ phần CozX đã kịp dùng.",
+        "instructor": "Máy chủ AI đang bận. Yêu cầu của bạn vẫn còn đây; bạn chỉ bị trừ phần CozX đã kịp dùng."
+      }
+    },
+    "quota": {
+      "title": "Hết credit AI tháng này",
+      "text": "Bạn đã dùng {{used}}/{{limit}} credit. Hạn mức làm mới vào {{date}}.",
+      "qna": "Trong lúc chờ, hỏi giảng viên và học viên khác ở tab Hỏi đáp.",
+      "openQnA": "Mở Hỏi đáp"
+    },
+    "entitled": {
+      "title": "CozX chưa có trong gói của bạn",
+      "plans": "Xem gói"
+    },
+    "stale": {
+      "title": "Đang cập nhật gói học của bạn",
+      "text": "CozX cần biết hạn mức hiện tại trước khi trả lời. Việc này thường xong trong vài giây."
+    }
+  },
+  "models": {
+    "label": "Model: {{model}}",
+    "tip": "Chọn model cho lượt sau",
+    "auto": "Tự động",
+    "gone": "Cần chọn lại",
+    "platform": "Model của Cinx",
+    "own": "Key của bạn",
+    "weight": "×{{n}} credit đầu ra",
+    "noCredit": "không trừ credit",
+    "useOwn": "Dùng key của bạn",
+    "ownFooter": "Key của bạn · không trừ credit",
+    "fellBack": "Model đã chọn không còn dùng được, lượt này chạy Tự động.",
+    "invalid": { "title": "Key của bạn không còn dùng được", "fix": "Thay key" },
+    "limit": { "title": "Key của bạn đang bị giới hạn", "next": "Chọn model khác hoặc thử lại sau." }
+  },
+  "agent": {
+    "title": "CozX",
+    "newChat": "Cuộc trò chuyện mới",
+    "context": "Trang này: {{place}}",
+    "contextRemove": "Bỏ ngữ cảnh trang này",
+    "attach": "Thêm ngữ cảnh",
+    "stepsDone": "Đã xong {{count}} bước",
+    "approve": "Duyệt",
+    "dismiss": "Bỏ qua",
+    "approved": "Đã duyệt",
+    "dismissed": "Đã bỏ qua",
+    "needsApproval": "Cần bạn duyệt",
+    "placeholder": "Hỏi, hoặc nhờ CozX làm giúp…",
+    "askBar": "Hỏi CozX về trang này…",
+    "credits": "{{used}}/{{limit}} credit",
+    "historyTitle": "Cuộc trò chuyện",
+    "open": "Mở CozX",
+    "stepsIn": "Đã xong {{count}} bước · {{seconds}} giây",
+    "greeting": "Mình giúp gì ở trang này?",
+    "greetingText": "Mình đọc được trang bạn đang mở. Mọi thay đổi đều chờ bạn duyệt.",
+    "startNew": "Bắt đầu mới",
+    "contextLimit": "Tối đa 3 ngữ cảnh mỗi câu hỏi, để CozX đọc kỹ",
+    "copy": "Chép",
+    "report": "Báo câu trả lời sai",
+    "like": "Câu trả lời hữu ích",
+    "liked": "Đã đánh dấu hữu ích",
+    "likedToast": "Cảm ơn, CozX ghi nhận câu trả lời này hữu ích",
+    "disclaimer": "CozX có thể nhầm",
+    "lessonMeta": "Bài kế tiếp · {{m}} phút",
+    "study": "Học",
+    "untilApproved": "Chưa đổi gì cho đến khi bạn duyệt",
+    "back": "Quay lại",
+    "collapse": "Thu gọn",
+    "resize": "Kéo để đổi bề rộng",
+    "contextMeter": "Ngữ cảnh {{pct}}%",
+    "contextTip": "Đã dùng {{used}} trong {{limit}} token ngữ cảnh. Gần đầy thì tóm gọn để CozX nhớ đúng.",
+    "compact": "Tóm gọn cuộc trò chuyện",
+    "nearFull": "Ngữ cảnh sắp đầy ({{pct}}%)",
+    "compacted": "Đã tóm gọn {{count}} tin nhắn trước",
+    "summaryText": "Bạn học 5 ngày/tuần, đang trễ 2 ngày. Đã hỏi cách bắt kịp; CozX gợi ý thêm Thứ Bảy và bài Route, layout và loader.",
+    "contextHelp": "Ngữ cảnh: trang này và tối đa 2 mục",
+    "attachLeft": "Gắn vào câu hỏi · còn {{count}} chỗ",
+    "ready": "Sẵn sàng giúp bạn",
+    "copied": "Đã chép câu trả lời",
+    "nothingToCompact": "Cuộc trò chuyện còn ngắn, chưa cần tóm gọn",
+    "compactFailed": "Chưa tóm gọn được, thử lại sau",
+    "attachLesson": "Bài học gần nhất",
+    "attachPath": "Lộ trình đang học",
+    "attachPlan": "Kế hoạch học tuần này"
+  },
+  "panel": { "history": "Lịch sử trò chuyện", "collapse": "Thu gọn CozX", "close": "Đóng CozX", "context": "Đang ở: {{place}}" },
+  "cards": {
+    "question": { "orType": "Hoặc gõ câu trả lời của bạn bên dưới." },
+    "plan": { "approve": "Duyệt và làm", "revise": "Nhờ sửa", "nothingYet": "Chưa tạo gì", "declined": "Đã bỏ, chưa tạo gì", "approved": "Đã duyệt lúc {{time}}", "new": "Mới" },
+    "todo": { "count": "{{done}}/{{total}}", "stop": "Dừng" },
+    "change": { "open": "Xem", "undo": "Hoàn tác", "redo": "Làm lại", "undone": "Đã hoàn tác" },
+    "permit": { "later": "Để sau", "waiting": "Chờ bạn cho phép", "allowed": "Bạn đã cho phép lúc {{time}}" }
+  },
+  "lessonStyle": {
+    "locked": "Chủ khoá hoặc quản lý khoá đổi giao diện.",
+    "forbidden": "Chỉ chủ khoá hoặc quản lý khoá đổi được giao diện.",
+    "saveFailed": "Chưa lưu được giao diện. Thử lại sau ít phút.",
+    "reattach": "Cần gắn lại",
+    "reattachHint": "Lời giảng đã sửa nên có dòng chưa gắn với câu nào, dòng đó hiện từ đầu cảnh. Nhờ CozX gắn lại.",
+    "frames": { "title": "Trang mở đầu", "content": "Trang nội dung", "template": "Bố cục từ mẫu PowerPoint của bạn" },
+    "sample": { "lesson": "Giới thiệu bài học", "subtitle": "Chương 1 · Mở đầu", "heading": "Ba ý chính", "line1": "Điều bài học nói tới", "line2": "Ví dụ đi kèm", "line3": "Việc nên làm tiếp", "codeHeading": "Lọc đơn đã thanh toán", "codeNotice": "Chỉ lấy đơn đã thanh toán" },
+    "options": { "title": "Chọn giao diện cho bài giảng của khoá", "pick": "Chọn", "skip": "Bỏ qua", "skipped": "Bỏ qua, dùng mặc định", "pickedMessage": "Mình chọn giao diện “{{label}}”.", "skipMessage": "Bỏ qua, dùng giao diện mặc định." },
+    "changed": { "title": "Đã đổi giao diện", "undone": "Đã hoàn tác giao diện", "before": "Trước", "after": "Sau", "lessonTitle": "Đã đổi bố cục của bài", "lessonUndone": "Đã hoàn tác bố cục của bài", "pageTitle": "Đã đổi trang của cảnh", "pageUndone": "Đã hoàn tác trang của cảnh", "artTitle": "Đã đổi ý tưởng thiết kế", "artUndone": "Đã hoàn tác ý tưởng thiết kế", "retry": "Thử ý khác", "retryMessage": "Thử ý khác cho thiết kế của khoá", "draftFailed": "Chưa hoàn tác được. Bản nháp vừa đổi, mở lại bài rồi thử lần nữa.", "componentsTitle": "Đã đổi kiểu từng phần", "componentsUndone": "Đã hoàn tác kiểu từng phần" },
+    "settings": {
+      "title": "Giao diện bài giảng",
+      "lead": "Video, slides và bài đọc AI của khoá dựng theo giao diện này.",
+      "source": { "COZX": "CozX tạo", "TEMPLATE": "Theo mẫu của tôi", "DEFAULT": "Mặc định của Cinx" },
+      "version": "Phiên bản {{n}}",
+      "change": "Đổi giao diện",
+      "useDefault": "Dùng mặc định",
+      "askChange": "Đổi giao diện bài giảng của khoá này, cho mình xem vài kiểu khác.",
+      "defaultSaved": "Đã dùng giao diện mặc định",
+      "outdated": "{{count}} bài đang dùng giao diện cũ",
+      "error": "Không tải được giao diện bài giảng. Có thể mạng đang chập chờn.",
+      "retry": "Thử lại"
+    },
+    "parts": {"title": "Kiểu từng phần", "needIdea": "Kiểu từng phần đi cùng ý tưởng thiết kế của khoá. Nhờ CozX lập ý tưởng trước.", "ask": "Nhờ CozX", "askIdea": "Thiết kế riêng cho khoá này giúp tôi", "saved": "Đã đổi {{part}}", "undo": "Hoàn tác", "undone": "Đã hoàn tác", "names": {"frame": "Khung trang", "background": "Nền trang", "code": "Khối code", "card": "Thẻ", "list": "Dòng", "heading": "Tiêu đề"}, "styles": {"frame": {"classic": "Cổ điển", "ledger": "Báo cáo", "margin": "Lề", "tab": "Thẻ treo", "minimal": "Tối giản"}, "background": {"none": "Trơn", "glow": "Ánh sáng", "dots": "Chấm", "grid": "Lưới", "paper": "Giấy"}, "code": {"card": "Thẻ tối", "terminal": "Terminal", "numbered": "Có số dòng", "paper": "Giấy in", "slab": "Khối vuông"}, "card": {"soft": "Mềm", "flat": "Phẳng", "outline": "Viền", "offset": "Bóng lệch", "tab": "Có dải"}, "list": {"plain": "Thường", "numerals": "Số lớn", "dash": "Gạch", "check": "Ô tick", "rows": "Hàng kẻ"}, "heading": {"plain": "Thường", "underline": "Gạch dưới", "bar": "Thanh dọc", "kicker": "Nhãn trên", "number": "Số cảnh"}}}
+  }
+}

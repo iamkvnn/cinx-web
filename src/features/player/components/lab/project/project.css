@@ -1,0 +1,40 @@
+/* PROJECT lab concepts: the explorer's signature and the test map (transform, opacity, colour only). */
+
+/* the failing test file's row flashes once after a result */
+.lpx-pulse { animation: lpx-pulse 1100ms var(--ease-standard) 300ms 1 backwards; }
+@keyframes lpx-pulse {
+  0% { box-shadow: inset 0 0 0 0 transparent; background-color: transparent; }
+  30% { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-bad) 55%, transparent); background-color: var(--color-bad-subtle); }
+  100% { box-shadow: inset 0 0 0 0 transparent; background-color: transparent; }
+}
+
+/* a pass count pops in when the result settles */
+.lpx-badge { animation: lpx-pop var(--duration-slow) var(--ease-spring) 250ms both; }
+@keyframes lpx-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+.lpx-rise { animation: lpx-rise var(--duration-base) var(--ease-standard) both; }
+@keyframes lpx-rise { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* a test-map dot lights up in its turn (--d is its delay) */
+.lpx-dot { animation: lpx-light var(--duration-slow) var(--ease-spring) both; animation-delay: var(--d, 0ms); }
+@keyframes lpx-light { 0% { opacity: .25; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.35); } 100% { opacity: 1; transform: none; } }
+
+/* the browser takes the whole workbench and gives it back (200 ms) */
+.lpx-expand { animation: lpx-expand 200ms var(--ease-standard) both; }
+.lpx-collapse { animation: lpx-collapse 200ms var(--ease-standard) both; }
+@keyframes lpx-expand { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes lpx-collapse { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.985); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lpx-expand, .lpx-collapse { animation: none; }
+  .lpx-pulse, .lpx-badge, .lpx-rise, .lpx-dot { animation: none; }
+}
+
+/* Sandpack sizes its preview to a fixed layout height; here it fills the preview pane */
+.lp-sandpack .sp-preview,
+.lp-sandpack .sp-preview-container,
+.lp-sandpack .sp-preview-iframe { flex: 1 1 auto; height: 100% !important; min-height: 0; }
+/* the provider's own wrapper is a block; make it the column the shell fills */
+.lp-sandpack { display: flex !important; flex-direction: column; height: 100%; }
+/* Sandpack's loading overlay never clears under StrictMode (see SandpackPane); the pane draws its own */
+.lp-sandpack .sp-loading { display: none !important; }

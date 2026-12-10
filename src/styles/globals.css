@@ -1,0 +1,548 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+/* Replaces next/font: Noto Sans (latin + vietnamese) from @fontsource-variable/noto-sans, loaded in main.tsx. */
+:root {
+  --font-noto-sans: "Noto Sans Variable";
+}
+
+@theme {
+  /* the Studio editor folds its tree and rail at 900px (EditorShell, CourseMenu) */
+  --breakpoint-ed: 900px;
+  /* Fonts */
+  --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui;
+  --font-logo: "Fortusnova", serif;
+  --font-general: var(--font-noto-sans), sans-serif;
+
+  /* The Chàm palette, shared by the learner side and the studio (docs/design-system.md). */
+  --color-canvas: #f5f5fb;
+  --color-surface: #ffffff;
+  --color-soft: #eeeef7;
+  --color-line: #e4e4f0;
+  --color-line-strong: #d0d0e2;
+  --color-fg: #14132b;
+  --color-fg-muted: #51506e;
+  --color-fg-subtle: #64637f;
+  --color-brand: #4338ca;
+  --color-brand-hover: #3730a3;
+  --color-brand-subtle: #e8e7fb;
+  --color-brand-depth: #2f2791;
+  --color-on-brand: #ffffff;
+  --color-pop: #84cc16;
+  --color-pop-subtle: #ecf8d4;
+  --color-pop-depth: #5d8f10;
+  --color-on-pop: #1f3a05;
+  --color-ink: #16143a;
+  --color-ink-depth: #000000;
+  --color-ok: #16a34a;
+  --color-ok-subtle: #e8f7ee;
+  /* green for text on white (5.0:1); --color-ok is for icons and fills */
+  --color-ok-strong: #15803d;
+  /* red for text on the canvas or on a tint (6.0:1); --color-bad is for icons and fills (#dc2626 on the canvas is 4.45:1) */
+  --color-bad-strong: #b91c1c;
+  --color-warn: #d97706;
+  --color-warn-subtle: #fdf2e2;
+  /* amber for text (4.6:1 on --color-warn-subtle); --color-warn is for icons and fills */
+  --color-warn-strong: #b45309;
+  --color-bad: #c81e1e;
+  --color-bad-subtle: #fef2f2;
+  --color-star: #f59e0b;
+
+  --font-learn: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* UI v2 step 1 (claude-dev/2026-10-18-ui-v2-foundation): closed scales on Tailwind's own names, so
+     tailwind-merge keeps merging them. The studio scope below redefines them for the instructor area. */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 22px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 18px;
+  --text-xl--line-height: 26px;
+  --text-2xl: 22px;
+  --text-2xl--line-height: 30px;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 44px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  /* a form control (input, select, button) in the Studio editor's lesson settings */
+  --radius-ctl: 8px;
+
+  /* shadow-* inlines its value, so it points at --elevation-* (on :root) for the studio scope to restyle */
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.3, 0.6, 1);
+
+  /* AI drafts and tools only; the scrim sits behind every dialog and sheet */
+  --color-ai: #7c3aed;
+  --color-ai-subtle: #f3ecff;
+  --color-scrim: rgb(8 7 24 / 0.5);
+}
+
+:root {
+  --elevation-xs: 0 0 0 1px var(--color-line);
+  --elevation-sm: 0 1px 2px rgb(20 19 43 / 0.05), 0 0 0 1px var(--color-line);
+  --elevation-md: 0 4px 14px rgb(20 19 43 / 0.08), 0 0 0 1px var(--color-line);
+  --elevation-lg: 0 14px 36px rgb(20 19 43 / 0.18), 0 0 0 1px rgb(20 19 43 / 0.04);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 320ms;
+}
+
+/* Instructor area: data-area="studio" goes on <html> (StudioLayoutRoute), so portals inherit it; the gallery puts it on a frame.
+   Same Chàm palette; denser type, radius one step smaller, Be Vietnam Pro. */
+[data-area="studio"] {
+  /* a control reached by Tab or a jump stops above the floating assistant button, not under it */
+  scroll-padding-bottom: var(--fab-clearance);
+  --font-learn: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 12.5px;
+  --text-sm--line-height: 18px;
+  --text-base: 13px;
+  --text-base--line-height: 20px;
+  --text-lg: 15px;
+  --text-lg--line-height: 22px;
+  --text-xl: 17px;
+  --text-xl--line-height: 24px;
+  --text-2xl: 20px;
+  --text-2xl--line-height: 28px;
+  --text-3xl: 24px;
+  --text-3xl--line-height: 32px;
+  --text-4xl: 30px;
+  --text-4xl--line-height: 38px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+/* Named layers, bottom to top; nothing else sets a z-index above the page's own stacking */
+@utility z-sticky { z-index: 30; }
+@utility z-nav { z-index: 40; }
+@utility z-fab { z-index: 45; }
+@utility z-overlay { z-index: 50; }
+@utility z-modal { z-index: 60; }
+/* a list or menu opened from a control, possibly inside a modal */
+@utility z-float { z-index: 65; }
+@utility z-toast { z-index: 70; }
+
+@utility duration-fast { transition-duration: var(--duration-fast); }
+@utility duration-base { transition-duration: var(--duration-base); }
+@utility duration-slow { transition-duration: var(--duration-slow); }
+
+/* overlay entrances on the motion tokens; the reduced-motion rule at the end of this file stills them */
+@utility animate-sheet-up { animation: sheet-up var(--duration-slow) var(--ease-standard) both; }
+@utility animate-drawer-in { animation: drawer-in var(--duration-slow) var(--ease-standard) both; }
+/* a bottom sheet clears the home indicator */
+@utility pb-safe { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+/* exactly the home indicator, for bars that are already tall enough */
+@utility pb-safe-inset { padding-bottom: env(safe-area-inset-bottom); }
+/* Radix accordion and collapsible measure their content into these variables */
+@utility animate-expand { animation: cinx-expand var(--duration-base) var(--ease-standard); }
+@utility animate-collapse { animation: cinx-collapse var(--duration-base) var(--ease-standard); }
+@keyframes cinx-expand { from { height: 0; } to { height: var(--radix-accordion-content-height, var(--radix-collapsible-content-height)); } }
+@keyframes cinx-collapse { from { height: var(--radix-accordion-content-height, var(--radix-collapsible-content-height)); } to { height: 0; } }
+
+/* 🔤 Font Face Definitions */
+@font-face {
+  font-family: "Fortusnova";
+  src: url("/fonts/CFFortusnovaDemo.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/GeneralSans-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "General Sans";
+  src: url("/general-sans/GeneralSans-Semibold.otf") format("opentype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "General Sans";
+  src: url("/general-sans/GeneralSans-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@layer base {
+  h1 {
+    @apply font-sans text-4xl font-bold tracking-tight text-fg;
+  }
+  h2 {
+    @apply font-sans text-2xl font-semibold text-fg;
+  }
+  p {
+    @apply font-sans text-base text-fg-muted leading-relaxed;
+  }
+  /* a bare text field keeps the app's border and focus colour instead of the forms plugin's grey border and blue ring */
+  :where(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], input[type="password"], textarea, select) {
+    border-color: var(--color-line-strong);
+    &:focus {
+      border-color: var(--color-brand);
+      --tw-ring-color: color-mix(in srgb, var(--color-brand) 30%, transparent);
+    }
+  }
+  /* a long unbroken string (URL, id, pasted text) wraps instead of pushing its container wider */
+  body {
+    overflow-wrap: break-word;
+  }
+  /* Learner screens set the face and the colour once on a wrapper; the defaults above must not undo that for h1, h2 and p */
+  :where(.font-learn) :is(h1, h2, p) {
+    font-family: inherit;
+    color: inherit;
+  }
+}
+
+@layer utilities {
+  @keyframes note-pop {
+    0% {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      box-shadow: 0 0 0 rgba(120, 114, 253, 0);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(0) scale(1.01);
+      box-shadow: 0 16px 38px rgba(120, 114, 253, 0.18);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      box-shadow: 0 0 0 rgba(120, 114, 253, 0);
+    }
+  }
+
+  .animate-note-pop {
+    animation: note-pop 480ms ease-out both;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .animate-fade-up {
+    animation: cinx-fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-logo-marquee {
+    animation: cinx-logo-marquee 34s linear infinite;
+  }
+
+  .animate-soft-float {
+    animation: cinx-soft-float 7s ease-in-out infinite;
+  }
+
+  /* Tactile controls (learner): a solid bottom edge in a darker tone that "presses" on active. */
+  .tactile {
+    box-shadow: 0 4px 0 var(--depth, var(--color-brand-depth));
+    transition: transform 120ms ease-out, box-shadow 120ms ease-out, background-color 150ms;
+  }
+  .tactile:active:not(:disabled, [aria-disabled="true"]) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--depth, var(--color-brand-depth));
+  }
+
+  /* Loading placeholder; static under reduced motion (see the media query below). */
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-soft) 0, color-mix(in srgb, var(--color-soft) 40%, white) 50%, var(--color-soft) 100%);
+    background-size: 800px 100%;
+    animation: cinx-shimmer 1.4s linear infinite;
+  }
+  /* on an ink surface (the course hero's skeleton) */
+  .skeleton-on-ink .skeleton {
+    background: linear-gradient(90deg, rgba(255, 255, 255, .08) 0, rgba(255, 255, 255, .16) 50%, rgba(255, 255, 255, .08) 100%);
+    background-size: 800px 100%;
+  }
+
+  /* A scrollbar that stays invisible until the element is being scrolled (`.is-scrolling`). */
+  .quiet-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .quiet-scroll.is-scrolling {
+    scrollbar-color: color-mix(in srgb, var(--color-fg) 25%, transparent) transparent;
+  }
+  .quiet-scroll::-webkit-scrollbar { width: 6px; }
+  .quiet-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 6px; }
+  .quiet-scroll.is-scrolling::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-fg) 25%, transparent); }
+
+  /* Small entrances for overlays (dialog, toast, badge); reduced motion is handled by the media query at the end. */
+  .animate-fade-in { animation: cinx-fade-in 160ms ease-out both; }
+  .animate-pop-in { animation: cinx-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .animate-toast-in { animation: cinx-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .animate-badge-pop { animation: cinx-badge-pop 320ms cubic-bezier(0.2, 1.4, 0.3, 1) both; }
+}
+@keyframes cinx-fade-in { from { opacity: 0; } }
+@keyframes cinx-pop-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@keyframes cinx-toast-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes cinx-badge-pop { from { transform: scale(0.4); } }
+
+/* The assistant's button (AssistantFab) sits fixed at bottom right, 48px tall at --fab-bottom.
+   Keep a page's last row clear of it with `pb-fab` (or var(--fab-clearance)); a bottom bar lifts it with body[data-fab-lift]. */
+:root {
+  --fab-bottom: 20px;
+  --fab-clearance: 92px;
+}
+/* toasts stack above the assistant button, so neither covers the other; on body so a lifted button lifts them too */
+body { --toast-bottom: calc(var(--fab-bottom) + 64px); --toast-right: 1.25rem; }
+body[data-fab-lift] { --fab-bottom: 96px; }
+/* a full-screen world (Campus) keeps its bottom for controls (body[data-toast-top]): toasts drop from the top centre */
+body[data-toast-top] [data-toast-stack] {
+  top: calc(env(safe-area-inset-top) + 5rem); bottom: auto; left: 50%; right: auto;
+  width: min(24rem, calc(100% - 2rem)); transform: translateX(-50%);
+}
+
+/* Inset grouped rows (iOS settings, macOS System Settings): a hairline between rows from where the row's text starts
+   to where its content ends, touching neither edge. divide-inset-5 for px-5 rows, divide-inset-15 past a 2rem icon
+   tile in px-4 rows; --divide-end is the rows' right padding (1rem unless set). */
+@utility divide-inset-* {
+  --divide-inset: --spacing(--value(integer));
+  & > * + * { position: relative; }
+  & > * + *::before { content: ""; position: absolute; top: 0; right: var(--divide-end, 1rem); left: var(--divide-inset); height: 1px; background: var(--color-line); pointer-events: none; }
+}
+
+/* The phone tab bar (BottomNav, below md): the page keeps its last row clear of it, fixed bars stand on it
+   (bottom-(--bottom-offset)), toasts sit above it. The floating assistant button is hidden there; the bar holds it. */
+:root { --bottom-nav-h: 80px; --bottom-offset: 0px; } /* the 64px capsule plus the 8px it floats above and below */
+/* focus never lands under the sticky header or the tab bar (WCAG 2.4.11): scrolling into view keeps clear of both */
+html { scroll-padding-top: 6.5rem; }
+@media (width < 48rem) {
+  html { scroll-padding-top: 4.5rem; }
+  html:has(body[data-bottom-nav]) { scroll-padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 0.75rem); }
+}
+/* from md the floating assistant button sits at bottom right: a Tab or a jump stops above it, as in Studio */
+@media (width >= 48rem) { html { scroll-padding-bottom: var(--fab-clearance); } }
+/* a pinned purchase or save bar (data-pinned-bar) adds its own height to the clearance */
+html:has([data-pinned-bar]) { scroll-padding-bottom: 6.5rem; }
+@media (width < 48rem) {
+  html:has(body[data-bottom-nav]):has([data-pinned-bar]) { scroll-padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 6.5rem); }
+}
+@media (width < 48rem) {
+  body[data-bottom-nav] {
+    --bottom-offset: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+    --toast-bottom: calc(var(--bottom-offset) + 12px);
+    padding-bottom: var(--bottom-offset);
+  }
+}
+@utility pb-fab { padding-bottom: var(--fab-clearance); }
+/* panels that scroll inside the page: a thin bar in the line colour instead of the platform's 15px gutter */
+@utility scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+
+/* "Tuần của tôi" road (ui-spec-week.md, D29): a road on a tilted plane with upright milestones. Plain CSS, not
+   utilities: these elements use `transform` for 3D and must not carry Tailwind's `translate`. */
+.road-stage { perspective: 1000px; perspective-origin: 50% 10%; }
+/* the week road runs edge to edge; its title and finish card align to the 1600px page column (32px gutter) */
+.road-stage--bleed { --road-edge: max(28px, calc(50vw - 800px + 32px)); }
+@media (max-width: 639px) { .road-stage--bleed { --road-edge: 16px; } }
+.road-stage--bleed::before { content: ""; position: absolute; inset: 40% 0 0; pointer-events: none; background-image: radial-gradient(circle, color-mix(in srgb, var(--color-brand) 16%, transparent) 1.2px, transparent 1.5px); background-size: 30px 30px; mask-image: linear-gradient(to top, #000, transparent); }
+.road-plane { position: absolute; left: 50%; bottom: -40px; width: 1600px; height: 820px; margin-left: -800px; transform-origin: 50% 100%; transform: rotateX(64deg); transform-style: preserve-3d; }
+.road-plane::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, color-mix(in srgb, var(--color-brand) 22%, transparent) 1.4px, transparent 1.6px); background-size: 38px 38px; mask-image: linear-gradient(to top, #000 30%, transparent 95%); }
+.road-up { position: absolute; transform-style: preserve-3d; }
+.road-bb { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; transform: translateX(-50%) rotateX(-64deg); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.road-shadow { position: absolute; left: 0; top: 0; width: 90px; height: 34px; margin: -17px 0 0 -45px; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 19, 43, .22), transparent); }
+.road-done { stroke-dasharray: var(--done) 99999; stroke-dashoffset: var(--done); animation: cinx-road-fill 1.8s cubic-bezier(.4, 0, .2, 1) .3s forwards; }
+.road-mid { stroke-dasharray: 26 30; animation: cinx-road-flow 2.4s linear infinite; }
+.road-pop { opacity: 0; animation: cinx-road-pop .55s cubic-bezier(.2, 1.4, .3, 1) forwards; animation-delay: var(--d, 0s); }
+.road-pop.is-later { animation-name: cinx-road-pop-dim; }
+.road-bob { animation: cinx-road-bob 2.4s ease-in-out 2.1s infinite; }
+.road-ring { position: absolute; left: 0; top: 0; width: 120px; height: 46px; margin: -23px 0 0 -60px; border-radius: 50%; border: 3px solid var(--color-pop); opacity: 0; animation: cinx-road-ring 2.4s ease-out 2.1s infinite; }
+.road-flag { position: absolute; left: 6px; top: 4px; width: 70px; height: 44px; transform-origin: 0 50%; border-radius: 0 6px 6px 0; background: conic-gradient(var(--color-ink) 25%, #fff 0 50%, var(--color-ink) 0 75%, #fff 0) 0 0 / 17.5px 14.6px; box-shadow: 0 6px 14px rgba(20, 19, 43, .2); animation: cinx-road-flag 1.6s ease-in-out infinite; }
+.road-spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--color-pop); opacity: 0; animation: cinx-road-spark 2.8s ease-out infinite; animation-delay: var(--d, 0s); }
+@keyframes cinx-road-fill { to { stroke-dashoffset: 0; } }
+@keyframes cinx-road-flow { to { stroke-dashoffset: -56; } }
+@keyframes cinx-road-pop { from { opacity: 0; transform: translateY(18px) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes cinx-road-pop-dim { from { opacity: 0; transform: translateY(18px) scale(.7); } to { opacity: .82; transform: none; } }
+@keyframes cinx-road-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes cinx-road-ring { 0% { opacity: .7; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes cinx-road-flag { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-7deg) scaleX(.9); } }
+@keyframes cinx-road-spark { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x, 0), -70px) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .road-done { animation: none; stroke-dashoffset: 0; }
+  .road-mid, .road-bob, .road-ring, .road-flag, .road-spark { animation: none; }
+  .road-pop { animation: none; opacity: 1; }
+  .road-pop.is-later { opacity: .82; }
+}
+
+/* Course page hero road (ui-spec-course.md, D40–D42): the path tilted into depth, this course raised on it.
+   Same plane technique as the "Tuần của tôi" road, a different road and angle. */
+.croad-box { perspective: 1000px; perspective-origin: 50% 10%; }
+.croad-plane { position: absolute; left: 50%; bottom: -20px; width: 1600px; height: 720px; margin-left: -800px; transform-origin: 50% 100%; transform: rotateX(58deg); transform-style: preserve-3d; }
+.croad-up { position: absolute; transform-style: preserve-3d; }
+.croad-bb { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; transform: translateX(-50%) rotateX(-58deg) scale(1.25); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* the travelled part is the road itself revealed by a dash, so it follows the curve exactly (a polyline showed corners) */
+.croad-done { stroke-dasharray: var(--dl) 99999; stroke-dashoffset: var(--dl); animation: cinx-road-fill 1.8s cubic-bezier(.4, 0, .2, 1) .2s forwards; }
+.croad-stop { opacity: 0; animation: cinx-croad-pop .5s cubic-bezier(.2, 1.4, .3, 1) forwards; animation-delay: var(--d, 0s); }
+.croad-glow { animation: cinx-croad-glow 2.4s ease-in-out 2s infinite; }
+.croad-flag { position: absolute; width: 34px; height: 44px; }
+.croad-flag::before { content: ""; position: absolute; left: 0; top: 0; width: 4px; height: 44px; border-radius: 3px; background: #fff; }
+.croad-flag::after { content: ""; position: absolute; left: 4px; top: 2px; width: 30px; height: 20px; border-radius: 0 4px 4px 0; background: conic-gradient(#fff 25%, var(--color-ink) 0 50%, #fff 0 75%, var(--color-ink) 0) 0 0 / 10px 10px; transform-origin: 0 50%; animation: cinx-road-flag 1.6s ease-in-out infinite; }
+.croad-banner::before { content: ""; position: absolute; left: -7px; bottom: 18px; width: 14px; height: 14px; transform: rotate(45deg); background: rgba(14, 12, 40, .78); box-shadow: -1px 1px 0 rgba(255, 255, 255, .14); }
+.croad-banner.is-up::before { left: auto; right: 34px; bottom: -7px; box-shadow: 1px 1px 0 rgba(255, 255, 255, .14); }
+/* player: a wrong in-video answer shakes the tiles once */
+.vq-shake { animation: cinx-vq-shake .35s ease; }
+@keyframes cinx-vq-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .vq-shake { animation: none; } }
+/* assistant: the drawer slides in from the right, the tutor sheet up from the bottom (200ms; instant when reduced) */
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+
+/* profile banner (ui-spec-profile.md): a drifting dot floor, sparkles and three glass cards floating in 3D */
+
+/* course page path card: slow aurora and breathing stars behind the road (transform and opacity only) */
+.aurora-drift { animation: cinx-aurora-drift 18s ease-in-out infinite; will-change: transform; }
+.aurora-drift-alt { animation: cinx-aurora-drift 24s ease-in-out infinite reverse; will-change: transform; }
+.stars-breathe { animation: cinx-stars-breathe 7s ease-in-out infinite; }
+@keyframes cinx-aurora-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(48px, 28px, 0) scale(1.08); } }
+@keyframes cinx-stars-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .aurora-drift, .aurora-drift-alt, .stars-breathe { animation: none; } }
+/* order page (fb-cart-v2): the receipt's status stamped down once, the pending hourglass turning, the paid check's ripple */
+.stamp-in { animation: cinx-stamp 520ms cubic-bezier(.2, 1.2, .3, 1) 400ms both; }
+.hourglass-turn { animation: cinx-hourglass 3.2s ease-in-out infinite; }
+.check-ripple { animation: cinx-road-ring 1.4s ease-out 300ms 2 both; }
+@keyframes cinx-stamp { from { opacity: 0; transform: scale(1.8); } to { opacity: .8; transform: none; } }
+@keyframes cinx-hourglass { 0%, 70% { transform: rotate(0); } 85%, 100% { transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { .stamp-in, .hourglass-turn, .check-ripple { animation: none; } .check-ripple { opacity: 0; } }
+@keyframes cinx-croad-pop { from { opacity: 0; transform: translateY(20px) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes cinx-croad-glow { 50% { box-shadow: 0 0 0 16px rgba(132, 204, 22, .12); } }
+@media (prefers-reduced-motion: reduce) {
+  .croad-done { animation: none; stroke-dashoffset: 0; }
+  .croad-stop { animation: none; opacity: 1; }
+  .croad-glow, .croad-flag::after { animation: none; }
+}
+
+@keyframes cinx-wall-drift {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes cinx-path-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes cinx-stop-pop {
+  /* scale only: the stop's centring uses Tailwind's separate `translate` property */
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cinx-shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+
+/* 🎨 Explicit font class rules */
+@layer components {
+  .font-logo {
+    @apply font-['Fortusnova'];
+  }
+
+  .font-general {
+    @apply font-['General_Sans'];
+  }
+
+  .instructor-shell :where(button, a[href], summary, [role="button"]) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .instructor-shell :where(button:not(:disabled), a[href], summary, [role="button"]) {
+    cursor: pointer;
+    transition-property: transform, box-shadow, background-color, border-color, color, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .instructor-shell :where(button:not(:disabled), a[href], summary, [role="button"]):active {
+    transform: translateY(1px) scale(0.975);
+    box-shadow: 0 5px 14px rgba(86, 79, 253, 0.16) inset, 0 2px 8px rgba(29, 32, 38, 0.08);
+  }
+
+  .instructor-shell :where(button:not(:disabled), a[href], summary, [role="button"]):focus-visible {
+    outline: 3px solid rgba(86, 79, 253, 0.28);
+    outline-offset: 3px;
+  }
+
+  .instructor-shell button:disabled {
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+@keyframes cinx-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cinx-logo-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes cinx-soft-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-logo-marquee,
+  .animate-soft-float,
+  .skeleton {
+    animation: none;
+  }
+
+  *,
+  ::before,
+  ::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* A control that changes shape with its state: set data-state="correct" | "done" (round) or "wrong" (squarer) and the radius morphs. */
+@utility shape-morph {
+  transition: border-radius var(--duration-slow) var(--ease-spring);
+  &[data-state="correct"], &[data-state="done"] { border-radius: 9999px; }
+  &[data-state="wrong"] { border-radius: var(--radius-sm); }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}

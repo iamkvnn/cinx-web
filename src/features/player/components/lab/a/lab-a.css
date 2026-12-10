@@ -1,0 +1,22 @@
+/* Concept A of the lab screen: the verdict ring and the sample rows (transform, opacity and the ring's stroke). */
+
+/* a case's dot settles into its verdict, one after another (--d is its delay) */
+.laba-settle { animation: laba-settle var(--duration-slow) var(--ease-spring) both; animation-delay: var(--d, 0ms); }
+@keyframes laba-settle { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+/* the sample rows follow the ring */
+.laba-rise { animation: laba-rise var(--duration-slow) var(--ease-standard) both; animation-delay: var(--d, 0ms); }
+@keyframes laba-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* the ring fills from empty to the score once per result (--c is its circumference) */
+.laba-arc { animation: laba-arc 900ms var(--ease-standard) both; }
+@keyframes laba-arc { from { stroke-dashoffset: var(--c); } }
+
+/* the pass check, and the compile-error disc, are pressed on once */
+.laba-stamp { animation: laba-stamp 520ms var(--ease-spring) both; animation-delay: var(--d, 0ms); }
+@keyframes laba-stamp { from { opacity: 0; transform: scale(1.8); } to { opacity: 1; transform: none; } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .laba-settle, .laba-rise, .laba-arc, .laba-stamp { animation: none; }
+}

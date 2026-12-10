@@ -1,0 +1,32 @@
+/* The end of onboarding flowing into the app (docs/overflow-moments.md): the host over every page, the owl's box, the
+   night, the scene and the things in it. The host sits on the modal layer (z-modal). */
+.ws-host { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.ws-box { position: fixed; left: 0; top: 0; will-change: transform; }
+.ws-box.is-waiting { opacity: 0; }
+.ws-box.is-in { animation: ws-egg-in .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes ws-egg-in { from { opacity: 0; scale: .6; } }
+.ws-night { background: linear-gradient(180deg, var(--color-ink), #1e1b4b 60%, var(--color-brand-depth)); }
+.ws-stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; }
+.ws-leak { position: absolute; width: 300px; height: 300px; margin: -150px; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(from 8deg, rgb(255 245 200 / .85) 0 4deg, transparent 4deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 8%, transparent 62%); mask: radial-gradient(circle, #000 8%, transparent 62%); }
+.ws-halo { position: absolute; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%); background: radial-gradient(circle, rgb(255 255 255 / .8), rgb(221 214 254 / .45) 35%, transparent 70%); }
+.ws-orbit { opacity: 0; }
+.ws-orbit svg { width: 100%; height: 100%; display: block; }
+.ws-orbit ellipse { fill: none; stroke: rgb(255 255 255 / .3); stroke-width: 1.5; stroke-dasharray: 3 9; animation: ws-dash 6s linear infinite; }
+.ws-orbit .far { stroke: rgb(255 255 255 / .14); animation-direction: reverse; }
+@keyframes ws-dash { to { stroke-dashoffset: -120; } }
+.ws-item { position: absolute; left: 0; top: 0; filter: drop-shadow(0 8px 12px rgb(30 10 80 / .35)); will-change: transform; }
+.ws-bob { width: 100%; height: 100%; animation: ws-bob 2.6s ease-in-out infinite alternate; }
+.ws-item svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes ws-bob { from { transform: translateY(3px) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
+.ws-course .ws-bob { display: grid; grid-template-rows: 1fr auto auto; gap: 5%; padding: 7%; border-radius: 12%; background: #fff; }
+.ws-course .ws-thumb { display: block; border-radius: 8px; background: linear-gradient(135deg, #c7d2fe, #a5b4fc) center / cover; }
+.ws-course b { display: block; height: 7px; width: 70%; border-radius: 4px; background: var(--color-ink); opacity: .8; }
+.ws-course b.short { width: 36%; background: var(--color-brand); opacity: 1; }
+.ws-greet { position: absolute; margin: 0; white-space: pre-wrap; }
+.ws-ch { display: inline-block; }
+.ws-skip { position: fixed; inset: 0; pointer-events: auto; cursor: pointer; background: transparent; border: 0; padding: 0; }
+.ws-skip:focus-visible { outline: none; }
+.ws-skip span { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgb(14 12 40 / .45); color: #fff; font-size: .8125rem; font-weight: 700; white-space: nowrap; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ws-skip:focus-visible span { outline: 3px solid #fff; outline-offset: 2px; }

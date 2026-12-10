@@ -1,0 +1,103 @@
+{
+  "pageTitle": "Đăng ký làm giảng viên",
+  "title": "Đăng ký làm giảng viên",
+  "lead": "Gửi CV và vài dòng về bạn. Đơn được duyệt thì bạn tạo khoá học đầu tiên trong Studio.",
+  "formTitle": "Đơn đăng ký",
+  "cv": {
+    "label": "CV",
+    "pick": "Chọn tệp PDF hoặc kéo vào đây",
+    "hint": "Tối đa 5 MB",
+    "remove": "Bỏ tệp",
+    "required": "Chọn CV trước khi gửi.",
+    "notPdf": "CV cần là tệp PDF.",
+    "tooBig": "Tệp lớn hơn 5 MB. Rút gọn hoặc nén CV rồi chọn lại.",
+    "onFile": "CV bạn gửi lần trước",
+    "replace": "Đổi tệp"
+  },
+  "bio": {
+    "label": "Giới thiệu bản thân",
+    "hint": "Hiện trên trang giảng viên của bạn sau khi được duyệt.",
+    "placeholder": "Bạn dạy gì, đã làm ở đâu. Ví dụ: 5 năm làm frontend, muốn dạy React cho người mới.",
+    "tooShort": "Viết thêm một chút, tối thiểu {{count}} ký tự."
+  },
+  "private": "Chỉ bạn và người duyệt đơn xem được CV.",
+  "submit": "Gửi đơn",
+  "submitAgain": "Gửi lại đơn",
+  "steps": {
+    "apply": {
+      "title": "Gửi đơn",
+      "text": "CV và phần giới thiệu"
+    },
+    "review": {
+      "title": "Chờ duyệt",
+      "text": "Có kết quả, bạn nhận thông báo"
+    },
+    "teach": {
+      "title": "Tạo khoá đầu tiên",
+      "text": "Soạn trong Studio rồi gửi duyệt"
+    },
+    "here": "Bạn đang ở bước này"
+  },
+  "guest": {
+    "title": "Đăng nhập để gửi đơn",
+    "text": "Đơn gắn với tài khoản cinx của bạn. Chưa có tài khoản thì đăng ký ở màn đăng nhập.",
+    "action": "Đăng nhập"
+  },
+  "pending": {
+    "title": "Đơn đang chờ duyệt",
+    "action": "Khám phá khoá học",
+    "text": "Có kết quả, cinx báo bạn qua thông báo. Trong lúc chờ, bạn vẫn học như bình thường."
+  },
+  "approved": {
+    "title": "Đơn đã được duyệt",
+    "text": "Đăng nhập lại một lần để mở Studio, rồi tạo khoá đầu tiên.",
+    "action": "Mở Studio"
+  },
+  "rejected": {
+    "title": "Đơn chưa được duyệt",
+    "next": "Sửa đơn bên dưới rồi gửi lại."
+  },
+  "terminated": {
+    "title": "Bạn đã ngừng dạy trên cinx",
+    "next": "Muốn dạy lại, gửi đơn mới bên dưới."
+  },
+  "error": {
+    "title": "Không tải được đơn của bạn",
+    "text": "Có thể mạng đang chập chờn.",
+    "retry": "Thử lại"
+  },
+  "summary": {
+    "cv": "CV",
+    "bio": "Giới thiệu",
+    "sentOn": "Gửi ngày {{date}}",
+    "reason": "Lý do:",
+    "cvSent": "Đã gửi CV",
+    "viewCv": "Xem CV",
+    "cvFailed": "Không mở được CV. Thử lại."
+  },
+  "faq": {
+    "title": "Trước khi gửi đơn",
+    "prepare": {
+      "q": "Cần chuẩn bị gì?",
+      "a": "Một CV dạng PDF, tối đa 5 MB, và đoạn giới thiệu từ {{count}} ký tự trở lên."
+    },
+    "privacy": {
+      "q": "Ai xem được CV của tôi?",
+      "a": "Chỉ bạn và người duyệt đơn. CV không hiện trên trang giảng viên; học viên chỉ thấy tên, ảnh và phần giới thiệu."
+    },
+    "rejected": {
+      "q": "Đơn chưa được duyệt thì sao?",
+      "a": "Lý do hiện ngay trên trang này. Bạn sửa rồi gửi lại, không cần tải CV lên lần nữa nếu không đổi."
+    },
+    "teach": {
+      "q": "Giảng viên làm được gì trên cinx?",
+      "a": "Soạn khoá với video, bài đọc, quiz, bài tập và bài thực hành lập trình; nhờ CozX soạn nháp; chấm bài, trả lời hỏi đáp và xem doanh thu từng khoá."
+    },
+    "cost": {
+      "q": "Dạy trên cinx có mất phí không?",
+      "a": "Gói Giảng viên Cơ bản không mất phí. Gói trả phí thêm credit CozX và xuất slides, video bài giảng."
+    }
+  },
+  "sending": "Đang gửi…",
+  "sendFailed": "Không gửi được đơn. Có thể mạng đang chập chờn."
+}

@@ -1,0 +1,223 @@
+{
+  "title": "My week",
+  "h1": {
+    "left": "Hi {{name}}, {{m}} minutes left today",
+    "rest": "Hi {{name}}, today is a rest day",
+    "done": "Nice, {{name}}! Today is done",
+    "finished": "Congratulations {{name}}, you reached the finish!",
+    "noplan": "Hi {{name}}, let's plan your path",
+    "plain": "Hi {{name}}"
+  },
+  "sub": {
+    "path": "<b>{{path}}</b> path · course {{x}}/{{n}}",
+    "courses": "<b>{{n}} courses</b> in progress",
+    "rhythm": " · {{d}} free days × {{m}} min",
+    "noSchedule": " · no schedule yet",
+    "noCourse": "You haven't enrolled in any course yet.",
+    "today": "Today is {{date}}."
+  },
+  "finish": {
+    "ok": "On track · finish",
+    "late": "{{n}} days behind plan",
+    "none": "finish date",
+    "noneDate": "Not set",
+    "done": "Finished",
+    "label": "Finish · {{date}}",
+    "reached": "Finish · reached"
+  },
+  "road": {
+    "label": "{{path}} path: {{x}} of {{n}} courses done, now at {{current}} {{p}}%, finish {{date}}",
+    "done": "DONE",
+    "current": "IN PROGRESS · {{p}}%",
+    "step": "STEP {{n}}",
+    "last": "LAST STEP",
+    "you": "YOU ARE HERE",
+    "youAt": "Course {{x}} · {{p}}%",
+    "youDone": "Finished"
+  },
+  "week": {
+    "header": "THIS WEEK · {{from}} – {{to}}",
+    "headerOther": "WEEK {{from}} – {{to}}",
+    "prev": "Previous week",
+    "next": "Next week",
+    "settings": "Free days & time",
+    "done": "{{m}} min done",
+    "studied": "{{m}} min studied",
+    "missed": "No study",
+    "planned": "{{m}} min",
+    "rest": "Rest day",
+    "restShort": "Rest",
+    "short": "{{m}}′",
+    "busy": "Busy",
+    "moved": "+{{n}} moved",
+    "tile": "{{day}} · {{m}} min",
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "weekdays": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ]
+  },
+  "agenda": {
+    "today": "Today · {{weekday}} {{date}}",
+    "other": "{{weekday}} {{date}}",
+    "sub": "{{n}} sessions · {{m}} min",
+    "subCourse": "{{n}} sessions · {{m}} min · {{course}}",
+    "busyButton": "I'm busy today",
+    "upNext": "Up next · {{m}} min",
+    "busyShort": "Busy today",
+    "busyHint": "Move today's sessions to your other free days; you can undo it",
+    "continue": "Continue · {{m}} min left",
+    "minutes": "{{m}} min",
+    "empty": "No sessions on this day",
+    "resumeAt": "stopped at {{t}}",
+    "types": {
+      "VIDEO": "Video",
+      "ARTICLE": "Reading",
+      "QUIZ": "Quiz",
+      "ASSIGNMENT": "Assignment",
+      "LAB": "Coding lab"
+    }
+  },
+  "rest": {
+    "title": "Rest today, back tomorrow",
+    "next": "Next session: {{day}} · {{title}} · {{m}} min",
+    "doNow": "Do it now"
+  },
+  "done": {
+    "title": "Today is done · {{m}} min",
+    "streak": "Your streak is now {{n}} days",
+    "more": "Do the next session"
+  },
+  "busy": {
+    "title": "Moved {{n}} of today's sessions",
+    "text": "They went to your next free days",
+    "noteSame": "You're busy today — {{n}} sessions moved, the finish is still {{date}}.",
+    "noteLater": "You're busy today — {{n}} sessions moved, the finish is {{d}} days later.",
+    "undo": "Undo"
+  },
+  "late": {
+    "note": "You missed {{x}} sessions last week and there was no free slot — the finish moved {{n}} days.",
+    "noteNoMiss": "There isn't enough free time — the finish moved {{n}} days.",
+    "raise": "Raise to {{m}} min/day",
+    "addDay": "Add {{day}}"
+  },
+  "finished": {
+    "title": "You finished the {{path}} path",
+    "titleCourses": "You finished every course in your plan",
+    "text": "{{n}}/{{n}} courses done. Certificates for the courses that offer one are waiting for you.",
+    "cert": "Get certificates",
+    "next": "Choose the next path"
+  },
+  "setup": {
+    "title": "Plan your learning in 1 minute",
+    "text": "Pick your free days and minutes per day. cinx schedules lessons, moves missed ones and tells you when you'll finish.",
+    "source": "LEARN BY",
+    "sourcePath": "{{path}} path",
+    "sourcePathMeta": "active",
+    "sourceNoPath": "No active path",
+    "sourceCourses": "My courses",
+    "sourceCoursesMeta": "{{n}} courses · you set the order",
+    "pickCourses": "Pick courses in the order you want to learn them",
+    "freeDays": "FREE DAYS",
+    "perDay": "EACH FREE DAY",
+    "minutes": "{{m}} min",
+    "estimate": "Estimated finish {{date}}",
+    "estimateMeta": "{{h}} hours left · {{d}} days × {{m}} min a week",
+    "allDone": "You have finished the courses you picked",
+    "create": "Create plan",
+    "needDay": "Pick at least one free day",
+    "needCourse": "Pick at least one course"
+  },
+  "dialog": {
+    "title": "Free days & time",
+    "close": "Close",
+    "estimate": "New finish: {{date}}",
+    "earlier": "{{n}} days earlier than now",
+    "later": "{{n}} days later than now",
+    "same": "same as now",
+    "note": "The schedule is rebuilt from today. Finished lessons stay.",
+    "cancel": "Cancel",
+    "save": "Save plan",
+    "discardTitle": "Discard changes?",
+    "discardText": "What you just changed won't be saved.",
+    "discard": "Discard"
+  },
+  "side": {
+    "streak": "{{n}} days",
+    "streakMeta": "learning streak · best {{h}}",
+    "streakStart": "Start your streak today",
+    "streakStartMeta": "Finish any lesson to count day one",
+    "quiz": "TODAY'S QUIZ",
+    "plan": "YOUR PLAN",
+    "change": "CHANGE",
+    "planText": "<b>{{m}} min</b> each free day · finish <b>{{date}}</b>",
+    "reminder": "STUDY REMINDER"
+  },
+  "reminder": {
+    "on": "Remind me to study every day",
+    "at": "At",
+    "note": "At most once a day, never between 21:00 and 08:00. No reminder on a day you already studied.",
+    "failed": "Could not save the reminder setting, try again"
+  },
+  "profileInvite": {
+    "eyebrow": "LEARNING PROFILE",
+    "title": "Tell cinx what you're learning for",
+    "text": "Four short questions about your goal, level and time, so suggestions and your plan fit you.",
+    "answer": "Answer",
+    "later": "Later",
+    "failed": "Couldn't save that, try again"
+  },
+  "empty": {
+    "title": "No courses to schedule yet",
+    "text": "Pick a featured path or a course. cinx will place lessons on your free days.",
+    "paths": "See featured paths",
+    "explore": "Explore courses"
+  },
+  "error": {
+    "title": "Couldn't load this week's plan",
+    "text": "Your connection may be unstable. You can still study from \"My learning\".",
+    "myLearning": "My learning"
+  },
+  "toast": {
+    "created": "Plan created · finish {{date}}",
+    "updated": "Plan updated · finish {{date}}",
+    "busyFailed": "Couldn't move sessions, try again",
+    "saveFailed": "Couldn't save the plan, try again"
+  },
+  "recommend": {
+    "shelfTitle": "Recommended for you",
+    "title": "RECOMMENDED FOR YOU",
+    "reason": {
+      "category": "In a topic you follow: {{category}}",
+      "categoryForGoal": "{{category}}, a topic you picked for {{goal}}",
+      "enrolled": "Because you took {{course}}",
+      "saved": "Because you saved {{course}}",
+      "viewed": "Because you viewed {{course}}",
+      "popular": "Popular with learners right now"
+    },
+    "goal": {
+      "CAREER_START": "a job or career change",
+      "SKILL_UP": "getting better at your job",
+      "CERTIFICATE": "a certificate",
+      "PERSONAL": "the fun of it"
+    },
+    "dismiss": "Not interested",
+    "dismissLabel": "Not interested in {{course}}",
+    "dismissed": "You'll see fewer recommendations like this course.",
+    "undo": "Undo",
+    "failed": "Couldn't save that, try again"
+  }
+}

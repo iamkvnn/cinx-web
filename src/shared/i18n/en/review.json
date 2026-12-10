@@ -1,0 +1,68 @@
+{
+  "title": "Today's review",
+  "progress": "Question {{n}} of {{total}}",
+  "progressLabel": "Review progress",
+  "check": "Check",
+  "tryAgain": "Try again",
+  "failed": "Your answer didn't go through. Check your connection and try again.",
+  "nextQuestion": "Next question",
+  "finish": "Finish",
+  "loadFailed": "Couldn't load your review.",
+  "retry": "Try again",
+  "card": {
+    "title_one": "{{count}} question to review",
+    "title_other": "{{count}} questions to review",
+    "start": "Review now"
+  },
+  "v2": {
+    "box": "Box {{n}}",
+    "boxOf": "Box {{n}} of 5",
+    "interval_one": "{{count}} day",
+    "interval_other": "{{count}} days",
+    "graduated": "Learned",
+    "left": "{{count}} cards left",
+    "keys": {
+      "pick": "pick",
+      "check": "check"
+    },
+    "verdict": {
+      "right": "Right",
+      "wrong": "Not quite",
+      "graduated": "Learned"
+    },
+    "move": {
+      "up": "Up to box {{to}}",
+      "reset": "Back to box 1",
+      "graduate": "Leaves the queue"
+    },
+    "when": {
+      "tomorrow": "back tomorrow",
+      "days_one": "back in {{count}} day",
+      "days_other": "back in {{count}} days",
+      "never": "no more reviews"
+    },
+    "summary": {
+      "title": "Review done",
+      "score": "<b>{{right}}</b>/{{total}} right",
+      "boxes": "Where this session's questions went",
+      "next": "Next reviews",
+      "tomorrow": "Tomorrow",
+      "count_one": "{{count}} question",
+      "count_other": "{{count}} questions",
+      "left_one": "{{count}} more is due; it waits for tomorrow.",
+      "left_other": "{{count}} more are due; they wait for tomorrow.",
+      "none": "Every question of this session is learned.",
+      "back": "Back to Today"
+    },
+    "card": {
+      "minutes_one": "about {{count}} minute",
+      "minutes_other": "about {{count}} minutes",
+      "courses_one": "from {{count}} course",
+      "courses_other": "from {{count}} courses"
+    },
+    "empty": {
+      "title": "Nothing to review today",
+      "text": "Questions you miss in a quiz come back here on a schedule: after 1, 3, 7, 14, then 30 days."
+    }
+  }
+}

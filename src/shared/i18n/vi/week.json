@@ -1,0 +1,223 @@
+{
+  "title": "Tuần của tôi",
+  "h1": {
+    "left": "Chào {{name}}, hôm nay còn {{m}} phút",
+    "rest": "Chào {{name}}, hôm nay là ngày nghỉ",
+    "done": "Tuyệt, {{name}}! Xong việc hôm nay",
+    "finished": "Chúc mừng {{name}}, bạn đã về đích!",
+    "noplan": "Chào {{name}}, lên kế hoạch cho lộ trình nhé",
+    "plain": "Chào {{name}}"
+  },
+  "sub": {
+    "path": "Lộ trình <b>{{path}}</b> · khoá {{x}}/{{n}}",
+    "courses": "<b>{{n}} khoá</b> đang học",
+    "rhythm": " · {{d}} ngày rảnh × {{m}} phút",
+    "noSchedule": " · chưa có lịch học",
+    "noCourse": "Bạn chưa đăng ký khoá nào.",
+    "today": "Hôm nay là {{date}}."
+  },
+  "finish": {
+    "ok": "Đúng lịch · về đích",
+    "late": "Trễ {{n}} ngày so với kế hoạch",
+    "none": "ngày về đích",
+    "noneDate": "Chưa có",
+    "done": "Đã về đích",
+    "label": "Đích · {{date}}",
+    "reached": "Đích · đã tới"
+  },
+  "road": {
+    "label": "Lộ trình {{path}}: xong {{x}}/{{n}} khoá, đang ở {{current}} {{p}}%, về đích {{date}}",
+    "done": "XONG",
+    "current": "ĐANG HỌC · {{p}}%",
+    "step": "CHẶNG {{n}}",
+    "last": "CHẶNG CUỐI",
+    "you": "BẠN Ở ĐÂY",
+    "youAt": "Khoá {{x}} · {{p}}%",
+    "youDone": "Về đích"
+  },
+  "week": {
+    "header": "TUẦN NÀY · {{from}} – {{to}}",
+    "headerOther": "TUẦN {{from}} – {{to}}",
+    "prev": "Tuần trước",
+    "next": "Tuần sau",
+    "settings": "Ngày rảnh & thời lượng",
+    "done": "xong {{m}} phút",
+    "studied": "học {{m}} phút",
+    "missed": "Chưa học",
+    "planned": "{{m}} phút",
+    "rest": "Ngày nghỉ",
+    "restShort": "Nghỉ",
+    "short": "{{m}}′",
+    "busy": "Bận",
+    "moved": "+{{n}} dời",
+    "tile": "{{day}} · {{m}} phút",
+    "days": [
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "CN"
+    ],
+    "weekdays": [
+      "Thứ Hai",
+      "Thứ Ba",
+      "Thứ Tư",
+      "Thứ Năm",
+      "Thứ Sáu",
+      "Thứ Bảy",
+      "Chủ nhật"
+    ]
+  },
+  "agenda": {
+    "today": "Hôm nay · {{weekday}} {{date}}",
+    "other": "{{weekday}} {{date}}",
+    "sub": "{{n}} phiên · {{m}} phút",
+    "subCourse": "{{n}} phiên · {{m}} phút · {{course}}",
+    "busyButton": "Hôm nay tôi bận",
+    "upNext": "Tiếp theo · {{m}} phút",
+    "busyShort": "Bận hôm nay",
+    "busyHint": "Dời các phiên hôm nay sang những ngày rảnh còn lại, hoàn tác được",
+    "continue": "Học tiếp · còn {{m}} phút",
+    "minutes": "{{m}} phút",
+    "empty": "Không có phiên nào ngày này",
+    "resumeAt": "dừng ở {{t}}",
+    "types": {
+      "VIDEO": "Video",
+      "ARTICLE": "Bài đọc",
+      "QUIZ": "Quiz",
+      "ASSIGNMENT": "Bài tập",
+      "LAB": "Lab lập trình"
+    }
+  },
+  "rest": {
+    "title": "Hôm nay nghỉ, mai học tiếp",
+    "next": "Phiên kế tiếp: {{day}} · {{title}} · {{m}} phút",
+    "doNow": "Học trước phiên này"
+  },
+  "done": {
+    "title": "Xong việc hôm nay · {{m}} phút",
+    "streak": "Chuỗi ngày học lên {{n}} ngày",
+    "more": "Học thêm phiên kế tiếp"
+  },
+  "busy": {
+    "title": "Đã dời {{n}} phiên của hôm nay",
+    "text": "Các phiên đã sang những ngày rảnh kế tiếp",
+    "noteSame": "Hôm nay bạn báo bận — {{n}} phiên đã được dời, ngày về đích vẫn là {{date}}.",
+    "noteLater": "Hôm nay bạn báo bận — {{n}} phiên đã được dời, ngày về đích lùi {{d}} ngày.",
+    "undo": "Hoàn tác"
+  },
+  "late": {
+    "note": "Tuần trước lỡ {{x}} buổi và không còn chỗ trống — ngày về đích lùi {{n}} ngày.",
+    "noteNoMiss": "Không còn đủ chỗ trống — ngày về đích lùi {{n}} ngày.",
+    "raise": "Tăng lên {{m}} phút/ngày",
+    "addDay": "Thêm {{day}}"
+  },
+  "finished": {
+    "title": "Bạn đã về đích lộ trình {{path}}",
+    "titleCourses": "Bạn đã học xong các khoá trong kế hoạch",
+    "text": "{{n}}/{{n}} khoá đã xong. Chứng chỉ của các khoá có chứng chỉ đang chờ bạn nhận.",
+    "cert": "Nhận chứng chỉ",
+    "next": "Chọn lộ trình tiếp theo"
+  },
+  "setup": {
+    "title": "Lên kế hoạch học trong 1 phút",
+    "text": "Chọn ngày rảnh và số phút mỗi ngày. cinx xếp bài vào lịch, tự dời khi bạn lỡ, và cho bạn biết ngày về đích.",
+    "source": "HỌC THEO",
+    "sourcePath": "Lộ trình {{path}}",
+    "sourcePathMeta": "đang chạy",
+    "sourceNoPath": "Chưa có lộ trình đang chạy",
+    "sourceCourses": "Các khoá đang học",
+    "sourceCoursesMeta": "{{n}} khoá · bạn sắp thứ tự",
+    "pickCourses": "Chọn khoá theo thứ tự muốn học",
+    "freeDays": "NGÀY RẢNH TRONG TUẦN",
+    "perDay": "MỖI NGÀY RẢNH",
+    "minutes": "{{m}} phút",
+    "estimate": "Về đích dự kiến {{date}}",
+    "estimateMeta": "{{h}} giờ học còn lại · {{d}} ngày × {{m}} phút mỗi tuần",
+    "allDone": "Bạn đã học xong các khoá đã chọn",
+    "create": "Tạo kế hoạch",
+    "needDay": "Chọn ít nhất một ngày rảnh",
+    "needCourse": "Chọn ít nhất một khoá"
+  },
+  "dialog": {
+    "title": "Ngày rảnh & thời lượng",
+    "close": "Đóng",
+    "estimate": "Về đích mới: {{date}}",
+    "earlier": "sớm hơn {{n}} ngày so với hiện tại",
+    "later": "muộn hơn {{n}} ngày so với hiện tại",
+    "same": "không đổi so với hiện tại",
+    "note": "Lịch từ hôm nay sẽ được xếp lại. Bài đã học giữ nguyên.",
+    "cancel": "Huỷ",
+    "save": "Lưu kế hoạch",
+    "discardTitle": "Bỏ thay đổi?",
+    "discardText": "Những gì bạn vừa chỉnh sẽ không được lưu.",
+    "discard": "Bỏ thay đổi"
+  },
+  "side": {
+    "streak": "{{n}} ngày",
+    "streakMeta": "ngày học liên tiếp · kỷ lục {{h}}",
+    "streakStart": "Bắt đầu chuỗi hôm nay",
+    "streakStartMeta": "Học một bài bất kỳ để tính ngày đầu tiên",
+    "quiz": "CÂU ĐỐ HÔM NAY",
+    "plan": "KẾ HOẠCH CỦA BẠN",
+    "change": "ĐỔI",
+    "planText": "<b>{{m}} phút</b> mỗi ngày rảnh · về đích <b>{{date}}</b>",
+    "reminder": "NHẮC HỌC"
+  },
+  "reminder": {
+    "on": "Nhắc mình học mỗi ngày",
+    "at": "Lúc",
+    "note": "Tối đa một lần mỗi ngày, không nhắc từ 21:00 đến 8:00. Đã học trong ngày thì không nhắc.",
+    "failed": "Chưa lưu được cài đặt nhắc học, thử lại nhé"
+  },
+  "profileInvite": {
+    "eyebrow": "HỒ SƠ HỌC TẬP",
+    "title": "Cho cinx biết bạn học để làm gì",
+    "text": "Bốn câu ngắn về mục tiêu, trình độ và thời gian, để gợi ý và lịch học vừa với bạn.",
+    "answer": "Trả lời",
+    "later": "Để sau",
+    "failed": "Chưa lưu được, thử lại nhé"
+  },
+  "empty": {
+    "title": "Chưa có khoá nào để lên lịch",
+    "text": "Chọn một lộ trình nổi bật hoặc một khoá học. cinx sẽ xếp bài vào những ngày bạn rảnh.",
+    "paths": "Xem lộ trình nổi bật",
+    "explore": "Khám phá khoá học"
+  },
+  "error": {
+    "title": "Chưa tải được kế hoạch tuần này",
+    "text": "Có thể mạng đang chập chờn. Bạn vẫn có thể vào học từ “Học tập của tôi”.",
+    "myLearning": "Học tập của tôi"
+  },
+  "toast": {
+    "created": "Đã tạo kế hoạch · về đích {{date}}",
+    "updated": "Đã cập nhật kế hoạch · về đích {{date}}",
+    "busyFailed": "Chưa dời được, thử lại nhé",
+    "saveFailed": "Chưa lưu được kế hoạch, thử lại nhé"
+  },
+  "recommend": {
+    "shelfTitle": "Gợi ý cho bạn",
+    "title": "GỢI Ý CHO BẠN",
+    "reason": {
+      "category": "Thuộc chủ đề bạn quan tâm: {{category}}",
+      "categoryForGoal": "{{category}}, chủ đề bạn chọn để {{goal}}",
+      "enrolled": "Vì bạn đã học {{course}}",
+      "saved": "Vì bạn đã lưu {{course}}",
+      "viewed": "Vì bạn đã xem {{course}}",
+      "popular": "Đang được nhiều người học"
+    },
+    "goal": {
+      "CAREER_START": "đi làm",
+      "SKILL_UP": "giỏi hơn ở việc đang làm",
+      "CERTIFICATE": "lấy chứng chỉ",
+      "PERSONAL": "học vì thích"
+    },
+    "dismiss": "Không quan tâm",
+    "dismissLabel": "Không quan tâm khoá {{course}}",
+    "dismissed": "Sẽ ít gợi ý khoá này hơn.",
+    "undo": "Hoàn tác",
+    "failed": "Chưa lưu được, thử lại nhé"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Lộ trình {{name}}",
+  "breadcrumb": "Lộ trình nổi bật",
+  "eyebrow": "LỘ TRÌNH HỌC · {{name}}",
+  "heading": "Trở thành <role>{{role}}</role>",
+  "figures": {
+    "courses": "khoá học",
+    "months": "~{{n}} tháng",
+    "perWeek": "với {{n}} giờ/tuần",
+    "rating": "đánh giá trung bình"
+  },
+  "ownedPill": "Bạn đã có {{x}}/{{n}} khoá",
+  "outcomes": "Học xong lộ trình, bạn làm được",
+  "cards": "Các khoá trong lộ trình",
+  "ownedCard": "Đã sở hữu",
+  "goToCourse": "Vào học →",
+  "bar": {
+    "label": "Mua lộ trình",
+    "subtitle": "{{n}} khoá · {{h}} giờ học",
+    "ownedNote": "Đã trừ {{x}} khoá bạn có",
+    "addAll": "Thêm cả lộ trình vào giỏ",
+    "addRest": "Thêm {{y}} khoá còn lại vào giỏ",
+    "allOwned": "Bạn đã có cả lộ trình {{name}}",
+    "continue": "Học tiếp"
+  },
+  "toast": {
+    "added": "Đã thêm {{y}} khoá vào giỏ",
+    "partial": "Đã thêm {{a}}/{{y}} khoá, thử lại phần còn lại"
+  },
+  "error": {
+    "title": "Chưa tải được lộ trình",
+    "text": "Có thể mạng đang chập chờn. Thử lại, hoặc xem các khoá học khác trong lúc chờ.",
+    "explore": "Khám phá khoá học"
+  },
+  "notfound": {
+    "title": "Lộ trình này không còn nữa",
+    "text": "Có thể lộ trình đã được thay bằng một lộ trình mới. Các lộ trình nổi bật đang có nằm ở trang Khám phá.",
+    "cta": "Xem các lộ trình nổi bật"
+  }
+}

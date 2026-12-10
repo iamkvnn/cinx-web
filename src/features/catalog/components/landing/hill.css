@@ -1,0 +1,107 @@
+/* The landing over the painted hill (ui-spec ui-v2-landing), on top of landing.css: the hill behind the hero and the
+   chapters, the copy on a wash, the 2D painting's drawn learner (HillFolk). */
+
+/* the visible pause: nothing stops for the pointer */
+.ld-toggle { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 99px; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line-strong); color: var(--color-fg-muted); transition: background .2s, color .2s; }
+.ld-toggle:hover { color: var(--color-ink); }
+.ld-toggle[aria-pressed="true"] { background: var(--color-brand); color: var(--color-on-brand); box-shadow: none; }
+.ld-toggle-corner { position: absolute; top: 22px; right: 22px; }
+.ld-segrow { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.ld-segrow .ld-seg { flex: 1; margin-bottom: 0; }
+.ld .ld-wall:hover:not(.is-paused) .ld-row,
+.ld .ld-wall:focus-within:not(.is-paused) .ld-row { animation-play-state: running; }
+
+/* the FAQ fills the width: the heading and the owl's note on the left, the questions on the right */
+@media (min-width: 1024px) {
+  .ld .ld-faq .ld-wrap.is-narrow { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: 56px; align-items: start; max-width: 1160px; }
+  .ld .ld-faq .ld-head { position: sticky; top: 96px; grid-row: 1 / span 6; justify-content: flex-start; text-align: left; }
+  .ld .ld-faq .ld-faq-item { grid-column: 2; }
+}
+
+/* the proof on a pill that reads over the hill */
+.ld .ld-proof { display: inline-flex; flex-wrap: wrap; gap: 0 4px; padding: 6px 14px; border-radius: 99px; background: rgb(255 255 255 / .72); backdrop-filter: blur(10px); font-size: 14px; }
+.ld:not([data-sky="day"]) .ld-proof { background: rgb(8 10 40 / .42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); color: rgb(255 255 255 / .92); }
+
+
+/* the canvas paints the hill; underneath, the app's light canvas (what the page shows before the hill loads) */
+.ld { background: var(--color-canvas); }
+/* the hill's still fills the screen from the bottom, so the grass stays in frame; a portrait frame on a phone */
+.ld-lite-sky.is-field i { inset: 0; background-image: var(--still); background-position: center bottom; background-size: cover; animation: none; }
+@media (max-width: 860px) { .ld-lite-sky.is-field i { background-image: var(--still-phone, var(--still)); background-position: center top; } }
+.ld-lite-sky.is-field i.is-b { opacity: var(--lit, 0); }
+.ld .ld-hint { display: none; }
+.ld .ld-ch { min-height: 86vh; }
+.ld .ld-card { background: var(--color-surface); box-shadow: inset 0 1px 0 #fff, 0 30px 60px -24px rgb(10 20 10 / .55); }
+.ld .ld-after { box-shadow: 0 -40px 80px -20px rgb(10 20 10 / .45); }
+.ld .ld-hero-cta { margin: 0 0 14px; }
+
+/* the 2D painting's learner under the tree (HillFolk), placed by the painting's --tree-x, --tree-y (the trunk's foot)
+   and --tree-s (the tree's height), all in px; the same clothes as the 3D learner (tools/landing-3d/learner.py) */
+.hf { position: fixed; inset: 0; z-index: 1; pointer-events: none; --tx: var(--tree-x, 76vw); --ty: var(--tree-y, 62vh); --ts: var(--tree-s, 360px); }
+.hf svg { position: absolute; overflow: visible; }
+.hf-figure { left: calc(var(--tx) - var(--ts) * 0.17); top: calc(var(--ty) + var(--ts) * 0.04); width: calc(var(--ts) * 0.34); transform: translate(-50%, -100%); }
+/* at noon on the grass right of the trunk, in the crown's shade */
+.hf[data-pose="lie"] .hf-figure { left: calc(var(--tx) + var(--ts) * 0.27); top: calc(var(--ty) + var(--ts) * 0.05); }
+/* the string ends in the raised hand; the kite rides the open sky left of the crown, clear of the copy */
+.hf-kite { left: calc(var(--tx) - var(--ts) * 0.93); top: calc(var(--ty) - var(--ts) * 0.96); width: calc(var(--ts) * 0.8); }
+.hf line { stroke-linecap: round; }
+.hf-hair { fill: #2c211d; }
+.hf-skin { fill: #f3c9a6; }
+.hf-skin-s { stroke: #f3c9a6; }
+.hf-sweater { stroke: #e6d8bf; }
+.hf-pants { stroke: #34476a; }
+.hf-pants.is-near { stroke: #3e5378; }
+.hf-shoe { fill: #6e5e52; }
+.hf-cover { fill: #5f5096; }
+.hf-page { fill: #efe6d2; }
+.hf-contact { fill: rgb(20 40 20 / .28); filter: blur(2px); }
+/* the crown's shade on the grass, which the painting does not draw */
+.hf-shade { fill: rgb(20 60 30 / .22); filter: blur(5px); }
+.hf-frame { fill: #3a2c22; }
+.hf-flame { fill: #ffd97a; animation: hf-flicker 1.6s ease-in-out infinite; }
+.hf-glow { fill: #ffcf6e; opacity: .32; filter: blur(5px); animation: hf-flicker 1.6s ease-in-out infinite; }
+.hf-string { fill: none; stroke: #5b4d40; stroke-width: 1.2; }
+.hf-kite-a { fill: #e8533f; }
+.hf-kite-b { fill: #ffd166; }
+.hf-tail { fill: none; stroke: #d9484a; stroke-width: 2; stroke-linecap: round; }
+/* the figure takes the hour's light: dimmer and cooler after dusk, the lantern keeps its own */
+.ld[data-sky="dusk"] .hf-figure :is(line, ellipse, .hf-head, .hf-book) { filter: brightness(.82) saturate(.9); }
+.ld[data-sky="night"] .hf-figure :is(line, ellipse, .hf-head, .hf-book) { filter: brightness(.5) saturate(.7) hue-rotate(-10deg); }
+
+/* small, slow life: breath, a nod, a page turning, the reaching arm, the kite riding the wind */
+.hf-head { transform-box: fill-box; transform-origin: 50% 100%; animation: hf-nod 6s ease-in-out infinite; }
+.hf-flip { transform-box: fill-box; transform-origin: 0% 50%; animation: hf-flip 7s ease-in-out infinite; }
+.hf-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: hf-breathe 4.5s ease-in-out infinite; }
+.hf-reach { transform-box: view-box; transform-origin: 88px 75px; animation: hf-reach 2.6s ease-in-out infinite; }
+.hf-kite-body { transform-box: fill-box; transform-origin: 50% 0%; animation: hf-kite 3.4s ease-in-out infinite; }
+@keyframes hf-nod { 50% { transform: rotate(-3deg); } }
+@keyframes hf-flip { 0%, 82% { transform: scaleX(1); } 91% { transform: scaleX(-1.6); opacity: 1; } 92%, 100% { transform: scaleX(1); opacity: .999; } }
+@keyframes hf-breathe { 50% { transform: scaleY(1.02); } }
+@keyframes hf-reach { 50% { transform: rotate(-6deg); } }
+@keyframes hf-kite { 50% { transform: translate(5px, -4px) rotate(7deg); } }
+@keyframes hf-flicker { 50% { opacity: .78; } }
+@media (prefers-reduced-motion: reduce) {
+  .hf * { animation: none !important; }
+}
+
+/* the hill stays bright behind the copy at dusk, its clouds cream and peach: the copy keeps the day's ink until night */
+.ld[data-sky="dusk"] { --wash: rgb(255 246 238 / .84); --wash-2: rgb(255 246 238 / .52); }
+.ld[data-sky="night"] { --wash: rgb(10 12 40 / .7); --wash-2: rgb(10 12 40 / .38); }
+.ld[data-sky="dusk"] .ld-title { color: var(--color-ink); text-shadow: none; }
+.ld[data-sky="dusk"] .ld-title em { color: var(--color-brand); }
+.ld[data-sky="dusk"] :is(.ld-lead, .ld-proof) { color: var(--color-fg-muted); }
+.ld[data-sky="dusk"] .ld-proof { background: rgb(255 255 255 / .72); box-shadow: none; }
+.ld[data-sky="dusk"] .ld-proof b { color: var(--color-ink); }
+.ld[data-sky="dusk"] :is(.ld-eyebrow, .ld-clock) { background: rgb(255 255 255 / .85); color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-line); }
+
+/* on a wide screen: a wash from the left edge that fades out before the tree, so the lead reads
+   over the bright clouds and the sun's shafts behind it */
+@media (min-width: 861px) {
+  .ld[data-sky="day"] { --wash: rgb(255 250 240 / .82); --wash-2: rgb(255 250 240 / .5); }
+  .ld .ld-hero-copy::before {
+    inset: -170px -110px -150px -240px;
+    border-radius: 0;
+    background: linear-gradient(90deg, var(--wash) 0%, var(--wash) 62%, var(--wash-2) 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+  }
+}

@@ -1,0 +1,1143 @@
+{
+  "header": {
+    "exit": "Thoát",
+    "where": "Chương {{c}} · Bài {{b}}/{{n}} · {{chapter}}",
+    "whereShort": "Chương {{c}} · Bài {{b}}/{{n}}",
+    "lessons": "{{d}}/{{n}} bài",
+    "chapter": "Chương {{c}}",
+    "percent": "Đã học {{x}}%",
+    "toLearning": "Học tập",
+    "outline": "Nội dung khoá",
+    "tutor": "CozX",
+    "toggleOutline": "Nội dung khoá",
+    "toggleTutor": "CozX"
+  },
+  "journey": {
+    "title": "Nội dung khoá",
+    "label": "Hành trình của khoá",
+    "collapse": "Thu gọn hành trình",
+    "expand": "Mở hành trình",
+    "chapterMeta": "{{d}}/{{n}} bài · {{time}}",
+    "chapterMetaNoTime": "{{d}}/{{n}} bài",
+    "now": "ĐANG HỌC",
+    "viewing": "ĐANG XEM",
+    "lockLesson": "Hoàn thành \"{{title}}\" để mở",
+    "lockMany": "Hoàn thành {{n}} bài trước để mở",
+    "chapterLocked": "Có bài đang khoá",
+    "node": "Chương {{c}} · {{title}}",
+    "passed": "Đạt {{s}}/10",
+    "failed": "Chưa đạt",
+    "pending": "Chờ chấm",
+    "minutes": "{{m}}′",
+    "close": "Đóng nội dung khoá"
+  },
+  "head": {
+    "where": "CHƯƠNG {{c}} · BÀI {{b}}/{{n}}",
+    "prev": "Bài trước",
+    "next": "Bài tiếp",
+    "type": {
+      "VIDEO": "Video",
+      "ARTICLE": "Bài đọc",
+      "QUIZ": "Quiz",
+      "ASSIGNMENT": "Bài tập",
+      "LAB": "Lab lập trình"
+    },
+    "minutes": "{{m}} phút",
+    "rule": {
+      "video": "Tự hoàn thành khi xem 80% và trả lời {{q}} câu hỏi",
+      "videoNoQ": "Tự hoàn thành khi xem 80%",
+      "submit": "Tự hoàn thành khi nộp bài",
+      "article": "Đánh dấu đã đọc để hoàn thành",
+      "done": "Đã hoàn thành",
+      "submitted": "Đã nộp — tính hoàn thành"
+    },
+    "completedToast": "Đã hoàn thành bài"
+  },
+  "video": {
+    "player": "Trình phát video",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "rewind": "Lùi 10 giây",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "volume": "Âm lượng",
+    "speed": "Tốc độ",
+    "subtitles": "Phụ đề",
+    "subtitlesOff": "Tắt",
+    "quality": "Chất lượng",
+    "auto": "Tự động",
+    "fullscreen": "Toàn màn hình",
+    "exitFullscreen": "Thoát toàn màn hình",
+    "progress": "Tiến độ video",
+    "questionsChip": "{{n}} câu hỏi trong video",
+    "jump": "Tới câu hỏi lúc {{t}}",
+    "cardTitle": "CÂU HỎI TRONG VIDEO · {{n}}",
+    "cardAt": "Tới {{t}} video sẽ dừng để hỏi",
+    "cardAllDone": "Đã trả lời đủ câu hỏi",
+    "cardText": "Trả lời cả {{n}} câu để bài được tính hoàn thành.",
+    "processingTitle": "Video đang được xử lý",
+    "processingText": "Giảng viên vừa tải video lên; thường mất vài phút. Bạn có thể xem ghi chú hoặc hỏi CozX trong lúc chờ.",
+    "reload": "Tải lại",
+    "streamError": "Chưa tải được video này."
+  },
+  "vq": {
+    "stop": "DỪNG ĐỂ KIỂM TRA · {{t}}",
+    "count": "Câu {{k}}/{{n}}",
+    "multi": "Chọn tất cả đáp án đúng · đã chọn {{n}}",
+    "single": "Chọn một đáp án",
+    "rewind": "Xem lại 30 giây",
+    "answer": "Trả lời",
+    "wrong": "Chưa đúng, thử lại nhé"
+  },
+  "article": {
+    "open": "Mở tab mới",
+    "markRead": "Đánh dấu đã đọc",
+    "read": "Đã đọc",
+    "pages": "Tài liệu",
+    "empty": "Bài đọc chưa có tài liệu.",
+    "failed": "Chưa đánh dấu được, thử lại nhé"
+  },
+  "quiz": {
+    "ready": "Sẵn sàng cho lượt {{n}}?",
+    "readyFirst": "Sẵn sàng làm bài?",
+    "intro": "Làm xong là bài được tính hoàn thành; cần 5/10 để đạt.",
+    "questions": "câu hỏi",
+    "time": "thời gian",
+    "selfPaced": "không giới hạn",
+    "toPass": "để đạt",
+    "attemptsLeft": "lượt còn lại",
+    "unlimited": "∞",
+    "history": "Lượt đã làm",
+    "attempt": "Lượt {{n}} · {{date}}",
+    "passed": "{{s}}/10 · Đạt",
+    "notPassed": "{{s}}/10 · Chưa đạt",
+    "pendingGrade": "Chờ chấm tự luận",
+    "review": "Xem lại",
+    "start": "Bắt đầu lượt {{n}}",
+    "noAttempts": "Đã hết lượt làm",
+    "hint": "Đồng hồ chạy ngay khi bắt đầu; hết giờ bài tự nộp. Câu trả lời được lưu tự động.",
+    "resumed": "Đã mở lại lượt đang làm dở.",
+    "question": "Câu {{k}}/{{n}}",
+    "saved": "Đã lưu",
+    "flag": "Đánh dấu xem lại",
+    "unflag": "Bỏ đánh dấu",
+    "prevQ": "Câu trước",
+    "nextQ": "Câu tiếp",
+    "submit": "Nộp bài",
+    "answered": "Đã trả lời {{a}}/{{n}} · {{f}} câu đánh dấu",
+    "timer": "Thời gian còn lại",
+    "typeAnswer": "Nhập câu trả lời",
+    "selectMatch": "Chọn cặp",
+    "moveUp": "Đưa lên",
+    "moveDown": "Đưa xuống",
+    "resultPassed": "Đạt rồi! {{title}} hoàn thành",
+    "resultFailed": "Chưa đạt — còn {{n}} lượt",
+    "resultFailedNoLeft": "Chưa đạt — đã hết lượt",
+    "resultFailedUnlimited": "Chưa đạt — làm lại được",
+    "resultPending": "Đang chờ chấm phần tự luận",
+    "resultText": "Bạn trả lời đúng {{c}}/{{n}} câu. Điểm cao nhất được giữ.",
+    "right": "đúng",
+    "wrong": "sai",
+    "reviewAnswers": "Xem lại bài làm",
+    "askTutor": "Hỏi CozX về {{n}} câu sai",
+    "askTutorText": "Giải thích giúp mình các câu sai trong \"{{title}}\" của khoá {{course}}",
+    "retry": "Làm lại",
+    "failed": "Chưa làm được thao tác này, thử lại nhé",
+    "reviewTitle": "Xem lại · {{title}}",
+    "back": "Quay lại",
+    "correct": "Đúng",
+    "partlyCorrect": "Đúng một phần",
+    "incorrect": "Sai",
+    "yourAnswer": "Câu trả lời của bạn",
+    "correctAnswer": "Đáp án đúng",
+    "explanation": "Vì sao:",
+    "empty": "(Bỏ trống)",
+    "correctWas": "Đúng là: {{v}}"
+  },
+  "lab": {
+    "values": {
+      "needInt": "cần số nguyên (int)",
+      "needLong": "cần số nguyên (long)",
+      "needDouble": "cần số thực",
+      "needBool": "cần true hoặc false",
+      "needString": "cần chuỗi trong dấu \"\"",
+      "needChar": "cần một ký tự trong dấu \"\"",
+      "needList": "cần danh sách dạng [1,2,3]",
+      "needTree": "cần cây theo tầng, dạng [3,9,20,null,null,15,7]",
+      "needMatrix": "cần mảng 2 chiều {{type}}",
+      "needArray": "cần mảng {{type}}",
+      "elementMustBe": "phần tử phải là {{type}}",
+      "empty": "chưa có giá trị",
+      "unreadable": "không đọc được, ví dụ đúng: {{example}}",
+      "missingLine": "thiếu {{name}} ({{type}})",
+      "extraLines": "thừa {{extra}} dòng: hàm có {{count}} tham số"
+    },
+    "retry": "Thử lại",
+    "eyebrow": "Chương {{c}} · Bài {{b}}/{{n}} · Lab lập trình",
+    "tabs": {
+      "statement": "Đề bài",
+      "samples": "Test mẫu",
+      "hints": "Gợi ý",
+      "history": "Lần nộp"
+    },
+    "state": {
+      "notReleased": {
+        "title": "Bài lab chưa mở",
+        "text": "Giảng viên chưa phát hành bài lab này. Bạn quay lại sau nhé."
+      },
+      "loadError": {
+        "title": "Không tải được bài lab",
+        "text": "Có thể mạng đang chập chờn. Mã bạn đã viết vẫn được lưu trên máy chủ."
+      }
+    },
+    "nav": {
+      "prev": "Bài trước",
+      "next": "Bài tiếp",
+      "nextTitled": "Bài tiếp: {{title}}"
+    },
+    "time": {
+      "now": "vừa xong",
+      "minutes_other": "{{count}} phút trước",
+      "hours_other": "{{count}} giờ trước",
+      "yesterday": "hôm qua",
+      "days_other": "{{count}} ngày trước"
+    },
+    "status": {
+      "PASSED": "Đạt",
+      "WRONG_ANSWER": "Sai kết quả",
+      "TIME_LIMIT": "Quá thời gian",
+      "MEMORY_LIMIT": "Quá bộ nhớ",
+      "RUNTIME_ERROR": "Lỗi khi chạy",
+      "OUTPUT_LIMIT": "In quá nhiều"
+    },
+    "compare": {
+      "VALUE": {
+        "short": "So giá trị trả về",
+        "long": "Giá trị hàm trả về phải bằng giá trị mong đợi; cách xuống dòng hay khoảng trắng khi in không quan trọng."
+      },
+      "EXACT": {
+        "short": "So khớp đúng từng ký tự",
+        "long": "Đầu ra phải giống hệt, kể cả khoảng trắng và xuống dòng."
+      },
+      "TOKENS": {
+        "short": "So theo từ",
+        "long": "Bỏ qua khoảng trắng và dòng trống thừa; các số và chữ phải đúng thứ tự."
+      },
+      "FLOAT": {
+        "short": "So số thực",
+        "long": "Số thực được chấp nhận khi lệch không quá 10⁻⁶."
+      },
+      "FLOAT_RETURN": {
+        "long": "Số thực trong giá trị trả về được chấp nhận khi lệch không quá 10⁻⁶."
+      }
+    },
+    "io": {
+      "input": "Đầu vào",
+      "expected": "Mong đợi",
+      "expectedOutput": "Đầu ra mong đợi",
+      "yourOutput": "Bạn in ra",
+      "yourReturn": "Bạn trả về",
+      "returned": "Hàm trả về",
+      "printed": "Chương trình in ra",
+      "empty": "(trống)",
+      "noReturn": "(không trả về giá trị)",
+      "noPrint": "(không in gì)",
+      "testHead": "Test",
+      "test": "Test {{n}}",
+      "testNamed": "Test {{n}}: {{name}}",
+      "match": "khớp",
+      "linesDiffer_other": "{{count}} dòng khác",
+      "elementsDiffer_other": "{{count}} phần tử khác",
+      "noReturnNote": "không trả về",
+      "differs": "khác",
+      "useAsCustom": "Dùng test {{n}} làm đầu vào riêng",
+      "copyToCustom": "Chép sang Đầu vào riêng để sửa và chạy",
+      "useTip": "Dùng làm đầu vào riêng để sửa và chạy"
+    },
+    "toolbar": {
+      "language": "Ngôn ngữ",
+      "saving": "Đang lưu…",
+      "saved": "Đã lưu",
+      "autosave": "Tự lưu khi bạn gõ",
+      "reset": "Khôi phục mã ban đầu",
+      "resetTip": "Khôi phục mã ban đầu (hoàn tác được)",
+      "run": "Chạy thử",
+      "runTip": "Chạy các test mẫu, không tính lượt nộp",
+      "submit": "Nộp bài",
+      "submitTip": "Chấm trên mọi test và ghi điểm"
+    },
+    "bar": {
+      "limitTip": "Mỗi test được chạy tối đa trong giới hạn này",
+      "limit": "{{s}} giây · {{mb}} MB",
+      "runsTip": "Chạy thử và nộp bài đều dùng lượt của gói, tính theo tháng",
+      "runsOut": "Hết lượt chạy · có lại từ {{date}}",
+      "runsLeft_other": "Còn <b>{{count}}</b> lượt chạy tháng này",
+      "scoreTip": "Điểm của bài là lần nộp cao nhất; cần {{score}}/10 để đạt",
+      "none": "Chưa nộp · cần {{score}}/10",
+      "best": "Cao nhất <b>{{score}}</b> · cần {{need}}"
+    },
+    "console": {
+      "tabCases": "Test case",
+      "tabResult": "Kết quả",
+      "tabCustom": "Đầu vào riêng",
+      "open": "Mở bảng kết quả",
+      "collapse": "Thu gọn bảng kết quả",
+      "allPassed": "đều đạt",
+      "someFailed": "có test chưa đạt",
+      "hiddenNote_other": "Nộp bài sẽ chấm thêm {{count}} test ẩn. Test ẩn chỉ tính vào điểm, không hiện dữ liệu hay kết quả từng test.",
+      "customLabel": "<b>Đầu vào của riêng bạn</b>, đúng định dạng của đề. Chương trình chạy một lần, không chấm và không tính lượt nộp.",
+      "customRun": "Chạy với đầu vào này",
+      "useSample": "Dùng test mẫu 1",
+      "fnIntro": "<b>Gọi hàm với tham số của bạn.</b> Hàm chạy một lần, không chấm và không tính lượt nộp.",
+      "toParams": "Nhập theo từng tham số",
+      "toText": "Nhập cả đầu vào dạng văn bản, mỗi dòng một tham số",
+      "text": "Văn bản",
+      "perLine": "· mỗi dòng một tham số: {{names}}",
+      "lineIssue": "Dòng {{line}} · {{message}}"
+    },
+    "notice": {
+      "plans": "Xem các gói",
+      "quota": "<b>Bạn đã dùng hết lượt chạy của tháng này.</b> Lượt mới có lại từ {{date}}. Mã vẫn được lưu, bạn cứ sửa tiếp.",
+      "notEntitled": "<b>Gói của bạn chưa có lượt chạy lab.</b> Mã vẫn được lưu, bạn cứ sửa tiếp.",
+      "inFlight": "<b>Một lượt chạy khác của bạn vẫn đang xử lý.</b> Đợi nó xong rồi chạy tiếp nhé.",
+      "usedUp": "<b>Bạn đã dùng hết lượt nộp của bài này.</b> Điểm cao nhất của bạn vẫn được giữ. Bạn vẫn chạy thử được.",
+      "rate": "<b>Bạn đang chạy hơi nhanh.</b> Đợi vài giây rồi chạy lại nhé.",
+      "failed": "<b>Chưa gửi được lượt chạy.</b> Có thể mạng đang chập chờn. Thử lại sau giây lát."
+    },
+    "workspace": {
+      "blocked": "Hết lượt chạy tháng này, có lại từ {{date}}",
+      "resetDone": "Đã khôi phục mã ban đầu",
+      "undo": "Hoàn tác",
+      "passedScore": "Đã đạt · {{score}}/10",
+      "goal": "Hoàn thành khi nộp đạt {{score}}/10",
+      "resizeStatement": "Đổi độ rộng phần đề bài",
+      "resizeConsole": "Đổi chiều cao bảng kết quả",
+      "editor": "Trình soạn mã",
+      "codeLabel": "Mã của bạn, {{file}}",
+      "console": "Bảng kết quả"
+    },
+    "statement": {
+      "minutes": "khoảng <b>{{n}} phút</b>",
+      "passFrom": "đạt từ <b>{{score}}/10</b>",
+      "limits": "<b>{{s}} giây</b> · {{mb}} MB mỗi test",
+      "samples_other": "{{count}} test mẫu",
+      "hidden_other": "{{count}} test ẩn",
+      "fnToWrite": "Hàm cần viết:"
+    },
+    "firstSteps": {
+      "writeFn_other": "Viết hàm <code>{{name}}</code> bằng một trong <b>{{count}} ngôn ngữ</b>; phần đọc đầu vào và in kết quả đã có sẵn, mã tự lưu khi bạn gõ.",
+      "write_other": "Viết lời giải bằng một trong <b>{{count}} ngôn ngữ</b>; mã tự lưu khi bạn gõ.",
+      "run_other": "trên {{count}} test mẫu, bao nhiêu lần cũng được.",
+      "submit": "để chấm đủ {{total}} test; đạt từ {{score}}/10.",
+      "label": "Cách làm bài lab"
+    },
+    "hints": {
+      "intro": "Mở từng gợi ý khi cần. Gợi ý không trừ điểm.",
+      "first": "Mở gợi ý đầu tiên",
+      "next": "Mở gợi ý tiếp",
+      "after": "Mở sau gợi ý {{n}}"
+    },
+    "history": {
+      "emptyTitle": "Chưa nộp lần nào",
+      "emptyText": "Mỗi lần nộp được chấm trên đủ {{total}} test. Điểm của bài là lần cao nhất, nộp lại không bao giờ làm giảm điểm.",
+      "best": "Cao nhất",
+      "line": "{{lang}} · {{passed}}/{{total}} test đạt",
+      "note": "Điểm của bài là lần nộp cao nhất.",
+      "left_other": "Còn {{count}} lần nộp.",
+      "unlimited": "Không giới hạn số lần nộp."
+    },
+    "phone": {
+      "yourScore": "Điểm của bạn",
+      "noSubmit": "Chưa nộp lần nào",
+      "best": "Điểm cao nhất",
+      "passed": "Đã đạt",
+      "need": "cần {{score}}/10",
+      "lastSubmit": "Lần nộp gần nhất {{when}} · <b>{{passed}}/{{total}}</b> test đạt",
+      "notSubmitted": "Nộp bài chấm trên {{total}} test: {{visible}} test mẫu và {{hidden}} test ẩn.",
+      "wide": "<b>Viết và chạy code cần màn hình rộng hơn.</b> Ở đây bạn đọc đề, xem điểm và các lần nộp; mã đã lưu chờ bạn trên máy tính.",
+      "hiddenNote_other": "Thêm {{count}} test ẩn chỉ chạy khi nộp bài."
+    },
+    "result": {
+      "stageQueued": "Xếp hàng",
+      "stageRunning": "Đang chạy",
+      "stageDone": "Xong",
+      "stageCompile": "Lỗi biên dịch",
+      "stageGrader": "Lỗi máy chấm",
+      "progress": "Tiến trình lần chạy",
+      "liveCustom": "Đang chạy với đầu vào riêng",
+      "liveRun_other": "Đang chạy {{count}} test mẫu",
+      "liveSubmit": "Đang chấm bài nộp",
+      "liveRunning": "Mã của bạn đang chạy trên từng test…",
+      "liveQueued": "Đang chờ máy chấm nhận lượt này…",
+      "testCount_other": "{{count}} test",
+      "grading": "Đang chấm",
+      "waiting": "Chờ",
+      "howRun_other": "chạy {{count}} test mẫu, không ghi điểm.",
+      "howSubmit": "chấm cả các test ẩn và ghi điểm.",
+      "neverRun": "Chưa chạy lần nào",
+      "runSamples": "Chạy thử test mẫu",
+      "lastRing": "Lần nộp gần nhất: {{score}} trên 10 điểm",
+      "lastSubmit": "Lần nộp gần nhất",
+      "lastPassed": "Đạt. Bạn vẫn có thể nộp lại, điểm của bài là lần cao nhất.",
+      "lastFailed": "Chưa đạt, cần {{score}} điểm. Sửa mã rồi chạy thử hoặc nộp lại.",
+      "compileTitle": "Mã chưa chạy được: lỗi cú pháp",
+      "internalTitle": "Máy chấm gặp sự cố",
+      "compileSub": "Chưa test nào được chấm. Sửa dòng báo lỗi bên dưới rồi chạy lại.",
+      "internalSub": "Lượt này không bị tính. Đợi một lát rồi chạy lại.",
+      "compileZero": "Lượt nộp này được 0 điểm và không làm giảm điểm cao nhất.",
+      "askCozx": "Hỏi CozX",
+      "customTitle": "Đã chạy với đầu vào riêng",
+      "customSub": "Đầu vào riêng không có đáp án để so, nên không chấm đúng hay sai.",
+      "scoreRing": "{{score}} trên 10 điểm",
+      "passedTitle": "Đạt. Bài lab đã hoàn thành.",
+      "failedTitle": "Chưa đạt · còn thiếu {{missing}} điểm",
+      "passedSub": "Điểm được tính vào tiến độ và chứng chỉ của khoá.",
+      "failedSub": "Điểm của bài là lần nộp cao nhất, nộp lại không bao giờ làm giảm điểm.",
+      "samplesRing": "{{right}} trên {{total}} test mẫu đúng",
+      "allRight_other": "Cả {{count}} test mẫu đều đúng",
+      "someWrong_other": "{{count}} test mẫu chưa đúng",
+      "allRightSub": "Nộp bài để chấm thêm các test ẩn và ghi điểm.",
+      "wrongSubFn": "Mở test sai để xem giá trị trả về khác ở đâu.",
+      "wrongSub": "Mở test sai để xem khác ở dòng nào.",
+      "samplesRight": "{{right}}/{{total}} đúng",
+      "hiddenSubmit_other": "{{count}} test ẩn chỉ tính vào điểm, không hiện dữ liệu hay kết quả từng test.",
+      "hiddenRun_other": "Nộp bài sẽ chấm thêm {{count}} test ẩn; bạn chỉ thấy điểm cuối."
+    },
+    "ask": {
+      "compile": "Bài lab \"{{title}}\" ({{language}}): mã của mình báo lỗi biên dịch:\n{{output}}\nGiải thích lỗi giúp mình, đừng đưa lời giải.",
+      "failedCase": "test {{n}} ({{status}})",
+      "gotSubmit": "lần nộp vừa rồi được {{score}}/10 điểm",
+      "gotRun": "lần chạy thử vừa rồi đúng {{right}}/{{total}} test mẫu",
+      "failed": " Test mẫu chưa đúng: {{list}}.",
+      "result": "Bài lab \"{{title}}\" ({{language}}): {{got}}.{{failed}} Gợi ý hướng sửa giúp mình, đừng đưa lời giải."
+    },
+    "project": {
+      "statement": {
+        "stackTip": "Thư viện dựng sẵn: {{libs}}",
+        "limits": "<b>{{s}} giây</b> · {{mb}} MB mỗi lần chạy",
+        "tests": "{{visible}} test mẫu · {{hidden}} test ẩn",
+        "files": "Sửa <b>{{count}}</b> tệp, tự thêm tối đa {{max}}",
+        "testsFrom": "Test nằm trong tệp test; test mẫu mở được, test ẩn chỉ chạy khi nộp."
+      },
+      "firstSteps": {
+        "edit": "Mở <b>{{file}}</b> và làm lần lượt các <code>TODO</code>. Tệp mới tự tạo được, mã tự lưu khi bạn gõ.",
+        "run": "chạy {{count}} test mẫu và hiện thông báo lỗi từng test.",
+        "submit": "chấm cả {{hidden}} test ẩn và ghi điểm, đạt từ {{score}}/10; không hiện chi tiết."
+      },
+      "status": {
+        "PASSED": "Đạt",
+        "FAILED": "Chưa đạt",
+        "ERROR": "Lỗi khi chạy",
+        "TIME_LIMIT": "Quá thời gian",
+        "SKIPPED": "Bỏ qua"
+      },
+      "explorer": {
+        "title": "Tệp",
+        "label": "Cây tệp của dự án",
+        "collapse": "Thu gọn cây tệp",
+        "expand": "Mở cây tệp",
+        "new": "Tệp mới",
+        "newTip": "Tạo tệp mới (nhập đường dẫn)",
+        "pathLabel": "Đường dẫn tệp mới",
+        "placeholder": "src/lib/ten-tep.js",
+        "add": "Tạo",
+        "cancel": "Huỷ",
+        "own": "của bạn",
+        "delete": "Xoá tệp",
+        "deleteName": "Xoá {{name}}",
+        "deleted": "Đã xoá {{name}}",
+        "count": "{{count}} tệp · bạn thêm {{own}}/{{max}}",
+        "passCount": "{{passed}}/{{total}} test đạt",
+        "buildError": "Lỗi build ở tệp này",
+        "changed": "Đã sửa so với mã ban đầu",
+        "role": {
+          "EDITABLE": "Tệp bạn sửa",
+          "READ_ONLY": "Chỉ đọc",
+          "VISIBLE_TEST": "Tệp test mẫu, chỉ đọc",
+          "STACK": "Cấu hình của stack, chỉ đọc",
+          "OWN": "Tệp bạn tạo"
+        },
+        "err": {
+          "empty": "Nhập đường dẫn, ví dụ src/lib/ten-tep.js",
+          "path": "Đường dẫn không hợp lệ: không bắt đầu hoặc kết thúc bằng /, không chứa .. hay //",
+          "chars": "Chỉ dùng chữ không dấu, số, dấu gạch ngang, gạch dưới, dấu chấm và /",
+          "long": "Đường dẫn dài quá 100 ký tự",
+          "ext": "Đuôi tệp chưa được hỗ trợ (js, ts, tsx, json, css, html, md, py…)",
+          "exists": "Đã có tệp trùng tên này",
+          "conflict": "Trùng với một thư mục hoặc tệp có sẵn",
+          "limit": "Bạn đã thêm đủ số tệp cho phép"
+        },
+        "copied": "Đã chép đường dẫn {{name}}",
+        "copyFailed": "Chưa chép được đường dẫn",
+        "folderLabel": "Tên thư mục mới",
+        "renameLabel": "Tên mới của tệp",
+        "folderPlaceholder": "ten-thu-muc"
+      },
+      "editor": {
+        "label": "Mã của bạn, {{file}}",
+        "labelReadOnly": "{{file}}, chỉ đọc",
+        "openFiles": "Các tệp đang mở",
+        "close": "Đóng {{name}}",
+        "resetFile": "Khôi phục tệp này",
+        "resetTip": "Khôi phục {{name}} về mã ban đầu (hoàn tác được)",
+        "resetDone": "Đã khôi phục {{name}}",
+        "notice": {
+          "READ_ONLY": "Tệp của bài, chỉ đọc. Đọc để biết phần dựng sẵn hoạt động thế nào.",
+          "VISIBLE_TEST": "Test mẫu, chỉ đọc. Chạy thử sẽ chạy tệp này; nộp bài chạy thêm các test ẩn.",
+          "STACK": "Cấu hình của stack, chỉ đọc. Máy chấm dùng đúng tệp này nên không sửa được."
+        },
+        "toggleExplorer": "Ẩn hiện cây tệp",
+        "resizeSide": "Đổi độ rộng bảng bên",
+        "resizeRight": "Đổi độ rộng cột kết quả",
+        "region": "Trình soạn mã",
+        "statement": "Đề bài",
+        "allTabs": "Tất cả {{count}} tệp đang mở",
+        "splitOn": "Hiện xem trước bên phải",
+        "splitOff": "Ẩn xem trước bên phải",
+        "saveFailed": "Chưa lưu được"
+      },
+      "console": {
+        "tabResult": "Kết quả",
+        "tabLog": "Log build",
+        "label": "Bảng kết quả"
+      },
+      "result": {
+        "howRun_other": "chạy {{count}} test mẫu và hiện thông báo lỗi, không ghi điểm.",
+        "howSubmit": "chấm cả test ẩn và ghi điểm, nhưng không hiện chi tiết từng test.",
+        "wrongSub": "Bấm một test để mở tệp test; thông báo lỗi nằm ngay dưới tên test.",
+        "submitCount": "{{passed}}/{{total}} test đạt, kể cả {{hidden}} test ẩn",
+        "submitNote": "Bài nộp chỉ cho biết đạt hay chưa, không kèm thông báo lỗi. Bấm Chạy thử để xem chi tiết từng test mẫu.",
+        "buildTitle": "Dự án chưa build được",
+        "buildSubRun": "Chưa test nào được chạy. Mở log build, sửa tệp báo lỗi rồi chạy lại.",
+        "buildSubSubmit": "Lượt nộp này được 0 điểm và không làm giảm điểm cao nhất. Bài nộp không hiện log: bấm Chạy thử để xem lỗi nằm ở đâu.",
+        "stageBuild": "Lỗi build",
+        "timeTitle": "Dự án chạy quá thời gian",
+        "timeSub": "Máy chấm dừng lượt này sau {{s}} giây. Kiểm tra vòng lặp không dừng hoặc thao tác chờ mãi.",
+        "stageTime": "Quá giờ",
+        "openLog": "Xem log build",
+        "openTest": "Mở {{file}}",
+        "noMessage": "Không có thông báo cho test này.",
+        "testsOf": "Test mẫu",
+        "ofFile": "{{passed}}/{{total}}",
+        "pending": "Chờ",
+        "grading": "Đang chạy",
+        "hiddenLane": "Test ẩn",
+        "hiddenLaneSub": "chỉ tính vào điểm",
+        "duration": "Xong trong {{time}}"
+      },
+      "log": {
+        "empty": "Chưa có log build",
+        "emptyText": "Log hiện sau mỗi lần Chạy thử: cài thư viện, chạy test, mỗi bước một khối.",
+        "submitNone": "Lần nộp không hiện log, vì nó chạy cả test ẩn. Bấm Chạy thử để xem log.",
+        "lines_other": "{{count}} dòng",
+        "steps_other": "{{count}} bước",
+        "failed": "Lỗi",
+        "copy": "Chép log",
+        "copied": "Đã chép log",
+        "copyFailed": "Chưa chép được log",
+        "label": "Log build của lần chạy",
+        "open": "Mở log build",
+        "collapse": "Thu gọn log build"
+      },
+      "preview": {
+        "loading": "Đang dựng trang…",
+        "tab": "Xem trước",
+        "address": "Địa chỉ của trang xem trước",
+        "reload": "Tải lại trang",
+        "newTab": "Mở ở tab mới",
+        "frame": "Trang xem trước của dự án",
+        "note": "Xem trước chạy trong trình duyệt của bạn, không tính lượt chạy.",
+        "console": "Console",
+        "consoleOpen": "Mở console",
+        "consoleClose": "Thu gọn console",
+        "warnings_other": "{{count}} cảnh báo",
+        "errors_other": "{{count}} lỗi",
+        "clear": "Xoá console",
+        "expand": "Mở rộng",
+        "shrink": "Thu nhỏ"
+      },
+      "rail": {
+        "label": "Thanh công cụ bên trái",
+        "files": "Tệp",
+        "statement": "Đề bài",
+        "hints": "Gợi ý",
+        "history": "Lần nộp",
+        "collapse": "Thu gọn bảng bên",
+        "panel": "Bảng bên"
+      },
+      "history": {
+        "line": "{{passed}}/{{total}} test đạt",
+        "run": "Chạy thử"
+      },
+      "bar": {
+        "limit": "{{s}} giây · {{mb}} MB mỗi lần chạy",
+        "limitTip": "Cả dự án (cài đặt và mọi test) chạy tối đa trong giới hạn này",
+        "files": "{{count}} tệp",
+        "filesTip": "Số tệp của dự án, kể cả tệp bạn thêm",
+        "tests": "{{visible}} mẫu · {{hidden}} ẩn",
+        "testsTip": "{{framework}} chạy các test này; điểm bằng 10 nhân số test đạt chia tổng số test"
+      },
+      "phone": {
+        "notSubmitted": "Nộp bài chấm trên {{total}} test: {{visible}} test mẫu và {{hidden}} test ẩn.",
+        "files": "Tệp"
+      },
+      "own": {
+        "badge": "của bạn"
+      },
+      "ask": {
+        "build": "Bài lab \"{{title}}\" ({{stack}}): dự án của mình không build được:\n{{log}}\nGiải thích lỗi giúp mình, đừng đưa lời giải.",
+        "result": "Bài lab \"{{title}}\" ({{stack}}): {{got}}.{{failed}}{{messages}}Gợi ý hướng sửa giúp mình, đừng đưa lời giải."
+      },
+      "menu": {
+        "open": "Mở",
+        "newFile": "Tệp mới…",
+        "newFolder": "Thư mục mới…",
+        "rename": "Đổi tên",
+        "copyPath": "Sao chép đường dẫn",
+        "reset": "Khôi phục bản gốc",
+        "delete": "Xoá",
+        "ownOnly": "Đổi tên và xoá chỉ dùng cho tệp và thư mục bạn tạo."
+      }
+    },
+    "env": {
+      "ask": "Mình vừa nộp bài lab \"{{title}}\" (máy {{image}}) và được {{score}}/10. Các nhiệm vụ chưa đạt: {{failed}}.{{messages}}Bạn giúp mình tìm lỗi từng bước, đừng đưa luôn đáp án nhé.",
+      "bar": {
+        "minutes": "Còn <b>{{n}}</b> phút máy tháng này",
+        "minutesOut": "Hết phút máy tháng này"
+      },
+      "boot": {
+        "label": "Các bước dựng máy",
+        "queue": "Xếp hàng",
+        "queueDetail": "Chờ tới lượt có máy trống",
+        "build": "Dựng máy",
+        "pulling": "Tải ảnh Ubuntu 24.04 · Node 22",
+        "booting": "Khởi động hệ điều hành",
+        "setup": "Chạy chuẩn bị",
+        "setupDetail": "Cài API của bài và bật sẵn ở cổng 3000",
+        "ready": "Sẵn sàng",
+        "readyDetail": "Terminal mở cho bạn"
+      },
+      "bottom": {
+        "terminal": "Terminal"
+      },
+      "clock": {
+        "label": "Thời gian còn lại của phiên: {{time}}"
+      },
+      "e2": {
+        "running": "Máy đang chạy",
+        "none": "Chưa có máy",
+        "ended": "Phiên đã kết thúc",
+        "queuedSub": "Máy tự bật khi tới lượt bạn",
+        "startingSub": "Thường mất chừng nửa phút",
+        "session": "Phiên máy",
+        "guide": "Hướng dẫn",
+        "window": "Cửa sổ máy",
+        "intro": "Giới thiệu",
+        "footHint": "Nộp bài chấm cả {{count}} nhiệm vụ trong máy của bạn. Làm xong việc nào cũng được, nộp lại tuỳ ý.",
+        "passedSub": "đã tính vào tiến độ",
+        "spec": "{{image}} · {{cpus}} vCPU · {{ram}}"
+      },
+      "editor": {
+        "label": "Soạn tệp {{file}} trong máy",
+        "labelReadOnly": "Tệp {{file}}, chỉ đọc",
+        "readOnly": "Tệp này thuộc root nên chỉ đọc. Sửa bằng sudo trong terminal.",
+        "readOnlyLink": "Đường dẫn tắt tới {{target}}, thuộc root nên chỉ đọc. Sửa bằng sudo nano trong terminal.",
+        "resizeSide": "Kéo để đổi độ rộng bảng bên",
+        "pick": "Chọn một tệp ở cây bên trái để mở.",
+        "loading": "Đang mở tệp"
+      },
+      "ended": {
+        "STOPPED": {
+          "title": "Bạn đã kết thúc phiên",
+          "text": "Máy đã được xoá và phút chưa dùng được trả lại."
+        },
+        "EXPIRED": {
+          "title": "Phiên đã hết giờ",
+          "text": "Máy đã bị xoá khi hết thời gian của phiên."
+        },
+        "IDLE": {
+          "title": "Phiên dừng vì lâu không thao tác",
+          "text": "Máy đã bị xoá sau 15 phút không có thao tác nào."
+        },
+        "FAILED": {
+          "title": "Phiên bị ngắt",
+          "text": "Máy gặp sự cố và đã được xoá. Phiên này không bị tính phút."
+        },
+        "REPLACED": {
+          "title": "Bạn đã mở phiên ở nơi khác",
+          "text": "Mỗi lúc chỉ có một phiên, nên máy này đã được xoá."
+        },
+        "fresh": "Phiên mới là một máy mới tinh: tệp và cấu hình trong máy cũ không giữ lại.",
+        "noScore": "Bạn chưa nộp bài nào.",
+        "score": "Điểm cao nhất <b>{{score}}</b> vẫn được giữ.",
+        "used": "Phiên này dùng {{count}} phút."
+      },
+      "failed": {
+        "title": "Chưa dựng được máy",
+        "text": "Lỗi nằm ở hệ thống, không phải ở bạn, và không bị tính phút. Thử lại sau ít giây."
+      },
+      "gate": {
+        "label": "Máy của bài lab",
+        "title": "Máy riêng cho bài lab này",
+        "text": "Mỗi lần bắt đầu bạn có một máy Ubuntu mới, dùng tối đa {{n}} phút. Hết giờ hoặc khi bấm Kết thúc phiên, máy bị xoá, nên nhớ Nộp bài trước.",
+        "minutes": "Còn <b>{{n}}</b> phút máy trong tháng này",
+        "quota": "Bạn đã dùng hết phút máy tháng này, có lại từ <b>{{date}}</b>. Đề và các lần nộp vẫn xem được.",
+        "fresh": "Máy mới tinh, không giữ gì từ phiên trước."
+      },
+      "history": {
+        "emptyText_other": "Nộp bài sẽ chấm cả {{count}} nhiệm vụ. Mỗi lần nộp hiện ở đây, điểm của bài là lần cao nhất.",
+        "line": "{{passed}}/{{total}} nhiệm vụ đạt"
+      },
+      "meta": {
+        "each": "mỗi nhiệm vụ {{each}} điểm",
+        "egress_other": "Ra ngoài qua proxy: {{count}} địa chỉ",
+        "egressTip": "Máy chỉ tải được từ các địa chỉ này, qua proxy cấu hình sẵn:",
+        "idle": "Tự dừng sau {{n}} phút không thao tác",
+        "session": "Mỗi phiên <b>{{n}}</b> phút",
+        "size": "{{cpus}} vCPU · {{ram}} RAM · {{disk}} đĩa",
+        "toolsTip": "Có sẵn: {{tools}}",
+        "noSudo": "Không có sudo",
+        "noSudoTip": "Máy này không cho quyền root: bạn là người dùng learner, mọi việc cần làm đều làm được không cần sudo."
+      },
+      "notice": {
+        "dismiss": "Đóng thông báo",
+        "failed": "Chưa làm được việc vừa rồi. Thử lại sau ít giây.",
+        "gone": "Máy đã hết phiên trước khi chấm. Bắt đầu phiên mới rồi làm lại các nhiệm vụ.",
+        "inFlight": "Một lần nộp đang được chấm. Đợi kết quả rồi hãy nộp tiếp.",
+        "quota": "Bạn đã dùng hết phút máy tháng này.",
+        "linkLost": "Mất kết nối với máy. Tệp chưa lưu có thể bị mất.",
+        "retry": "Nối lại"
+      },
+      "phone": {
+        "last": "Lần nộp gần nhất {{when}} · <b>{{passed}}/{{total}}</b> nhiệm vụ đạt",
+        "notSubmitted": "Nộp bài chấm cả {{count}} nhiệm vụ trong máy của bạn.",
+        "wide": "<b>Làm bài cần máy tính có màn hình rộng.</b> Terminal, trình soạn tệp và trang xem trước chỉ mở trên màn hình lớn; ở đây bạn đọc đề, xem điểm và các lần nộp."
+      },
+      "preview": {
+        "empty": "Chưa có trang nào ở cổng {{port}} trong máy. Bật dịch vụ rồi tải lại.",
+        "frame": "Trang ở cổng {{port}} của máy",
+        "tab": "Xem trước :{{port}}",
+        "plain": "Xem trước"
+      },
+      "queue": {
+        "ahead_other": "Còn {{count}} người trước bạn. Hệ thống đang đầy máy.",
+        "dots": "Bạn đứng thứ {{n}} trong hàng chờ",
+        "leave": "Rời hàng chờ",
+        "next": "Bạn là người kế tiếp. Hệ thống đang đầy máy.",
+        "note": "Máy tự bật khi tới lượt, bạn không cần làm gì. Rời trang quá 2 phút là mất chỗ trong hàng.",
+        "title": "Bạn đứng thứ {{n}}"
+      },
+      "rail": {
+        "files": "Tệp",
+        "hints": "Gợi ý",
+        "history": "Lần nộp",
+        "tasks": "Nhiệm vụ"
+      },
+      "result": {
+        "count": "{{passed}}/{{total}} nhiệm vụ đạt",
+        "failedSub": "Sửa trong máy rồi nộp lại. Điểm của bài là lần nộp cao nhất.",
+        "live_other": "Đang chấm {{count}} nhiệm vụ",
+        "liveRunning": "Từng phép kiểm tra đang chạy trong máy của bạn…"
+      },
+      "session": {
+        "end": "Kết thúc phiên",
+        "endCancel": "Ở lại làm tiếp",
+        "endConfirm": "Kết thúc phiên",
+        "endText": "Máy bị xoá ngay, kể cả tệp và cấu hình trong đó. Điểm các lần nộp vẫn được giữ và phút chưa dùng được trả lại.",
+        "endTip": "Xoá máy ngay và trả lại phút chưa dùng",
+        "endTitle": "Kết thúc phiên và xoá máy?",
+        "start": "Bắt đầu phiên",
+        "startAgain": "Bắt đầu phiên mới"
+      },
+      "starting": {
+        "text": "Đang dựng máy {{image}} cho bạn. Terminal mở ngay khi máy sẵn sàng.",
+        "title": "Đang dựng máy"
+      },
+      "submit": {
+        "again": "Nộp lại",
+        "needMachine": "Cần một máy đang chạy để nộp bài",
+        "tip_other": "Chấm cả {{count}} nhiệm vụ trong máy của bạn và ghi điểm"
+      },
+      "tasks": {
+        "anyOrder": "Làm theo thứ tự nào cũng được",
+        "checked": "chấm trong {{time}}",
+        "count_other": "{{count}} nhiệm vụ",
+        "failedAria": "Nhiệm vụ {{n}} chưa đạt",
+        "hints_other": "{{count}} gợi ý",
+        "passedAria": "Nhiệm vụ {{n}} đạt",
+        "progress": "{{passed}}/{{total}} đạt",
+        "title": "Nhiệm vụ"
+      },
+      "terminal": {
+        "label": "Terminal của máy"
+      },
+      "tree": {
+        "changed": "Đã sửa",
+        "label": "Cây tệp của máy",
+        "linkTip": "Đường dẫn tắt, thuộc root, chỉ đọc",
+        "new": "Tệp mới",
+        "newFolder": "Thư mục mới",
+        "note": "Tệp có khoá thuộc root: đọc ở đây, sửa bằng sudo trong terminal.",
+        "pathLabel": "Đường dẫn tệp mới",
+        "refresh": "Làm mới cây tệp",
+        "rootOwned": "Thuộc root, chỉ đọc",
+        "title": "Tệp",
+        "yours": "Tệp của bạn"
+      },
+      "link": {
+        "exited": "Phiên shell đã kết thúc, đang mở lại…",
+        "reconnecting": "Mất kết nối với máy, đang nối lại…",
+        "lost": "Không nối lại được với máy."
+      },
+      "fs": {
+        "NOT_FOUND": "Không tìm thấy tệp hoặc thư mục này trong máy.",
+        "DENIED": "Máy không cho phép thao tác này với tệp.",
+        "TOO_LARGE": "Tệp lớn hơn 1 MB nên không mở hay lưu được ở đây.",
+        "BINARY": "Đây là tệp nhị phân, không mở được trong trình soạn.",
+        "OUTSIDE": "Chỉ làm việc được trong thư mục của bạn.",
+        "FAILED": "Máy chưa làm được thao tác với tệp. Thử lại sau ít giây.",
+        "TIMEOUT": "Máy chưa trả lời kịp. Thử lại sau ít giây.",
+        "CLOSED": "Chưa nối được với máy. Thử lại sau ít giây."
+      },
+      "fsops": {
+        "menu": {
+          "open": "Mở",
+          "newFile": "Tệp mới…",
+          "newFolder": "Thư mục mới…",
+          "rename": "Đổi tên",
+          "copyPath": "Sao chép đường dẫn",
+          "delete": "Xoá"
+        },
+        "lock": {
+          "file": "Thuộc root, chỉ đọc: không đổi tên hay xoá được.",
+          "link": "Đường dẫn tắt thuộc root: chỉ đọc.",
+          "dir": "Thư mục thuộc root, chỉ đọc.",
+          "inside": "Nằm trong thư mục thuộc root, chỉ đọc."
+        },
+        "fileLabel": "Đường dẫn tệp mới",
+        "folderLabel": "Đường dẫn thư mục mới",
+        "renameLabel": "Tên mới",
+        "filePlaceholder": "routes.js",
+        "folderPlaceholder": "ten-thu-muc",
+        "add": "Tạo",
+        "rename": "Đổi tên",
+        "cancel": "Huỷ",
+        "err": {
+          "empty": "Nhập tên, ví dụ routes.js",
+          "path": "Không bắt đầu hay kết thúc bằng /, không có .., // hoặc dấu chấm đơn",
+          "chars": "Chỉ dùng chữ không dấu, số, dấu gạch ngang, gạch dưới, dấu chấm và /",
+          "long": "Đường dẫn dài quá 100 ký tự",
+          "exists": "Đã có tệp hoặc thư mục trùng tên này",
+          "conflict": "Trùng với một tệp hoặc thư mục có sẵn trên đường đi",
+          "slash": "Tên không có dấu /. Muốn chuyển chỗ thì dùng mv trong terminal",
+          "locked": "Thư mục này thuộc root, không thêm vào được"
+        },
+        "copied": "Đã chép đường dẫn {{name}}",
+        "copyFailed": "Chưa chép được đường dẫn",
+        "del": {
+          "fileTitle": "Xoá tệp {{name}}?",
+          "dirTitle": "Xoá thư mục {{name}}?",
+          "fileBody": "Tệp bị xoá khỏi máy và không lấy lại được.",
+          "dirBody": "Thư mục và mọi thứ bên trong bị xoá khỏi máy, không lấy lại được.",
+          "confirm": "Xoá",
+          "done": "Đã xoá {{name}}"
+        }
+      },
+      "services": {
+        "title": "Dịch vụ trong máy",
+        "hint": "Dùng <c>{{cmd}}</c> để áp cấu hình",
+        "list": "Dịch vụ của máy",
+        "actions": "Cũng có restart và status"
+      },
+      "terms": {
+        "tab": "Terminal {{n}}",
+        "pane": "bash · {{n}}",
+        "add": "Mở thêm terminal",
+        "max": "Tối đa {{n}} terminal mỗi máy",
+        "close": "Đóng terminal",
+        "closeNamed": "Đóng {{name}}",
+        "split": "Chia đôi terminal",
+        "unsplit": "Gộp về một terminal",
+        "list": "Các terminal",
+        "drop": "Thả để chia đôi",
+        "kill": "Đóng terminal (dừng tiến trình)",
+        "killNamed": "Đóng {{name}}",
+        "lastOne": "Cần giữ ít nhất một terminal"
+      },
+      "ports": {
+        "tab": "{{label}} :{{port}}",
+        "switch": "Cổng xem trước"
+      },
+      "ending": {
+        "soon": "Hết giờ, máy và mọi tệp trong máy bị xoá. Nộp bài hoặc tải thư mục về trước khi hết giờ.",
+        "last": "Sắp hết giờ. Nộp bài ngay để không mất lần làm này.",
+        "left": "Còn {{time}}.",
+        "download": "Tải thư mục về",
+        "downloadTip": "Tải {{dir}} về dạng .tar.gz (tối đa 50 MB)",
+        "downloading": "Đang tải {{name}}…",
+        "downloadFailed": "Không tải được thư mục. Thư mục phải nhỏ hơn 50 MB và máy phải đang chạy."
+      },
+      "ide": {
+        "clockTip": "Phiên {{n}} phút; hết giờ máy và mọi tệp trong máy bị xoá",
+        "ports_one": "1 cổng",
+        "ports_other": "{{count}} cổng",
+        "minutes": "Còn {{n}} phút máy tháng này",
+        "portLabel": "Dịch vụ",
+        "portNumber": "Cổng",
+        "portAddress": "Địa chỉ trong máy",
+        "portActions": "Thao tác",
+        "openPreview": "Xem trước",
+        "newTabNamed": "Mở {{label}} ở tab mới",
+        "portsNote": "Chỉ bạn xem được các cổng này, qua đường dẫn riêng của phiên.",
+        "fold": "Thu vào bên trái",
+        "unfold": "Mở panel bên",
+        "rail": "Panel bên",
+        "editor": "Tệp và trang xem trước",
+        "resizePanel": "Đổi chiều cao bảng terminal",
+        "panel": "Bảng dưới",
+        "terminal": "Terminal",
+        "portsTab": "Cổng",
+        "maxPanel": "Phóng to bảng",
+        "restorePanel": "Thu bảng về",
+        "tasksOpen_one": "1 nhiệm vụ · mở danh sách",
+        "tasksOpen_other": "{{count}} nhiệm vụ · mở danh sách",
+        "closeTab": "Đóng {{name}}",
+        "foldPanel": "Thu bảng dưới",
+        "unfoldPanel": "Mở bảng dưới",
+        "menu": {
+          "close": "Đóng",
+          "closeOthers": "Đóng các tab khác",
+          "closeRight": "Đóng các tab bên phải",
+          "closeAll": "Đóng tất cả",
+          "copyPath": "Sao chép đường dẫn",
+          "copied": "Đã sao chép đường dẫn",
+          "reveal": "Hiện trong cây tệp",
+          "openBrowser": "Mở ở tab trình duyệt mới"
+        },
+        "palette": {
+          "files": "Mở nhanh tệp",
+          "commands": "Bảng lệnh",
+          "filesHint": "Gõ tên tệp…",
+          "commandsHint": "Gõ lệnh, ví dụ: nộp, terminal, cổng…",
+          "none": "Không có kết quả"
+        },
+        "keys": {
+          "title": "Phím tắt",
+          "text": "Các phím dùng được trong không gian làm lab.",
+          "group": {
+            "work": "Làm bài",
+            "layout": "Bố cục",
+            "terminal": "Terminal"
+          },
+          "quickOpen": "Mở nhanh tệp",
+          "palette": "Bảng lệnh",
+          "submit": "Nộp bài",
+          "save": "Lưu tệp ngay",
+          "side": "Thu hoặc mở panel bên",
+          "panel": "Thu hoặc mở bảng dưới",
+          "full": "Toàn màn hình",
+          "sheet": "Bảng phím tắt này",
+          "newTerm": "Terminal mới",
+          "split": "Chia đôi terminal",
+          "ask": "Hỏi CozX về đoạn đang chọn"
+        },
+        "results": {
+          "tab": "Kết quả",
+          "open": "Mở bảng kết quả",
+          "empty": "Chưa nộp lần nào. Nộp bài để chấm cả {{count}} nhiệm vụ trong máy của bạn.",
+          "key": "Nộp nhanh bằng",
+          "need": "cần {{score}}/10 để đạt",
+          "task": "Nhiệm vụ {{n}} · {{title}}"
+        },
+        "openPort": "Xem trước {{label}} :{{port}}",
+        "askCozx": "Hỏi CozX",
+        "full": "Toàn màn hình",
+        "exitFull": "Thoát toàn màn hình"
+      }
+    },
+    "tutor": {
+      "askSelection_one": "Hỏi CozX về dòng này",
+      "askSelection_other": "Hỏi CozX về {{count}} dòng này",
+      "askCheck": "Hỏi CozX",
+      "fromTerminal": "Terminal {{n}}",
+      "fromCheck": "Nhiệm vụ {{n}} · {{title}}",
+      "fromResult_one": "Kết quả nộp · 1 nhiệm vụ chưa đạt",
+      "fromResult_other": "Kết quả nộp · {{count}} nhiệm vụ chưa đạt"
+    }
+  },
+  "assignment": {
+    "brief": "ĐỀ BÀI",
+    "rules": "Chấm theo thang 10 · cần 5 để đạt · nộp một lần",
+    "resources": "Tài liệu kèm theo",
+    "yours": "Bài nộp của bạn",
+    "placeholder": "Mô tả cách làm, link repo nếu có…",
+    "drop": "Kéo file vào đây hoặc bấm để chọn",
+    "dropHint": "PDF, ảnh · tối đa 10MB",
+    "onlyPdfImages": "Chỉ nhận PDF và ảnh",
+    "tooBig": "File vượt quá 10MB",
+    "needs": "Cần mô tả và ít nhất 1 file · chỉ nộp một lần",
+    "submit": "Nộp bài",
+    "uploading": "đang tải {{p}}%",
+    "remove": "Bỏ {{name}}",
+    "waiting": "Đang chờ giảng viên chấm",
+    "submittedAt": "Nộp lúc {{t}}",
+    "graded": "Đã chấm · {{result}}",
+    "pass": "Đạt",
+    "fail": "Chưa đạt",
+    "feedback": "Nhận xét",
+    "aiAssisted": "Có AI hỗ trợ, giảng viên chốt điểm",
+    "sent": "Đã nộp bài",
+    "failed": "Chưa nộp được bài, thử lại nhé"
+  },
+  "locked": {
+    "title": "Bài này đang khoá",
+    "text": "Hoàn thành các bài dưới đây để mở <b>{{title}}</b>. Quiz và bài tập chỉ cần nộp, không cần đạt.",
+    "done": "Đã xong",
+    "go": "Học \"{{title}}\""
+  },
+  "notes": {
+    "title": "Ghi chú",
+    "tab": "Ghi chú · {{n}}",
+    "at": "Ghi chú tại {{t}}",
+    "placeholder": "Ghi lại ý chính… (phím N để mở nhanh)",
+    "inputLabel": "Nội dung ghi chú",
+    "save": "Lưu ghi chú",
+    "update": "Lưu",
+    "cancel": "Huỷ",
+    "lesson": "Bài này · {{n}}",
+    "course": "Cả khoá · {{n}}",
+    "hint": "Ghi chú lưu cho mọi loại bài; mốc thời gian chỉ có ở video — bấm để tua tới.",
+    "empty": "Chưa có ghi chú",
+    "edit": "Sửa ghi chú",
+    "delete": "Xoá ghi chú",
+    "confirmTitle": "Xoá ghi chú?",
+    "confirmText": "Ghi chú này sẽ bị xoá hẳn.",
+    "confirmOk": "Xoá",
+    "failed": "Chưa lưu được ghi chú, thử lại nhé",
+    "seek": "Tua tới {{t}}",
+    "scope": "Phạm vi ghi chú",
+    "deleted": "Đã xoá ghi chú",
+    "deleteFailed": "Chưa xoá được ghi chú"
+  },
+  "tabsLabel": "Ghi chú, hỏi đáp và lời giảng",
+  "transcript": {
+    "title": "Lời giảng",
+    "label": "Lời giảng theo thời gian",
+    "seek": "Tua tới {{t}}",
+    "loading": "Đang tải lời giảng…",
+    "failed": "Chưa tải được lời giảng",
+    "retry": "Thử lại"
+  },
+  "ask": {
+    "button": "Hỏi CozX",
+    "cancel": "Huỷ",
+    "prompt": "Giải thích giúp mình đoạn này trong bài \"{{title}}\": \"{{quote}}\""
+  },
+  "mini": {
+    "expand": "Về video",
+    "pip": "Hiện video nổi"
+  },
+  "qna": {
+    "title": "Hỏi đáp",
+    "tab": "Hỏi đáp · {{n}}",
+    "search": "Tìm trong hỏi đáp của khoá…",
+    "lesson": "Bài này",
+    "course": "Cả khoá",
+    "newest": "Mới nhất",
+    "top": "Nhiều bình chọn",
+    "sort": "Sắp xếp",
+    "askTitle": "Đặt câu hỏi về bài này — giảng viên và học viên khác sẽ trả lời",
+    "askDetail": "Mô tả thêm: đoạn nào, lỗi gì, bạn đã thử gì…",
+    "similarTitle": "Có thể đã có người hỏi",
+    "lockedTitle": "Ghi danh để xem và đặt câu hỏi",
+    "lockedText": "Hỏi đáp của khoá dành cho học viên đã ghi danh.",
+    "lockedAction": "Xem khoá học",
+    "post": "Đăng câu hỏi",
+    "cancel": "Huỷ",
+    "answers": "{{n}} trả lời",
+    "noAnswers": "Chưa có trả lời",
+    "upvote": "Hữu ích · {{n}}",
+    "report": "Báo cáo",
+    "delete": "Xoá",
+    "more": "Xem thêm câu hỏi",
+    "empty": "Chưa có câu hỏi nào",
+    "emptyText": "Hãy là người đầu tiên hỏi về bài này.",
+    "back": "Quay lại danh sách",
+    "instructor": "Giảng viên",
+    "answerPlaceholder": "Viết câu trả lời…",
+    "answer": "Trả lời",
+    "noThread": "Chưa có câu trả lời nào — bạn trả lời đầu tiên nhé.",
+    "anonymous": "Học viên",
+    "reportTitle": "Báo cáo nội dung vi phạm",
+    "reportText": "Cho biết lý do bạn báo cáo; đội ngũ cinx sẽ xem xét.",
+    "reportReason": "Lý do…",
+    "reportSend": "Gửi báo cáo",
+    "reported": "Đã gửi báo cáo, cảm ơn bạn",
+    "confirmDeleteQ": "Xoá câu hỏi này?",
+    "confirmDeleteA": "Xoá câu trả lời này?",
+    "confirmText": "Không khôi phục được sau khi xoá.",
+    "failed": "Chưa làm được thao tác này, thử lại nhé",
+    "askTitleCourse": "Đặt câu hỏi về khoá này — giảng viên và học viên khác sẽ trả lời",
+    "emptyTextCourse": "Hãy là người đầu tiên hỏi về khoá này.",
+    "titleLabel": "Câu hỏi",
+    "detailLabel": "Mô tả thêm",
+    "searchLabel": "Tìm câu hỏi",
+    "scope": "Phạm vi",
+    "unanswered": "Chờ giảng viên",
+    "unansweredHint": "Chỉ những câu hỏi giảng viên chưa trả lời",
+    "emptyFiltered": "Không có câu hỏi nào khớp",
+    "emptyFilteredText": "Thử từ khoá khác hoặc bỏ bộ lọc.",
+    "clearFilters": "Xoá bộ lọc",
+    "loadError": "Không tải được hỏi đáp",
+    "loadErrorText": "Có thể mạng đang chập chờn.",
+    "retry": "Thử lại",
+    "upvoteLabel": "Bình chọn hữu ích",
+    "reply": "Phản hồi",
+    "replyTo": "Phản hồi {{name}}…",
+    "replySend": "Gửi phản hồi",
+    "showReplies": "Xem {{n}} phản hồi",
+    "hideReplies": "Ẩn phản hồi",
+    "helpful": "Câu này giúp mình",
+    "helpfulOn": "Đã giúp mình",
+    "helpfulHint": "Cho người trả lời biết câu trả lời đã giúp bạn",
+    "you": "Bạn",
+    "posted": "Đã đăng câu hỏi"
+  },
+  "tutor": {
+    "title": "CozX",
+    "reading": "Đang đọc bài…",
+    "history": "Lịch sử trò chuyện",
+    "collapse": "Thu gọn CozX",
+    "closeSheet": "Đóng CozX",
+    "owlLabel": "CozX, gia sư AI của bạn",
+    "subtitle": "Gia sư bài này",
+    "subtitleAt": "Gia sư bài này · ở {{time}}"
+  },
+  "finished": {
+    "done": "HOÀN THÀNH {{n}}/{{n}} BÀI",
+    "title": "Chúc mừng, bạn đã học xong khoá!",
+    "cert": "Chứng chỉ hoàn thành",
+    "certText": "Gửi yêu cầu — giảng viên duyệt yêu cầu",
+    "certNotPassed": "Cần đạt mọi quiz và bài tập để nhận chứng chỉ",
+    "certGet": "Nhận chứng chỉ",
+    "certSent": "Đã gửi yêu cầu",
+    "certApproved": "Đã cấp chứng chỉ",
+    "certFailed": "Chưa gửi được yêu cầu, thử lại nhé",
+    "review": "Bạn thấy khoá này thế nào?",
+    "reviewPlaceholder": "Một câu cho học viên sau…",
+    "later": "Để sau",
+    "send": "Gửi đánh giá",
+    "thanks": "Cảm ơn bạn đã đánh giá",
+    "reviewFailed": "Chưa gửi được đánh giá, thử lại nhé",
+    "close": "Đóng"
+  },
+  "state": {
+    "errorTitle": "Chưa mở được bài học",
+    "errorText": "Có thể mạng đang chập chờn. Vị trí xem của bạn đã được lưu.",
+    "retry": "Thử lại",
+    "back": "Về trang khoá",
+    "empty": "Khoá chưa có bài học nào được công bố.",
+    "notEnrolled": "Bạn chưa sở hữu khoá này",
+    "notFound": "Không tìm thấy bài này"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "title": "{{name}} · Giảng viên",
+  "tabs": {
+    "label": "Trang giảng viên",
+    "courses": "Khoá học",
+    "about": "Giới thiệu"
+  },
+  "figures": {
+    "label": "Số liệu giảng viên",
+    "courses": "Khoá học",
+    "enrollments": "Lượt đăng ký",
+    "rating": "Đánh giá trung bình",
+    "ratings": "Lượt đánh giá"
+  },
+  "joined": "Tham gia cinx từ {{date}}",
+  "verified": "Đối tác đã được cinx xác minh",
+  "verifiedShort": "Đã xác minh",
+  "more": "Xem thêm",
+  "share": {
+    "tooltip": "Sao chép liên kết",
+    "label": "Sao chép liên kết trang này",
+    "done": "Đã sao chép liên kết",
+    "failed": "Không sao chép được. Hãy chép địa chỉ từ thanh trình duyệt."
+  },
+  "filters": {
+    "label": "Danh mục",
+    "all": "Tất cả"
+  },
+  "view": {
+    "label": "Kiểu hiển thị"
+  },
+  "about": {
+    "empty": "{{name}} chưa viết phần giới thiệu.",
+    "numbersHeading": "Về các con số",
+    "numbers": "Lượt đăng ký là tổng số lượt ghi danh vào các khoá của {{name}}; một học viên học hai khoá được tính hai lượt. Đánh giá trung bình tính theo số lượt đánh giá của từng khoá."
+  },
+  "empty": {
+    "title": "Chưa có khoá học nào được xuất bản",
+    "text": "Khi {{name}} xuất bản khoá đầu tiên, khoá sẽ hiện ở đây. Bạn có thể xem các khoá học khác trong lúc chờ.",
+    "explore": "Khám phá khoá học"
+  },
+  "emptyFilter": {
+    "title": "Chưa có khoá nào trong danh mục này",
+    "clear": "Xem tất cả"
+  },
+  "notfound": {
+    "title": "Không tìm thấy giảng viên này",
+    "text": "Liên kết có thể đã sai, hoặc giảng viên không còn hiển thị trên cinx. Bạn có thể tìm khoá học khác.",
+    "explore": "Khám phá khoá học"
+  },
+  "error": {
+    "title": "Không tải được trang giảng viên",
+    "text": "Kết nối bị gián đoạn nên trang chưa hiện được. Hãy thử lại sau vài giây.",
+    "explore": "Về trang khám phá"
+  },
+  "coursesFailed": "Không tải được danh sách khoá học",
+  "v2": {
+    "partner": "Giảng viên đối tác cinx",
+    "expertise": "Chuyên về",
+    "free": "Miễn phí",
+    "eyebrow": "Giảng viên trên cinx",
+    "verifiedSince": "Đã xác minh · từ {{date}}",
+    "meta": {
+      "courses_one": "{{count}} khoá học trong {{cats}} danh mục",
+      "courses_other": "{{count}} khoá học trong {{cats}} danh mục",
+      "noCourses": "Chưa xuất bản khoá học nào",
+      "enrollments": "{{n}} lượt đăng ký học",
+      "rating": "điểm trung bình từ {{n}} lượt đánh giá",
+      "noRating": "Chưa có đánh giá"
+    }
+  }
+}

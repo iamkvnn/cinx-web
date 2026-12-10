@@ -1,0 +1,8 @@
+/* Full-window moments (docs/overflow-moments.md). The stage sits on the modal layer (z-modal); `is-behind` sits inside a
+   dialog's backdrop, under its panel. */
+.overflow-stage { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; contain: strict; }
+.overflow-stage.is-behind { z-index: -1; }
+.overflow-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.overflow-stage .ov-layer { position: absolute; inset: 0; }
+.overflow-stage .ov-ring { position: absolute; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 3px solid #fcd34d; opacity: 0; }
+.overflow-stage .ov-bloom { position: absolute; width: 60px; height: 60px; margin: -30px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgb(255 251 220 / .95), rgb(252 211 77 / .5) 35%, transparent 70%); }

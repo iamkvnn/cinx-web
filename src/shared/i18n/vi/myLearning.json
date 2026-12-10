@@ -1,0 +1,290 @@
+{
+  "title": "Học tập của tôi",
+  "hero": {
+    "eyebrow": "HỌC TẬP CỦA TÔI · HÔM NAY",
+    "greeting": "Tiếp tục nào, {{name}}!",
+    "greetingNoName": "Tiếp tục nào!",
+    "next": "Chương {{ch}} · Bài {{b}} — {{lesson}}",
+    "stoppedAt": " · dừng ở {{at}}",
+    "resume": "Học tiếp",
+    "start": "Bắt đầu học",
+    "progress": "{{pct}}% · {{done}}/{{total}} bài",
+    "allDone": "Bạn đã học xong mọi khoá",
+    "allDoneText": "Chọn khoá tiếp theo để giữ chuỗi ngày học.",
+    "explore": "Khám phá khoá học"
+  },
+  "week": {
+    "ring": "{{time}}",
+    "ringOf": "/ {{goal}} tuần này",
+    "steady": "Tuần này bạn đang đều tay",
+    "left": "Còn {{left}} để đạt mục tiêu tuần.",
+    "reached": "Đã đạt mục tiêu tuần",
+    "reachedText": "Giữ nhịp này đến hết tuần nhé.",
+    "noPlanRing": "học tuần này",
+    "noPlan": "Chưa có mục tiêu tuần",
+    "noPlanText": "Đặt số giờ mỗi tuần, cinx chia thành lịch học và nhắc bạn đúng lúc.",
+    "setPlan": "Lập kế hoạch tuần",
+    "streak": "{{n}} ngày liên tiếp",
+    "relight": "Học một bài để nhen lại lửa",
+    "unknown": "—",
+    "days": [
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "CN"
+    ],
+    "ringLabel": "Đã học {{time}} trong tuần"
+  },
+  "time": {
+    "hm": "{{h}}h{{m}}′",
+    "h": "{{h}} giờ",
+    "m": "{{m}} phút",
+    "hmLong": "{{h}} giờ {{m}} phút"
+  },
+  "when": {
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "days": "{{n}} ngày trước",
+    "weeks": "{{n}} tuần trước",
+    "months": "{{n}} tháng trước"
+  },
+  "rail": {
+    "title": "Đang học dở",
+    "meta": "{{n}} khoá khác · bấm là vào đúng bài",
+    "studied": "HỌC {{when}}",
+    "next": "Tiếp: <b>{{lesson}}</b>",
+    "meta2": "Chương {{ch}} · {{done}}/{{total}} bài"
+  },
+  "library": {
+    "title": "Tất cả khoá của tôi",
+    "titleCertificates": "Chứng chỉ của tôi",
+    "tabs": {
+      "all": "Tất cả",
+      "doing": "Đang học",
+      "new": "Chưa bắt đầu",
+      "done": "Đã xong",
+      "certificates": "Chứng chỉ"
+    },
+    "search": "Tìm khoá…",
+    "searchCertificates": "Tìm chứng chỉ…",
+    "clear": "Xoá tìm kiếm",
+    "sortLabel": "Sắp xếp",
+    "sort": {
+      "recent": "Học gần đây",
+      "granted": "Mới mua gần đây",
+      "title": "Tên A–Z",
+      "issued": "Mới cấp trước"
+    },
+    "view": "Cách hiển thị",
+    "grid": "Dạng thẻ",
+    "list": "Dạng danh sách",
+    "more": "Xem thêm {{n}} khoá",
+    "head": {
+      "course": "KHOÁ HỌC",
+      "progress": "TIẾN ĐỘ",
+      "last": "HỌC GẦN NHẤT"
+    }
+  },
+  "course": {
+    "pill": {
+      "new": "Mới mua",
+      "certified": "Có chứng chỉ",
+      "pending": "Chứng chỉ chờ duyệt",
+      "rejected": "Chưa được cấp",
+      "done": "Đã xong",
+      "notStarted": "Chưa bắt đầu"
+    },
+    "next": "Tiếp: <b>{{lesson}}</b>",
+    "newMeta": "{{total}} bài · {{instructor}}",
+    "newMetaNoInstructor": "{{total}} bài",
+    "doneMeta": "Xong {{date}}",
+    "doneScore": " · điểm {{score}}",
+    "resume": "Học tiếp",
+    "start": "Bắt đầu học",
+    "startShort": "Bắt đầu",
+    "review": "Xem lại",
+    "notStudied": "Chưa học",
+    "lessons": "{{n}} bài",
+    "score": "Điểm {{score}}",
+    "path": "Chặng {{step}} · {{path}}",
+    "pathCap": "CHẶNG {{step}} · {{path}}",
+    "progressLabel": "Tiến độ {{pct}}%",
+    "actionLabel": "{{action}}: {{title}}"
+  },
+  "noMatch": {
+    "title": "Không có khoá nào của bạn khớp “{{q}}”",
+    "text": "Thử từ khoá ngắn hơn, hoặc tìm trong toàn bộ khoá học trên cinx.",
+    "clear": "Xoá tìm kiếm",
+    "explore": "Tìm “{{q}}” trên Khám phá",
+    "filter": "Chưa có khoá nào ở mục này"
+  },
+  "empty": {
+    "eyebrow": "HỌC TẬP CỦA TÔI",
+    "title": "Chưa có khoá học nào — bắt đầu từ đây nhé!",
+    "text": "Chọn một khoá hoặc một lộ trình. Tiến độ, chuỗi ngày học và chứng chỉ của bạn sẽ hiện ở trang này.",
+    "explore": "Khám phá khoá học",
+    "paths": "Xem lộ trình",
+    "steps": [
+      {
+        "title": "Chọn khoá",
+        "text": "học thử bài miễn phí trước khi mua"
+      },
+      {
+        "title": "Học đều mỗi ngày",
+        "text": "vài bài một ngày, giữ chuỗi"
+      },
+      {
+        "title": "Nhận chứng chỉ",
+        "text": "khi xong khoá, giảng viên xác nhận"
+      }
+    ],
+    "hello": "Chào {{name}}!",
+    "helloNoName": "Chào bạn!"
+  },
+  "error": {
+    "title": "Chưa tải được khoá học của bạn",
+    "text": "Có thể mạng đang chập chờn. Tiến độ của bạn vẫn được lưu — thử lại sau giây lát.",
+    "explore": "Khám phá khoá học"
+  },
+  "loading": "Đang tải khoá học của bạn",
+  "habits": {
+    "title": "Thành tích",
+    "meta": "thói quen học của bạn",
+    "streak": "{{n}} ngày",
+    "streakLabel": "chuỗi học hiện tại",
+    "longest": "{{n}} ngày",
+    "longestLabel": "chuỗi dài nhất",
+    "hours": "{{n}} giờ",
+    "hoursLabel": "đã học trên cinx",
+    "done": "{{n}} khoá",
+    "doneLabel": "đã học xong"
+  },
+  "certs": {
+    "title": "Chứng chỉ",
+    "issuedChip": "{{n}} đã cấp",
+    "pendingChip": "{{n}} chờ duyệt",
+    "rejectedChip": "{{n}} cần làm lại",
+    "all": "Xem tất cả",
+    "requests": "YÊU CẦU CẤP",
+    "requestsMeta": "{{n}} yêu cầu",
+    "issued": "ĐÃ CẤP",
+    "issuedMeta": "{{n}} chứng chỉ · mới nhất trước",
+    "prev": "Trước",
+    "next": "Sau",
+    "steps": {
+      "studied": "Học xong",
+      "sent": "Đã gửi {{date}}",
+      "review": "GV duyệt",
+      "issue": "Cấp"
+    },
+    "usually": "thường có kết quả trong 3 ngày",
+    "reason": "Giảng viên: {{reason}}",
+    "noReason": "Giảng viên chưa ghi lý do",
+    "openCourse": "Vào khoá",
+    "reapply": "Gửi lại",
+    "paper": {
+      "kind": "CHỨNG CHỈ HOÀN THÀNH",
+      "certifies": "Chứng nhận",
+      "completed": "đã hoàn thành khoá học",
+      "issuedOn": "Ngày cấp",
+      "score": " · điểm {{score}}/10",
+      "instructor": "Giảng viên",
+      "code": "Mã xác thực {{code}}",
+      "label": "Chứng chỉ hoàn thành {{title}}, cấp ngày {{date}}"
+    },
+    "download": "Tải về",
+    "copy": "Chép link",
+    "nextKind": "CHỨNG CHỈ TIẾP THEO",
+    "nextLeft": "Còn {{n}} bài nữa là đủ điều kiện",
+    "tab": {
+      "all": "Tất cả",
+      "issued": "Đã cấp",
+      "pending": "Chờ duyệt",
+      "rejected": "Cần làm lại",
+      "empty": "Chưa có chứng chỉ nào",
+      "emptyText": "Học xong một khoá có chứng chỉ để nhận"
+    }
+  },
+  "toast": {
+    "reapplied": "Đã gửi lại yêu cầu cấp chứng chỉ",
+    "notCompleted": "Bạn cần hoàn thành và đạt khoá học trước khi gửi lại",
+    "reapplyFailed": "Chưa gửi lại được, thử lại sau",
+    "copied": "Đã chép link chứng chỉ",
+    "copyFailed": "Không chép được, hãy thử Tải về"
+  },
+  "plan": {
+    "eyebrowLeft": "HÔM NAY · {{done}}/{{n}} PHIÊN · CÒN {{m}} PHÚT",
+    "eyebrowRest": "HÔM NAY NGHỈ",
+    "eyebrowDone": "XONG VIỆC HÔM NAY",
+    "restTitle": "Hôm nay nghỉ, {{name}} ơi",
+    "restText": "Kế hoạch chưa có bài nào sắp tới, nghỉ ngơi nhé.",
+    "doneTitle": "Tuyệt, {{name}}! Xong việc hôm nay",
+    "left": " · còn {{m}} phút",
+    "studyAhead": "Học trước",
+    "studyMore": "Học thêm",
+    "weekTitle": "Tuần này · {{from}} – {{to}}",
+    "weekOther": "Tuần {{from}} – {{to}}",
+    "settings": "Ngày rảnh & thời lượng",
+    "catchUpTitle": "Trễ {{n}} ngày so với kế hoạch",
+    "catchUpPick": "Chọn một cách để bắt kịp, lịch xếp lại ngay:",
+    "newFinish": "Về đích mới: {{date}}",
+    "finish": "Về đích {{date}}",
+    "finishLate": "trễ {{n}} ngày",
+    "toPaths": "Xem lộ trình"
+  },
+  "views": {
+    "today": "Hôm nay",
+    "courses": "Khoá học · {{n}}",
+    "achievements": "Thành tích",
+    "myCourses": "Khoá của tôi",
+    "seeAll": "Xem tất cả {{n}} khoá",
+    "certRow": "Chứng chỉ · {{n}} đã cấp"
+  },
+  "streakMoment": {
+    "days": "NGÀY LIÊN TIẾP"
+  },
+  "heatmap": {
+    "title": "Lịch học",
+    "summary": "{{count}} ngày có học",
+    "label": "Lịch học theo ngày"
+  },
+  "recap": {
+    "title": "Tuần qua",
+    "text": "Xem lại tuần học của bạn",
+    "close": "Đóng",
+    "progress": "Trang {{n}}/{{total}}",
+    "minutes": {
+      "lead": "Tuần này bạn đã học",
+      "value": "{{n}} phút"
+    },
+    "lessons": {
+      "lead": "Bạn đã hoàn thành",
+      "value": "{{count}} bài học",
+      "some": "Từng bài một, đều tay.",
+      "none": "Chưa có bài nào tuần này, mai bắt đầu cũng được."
+    },
+    "streak": {
+      "lead": "Chuỗi học của bạn",
+      "value": "{{n}} ngày",
+      "some": "Giữ nhịp này nhé.",
+      "none": "Học một bài hôm nay để nhen lại lửa."
+    },
+    "course": {
+      "lead": "Khoá bạn học gần đây nhất",
+      "progress": "Đã xong {{pct}}%"
+    },
+    "end": {
+      "title": "Một tuần đáng nhớ",
+      "text": "Tuần mới đang chờ bạn."
+    },
+    "share": "Chia sẻ",
+    "done": "Xong",
+    "copied": "Đã chép tóm tắt tuần",
+    "shareText": "Tuần qua trên cinx: {{minutes}} phút học, {{lessons}} bài hoàn thành, chuỗi {{streak}} ngày.",
+    "prev": "Trang trước",
+    "next": "Trang sau"
+  }
+}

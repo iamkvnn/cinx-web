@@ -1,0 +1,103 @@
+{
+  "pageTitle": "Home",
+  "sky": {
+    "night": "One more lesson by lamplight",
+    "dawn": "Dawn: one lesson before work",
+    "day": "Good morning",
+    "noon": "A lesson over lunch",
+    "golden": "Late sun: 20 minutes and you're done",
+    "dusk": "Dusk: 20 minutes and you're done"
+  },
+  "hero": {
+    "resume": "{{name}}, <em>today's lesson</em> is waiting.",
+    "resumeNoName": "<em>Today's lesson</em> is waiting.",
+    "start": "{{name}}, start your <em>first lesson</em>.",
+    "startNoName": "Start your <em>first lesson</em>.",
+    "allDone": "{{name}}, you finished <em>every course</em>.",
+    "allDoneNoName": "You finished <em>every course</em>.",
+    "next": "Chapter {{ch}} · Lesson {{b}}: {{lesson}}",
+    "stoppedAt": "stopped at {{at}}",
+    "resumeCta": "Continue",
+    "startCta": "Start learning",
+    "minutes": "{{n}} min",
+    "explore": "Find a new course",
+    "progress": "{{pct}}% · {{done}}/{{total}} lessons",
+    "progressLabel": "Progress in {{course}}",
+    "fresh": "{{name}}, pick your <em>first course</em>.",
+    "freshNoName": "Pick your <em>first course</em>.",
+    "exploreFirst": "Explore courses"
+  },
+  "today": {
+    "title": "Today",
+    "meta": "{{done}}/{{total}} sessions · {{left}} min left",
+    "allDone": "All {{total}} sessions done today",
+    "rest": "Today is a rest day in your schedule.",
+    "restCta": "Study one lesson anyway",
+    "noPlan": "You have no schedule yet. Set one and cinx plans a lesson for each day.",
+    "noPlanCta": "Set a schedule",
+    "open": "Open the week",
+    "done": "Done",
+    "next": "Up next",
+    "kind": {
+      "VIDEO": "Video",
+      "ARTICLE": "Reading",
+      "QUIZ": "Quiz",
+      "ASSIGNMENT": "Assignment",
+      "LAB": "Lab"
+    },
+    "rings": {
+      "label": "Today's activity",
+      "minutes": "Study minutes",
+      "lessons": "Lessons"
+    }
+  },
+  "week": {
+    "title": "This week",
+    "ring": "{{minutes}} of {{goal}} minutes this week",
+    "studied": "<b>{{minutes}} min</b> of a {{goal}} goal",
+    "studiedNoGoal": "<b>{{minutes}} min</b> studied this week",
+    "left": "{{left}} to go for this week's goal",
+    "reached": "You reached this week's goal",
+    "streak": "<b>{{n}} days</b> in a row",
+    "streakNone": "Study today to start a streak",
+    "day": "{{day}}: {{minutes}} min",
+    "achievements": "See achievements",
+    "minutesValue": "{{n}} min",
+    "ofGoal": "of a {{goal}} goal",
+    "streakValue": "{{n}} days",
+    "streakSuffix": "in a row",
+    "studiedSuffix": "studied this week"
+  },
+  "path": {
+    "title": "Your path",
+    "step": "Stage {{n}}/{{total}}",
+    "phase": "Now in: {{phase}}",
+    "progress": "{{done}}/{{total}} lessons · {{pct}}%",
+    "progressLabel": "Progress in the path {{path}}",
+    "finish": "Finish by {{date}}",
+    "late": "{{n}} days late",
+    "onTrack": "on schedule",
+    "open": "Open the path",
+    "none": "You are not on a path yet. Pick a career and cinx orders the courses for you.",
+    "noneCta": "See the paths"
+  },
+  "shelf": {
+    "recommended": "Recommended for you",
+    "new": "Just released",
+    "newMeta": "Courses that just opened on cinx",
+    "seeAll": "See all",
+    "error": "This list did not load.",
+    "retry": "Try again"
+  },
+  "error": {
+    "title": "The home page did not load",
+    "text": "Check your connection and try again. Your courses are safe."
+  },
+  "loading": "Loading the home page",
+  "continue": {
+    "label": "Continue learning",
+    "resume": "Resume",
+    "close": "Hide this bar",
+    "aria": "Continue: {{lesson}}, {{course}}"
+  }
+}

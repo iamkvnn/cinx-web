@@ -1,0 +1,44 @@
+/* Concept S3 of the Studio lab editor ("Lời giải trước"): the code frame's focus and the save → check motion. */
+
+/* the editor grows with the solution up to 40rem, then scrolls inside; its focus ring comes from CodeEditor */
+.s3-code .cm-editor { height: auto; min-height: 20rem; max-height: 40rem; }
+
+/* the proposal's statement excerpt fades out at its foot instead of being cut */
+.s3-excerpt { mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+
+/* the check chip's new words arrive from just below */
+.s3-swap { animation: s3-swap var(--duration-base) var(--ease-standard) both; }
+@keyframes s3-swap { from { opacity: 0; transform: translateY(3px); } }
+
+/* the passed tick, and a verdict dot, are pressed on once (--d is its place in the cascade) */
+.s3-stamp { animation: s3-stamp var(--duration-slow) var(--ease-spring) both; animation-delay: var(--d, 0ms); }
+@keyframes s3-stamp { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+/* the release button wakes once when the check passes: it settles in, and a light sweeps across it */
+.s3-wake { position: relative; overflow: hidden; animation: s3-wake var(--duration-slow) var(--ease-spring) both; }
+@keyframes s3-wake { from { transform: scale(.94); } to { transform: none; } }
+.s3-wake::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .35) 50%, transparent 70%);
+  transform: translateX(-100%); animation: s3-sweep 900ms var(--ease-standard) 120ms both;
+}
+@keyframes s3-sweep { to { transform: translateX(100%); } }
+
+/* a CozX proposal fills the screen section by section */
+.s3-rise { animation: s3-rise var(--duration-slow) var(--ease-standard) both; animation-delay: var(--d, 0ms); }
+@keyframes s3-rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .s3-swap, .s3-stamp, .s3-wake, .s3-rise { animation: none; }
+  .s3-wake::after { display: none; }
+}
+
+/* one test case per line: eye · test · input · expected · weight · delete; the summary button spans the middle three */
+.s3-row { display: grid; align-items: center; column-gap: .5rem; grid-template-columns: 2rem 5.75rem minmax(0, 3fr) minmax(0, 2fr) 3.5rem 2rem; }
+.s3-sum { grid-column: 2 / 5; display: grid; grid-template-columns: subgrid; align-items: center; }
+/* the open test's editor: input fields beside the expected output from lg */
+.s3-edit { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) { .s3-edit { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+
+/* `===` and `---` are separators the author types: shown as written, never as the code font's ligatures */
+.s3-noliga, .s3-noliga code { font-variant-ligatures: none; }

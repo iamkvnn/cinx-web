@@ -1,0 +1,26 @@
+/* The course-finished moment (plan moments, step 5): the carried scroll, the confetti, and the dialog's beats. */
+.finished-stage__carry { width: 46px; height: 17px; border-radius: 9px; background: linear-gradient(180deg, #fde68a, #f59e0b 60%, #b45309); }
+.finished-stage__carry::before, .finished-stage__carry::after { content: ""; position: absolute; top: -2px; width: 6px; height: 21px; border-radius: 3px; background: #b45309; }
+.finished-stage__carry::before { left: -2px; }
+.finished-stage__carry::after { right: -2px; }
+.finished-stage__fx i { position: absolute; width: 8px; height: 12px; border-radius: 2px; background: var(--c); animation: finished-confetti var(--t) cubic-bezier(.15, .7, .3, 1) forwards; }
+.finished-stage__fx i.r { width: 8px; height: 8px; border-radius: 50%; }
+@keyframes finished-confetti { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+
+/* the dialog opens compact (the certificate only), takes the stamp's hit, then grows and its words rise in */
+.finished-thud { animation: finished-thud .34s ease-out; }
+@keyframes finished-thud { 35% { transform: translateY(5px) scale(1.005, .99); } 70% { transform: translateY(-2px); } }
+.finished-grow { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .55s cubic-bezier(.3, 1.1, .4, 1); }
+.finished-grow > div { min-height: 0; overflow: hidden; padding: 2px; margin: -2px; }
+.finished-grow.is-compact { grid-template-rows: 0fr; }
+.finished-grow.is-compact > div { visibility: hidden; }
+.finished-rise { transition: opacity var(--duration-base) var(--ease-standard), transform var(--duration-slow) var(--ease-spring); transition-delay: calc(var(--d, 0) * 70ms); }
+.finished-grow.is-compact .finished-rise { opacity: 0; transform: translateY(10px); }
+.finished-seal { transition: transform var(--duration-slow) cubic-bezier(.3, 1.8, .5, 1), opacity 100ms; }
+.finished-seal.is-off { opacity: 0; transform: scale(.4); }
+.finished-glow { animation: finished-glow 1s ease-out; }
+@keyframes finished-glow { 0% { box-shadow: 0 3px 0 var(--color-pop-depth), 0 0 0 0 rgb(132 204 22 / .7); } 100% { box-shadow: 0 3px 0 var(--color-pop-depth), 0 0 0 14px rgb(132 204 22 / 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .finished-thud, .finished-glow { animation: none; }
+  .finished-grow, .finished-rise, .finished-seal { transition: none; }
+}

@@ -1,0 +1,103 @@
+{
+  "pageTitle": "Trang chủ",
+  "sky": {
+    "night": "Đọc thêm một bài bên đèn",
+    "dawn": "Bình minh, một bài trước giờ làm",
+    "day": "Chào buổi sáng",
+    "noon": "Học một bài giờ nghỉ trưa",
+    "golden": "Nắng chiều, 20 phút là xong",
+    "dusk": "Chạng vạng, 20 phút là xong"
+  },
+  "hero": {
+    "resume": "{{name}} ơi, <em>bài hôm nay</em> đang chờ bạn.",
+    "resumeNoName": "<em>Bài hôm nay</em> đang chờ bạn.",
+    "start": "{{name}} ơi, bắt đầu <em>bài đầu tiên</em> nhé.",
+    "startNoName": "Bắt đầu <em>bài đầu tiên</em> nhé.",
+    "allDone": "{{name}} ơi, bạn đã học xong <em>mọi khoá</em>.",
+    "allDoneNoName": "Bạn đã học xong <em>mọi khoá</em>.",
+    "next": "Chương {{ch}} · Bài {{b}}: {{lesson}}",
+    "stoppedAt": "dừng ở {{at}}",
+    "resumeCta": "Học tiếp",
+    "startCta": "Bắt đầu học",
+    "minutes": "{{n}} phút",
+    "explore": "Tìm khoá học mới",
+    "progress": "{{pct}}% · {{done}}/{{total}} bài",
+    "progressLabel": "Tiến độ khoá {{course}}",
+    "fresh": "{{name}} ơi, chọn <em>khoá đầu tiên</em> nhé.",
+    "freshNoName": "Chọn <em>khoá đầu tiên</em> của bạn nhé.",
+    "exploreFirst": "Khám phá khoá học"
+  },
+  "today": {
+    "title": "Hôm nay",
+    "meta": "{{done}}/{{total}} phiên · còn {{left}} phút",
+    "allDone": "Xong cả {{total}} phiên hôm nay",
+    "rest": "Hôm nay là ngày nghỉ trong lịch của bạn.",
+    "restCta": "Học một bài vẫn được",
+    "noPlan": "Bạn chưa có lịch học. Đặt lịch để cinx xếp bài mỗi ngày.",
+    "noPlanCta": "Đặt lịch học",
+    "open": "Mở lịch tuần",
+    "done": "Đã xong",
+    "next": "Tiếp theo",
+    "kind": {
+      "VIDEO": "Video",
+      "ARTICLE": "Bài đọc",
+      "QUIZ": "Quiz",
+      "ASSIGNMENT": "Bài tập",
+      "LAB": "Lab"
+    },
+    "rings": {
+      "label": "Hoạt động hôm nay",
+      "minutes": "Phút học",
+      "lessons": "Bài học"
+    }
+  },
+  "week": {
+    "title": "Tuần này",
+    "ring": "{{minutes}} phút trên {{goal}} phút tuần này",
+    "studied": "<b>{{minutes}} phút</b> trên mục tiêu {{goal}}",
+    "studiedNoGoal": "<b>{{minutes}} phút</b> đã học tuần này",
+    "left": "Còn {{left}} để đạt mục tiêu tuần",
+    "reached": "Bạn đã đạt mục tiêu tuần",
+    "streak": "<b>{{n}} ngày</b> học liên tiếp",
+    "streakNone": "Học hôm nay để bắt đầu chuỗi ngày",
+    "day": "{{day}}: {{minutes}} phút",
+    "achievements": "Xem thành tích",
+    "minutesValue": "{{n}} phút",
+    "ofGoal": "trên mục tiêu {{goal}}",
+    "streakValue": "{{n}} ngày",
+    "streakSuffix": "học liên tiếp",
+    "studiedSuffix": "đã học tuần này"
+  },
+  "path": {
+    "title": "Lộ trình của bạn",
+    "step": "Chặng {{n}}/{{total}}",
+    "phase": "Đang ở: {{phase}}",
+    "progress": "{{done}}/{{total}} bài · {{pct}}%",
+    "progressLabel": "Tiến độ lộ trình {{path}}",
+    "finish": "Về đích {{date}}",
+    "late": "trễ {{n}} ngày",
+    "onTrack": "đúng kế hoạch",
+    "open": "Mở lộ trình",
+    "none": "Bạn chưa theo lộ trình nào. Chọn một nghề, cinx xếp các khoá theo thứ tự.",
+    "noneCta": "Xem các lộ trình"
+  },
+  "shelf": {
+    "recommended": "Gợi ý cho bạn",
+    "new": "Mới ra mắt",
+    "newMeta": "Khoá vừa mở trên cinx",
+    "seeAll": "Xem tất cả",
+    "error": "Chưa tải được danh sách này.",
+    "retry": "Thử lại"
+  },
+  "error": {
+    "title": "Chưa tải được trang chủ",
+    "text": "Kiểm tra kết nối rồi thử lại. Các khoá học của bạn vẫn an toàn."
+  },
+  "loading": "Đang tải trang chủ",
+  "continue": {
+    "label": "Học tiếp",
+    "resume": "Tiếp tục",
+    "close": "Ẩn thanh này",
+    "aria": "Học tiếp: {{lesson}}, {{course}}"
+  }
+}

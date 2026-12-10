@@ -1,0 +1,72 @@
+{
+  "title": "{{name}} · Instructor",
+  "tabs": {
+    "label": "Instructor page",
+    "courses": "Courses",
+    "about": "About"
+  },
+  "figures": {
+    "label": "Instructor figures",
+    "courses": "Courses",
+    "enrollments": "Enrollments",
+    "rating": "Average rating",
+    "ratings": "Ratings"
+  },
+  "joined": "On cinx since {{date}}",
+  "verified": "A partner verified by cinx",
+  "verifiedShort": "Verified",
+  "more": "Read more",
+  "share": {
+    "tooltip": "Copy link",
+    "label": "Copy the link to this page",
+    "done": "Link copied",
+    "failed": "Could not copy. Copy the address from the browser bar."
+  },
+  "filters": {
+    "label": "Category",
+    "all": "All"
+  },
+  "view": {
+    "label": "Display"
+  },
+  "about": {
+    "empty": "{{name}} has not written an introduction yet.",
+    "numbersHeading": "About the numbers",
+    "numbers": "Enrollments is the total number of enrollments in {{name}}'s courses; a learner in two courses counts twice. The average rating is weighted by each course's number of ratings."
+  },
+  "empty": {
+    "title": "No course has been published yet",
+    "text": "When {{name}} publishes a first course, it will show here. You can look at other courses in the meantime.",
+    "explore": "Explore courses"
+  },
+  "emptyFilter": {
+    "title": "No course in this category yet",
+    "clear": "Show all"
+  },
+  "notfound": {
+    "title": "We could not find this instructor",
+    "text": "The link may be wrong, or the instructor is no longer listed on cinx. You can look for other courses.",
+    "explore": "Explore courses"
+  },
+  "error": {
+    "title": "Could not load the instructor page",
+    "text": "The connection dropped, so the page could not show. Try again in a few seconds.",
+    "explore": "Back to explore"
+  },
+  "coursesFailed": "Could not load the course list",
+  "v2": {
+    "partner": "cinx partner instructor",
+    "expertise": "Teaches",
+    "free": "Free",
+    "eyebrow": "Instructor on cinx",
+    "verifiedSince": "Verified · since {{date}}",
+    "meta": {
+      "courses_one": "{{count}} course in {{cats}} categories",
+      "courses_other": "{{count}} courses in {{cats}} categories",
+      "noCourses": "No published course yet",
+      "enrollments": "{{n}} enrollments",
+      "rating": "average from {{n}} ratings",
+      "noRating": "No ratings yet"
+    }
+  }
+}
