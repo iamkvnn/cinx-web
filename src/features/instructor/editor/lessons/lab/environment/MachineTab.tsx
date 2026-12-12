@@ -124,7 +124,7 @@ export function MachineTab({ s }: { s: LabEnvSession }) {
           {block("ports", <PortsCard s={s} />)}
           {block("scripts", (
             <div className="grid gap-4">
-              <LearnerScript s={s} r={r} set={set} />
+              {s.recipeCatalog ? <LearnerScript s={s} r={r} set={set} /> : <span aria-busy aria-label={t("editor.lab.page.loading")} className="skeleton block h-64 rounded-md" />}
               {root ? (
                 <Card id="se-setup-script" icon={KeyRound} title={t("editor.labEnv.setup.script")} info={t("editor.labEnv.setup.info")} note={t("editor.labEnv.setup.rootNote")}>
                   <div className="grid gap-2 px-4 pb-4">
