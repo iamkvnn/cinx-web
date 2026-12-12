@@ -1,0 +1,14 @@
+name: SonarCloud full analysis
+
+# Run by hand on main: lints, type-checks and tests through ci.yml and analyses the whole source,
+# so the project-wide figures on SonarCloud are current.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  full:
+    name: Full check
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
