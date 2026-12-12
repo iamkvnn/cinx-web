@@ -61,7 +61,8 @@ export function WorkspaceE(props: Props) {
   // the machine coming up opens its panel
   const [seen, setSeen] = useState(m.state);
   if (seen !== m.state) { setSeen(m.state); if (m.state !== "closed") setPanel(true); }
-  const showPanel = panel && m.state !== "closed";
+  // out of minutes the panel still opens: it holds the card that says why no machine starts
+  const showPanel = panel && (m.state !== "closed" || m.quotaOut);
 
   const keys = useRef({ panel });
   useEffect(() => { keys.current = { panel }; });
@@ -93,7 +94,7 @@ export function WorkspaceE(props: Props) {
       </span>
       <span className="flex-1" />
       {m.state === "closed" ? (
-        <button type="button" onClick={openMachine} disabled={m.quotaOut} className={btn("ghost", "sm")}><SquareTerminal aria-hidden />{t("editor.labEnv.workspace.openMachine")}</button>
+        <button type="button" onClick={openMachine} className={btn("ghost", "sm")}><SquareTerminal aria-hidden />{t("editor.labEnv.workspace.openMachine")}</button>
       ) : (
         <IconButton label={t("editor.labEnv.machine.unfold")} keys="⌘J" icon={ChevronUp} onClick={() => setPanel(true)} />
       )}
@@ -122,7 +123,7 @@ export function WorkspaceE(props: Props) {
             {ws.tab === "machine" ? (
               <MachineTab s={s} />
             ) : ws.tab === "files" ? (
-              <div className="min-h-0 min-w-0 flex-1"><RecipeFilesTab s={s} /></div>
+              <div className="min-h-0 min-w-0 flex-1">{s.recipeCatalog ? <RecipeFilesTab s={s} /> : <span aria-busy aria-label={t("editor.lab.page.loading")} className="skeleton block h-full rounded-md" />}</div>
             ) : (
               <div className="flex min-h-0 min-w-0 flex-1 gap-1.5">
                 <aside aria-label={t("editor.labEnv.workspace.tabE.tasks")} className="flex w-72 shrink-0 flex-col overflow-hidden rounded-md bg-surface shadow-xs ring-1 ring-line">
