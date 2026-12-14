@@ -341,6 +341,7 @@
     "limit": { "title": "Your key is being limited", "next": "Pick another model or try again later." }
   },
   "agent": {
+    "composing": "Writing and checking the answer…",
     "title": "CozX",
     "newChat": "New conversation",
     "context": "This page: {{place}}",
