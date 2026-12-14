@@ -366,7 +366,7 @@ export function StyleChangedCard({ before, after, undone, busy, locked, failure,
       title={undone ? (undoneTitle ?? t("lessonStyle.changed.undone")) : (title ?? t("lessonStyle.changed.title"))}
       footer={
         <>
-          <CardAction variant="plain" icon={busy ? LoaderCircle : undone ? Redo2 : Undo2} disabled={busy || Boolean(locked)} onClick={onUndo} className="[&_svg]:animate-spin motion-reduce:[&_svg]:animate-none">{undone ? t("cards.change.redo") : t("cards.change.undo")}</CardAction>
+          <CardAction variant="plain" icon={busy ? LoaderCircle : undone ? Redo2 : Undo2} disabled={busy || Boolean(locked)} onClick={onUndo} className={busy ? "[&_svg]:animate-spin motion-reduce:[&_svg]:animate-none" : undefined}>{undone ? t("cards.change.redo") : t("cards.change.undo")}</CardAction>
           {onRetry ? <CardAction variant="ghost" icon={RefreshCw} disabled={busy || Boolean(locked)} onClick={onRetry}>{t("lessonStyle.changed.retry")}</CardAction> : null}
           {locked ? <span className="min-w-0 flex-1 text-xs leading-snug text-fg-muted">{locked}</span> : null}
           {failure ? <span role="alert" className="min-w-0 flex-1 text-xs font-bold leading-snug text-bad-strong">{failure}</span> : null}
