@@ -6,10 +6,10 @@ type InlineRule = (text: string) => React.ReactNode[];
 
 /** `[title](url)` to a page of this app becomes a link; any other address stays as written, since answers are model output. */
 function withLinks(text: string, prefix: string): (string | React.ReactElement)[] {
-  return text.split(/(\[[^\]\n]+\]\([^)\s]+\))/g).map((sub, n) => {
-    const match = sub.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+  return text.split(/(\[[^[\]\n]+\]\([^()\s]+\))/g).map((sub, n) => {
+    const match = /^\[([^[\]]+)\]\(([^()\s]+)\)$/.exec(sub);
     const url = match && URL.parse(match[2], window.location.origin);
-    if (!match || !url || url.origin !== window.location.origin) return sub;
+    if (!match || url?.origin !== window.location.origin) return sub;
     return (
       <Link key={`${prefix}-${n}`} to={url.pathname + url.search + url.hash} className="font-bold text-brand underline underline-offset-2">
         {match[1]}
