@@ -62,7 +62,6 @@
   },
   "sort": {
     "label": "Sort:",
-    "relevance": "Most relevant",
     "rating": "Highest rated",
     "learners": "Most learners",
     "newest": "Newest",

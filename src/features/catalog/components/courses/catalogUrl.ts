@@ -1,13 +1,10 @@
 // The catalog's state lives in the URL (spec § Interaction flows). Kept keys: page, size, query, sort,
 // rating, priceFrom, priceTo, categoryId. New keys: cert, sale, view, instructorId (the course page's "n khoá →"), duration.
-import type { CourseSearchParams, CourseSearchSort } from "@/shared/types/course-recommendation";
 
 export type CatalogView = "grid" | "list";
 
 export const SORT_KEYS = ["rating,desc", "enrollmentCount,desc", "createdAt,desc", "price,asc", "price,desc"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
-/** The catalog adds "relevance", which only a query has (the hybrid search's order); it is then the default. */
-export type CatalogSort = SortKey | "relevance";
 
 export const PAGE_SIZE = 12;
 
@@ -15,7 +12,7 @@ export interface CatalogState {
   page: number;
   size: number;
   query?: string;
-  sort: CatalogSort;
+  sort: SortKey;
   rating?: number;
   priceFrom?: number;
   priceTo?: number;
@@ -53,9 +50,7 @@ function numberParam(value: string | null) {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function defaultSort(query: string | undefined): CatalogSort {
-  return query ? "relevance" : "rating,desc";
-}
+const DEFAULT_SORT: SortKey = "rating,desc";
 
 export function readCatalog(params: URLSearchParams): CatalogState {
   const sort = params.get("sort");
@@ -64,7 +59,7 @@ export function readCatalog(params: URLSearchParams): CatalogState {
     page: Math.max(1, numberParam(params.get("page")) ?? 1),
     size: numberParam(params.get("size")) ?? PAGE_SIZE,
     query,
-    sort: SORT_KEYS.includes(sort as SortKey) || (sort === "relevance" && query) ? (sort as CatalogSort) : defaultSort(query),
+    sort: SORT_KEYS.includes(sort as SortKey) ? (sort as SortKey) : DEFAULT_SORT,
     rating: numberParam(params.get("rating")),
     priceFrom: numberParam(params.get("priceFrom")),
     priceTo: numberParam(params.get("priceTo")),
@@ -82,7 +77,7 @@ export function writeCatalog(state: CatalogState): string {
   if (state.page > 1) params.set("page", String(state.page));
   if (state.size !== PAGE_SIZE) params.set("size", String(state.size));
   if (state.query) params.set("query", state.query);
-  if (state.sort !== defaultSort(state.query)) params.set("sort", state.sort);
+  if (state.sort !== DEFAULT_SORT) params.set("sort", state.sort);
   if (state.rating) params.set("rating", String(state.rating));
   if (state.priceFrom !== undefined) params.set("priceFrom", String(state.priceFrom));
   if (state.priceTo !== undefined) params.set("priceTo", String(state.priceTo));
@@ -140,13 +135,12 @@ export function sortParam(sort: SortKey) {
   return JSON.stringify({ [field === "price" ? "discountedPrice" : field]: direction.toUpperCase() });
 }
 
-/** Learning's list has no relevance order; the keyword fallback sorts by rating instead. */
 export function listParams(state: CatalogState) {
   return {
     page: state.page,
     size: state.size,
     query: state.query,
-    sort: sortParam(state.sort === "relevance" ? "rating,desc" : state.sort),
+    sort: sortParam(state.sort),
     rating: state.rating,
     priceFrom: state.priceFrom,
     priceTo: state.priceTo,
@@ -158,33 +152,3 @@ export function listParams(state: CatalogState) {
     durationTo: durationPreset(state)?.to,
   };
 }
-
-const SEARCH_SORTS: Record<CatalogSort, CourseSearchSort> = {
-  relevance: "relevance",
-  "rating,desc": "rating",
-  "enrollmentCount,desc": "popular",
-  "createdAt,desc": "newest",
-  "price,asc": "priceAsc",
-  "price,desc": "priceDesc",
-};
-
-/** A query goes to the hybrid search unless a filter it lacks is set (an instructor's courses, a length bucket). */
-export function usesHybridSearch(state: CatalogState) {
-  return Boolean(state.query) && !state.instructorId && !state.duration;
-}
-
-export function searchParams(state: CatalogState): CourseSearchParams {
-  return {
-    query: state.query ?? "",
-    categoryId: state.categoryId,
-    minRating: state.rating,
-    minPrice: state.priceFrom,
-    maxPrice: state.priceTo,
-    hasCertificate: state.cert || undefined,
-    onSale: state.sale || undefined,
-    sort: SEARCH_SORTS[state.sort],
-    limit: HYBRID_LIMIT,
-  };
-}
-
-export const HYBRID_LIMIT = 24;
