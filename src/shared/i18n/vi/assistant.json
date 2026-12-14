@@ -340,6 +340,7 @@
     "limit": { "title": "Key của bạn đang bị giới hạn", "next": "Chọn model khác hoặc thử lại sau." }
   },
   "agent": {
+    "composing": "Đang soạn và kiểm tra câu trả lời…",
     "title": "CozX",
     "newChat": "Cuộc trò chuyện mới",
     "context": "Trang này: {{place}}",

@@ -42,13 +42,15 @@ export const AssistantAnswer = memo(function AssistantAnswer({ turn, variant, se
   const { body, check } = variant === "tutor" && turn.phase === "done" ? splitCheckQuestion(turn.text) : { body: turn.text, check: null };
   const inline = (text: string): ReactNode[] => withTimestamps(text, onSeek);
   const folded = turn.plan.length > 0 || turn.steps.length > 0;
+  // no text yet: the answer is being written and checked before it is shown
+  const waiting = turn.plan[0] ?? t(body ? `status.${variant}` : "agent.composing");
 
   return (
     <div aria-busy={streaming || undefined} className="flex flex-col gap-2 text-sm leading-relaxed text-fg">
       {streaming ? (
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-subtle">
           <Loader aria-hidden className="size-3.5 animate-spin text-ai motion-reduce:animate-none" />
-          {running ? label(running, "run") : turn.plan[0] ?? t(`status.${variant}`)}
+          {running ? label(running, "run") : waiting}
         </div>
       ) : folded && turn.phase === "done" ? (
         <Button variant="ghost" size="sm" onClick={() => setOpen(!open)} aria-expanded={open} className="-ml-2 h-7 gap-1.5 self-start px-2 text-xs font-semibold text-fg-subtle">
