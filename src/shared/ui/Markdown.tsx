@@ -1,7 +1,22 @@
 import React from "react";
+import { Link } from "react-router";
 import { cn } from "@/shared/lib/utils";
 
 type InlineRule = (text: string) => React.ReactNode[];
+
+/** `[title](url)` to a page of this app becomes a link; any other address stays as written, since answers are model output. */
+function withLinks(text: string, prefix: string): (string | React.ReactElement)[] {
+  return text.split(/(\[[^\]\n]+\]\([^)\s]+\))/g).map((sub, n) => {
+    const match = sub.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    const url = match && URL.parse(match[2], window.location.origin);
+    if (!match || !url || url.origin !== window.location.origin) return sub;
+    return (
+      <Link key={`${prefix}-${n}`} to={url.pathname + url.search + url.hash} className="font-bold text-brand underline underline-offset-2">
+        {match[1]}
+      </Link>
+    );
+  });
+}
 
 function parseInline(text: string, extra?: InlineRule): React.ReactNode[] {
   let parts: (string | React.ReactElement)[] = [text];
@@ -14,11 +29,12 @@ function parseInline(text: string, extra?: InlineRule): React.ReactNode[] {
     const subParts = part.split(/(\*\*.*?\*\*)/g);
     return subParts.map((sub) => {
       if (sub.startsWith("**") && sub.endsWith("**")) {
-        return <strong key={`b-${key++}`} className="font-bold text-fg">{sub.slice(2, -2)}</strong>;
+        return <strong key={`b-${key++}`} className="font-bold text-fg">{withLinks(sub.slice(2, -2), `bl-${key++}`)}</strong>;
       }
       return sub;
     });
   });
+  parts = parts.flatMap((part) => (typeof part === "string" ? withLinks(part, `l-${key++}`) : [part]));
 
   // Italics *text* or _text_
   parts = parts.flatMap((part) => {

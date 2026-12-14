@@ -48,7 +48,7 @@ export const AssistantAnswer = memo(function AssistantAnswer({ turn, variant, se
       {streaming ? (
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-subtle">
           <Loader aria-hidden className="size-3.5 animate-spin text-ai motion-reduce:animate-none" />
-          {running ? label(running, "run") : turn.plan[0] ?? t(`status.${variant}`)}
+          {running ? label(running, "run") : turn.plan[0] ?? t(body ? `status.${variant}` : "agent.composing")}
         </div>
       ) : folded && turn.phase === "done" ? (
         <Button variant="ghost" size="sm" onClick={() => setOpen(!open)} aria-expanded={open} className="-ml-2 h-7 gap-1.5 self-start px-2 text-xs font-semibold text-fg-subtle">
