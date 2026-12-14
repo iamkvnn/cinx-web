@@ -1,19 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { Select, SelectItem } from "@/shared/ui/Field";
-import type { CatalogSort } from "./catalogUrl";
+import type { SortKey } from "./catalogUrl";
 
-interface CoursesSortFormProps<T extends CatalogSort> {
+interface CoursesSortFormProps<T extends SortKey> {
   value: T;
   onChange: (value: T) => void;
-  /** Offer "Liên quan nhất": only a query has a relevance order. */
-  relevance?: boolean;
 }
 
 /** Sort select; applies on change (a read, not a mutation). */
-export function CoursesSortForm<T extends CatalogSort>({ value, onChange, relevance }: CoursesSortFormProps<T>) {
+export function CoursesSortForm<T extends SortKey>({ value, onChange }: CoursesSortFormProps<T>) {
   const { t } = useTranslation("catalog");
-  const options: { value: CatalogSort; label: string }[] = [
-    ...(relevance ? [{ value: "relevance" as const, label: t("sort.relevance") }] : []),
+  const options: { value: SortKey; label: string }[] = [
     { value: "rating,desc", label: t("sort.rating") },
     { value: "enrollmentCount,desc", label: t("sort.learners") },
     { value: "createdAt,desc", label: t("sort.newest") },

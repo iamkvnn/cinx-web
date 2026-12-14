@@ -3,7 +3,6 @@ import {
 } from "@/dev/gallery/mocks/learner";
 import { previewProposal } from "@/shared/config/preview";
 import type { CourseResponse, OrderResponse } from "@/shared/types";
-import type { CourseSearchResponse, CourseSearchResult } from "@/shared/types/course-recommendation";
 import { ok, paged, problem } from "./envelope";
 import type { FixtureContext, FixtureRoute } from "./types";
 
@@ -29,23 +28,6 @@ const ORDERS: OrderResponse[] = [ORDER_PAID, { ...ORDER_PENDING, id: "o-pending"
 export function catalogRoutes(_ctx: FixtureContext): FixtureRoute[] {
   return [
     { method: "GET", path: "/courses/categories", reply: () => ok(CATEGORIES) },
-    // the catalog's hybrid search for a query; a bare body, like every recommendation endpoint
-    {
-      method: "GET",
-      path: "/recommendations/search",
-      reply: (req) => {
-        const query = (req.query.get("query") ?? "").toLowerCase();
-        const results: CourseSearchResult[] = ALL.filter((c) => (c.title ?? "").toLowerCase().includes(query)).map((c, i) => ({
-          courseId: c.id!, title: c.title ?? "", description: c.description ?? null, categoryId: c.category?.id ?? null, categoryName: c.category?.name ?? null,
-          instructorId: c.instructor?.id ?? null, instructorName: c.instructor?.name ?? null, rating: c.rating ?? null, enrollmentCount: c.enrollmentCount ?? null,
-          price: c.price ?? null, discountedPrice: c.discountedPrice ?? null, duration: c.duration ?? null, hasCertificate: Boolean(c.hasCertificate),
-          certificateTitle: null, isInSubscription: Boolean(c.isInSubscription), imageUrls: (c.images ?? []).map((img) => img.imageUrl ?? "").filter(Boolean),
-          rank: i + 1, reasonCode: "MATCHES_QUERY", scoreBand: "HIGH", rankerVersion: "preview",
-        }));
-        const body: CourseSearchResponse = { query, topicMatched: results.length > 0, categoryName: null, results };
-        return { body };
-      },
-    },
     { method: "GET", path: "/courses/stats/public", reply: () => ok({ courseCount: 128, learnerCount: 15320, instructorCount: 28 }) },
     {
       method: "GET",
@@ -85,7 +67,8 @@ export function catalogRoutes(_ctx: FixtureContext): FixtureRoute[] {
         // the catalog's filters, so the preview answers them as the server would
         const list = ALL.filter((c) => {
           const price = c.discountedPrice ?? c.price ?? 0;
-          return (!q.get("instructorId") || c.instructor?.id === q.get("instructorId")) && (!q.get("categoryId") || c.category?.id === q.get("categoryId"))
+          const words = (q.get("query") ?? "").toLowerCase();
+          return `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase().includes(words) && (!q.get("instructorId") || c.instructor?.id === q.get("instructorId")) && (!q.get("categoryId") || c.category?.id === q.get("categoryId"))
             && (from === undefined || (c.duration ?? 0) >= from) && (to === undefined || (c.duration ?? 0) < to)
             && (min === undefined || price >= min) && (max === undefined || price <= max) && (rating === undefined || (c.rating ?? 0) >= rating)
             && (q.get("hasCertificate") !== "true" || c.hasCertificate) && (q.get("onSale") !== "true" || c.discountedPrice != null);

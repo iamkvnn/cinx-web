@@ -7,7 +7,7 @@ import { useAuthStore } from "@/features/auth";
 import { LearnFooter } from "@/features/catalog/components/LearnFooter";
 import { LearnNav } from "@/features/catalog/components/LearnNav";
 import { CartApi } from "@/shared/api/endpoints/commerce-api";
-import { CategoryApi } from "@/shared/api/endpoints/course-api";
+import { CategoryApi, CourseApi } from "@/shared/api/endpoints/course-api";
 import { FeaturedApi } from "@/shared/api/endpoints/featured-api";
 import { usePageTitle } from "@/shared/components/PageTitle";
 import { formatNumber } from "@/shared/i18n";
@@ -16,8 +16,7 @@ import { useToastStore } from "@/shared/stores/toast-store";
 import { CourseCard, CourseListRow } from "@/shared/ui/learn/CourseCard";
 import { CourseCardSkeleton } from "@/shared/ui/learn/Skeleton";
 import { StateCard } from "@/shared/ui/learn/StateCard";
-import { isSearchMode, listParams, readCatalog, searchParams, usesHybridSearch, writeCatalog, type CatalogState } from "./catalogUrl";
-import { loadCatalog } from "./course-search";
+import { isSearchMode, listParams, readCatalog, writeCatalog, type CatalogState } from "./catalogUrl";
 import { CoursesActionBar } from "./CoursesActionBar";
 import { CoursesFilterSheet } from "./CoursesFilterSheet";
 import { CoursesFilterSidebar } from "./CoursesFilterSidebar";
@@ -66,8 +65,8 @@ export function CoursesPage() {
     staleTime: 10 * 60 * 1000,
   });
   const catalog = useQuery({
-    queryKey: ["courses", "catalog", usesHybridSearch(state) ? searchParams(state) : listParams(state)],
-    queryFn: ({ signal }) => loadCatalog(state, signal),
+    queryKey: ["courses", "catalog", listParams(state)],
+    queryFn: ({ signal }) => CourseApi.getAllCourses(listParams(state), { signal }),
     placeholderData: (previous) => previous,
   });
 
@@ -183,9 +182,7 @@ export function CoursesPage() {
             ))}
           </div>
         )}
-        {catalog.data?.hybrid ? null : (
-          <CoursesPagination currentPage={state.page} totalPages={totalPages} href={(page) => catalogHref({ ...state, page })} />
-        )}
+        <CoursesPagination currentPage={state.page} totalPages={totalPages} href={(page) => catalogHref({ ...state, page })} />
       </div>
     );
   }

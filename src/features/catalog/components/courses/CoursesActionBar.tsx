@@ -50,7 +50,7 @@ export function CoursesActionBar({ state, categories, total, searchMode, searchP
           </span>
         ) : null}
         <span className="flex-1" />
-        <CoursesSortForm value={state.sort} relevance={Boolean(state.query)} onChange={(sort) => onChange({ ...state, sort, page: 1 })} />
+        <CoursesSortForm value={state.sort} onChange={(sort) => onChange({ ...state, sort, page: 1 })} />
         {/* on a phone the count and the grid/list toggle leave the bar, so it stays two rows */}
         <span className="max-sm:hidden"><ViewToggle value={state.view} onChange={(view) => onChange({ ...state, view })} /></span>
       </div>
