@@ -3693,6 +3693,8 @@
       "views": "Cách xem bản nháp",
       "tab": { "preview": "Xem thử", "script": "Kịch bản" },
       "scenes": "Các cảnh",
+      "silent": "Chưa có tiếng",
+      "silentHint": "Giọng {{voice}} được tạo khi bạn xuất video. Ở đây cảnh chỉ tự chuyển theo thời lượng.",
       "sceneN": "Cảnh {{n}}",
       "widen": "Mở rộng, che cả chat",
       "narrow": "Thu hẹp, hiện chat",

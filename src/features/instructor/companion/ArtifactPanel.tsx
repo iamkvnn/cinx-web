@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Check, ChevronDown, Clapperboard, FileText, History, LoaderCircle, Maximize2, Minimize2, Pause, Play, Presentation, RefreshCw, Sparkles, TriangleAlert, Video, Volume2, X } from "lucide-react";
+import { Check, ChevronDown, Clapperboard, FileText, History, LoaderCircle, Maximize2, Minimize2, Pause, Play, Presentation, RefreshCw, Sparkles, TriangleAlert, Video, VolumeX, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAgentMark } from "@/features/assistant";
 import type { AssistantArtifact } from "@/shared/types";
@@ -8,7 +8,7 @@ import { toApiError } from "@/shared/api/errors";
 import { cn } from "@/shared/lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/DropdownMenu";
 import { btn } from "../ui/classes";
-import { IconButton } from "../editor/ui/Tip";
+import { IconButton, InfoTip } from "../editor/ui/Tip";
 import { useEditor } from "../editor/editor-context";
 import { LESSON_DRAFT_ENTITY } from "../lesson-ai/agent";
 import { DraftConflict } from "../lesson-ai/Conflict";
@@ -153,33 +153,73 @@ function StripScene({ scene, index, active, changed, style, lessonSet, assets, o
   );
 }
 
+/** Plays a video draft without sound: each scene stays up for its own length, since the voice is only made at export. */
+function ScenePlayer({ scenes, active, voice, disabled }: { scenes: Scene[]; active: number; voice: string; disabled: boolean }) {
+  const { t } = useTranslation("studio");
+  const set = useCompanion((s) => s.set);
+  const [playing, setPlaying] = useState(false);
+  const [played, setPlayed] = useState({ id: "", seconds: 0 });
+  const scene = scenes[active];
+  const elapsed = scene && played.id === scene.id ? played.seconds : 0;
+  const length = totalSeconds(scenes);
+  const at = scenes.slice(0, active).reduce((sum, s) => sum + s.seconds, 0) + elapsed;
+  const last = active === scenes.length - 1;
+  const Icon = playing ? Pause : Play;
+
+  useEffect(() => {
+    if (!playing || disabled || !scene) return;
+    const timer = setTimeout(() => {
+      const next = elapsed + 1;
+      if (next < scene.seconds) return setPlayed({ id: scene.id, seconds: next });
+      if (last) {
+        setPlayed({ id: scene.id, seconds: scene.seconds });
+        return setPlaying(false);
+      }
+      setPlayed({ id: "", seconds: 0 });
+      set({ scene: active + 1 });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [playing, disabled, scene, elapsed, last, active, set]);
+
+  const toggle = () => {
+    if (!playing && last && scene && elapsed >= scene.seconds) {
+      setPlayed({ id: "", seconds: 0 });
+      set({ scene: 0 });
+    }
+    setPlaying(!playing);
+  };
+  return (
+    <div className="flex items-center gap-3">
+      <button type="button" disabled={disabled} onClick={toggle} aria-label={playing ? t("lessonAi.pause") : t("lessonAi.play")} className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-on-brand transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50 [&_svg]:size-4"><Icon aria-hidden /></button>
+      <span className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-soft"><span className="block h-full rounded-full bg-brand" style={{ width: `${length ? (at / length) * 100 : 0}%` }} /></span>
+      <span className="shrink-0 text-xs font-medium tabular-nums text-fg-muted">{clock(at)} / {clock(length)}</span>
+      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-fg-muted [&>svg]:size-3.5">
+        <VolumeX aria-hidden />
+        <span className="max-sm:hidden">{t("companion.art.silent")}</span>
+        <InfoTip label={t("companion.art.silent")} text={t("companion.art.silentHint", { voice: t(`lessonAi.voice.names.${voice}`) })} />
+      </span>
+    </div>
+  );
+}
+
 /** "Xem thử": the scene large, its transport, the strip of scenes, and the words of the scene shown. */
 function Preview({ draft, title, scenes, readOnly, changed, onNarration, wide }: ViewProps & { wide: boolean }) {
   const { t } = useTranslation("studio");
   const courseStyle = useCourseStyle(draft.courseId).data;
   const picked = useCompanion((s) => s.scene);
   const set = useCompanion((s) => s.set);
-  const [playing, setPlaying] = useState(false);
   const writing = draft.status === "DRAFTING";
   const total = useWritingTotal(draft, scenes.length);
   const active = writing ? Math.max(0, scenes.length - 1) : Math.min(picked, scenes.length - 1);
   const scene = scenes[active];
   const [overflowing, setOverflowing] = useState(false);
-  const length = totalSeconds(scenes);
-  const at = scenes.slice(0, active).reduce((sum, s) => sum + s.seconds, 0);
-  const Icon = playing ? Pause : Play;
   const voice = knownVoice(draft.voice) ? draft.voice : DEFAULT_VOICE;
   return (
     <div className={cn("mx-auto flex w-full flex-col gap-4", wide ? "max-w-5xl" : "max-w-3xl")}>
       <div className="overflow-hidden rounded-xl bg-ink shadow-md ring-1 ring-line">
         {scene ? <SceneView key={scene.id} scene={scene} style={courseStyle?.style} lessonSet={draft.layoutSet} assets={courseStyle?.assets} page={{ index: active, total: Math.max(total, scenes.length), lessonTitle: title }} onOverflowChange={setOverflowing} /> : <div className="aspect-video animate-pulse bg-soft motion-reduce:animate-none" />}
       </div>
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? t("lessonAi.pause") : t("lessonAi.play")} className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-on-brand transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&_svg]:size-4"><Icon aria-hidden /></button>
-        <span className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-soft"><span className="block h-full rounded-full bg-brand" style={{ width: `${length ? (at / length) * 100 : 0}%` }} /></span>
-        <span className="shrink-0 text-xs font-medium tabular-nums text-fg-muted">{clock(at)} / {clock(length)}</span>
-        <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ctl px-2 text-xs font-semibold text-fg-muted ring-1 ring-inset ring-line max-sm:hidden [&_svg]:size-3.5"><Volume2 aria-hidden />{t(`lessonAi.voice.names.${voice}`)}</span>
-      </div>
+      {draft.lessonType === "ARTICLE" ? null : <ScenePlayer key={draft.id} scenes={scenes} active={active} voice={voice} disabled={writing} />}
       <ol aria-label={t("companion.art.scenes")} className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1 scrollbar-thin">
         {scenes.map((s, index) => (
           <li key={s.id} className="shrink-0">
