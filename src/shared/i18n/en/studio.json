@@ -3797,6 +3797,8 @@
       "views": "Draft views",
       "tab": { "preview": "Preview", "script": "Script" },
       "scenes": "Scenes",
+      "silent": "No sound yet",
+      "silentHint": "{{voice}}'s voice is made when you export the video. Here the scenes only advance by their length.",
       "sceneN": "Scene {{n}}",
       "widen": "Expand over the chat",
       "narrow": "Narrow, show the chat",
