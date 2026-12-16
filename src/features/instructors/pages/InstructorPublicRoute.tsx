@@ -195,9 +195,9 @@ function CoursesPanel({ profile, state, courses, go }: CoursesPanelProps) {
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-canvas font-learn text-fg">
+    <div className="flex min-h-screen flex-col bg-canvas font-learn text-fg">
       <LearnNav />
-      {children}
+      <div className="flex-1">{children}</div>
       <LearnFooter />
     </div>
   );

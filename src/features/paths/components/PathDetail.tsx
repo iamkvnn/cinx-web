@@ -41,6 +41,20 @@ export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, onReb
   const { t, i18n } = useTranslation("paths");
   const timeline = useRef<PathLessonsHandle>(null);
   const [menu, setMenu] = useState(false);
+  const menuBox = useRef<HTMLSpanElement>(null);
+
+  // the "more" menu closes on a click outside it and on Esc
+  useEffect(() => {
+    if (!menu) return;
+    const outside = (event: PointerEvent) => !menuBox.current?.contains(event.target as Node) && setMenu(false);
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && setMenu(false);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menu]);
   const plan = useWeekPlan().data;
   const cart = useCartLines();
   const queryClient = useQueryClient();
@@ -195,7 +209,7 @@ export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, onReb
                 <Tooltip content={t("header.edit")}>
                   <button type="button" onClick={onEdit} aria-label={t("header.edit")} className="pscene-glass max-sm:w-10.5 max-sm:justify-center max-sm:px-0"><Pencil /><span className="max-sm:sr-only">{t("header.editShort")}</span></button>
                 </Tooltip>
-                <span className="relative">
+                <span ref={menuBox} className="relative">
                   <button type="button" onClick={() => setMenu((v) => !v)} aria-label={t("header.more")} aria-expanded={menu} className="pscene-glass pscene-glass--sq"><Ellipsis /></button>
                   {menu ? (
                     <span role="menu" className="absolute right-0 top-12 z-10 flex w-60 flex-col rounded-2xl bg-surface p-1.5 text-fg shadow-[0_0_0_1px_var(--color-line),0_18px_40px_rgba(8,7,24,.3)]">

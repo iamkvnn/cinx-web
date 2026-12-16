@@ -1,6 +1,6 @@
 import type { AiBuildAllowance, AiLessonBuild } from "@/shared/api/endpoints/ai-build-api";
 import type { LessonDraft, Scene, SceneChanges, SceneContent, SceneKind, SceneOp } from "@/shared/api/endpoints/lesson-draft-api";
-import { localeOf } from "@/shared/i18n";
+import { formatDayMonth } from "@/shared/i18n";
 
 export type { LessonDraft, Scene, SceneKind, SceneSource } from "@/shared/api/endpoints/lesson-draft-api";
 
@@ -63,7 +63,7 @@ export function clock(seconds: number) {
 export function shortDay(iso: string | null, language: string) {
   if (!iso) return "";
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(localeOf(language), { day: "2-digit", month: "2-digit" }).format(date);
+  return Number.isNaN(date.getTime()) ? "" : formatDayMonth(date, language);
 }
 
 /** AI scenes with nothing to point back to (BR-AIC-09). */

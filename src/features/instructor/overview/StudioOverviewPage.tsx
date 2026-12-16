@@ -36,7 +36,7 @@ export function StudioOverviewPage() {
   const courseId = params.get("course") ?? "";
   const now = useNow();
   const [range] = useRangeFor(period);
-  const [mode, setMode] = useState<RevenueMode>("gross");
+  const [mode, setMode] = useState<RevenueMode>("net");
   const [exporting, setExporting] = useState(false);
   const addToast = useToastStore((s) => s.addToast);
   const { data: user } = useCurrentUser();

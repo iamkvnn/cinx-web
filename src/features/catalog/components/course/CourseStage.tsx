@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type Ref, type RefObject }
 import { Link } from "react-router";
 import { ArrowRight, Award, CirclePlay, Clock, Flag, Heart, Play, Route, ShieldCheck, ShoppingCart, Sparkles, Star, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatNumber, formatVnd } from "@/shared/i18n";
+import { formatNumber, formatRating, formatVnd } from "@/shared/i18n";
 import { useReducedMotion } from "@/shared/lib/use-reduced-motion";
 import { cn } from "@/shared/lib/utils";
 import type { CourseResponse } from "@/shared/types";
@@ -68,7 +68,7 @@ function StateLine({ s, size = "md", invert }: { s: BuyState; size?: "sm" | "md"
   const { t } = useTranslation("course");
   const percent = s.progress && s.progress.total ? Math.round((s.progress.done / s.progress.total) * 100) : 0;
   if (s.mode === "owned") return <b className={cn("font-extrabold", size === "xl" ? "text-2xl" : "text-base", invert ? "text-white" : "text-fg")}>{t("bar.owned")} · {percent}%</b>;
-  if (s.plan?.held) return <span className={cn("inline-flex items-center gap-1.5 font-extrabold", size === "xl" ? "text-2xl" : "text-base", invert ? "text-ok" : "text-ok-strong")}><Sparkles aria-hidden className="size-5" />{t("card.inPlan")}</span>;
+  if (s.plan?.held) return <span className={cn("inline-flex items-center gap-1.5 font-extrabold", size === "xl" ? "text-2xl" : "text-base", invert ? "text-pop" : "text-ok-strong")}><Sparkles aria-hidden className="size-5" />{t("card.inPlan")}</span>;
   return <PriceTag course={s.course} size={size} invert={invert} />;
 }
 
@@ -181,7 +181,7 @@ export function CourseHeroMain({ course, path, minutes, lessonCount, buy, ref, b
           <span className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-ink/30" />
         </div>
       ) : null}
-      <div className="relative mx-auto grid min-h-[560px] max-w-[1440px] items-center gap-12 px-8 py-12 max-lg:min-h-0 max-lg:gap-8 max-md:px-4 max-md:pb-8 max-md:pt-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="relative mx-auto grid min-h-[560px] max-w-[1200px] items-center gap-12 px-8 py-12 max-lg:min-h-0 max-lg:gap-8 max-md:px-4 max-md:pb-8 max-md:pt-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <Reveal className="max-w-2xl">
           <nav aria-label={t("breadcrumb")} className="flex flex-wrap items-center gap-x-1.5 text-sm font-semibold text-white/60">
             <Link to="/courses" className="inline-flex min-h-6 items-center text-white/80 hover:text-white">{t("breadcrumb")}</Link>
@@ -196,7 +196,7 @@ export function CourseHeroMain({ course, path, minutes, lessonCount, buy, ref, b
           {course.description ? <p className="m-0 mt-4 max-w-xl text-lg leading-relaxed text-white/80">{course.description}</p> : null}
           <p className="m-0 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-white/80">
             {typeof course.rating === "number" && course.ratingCount ? (
-              <span className="inline-flex items-center gap-1.5 font-extrabold text-star"><Star aria-hidden className="size-4 fill-star" />{course.rating.toFixed(1)}<span className="font-semibold text-white/60">{t("meta.ratings", { c: formatNumber(course.ratingCount) })}</span></span>
+              <span className="inline-flex items-center gap-1.5 font-extrabold text-star"><Star aria-hidden className="size-4 fill-star" />{formatRating(course.rating)}<span className="font-semibold text-white/60">{t("meta.ratings", { c: formatNumber(course.ratingCount) })}</span></span>
             ) : null}
             {course.enrollmentCount ? <span>{t("meta.learners", { n: formatNumber(course.enrollmentCount) })}</span> : null}
             {size ? <span className="inline-flex items-center gap-1.5"><Clock aria-hidden className="size-4" />{size}</span> : null}
@@ -544,7 +544,7 @@ export function OutlineRoad({ course, chapters, owned, completedIds, onPreview }
                         <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                           <b className="text-xl font-extrabold leading-snug text-fg">{chapter.title}</b>
                           {free > 0 && !owned ? <span className="rounded-full bg-pop-subtle px-2 py-0.5 text-xs font-bold text-on-pop">{t("journey.previews", { p: free })}</span> : null}
-                          {owned ? <span className="text-xs font-bold text-ok">{done}/{chapter.lessons.length}</span> : null}
+                          {owned ? <span className="text-xs font-bold text-ok-strong">{done}/{chapter.lessons.length}</span> : null}
                         </span>
                         <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-fg-muted">
                           {KINDS.map((kind) => {

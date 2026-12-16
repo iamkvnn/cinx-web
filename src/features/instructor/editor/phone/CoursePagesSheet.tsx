@@ -58,7 +58,7 @@ export function CoursePagesSheet({ courseId, title }: { courseId: string; title:
           ))}
           <small className="mx-3 mt-3 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("nav.role")}</small>
           {STUDIO.map(({ href, icon: Icon, label, dot }) => (
-            <Link key={href} to={href} onClick={() => setOpen(false)} aria-current={href === "/instructor/courses" ? "page" : undefined} className={item}>
+            <Link key={href} to={href} onClick={() => setOpen(false)} className={item}>
               <Icon aria-hidden />
               {t(label)}
               {dot && dots[dot] ? <span aria-hidden className={cn("ml-auto size-2 rounded-full", dot === "overdue" ? "bg-bad" : "bg-brand")} /> : null}

@@ -36,7 +36,7 @@ export function BellBody({ items, unread, now, failed, onRetry, onOpen, onToggle
   return (
     <>
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <span className="mr-auto text-base font-extrabold text-fg">{t("common:notifications.title")}</span>
+        <span className="mr-auto whitespace-nowrap text-base font-extrabold text-fg">{t("common:notifications.title")}</span>
         <Segmented
           size="sm"
           aria-label={t("v2.notes.filter")}

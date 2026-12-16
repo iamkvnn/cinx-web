@@ -102,6 +102,17 @@ export function formatNumber(value: number) {
   return value.toLocaleString(localeOf());
 }
 
+/** "20/12" in Vietnamese (the Intl default there is "20-12", which reads as a range), "12/20" in English. */
+export function formatDayMonth(date: Date, language: string = i18n.language) {
+  if (localeOf(language) === "en-US") return date.toLocaleDateString("en-US", { day: "2-digit", month: "2-digit" });
+  return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/** A star rating with one decimal: "4,5" in Vietnamese, "4.5" in English. */
+export function formatRating(value: number) {
+  return value.toLocaleString(localeOf(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 /** Prices are VND; 0 renders as the "free" label at the call site. */
 export function formatVnd(value: number) {
   return i18n.language === "en"

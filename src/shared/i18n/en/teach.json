@@ -16,7 +16,7 @@
   },
   "bio": {
     "label": "About you",
-    "hint": "Shown on your instructor page once you are approved.",
+    "hint": "At least {{count}} characters. Shown on your instructor page once you are approved.",
     "placeholder": "What you teach and where you have worked. For example: 5 years in frontend, want to teach React to beginners.",
     "tooShort": "Write a little more, at least {{count}} characters."
   },

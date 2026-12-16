@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from "react";
+import { useState, type ComponentProps, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight, FastForward, Hand, ImagePlus, Lock, Pause, Play, Plus, Rewind, Square, Trash2 } from "lucide-react";
@@ -11,7 +11,7 @@ import { Field, Select, SelectItem, Textarea } from "@/shared/ui/Field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/Tabs";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { cn } from "@/shared/lib/utils";
-import { QUIZ, SLIDES } from "../demo";
+import { SLIDES } from "../demo";
 import { useMyZoneLessons } from "../api/queries";
 import { LETTERS, SHAPES, TILE } from "../lib/answers";
 import { playbackTime, useLectureDuration } from "../lib/lecture-media";
@@ -21,6 +21,7 @@ import { RoomRoster } from "../components/RoomRoster";
 type Draft = { question: string; options: [string, string, string, string]; answer: number };
 
 const MAX_QUESTIONS = 10;
+const emptyDraft = (): Draft => ({ question: "", options: ["", "", "", ""], answer: 0 });
 /** The offline demo's lecture length, in seconds: it has no video to measure. */
 const DEMO_LENGTH = 45 * 60;
 
@@ -34,16 +35,18 @@ const DEMO_LENGTH = 45 * 60;
  */
 export function HostPanel({ open, onClose, snap, quizLeft, lectureHall, send, tab = "quiz", people }: { open: boolean; onClose: () => void; snap: CampusSnapshot | null; quizLeft: number | null; lectureHall: boolean; send?: (type: string, payload?: unknown) => void; tab?: "quiz" | "lecture" | "people"; people?: ComponentProps<typeof RoomRoster> }) {
   const { t } = useTranslation("campus");
+  // kept here, above the tabs and the dialog, so a half-written game survives both
+  const [drafts, setDrafts] = useState<Draft[]>(() => [emptyDraft()]);
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="lg" title={t("host.title")} description={t("host.hint")}>
-        <Tabs defaultValue={tab}>
+        <Tabs defaultValue={tab} className="min-w-0">
           <TabsList look="line">
             <TabsTrigger value="quiz">{t("host.tabQuiz")}</TabsTrigger>
             <TabsTrigger value="lecture">{t("host.tabLecture")}{!lectureHall && <Lock aria-hidden className="size-3.5" />}</TabsTrigger>
             <TabsTrigger value="people">{t("host.tabPeople")}{snap && snap.online > 1 ? <Badge size="sm">{snap.online - 1}</Badge> : null}</TabsTrigger>
           </TabsList>
-          <TabsContent value="quiz" className="pt-4"><QuizTab snap={snap} left={quizLeft} onDone={onClose} send={send} /></TabsContent>
+          <TabsContent value="quiz" className="pt-4"><QuizTab drafts={drafts} setDrafts={setDrafts} snap={snap} left={quizLeft} onDone={onClose} send={send} /></TabsContent>
           <TabsContent value="lecture" className="min-w-0 pt-4"><LectureTab snap={snap} allowed={lectureHall} send={send} /></TabsContent>
           <TabsContent value="people" className="pt-4"><PeopleTab people={people} /></TabsContent>
         </Tabs>
@@ -52,10 +55,9 @@ export function HostPanel({ open, onClose, snap, quizLeft, lectureHall, send, ta
   );
 }
 
-function QuizTab({ snap, left, onDone, send }: { snap: CampusSnapshot | null; left: number | null; onDone: () => void; send?: (type: string, payload?: unknown) => void }) {
+function QuizTab({ drafts, setDrafts, snap, left, onDone, send }: { drafts: Draft[]; setDrafts: Dispatch<SetStateAction<Draft[]>>; snap: CampusSnapshot | null; left: number | null; onDone: () => void; send?: (type: string, payload?: unknown) => void }) {
   const { t } = useTranslation("campus");
   const confirm = useConfirmStore((s) => s.confirm);
-  const [drafts, setDrafts] = useState<Draft[]>(() => QUIZ.slice(0, 2).map((q) => ({ ...q, options: [...q.options] as Draft["options"] })));
   const out = left !== null && left <= 0;
   const ready = drafts.length > 0 && drafts.every((d) => d.question.trim() && d.options.every((o) => o.trim()));
   const update = (i: number, patch: Partial<Draft>) => setDrafts((list) => list.map((d, k) => (k === i ? { ...d, ...patch } : d)));
@@ -105,7 +107,7 @@ function QuizTab({ snap, left, onDone, send }: { snap: CampusSnapshot | null; le
         ))}
       </ol>
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" size="sm" disabled={drafts.length >= MAX_QUESTIONS} onClick={() => setDrafts((list) => [...list, { question: "", options: ["", "", "", ""], answer: 0 }])}><Plus aria-hidden />{t("host.add")}</Button>
+        <Button variant="secondary" size="sm" disabled={drafts.length >= MAX_QUESTIONS} onClick={() => setDrafts((list) => [...list, emptyDraft()])}><Plus aria-hidden />{t("host.add")}</Button>
         <span className={cn("ml-auto text-xs", out ? "font-semibold text-bad-strong" : "text-fg-muted")}>{out ? t("host.quizOut") : left === null ? null : t("host.quizLeft", { n: left })}</span>
         <Button variant="tactile" disabled={!ready || out || running} onClick={() => {
           // the HUD says "started" once the room runs it, or why the room refused
@@ -186,13 +188,13 @@ function LectureTab({ snap, allowed, send }: { snap: CampusSnapshot | null; allo
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
           {slides.map((s, i) => (
             <li key={s.title} className="shrink-0">
-              <button type="button" onClick={() => setSlide(i)} className={cn("grid aspect-video w-28 content-start gap-1 rounded-md bg-ink p-2 text-left text-xs text-white", live && slide === i && "ring-2 ring-pop ring-offset-2")}>
-                <span className="text-white/60">{i + 1}</span><b className="line-clamp-2 leading-snug">{s.title}</b>
+              <button type="button" onClick={() => setSlide(i)} className={cn("block aspect-video w-32 overflow-hidden rounded-md bg-ink p-2 text-left text-xs text-white", live && slide === i && "ring-2 ring-pop ring-offset-2")}>
+                <span className="line-clamp-3 leading-snug"><span className="text-white/60">{i + 1} </span><b>{s.title}</b></span>
               </button>
             </li>
           ))}
           <li className="shrink-0">
-            <button type="button" className="grid aspect-video w-28 place-items-center rounded-md bg-soft text-fg-muted hover:text-brand"><span className="grid justify-items-center gap-1 text-xs font-semibold"><ImagePlus aria-hidden className="size-5" />{t("host.upload")}</span></button>
+            <button type="button" className="grid aspect-video w-32 place-items-center rounded-md bg-soft text-fg-muted hover:text-brand"><span className="grid justify-items-center gap-1 text-xs font-semibold"><ImagePlus aria-hidden className="size-5" />{t("host.upload")}</span></button>
           </li>
         </ul>
       </div>}

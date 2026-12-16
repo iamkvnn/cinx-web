@@ -10,14 +10,28 @@
     "searchPlaceholder": "What do you want to learn? e.g. Spring Boot, React…",
     "searchButton": "Find courses",
     "proof": "<b>{{learners}} learners</b> studying with <b>{{instructors}} instructors</b>",
-    "cta": "Start learning for free"
+    "cta": "Start learning"
   },
   "quiz": {
     "eyebrow": "TRY IT · NO SIGN-UP",
     "seconds": "30 seconds",
     "correct": "Correct!",
     "wrong": "Not quite — the answer is {{key}}.",
-    "next": "Another one"
+    "next": "Another one",
+    "builtIn": {
+      "q404": {
+        "prompt": "An order is not found. Which status code should the API return?",
+        "explanation": "404 Not Found: the requested resource does not exist. 400 is for a malformed request, 500 for a server-side error."
+      },
+      "q409": {
+        "prompt": "You create an order with a code that already exists. Which status code should the API return?",
+        "explanation": "409 Conflict: the request is valid but clashes with the resource's current state."
+      },
+      "qKey": {
+        "prompt": "In React, which prop lets React tell the items of a list apart when it renders them?",
+        "explanation": "key lets React match elements between renders; use a stable id, not the array index."
+      }
+    }
   },
   "sky": {
     "hint": "Scroll to cross the islands",
@@ -111,7 +125,7 @@
         "Crown"
       ],
       "foot": "The schedule updates itself when your plans change",
-      "cta": "Start learning free"
+      "cta": "Start learning"
     },
     "help": {
       "tag": "Never alone",
@@ -150,7 +164,7 @@
       "meta": "5 courses · 78 hours",
       "input": "Type your name to try it",
       "proof": "<b>{{learners}} learners</b> studying with {{instructors}} instructors",
-      "cta": "Start learning free"
+      "cta": "Start learning"
     }
   },
   "courses2": {
@@ -196,6 +210,6 @@
   "closing": {
     "title": "Start your first lesson today",
     "text": "Pick a goal, cinx plans your schedule, and CozX stays with you to the certificate.",
-    "cta": "Start learning free"
+    "cta": "Start learning"
   }
 }

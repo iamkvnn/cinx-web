@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp, ChevronsDownUp, ChevronsUpDown, ExternalLink, ListP
 import { useTranslation } from "react-i18next";
 import type { CourseCurriculumResponse, CourseReadiness, EditorLessonType, ReviewNote } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
-import { Kbd } from "../ui/Kbd";
 import { EDITOR_PAGES, flattenLessons, type EditorPageKey, type FlatLesson, type Selection } from "../editor-model";
 import { StatusCircle, type CircleState, type DotState } from "../ui/StatusGlyphs";
 import { percentOf, type UploadJob } from "../lib/upload-store";
@@ -404,13 +403,6 @@ export const EditorTree = memo(function EditorTree(props: EditorTreeProps) {
       <TreeContextMenu at={menu?.at ?? null} label={t("editor.tree.actions")} entries={menuEntries()} onClose={() => setMenu(null)} />
       {dropText ? <div aria-hidden className="pointer-events-none sticky bottom-12 z-10 mx-2 mb-2 rounded-lg bg-ink px-2.5 py-[7px] text-xs font-medium text-white">{dropText}</div> : null}
       <div role="status" aria-live="polite" className="sr-only">{dropText || announce}</div>
-      </div>
-
-      <div className={cn("sticky bottom-0 -mx-2.5 mt-auto flex flex-wrap gap-x-3 gap-y-1.5 border-t border-line px-3.5 py-2.5 text-xs font-medium text-fg-subtle", "bg-canvas/95 backdrop-blur-sm max-ed:hidden")}>
-        <span className="inline-flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd>{t("editor.keyHint.select")}</span>
-        <span className="inline-flex items-center gap-1"><Kbd>N</Kbd>{t("editor.keyHint.add")}</span>
-        <span className="inline-flex items-center gap-1"><Kbd>F2</Kbd>{t("editor.keyHint.rename")}</span>
-        <span className="inline-flex items-center gap-1"><Kbd>?</Kbd>{t("editor.keyHint.keys")}</span>
       </div>
 
       {bulkFor ? (

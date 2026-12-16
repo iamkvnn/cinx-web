@@ -4,6 +4,7 @@ import { GuestOnly } from "@/features/auth/pages/GuestOnly";
 import { OnboardingPage } from "@/features/auth/pages/OnboardingPage";
 import type * as InstructorRoutes from "@/features/instructor/pages/InstructorRoutes";
 import { NotFoundPage } from "@/shared/components/NotFoundPage";
+import { RouteErrorPage } from "@/shared/components/RouteErrorPage";
 import { followNavDirection } from "@/shared/lib/view-transition";
 import { RequireAuth } from "./guards/RequireAuth";
 import { RequireRole } from "./guards/RequireRole";
@@ -22,9 +23,10 @@ const instructor = (pick: (m: typeof InstructorRoutes) => React.ComponentType) =
 
 export const router = createBrowserRouter([
   // the payment bridge into the mobile app: public, and outside RootLayout so no dock or owl is drawn
-  { path: "/payment/app-return", ...page(() => import("@/features/checkout/pages/AppReturnPage"), (m) => m.AppReturnPage) },
+  { path: "/payment/app-return", ...page(() => import("@/features/checkout/pages/AppReturnPage"), (m) => m.AppReturnPage), errorElement: <RouteErrorPage /> },
   {
     element: <RootLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
       // --- public -----------------------------------------------------------
       { path: "/", ...page(() => import("@/features/catalog/pages/HomePage"), (m) => m.HomePage) },

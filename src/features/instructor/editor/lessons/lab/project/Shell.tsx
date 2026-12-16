@@ -95,9 +95,10 @@ export function Shell({ s, lessonTitle, wide, check, issues, ready, block, relea
           {wide && !blank ? lead : null}
           <CheckChip check={check} issues={issues} next={next} onJump={wide ? onJump : undefined} onRetry={() => void s.flush()} />
           <LiveLine s={s} className="max-sm:hidden" />
-          <span className="flex-1" />
-          <Versions s={s} now={now} />
-          <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} />
+          <span className="ml-auto flex items-center gap-x-3">
+            <Versions s={s} now={now} />
+            <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} />
+          </span>
         </div>
         {!wide ? (
           <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto bg-canvas p-4 scrollbar-thin">

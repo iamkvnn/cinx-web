@@ -66,6 +66,7 @@ function CriteriaSheet({ lessonId, initial }: { lessonId: string; initial: Assig
     value: rows.map((r) => [r.title.trim(), r.description.trim(), r.points]),
     tracker,
     enabled: sumOk && complete && !locked,
+    invalid: !locked && (!sumOk || !complete),
     save: async () => {
       const res = await AssignmentApi.saveCriteria(lessonId, { criteria: rows.map((r) => ({ id: r.id, title: r.title.trim(), description: r.description.trim() || undefined, maxPoints: r.points })) });
       const saved = res.data ?? [];

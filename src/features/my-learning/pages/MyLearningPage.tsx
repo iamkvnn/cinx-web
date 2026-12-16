@@ -23,6 +23,7 @@ import { StudyHeatmap, type ActivityWithHistory } from "../components/StudyHeatm
 import { WeekRecapChip } from "../components/WeekRecap";
 import { TodayHero } from "../components/TodayHero";
 import { WeekCard } from "../components/WeekCard";
+import { Button } from "@/shared/ui/Button";
 import {
   matches,
   pathSteps,
@@ -198,7 +199,13 @@ export function MyLearningPage() {
     if (certificatesTab) {
       const found = all.filter((c) => matches(c, query));
       const ordered = certSort === "title" ? sortCourses(found, "title", i18n.language) : found;
-      certificates = <CertificatesTab courses={ordered} learnerName={fullName} order={certSort} />;
+      const noCertificate = query.trim() && !ordered.some((c) => c.certificate);
+      certificates = noCertificate ? (
+        <div role="status" className="flex flex-col items-center gap-3 rounded-2xl bg-surface px-4 py-12 text-center ring-1 ring-line">
+          <p className="m-0 text-lg font-extrabold text-fg">{t("noMatch.certificates", { q: query.trim() })}</p>
+          <Button variant="secondary" onClick={() => setQuery("")}>{t("noMatch.clear")}</Button>
+        </div>
+      ) : <CertificatesTab courses={ordered} learnerName={fullName} order={certSort} />;
     } else {
       const filtered = sortCourses(all.filter((c) => (tab === "all" || stateOf(c) === tab) && matches(c, query)), sort, i18n.language);
       const shown = filtered.slice(0, limit);
@@ -279,10 +286,10 @@ export function MyLearningPage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas font-learn text-fg">
+    <div className="flex min-h-screen flex-col bg-canvas font-learn text-fg">
       <LearnNav />
       <AgentPage placement="home" pageName={t("assistant:pages.myLearning")} />
-      <main className="relative mx-auto max-w-[1600px] px-8 max-sm:px-4">
+      <main className="relative mx-auto w-full max-w-[1600px] flex-1 px-8 max-sm:px-4">
         <span ref={titleMark} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32" />
         {body}
       </main>

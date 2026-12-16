@@ -50,10 +50,11 @@ export function ReviewComposer({ initial, busy, editing, onSubmit, onCancel }: R
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder={t("composer.placeholder")}
+        aria-label={t("composer.label")}
         className="w-full resize-y rounded-[14px] border-0 bg-canvas px-3.5 py-3 text-[14.5px] font-medium leading-normal text-fg shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-brand)]"
       />
       <div className="mt-2.5 flex items-center justify-between gap-3">
-        <span className="text-[12.5px] font-semibold text-fg-subtle">{t("composer.min")}</span>
+        <span className="text-[12.5px] font-semibold text-fg-subtle">{rating < 1 ? t("composer.needStars") : t("composer.min")}</span>
         <span className="flex gap-2.5">
           {editing ? (
             <button type="button" onClick={onCancel} className="inline-flex h-11 items-center rounded-[14px] bg-surface px-4 text-sm font-bold text-fg shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] hover:bg-soft">

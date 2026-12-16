@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { env } from "@/shared/config/env";
-import { loadGoogle } from "../lib/google";
+import { googleOffered, loadGoogle } from "../lib/google";
 import { preview } from "../lib/preview";
 
 /** Google's own mark, as its brand rules ask: four colours, drawn inline. */
@@ -55,7 +55,7 @@ export function GoogleButton({ onCredential, disabled }: { onCredential: (idToke
       </button>
     );
   }
-  if (!env.googleClientId) return null;
+  if (!googleOffered()) return null;
   return (
     <div className={disabled ? "pointer-events-none opacity-50" : undefined}>
       {/* the iframe Google draws is 44px tall; the reserved height keeps the card from jumping */}

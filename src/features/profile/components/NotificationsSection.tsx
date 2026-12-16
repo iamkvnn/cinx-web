@@ -109,11 +109,11 @@ export function NotificationsSection({ headingRef }: { headingRef?: Ref<HTMLHead
   } else if (notes.pages.isError) {
     body = <StateCard tone="error" icon={<WifiOff aria-hidden />} title={t("notifications.error")} actions={<Button onClick={() => void notes.pages.refetch()}><RefreshCw aria-hidden />{t("common:state.retry")}</Button>} className="py-10" />;
   } else if (!items.length) {
-    body = <StateCard icon={<OwlAvatar size={72} state="reading" />} title={t("notifications.empty")} text={t("notifications.emptyText")} className="py-12" />;
+    body = <StateCard bare icon={<OwlAvatar size={72} state="reading" />} title={t("notifications.empty")} text={t("notifications.emptyText")} className="py-12" />;
   } else if (!shown.length) {
     body = filter === "unread"
-      ? <StateCard icon={<OwlAvatar size={72} state="reading" />} title={t("notifications.allRead")} text={t("v2.notes.allReadText")} className="py-12" />
-      : <StateCard icon={<OwlAvatar size={56} />} title={t("v2.notes.filterEmpty")} actions={<Button variant="secondary" onClick={() => setFilter("all")}>{t("v2.notes.clearFilter")}</Button>} className="py-10" />;
+      ? <StateCard bare icon={<OwlAvatar size={72} state="reading" />} title={t("notifications.allRead")} text={t("v2.notes.allReadText")} className="py-12" />
+      : <StateCard bare icon={<OwlAvatar size={56} />} title={t("v2.notes.filterEmpty")} actions={<Button variant="secondary" onClick={() => setFilter("all")}>{t("v2.notes.clearFilter")}</Button>} className="py-10" />;
   } else {
     body = (
       <div ref={list} role="presentation" onKeyDown={keys} className="flex flex-col pb-2">

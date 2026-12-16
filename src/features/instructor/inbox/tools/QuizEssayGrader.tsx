@@ -15,7 +15,10 @@ import { Avatar, Kbd } from "../../ui/StudioBits";
 import { useLearnerNames } from "../inbox-data";
 import { EssayScore } from "./EssayScore";
 import { autoPart, isEssay, submittedAt, totalAfter, usePatchQuizSession, usePendingQuizSessions, useSessionQuestions } from "./quiz-essay-data";
+import { useKeptState } from "./use-kept-state";
 import { ToolHeader } from "./ToolHeader";
+
+const NO_DRAFTS: Record<string, Scores> = {};
 
 interface QuizEssayGraderProps {
   courseId: string;
@@ -65,7 +68,7 @@ export function QuizEssayGrader(props: QuizEssayGraderProps) {
   const next = at >= 0 ? (pending[at + 1] ?? pending.find((s) => s !== current)) : undefined;
   const prev = at > 0 ? pending[at - 1] : pending.length > 1 ? pending[pending.length - 1] : undefined;
   const questions = useSessionQuestions(current?.id);
-  const [drafts, setDrafts] = useState<Record<string, Scores>>({});
+  const [drafts, setDrafts] = useKeptState("essay:drafts", NO_DRAFTS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const saveRef = useRef<() => void>(() => {});

@@ -56,7 +56,7 @@ export function AssistantMemorySection({ headingRef }: { headingRef?: Ref<HTMLHe
   else if (consent.isError) list = <StateCard framed tone="error" icon={<WifiOff aria-hidden />} title={t("memory.loadFailed")} actions={<Button onClick={() => void consent.refetch()}><RefreshCw aria-hidden />{t("memory.retry")}</Button>} />;
   else if (granted && memories.isPending) list = <div className="flex flex-col gap-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-md" />)}</div>;
   else if (granted && memories.isError) list = <StateCard framed tone="error" icon={<WifiOff aria-hidden />} title={t("memory.loadFailed")} actions={<Button onClick={() => void memories.refetch()}><RefreshCw aria-hidden />{t("memory.retry")}</Button>} />;
-  else if (granted && !items.length) list = <StateCard framed icon={<OwlAvatar size={64} state="thinking" />} title={t("memory.emptyTitle")} text={t("memory.emptyText")} />;
+  else if (granted && !items.length) list = <StateCard bare framed icon={<OwlAvatar size={64} state="thinking" />} title={t("memory.emptyTitle")} text={t("memory.emptyText")} />;
   else if (granted) list = (
     <SettingsGroup title={t("v2.groups.remembered", { n: items.length })}>
       {items.map((memory) => <MemoryRow key={memory.id} memory={memory} language={i18n.language} onChanged={refresh} />)}
@@ -68,11 +68,11 @@ export function AssistantMemorySection({ headingRef }: { headingRef?: Ref<HTMLHe
       <SectionHead title={t("memory.title")} meta={t("memory.sub")} headingRef={headingRef}>
         {granted && items.length ? <Button variant="dangerSoft" onClick={() => void removeAll()}><Trash aria-hidden />{t("memory.clear")}</Button> : null}
       </SectionHead>
-      <SettingsGroup title={t("v2.groups.memoryConsent")}>
+      {consent.isError ? null : <SettingsGroup title={t("v2.groups.memoryConsent")}>
         <SettingRow label={t("memory.consent")} htmlFor="profile-memory" help={consent.isSuccess ? (granted ? t("memory.consentOn") : t("memory.consentOff")) : undefined}>
           {!consent.isSuccess ? <Skeleton className="h-6 w-11 rounded-full" /> : <Switch id="profile-memory" checked={granted} disabled={setConsent.isPending} onCheckedChange={(v) => void toggle(v)} />}
         </SettingRow>
-      </SettingsGroup>
+      </SettingsGroup>}
       {list}
     </>
   );

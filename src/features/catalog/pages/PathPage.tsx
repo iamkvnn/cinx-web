@@ -1,3 +1,4 @@
+import { formatRating } from "@/shared/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ import { CourseCardSkeleton, Skeleton } from "@/shared/ui/learn/Skeleton";
 import { StateCard } from "@/shared/ui/learn/StateCard";
 import { coursePricing } from "@/shared/lib/course-pricing";
 import { addToCartFailure, ownedCourseIdsQuery } from "@/shared/api/commerce-queries";
+import { cn } from "@/shared/lib/utils";
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -179,7 +181,7 @@ export function PathPage() {
             <dl className="m-0 flex flex-wrap justify-end gap-[26px] pb-1.5 max-lg:justify-start">
               <Figure value={String(courses.length)} label={t("figures.courses")} />
               <Figure value={t("figures.months", { n: data.estimatedMonths })} label={t("figures.perWeek", { n: data.hoursPerWeek })} />
-              {average !== null ? <Figure value={`${average.toFixed(1)}★`} label={t("figures.rating")} /> : null}
+              {average !== null ? <Figure value={`${formatRating(average)}★`} label={t("figures.rating")} /> : null}
             </dl>
           </div>
           <PathTrack
@@ -233,10 +235,10 @@ export function PathPage() {
 
 function Shell({ children, padBottom }: { children: ReactNode; padBottom?: boolean }) {
   return (
-    <div className="min-h-screen bg-canvas font-learn text-fg">
+    <div className="flex min-h-screen flex-col bg-canvas font-learn text-fg">
       <LearnNav />
       {/* the fixed purchase bar is 80px; keep the last cards and the footer clear of it */}
-      <main className={padBottom ? "pb-24" : undefined}>{children}</main>
+      <main className={cn("flex-1", padBottom && "pb-24")}>{children}</main>
       <div className={padBottom ? "pb-20" : undefined}><LearnFooter /></div>
     </div>
   );

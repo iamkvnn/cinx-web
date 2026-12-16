@@ -94,7 +94,7 @@
     "order": "Order",
     "place": "Place order · {{total}}",
     "placing": "Creating your order…",
-    "terms": "By placing the order you accept the Terms of use",
+    "terms": "By placing the order you accept the <a>Terms of use</a>",
     "errorTitle": "Couldn't place the order",
     "errors": {
       "COURSE_UNAVAILABLE_FOR_PURCHASE": "A course just went off sale. Go back to the cart to remove it.",
@@ -110,8 +110,8 @@
     "learning": "My learning"
   },
   "appReturn": {
-    "title": "Payment complete",
-    "text": "Opening the Cinx app to show your order.",
+    "title": "Back to the app",
+    "text": "Opening the Cinx app so you can see how the payment went.",
     "open": "Open the Cinx app",
     "web": "View the order on the web",
     "missing": "We couldn't find an order to open in the app.",

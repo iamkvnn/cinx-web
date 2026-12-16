@@ -7,15 +7,15 @@ import { Field, Input } from "@/shared/ui/Field";
 import { AuthLayout } from "../components/AuthLayout";
 import { FormError } from "../components/FormError";
 import { GoogleButton } from "../components/GoogleButton";
+import { googleOffered } from "../lib/google";
 import { PasswordField } from "../components/PasswordField";
 import { useLoginOutcome } from "../complete-sign-in";
 import { webDevice } from "../device";
+import { emailIssue, focusFirstInvalid } from "../lib/field-checks";
 import { authMessage, waitText } from "../lib/messages";
 import { preview, previewErrorCode } from "../lib/preview";
 import { useCountdown } from "../lib/use-countdown";
 import { safeReturnUrl } from "../session";
-
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 /** /login: email and password, the way back to a forgotten password, and Google. */
 export function LoginPage() {
@@ -47,13 +47,20 @@ export function LoginPage() {
     setShake((n) => n + 1);
   }
 
-  async function submit(event: FormEvent) {
+  /** Leaving a field that holds something says what is wrong with it; an empty one waits for the submit. */
+  function checkEmail() {
+    const issue = email.trim() ? emailIssue(email) : undefined;
+    if (issue) setFieldErrors((current) => ({ ...current, email: t(`errors.${issue}`) }));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const errors: typeof fieldErrors = {};
-    if (!EMAIL_PATTERN.test(email.trim())) errors.email = email.trim() ? t("errors.emailInvalid") : t("errors.required");
+    const issue = emailIssue(email);
+    if (issue) errors.email = t(`errors.${issue}`);
     if (!password) errors.password = t("errors.required");
     setFieldErrors(errors);
-    if (errors.email || errors.password) return;
+    if (errors.email || errors.password) return focusFirstInvalid(event.currentTarget);
     setBusy(true);
     setFormError(undefined);
     try {
@@ -89,16 +96,16 @@ export function LoginPage() {
     >
       <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
         <Field label={t("common.email")} error={fieldErrors.email}>
-          <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("common.emailPlaceholder")} autoComplete="username" autoFocus disabled={busy} />
+          <Input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setFieldErrors((current) => ({ ...current, email: undefined })); }} onBlur={checkEmail} placeholder={t("common.emailPlaceholder")} autoComplete="username" autoFocus disabled={busy} />
         </Field>
         <div className="grid gap-1.5">
-          <PasswordField label={t("common.password")} value={password} onChange={setPassword} autoComplete="current-password" error={fieldErrors.password} disabled={busy} />
+          <PasswordField label={t("common.password")} value={password} onChange={(value) => { setPassword(value); setFieldErrors((current) => ({ ...current, password: undefined })); }} autoComplete="current-password" error={fieldErrors.password} disabled={busy} />
           <Link to={`/forgot-password${query}`} className="inline-flex min-h-6 w-fit items-center justify-self-end text-sm font-semibold text-brand hover:underline">{t("login.forgot")}</Link>
         </div>
         {message ? <FormError shake={shake}>{message}</FormError> : null}
         <Button type="submit" variant="tactile" size="lg" loading={busy} disabled={locked}>{t("login.submit")}</Button>
       </form>
-      <div aria-hidden className="flex items-center gap-3 text-xs font-semibold uppercase text-fg-subtle before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t("common.or")}</div>
+      {googleOffered() ? <div aria-hidden className="flex items-center gap-3 text-xs font-semibold uppercase text-fg-subtle before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t("common.or")}</div> : null}
       <GoogleButton onCredential={(token) => void google(token)} disabled={busy} />
     </AuthLayout>
   );

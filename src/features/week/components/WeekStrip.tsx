@@ -42,6 +42,8 @@ export function WeekStrip({ days, today, selected, moved = {}, studied, onSelect
         // a past day with study time but no finished lesson used to read "0 phút"
         const real = past ? studied?.[day.date] : undefined;
         const shown = past ? (real ?? done) : planned;
+        const filled = past ? shown : day.date === today ? Math.max(done, studied?.[day.date] ?? 0) : 0;
+        const width = (m: number) => `${Math.min(100, Math.round((m / Math.max(1, day.capacityMinutes)) * 100))}%`;
         const isSelected = day.date === selected;
         const caption = real !== undefined && real > 0 ? t("week.studied", { m: real })
           : past && shown > 0 ? t("week.done", { m: done })
@@ -82,11 +84,9 @@ export function WeekStrip({ days, today, selected, moved = {}, studied, onSelect
                 {dayMonth(day.date).slice(0, 2)}
               </b>
             </span>
-            <span className={cn("block h-2 overflow-hidden rounded-full max-sm:h-1.5 max-sm:self-stretch", isSelected ? "bg-white/20" : "bg-soft")}>
-              <i
-                className={cn("block h-full rounded-full", isSelected || past ? "bg-pop" : "bg-brand")}
-                style={{ width: `${Math.min(100, Math.round((shown / Math.max(1, day.capacityMinutes)) * 100))}%` }}
-              />
+            <span className={cn("relative block h-2 overflow-hidden rounded-full max-sm:h-1.5 max-sm:self-stretch", isSelected ? "bg-white/20" : "bg-soft")}>
+              {past ? null : <i className={cn("absolute inset-y-0 left-0 rounded-full", day.date === today ? (isSelected ? "bg-white/40" : "bg-brand/25") : isSelected ? "bg-white/30" : "bg-brand-subtle")} style={{ width: width(planned) }} />}
+              <i className="relative block h-full rounded-full bg-pop" style={{ width: width(filled) }} />
             </span>
             <small className={cn("text-[11.5px] font-bold leading-none max-sm:hidden", isSelected ? "text-white/75" : "text-fg-subtle")}>{caption}</small>
             <small aria-hidden className={cn("whitespace-nowrap text-[11px] font-bold leading-none sm:hidden", isSelected ? "text-white/75" : "text-fg-subtle")}>{shortCaption}</small>

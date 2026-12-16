@@ -45,6 +45,7 @@ export function ReportReviewDialog({ busy, onClose, onSend }: ReportReviewDialog
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder={other ? t("report.noteRequired") : t("report.note")}
+          aria-label={t("report.noteLabel")}
           className="w-full resize-y rounded-[14px] border-0 bg-canvas px-3.5 py-3 text-[14.5px] font-medium leading-normal text-fg shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-brand)]"
         />
         <div className="flex justify-end gap-2.5">

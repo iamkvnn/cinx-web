@@ -46,12 +46,12 @@ export function PreviewLessonDialog({ course, lessons, firstLocked, remaining, o
 
   return (
     <CourseDialog labelledBy="preview-title" onClose={() => onOpenChange(null)} className="w-[1080px] overflow-hidden rounded-[26px] bg-ink text-white shadow-[0_40px_80px_rgba(0,0,0,.5)]">
-      <div className="flex items-center px-5 py-4">
-        <div>
+      <div className="flex items-center gap-3 px-5 py-4">
+        <div className="min-w-0">
           <small className="text-[11px] font-extrabold tracking-[.05em] text-pop">{t("preview.eyebrow")}</small>
           <h2 id="preview-title" className="m-0 mt-1.5 text-xl font-extrabold leading-snug">{lesson.title}</h2>
         </div>
-        <button type="button" onClick={() => onOpenChange(null)} aria-label={t("preview.close")} className="ml-auto grid size-[38px] place-items-center rounded-[11px] bg-white/10 text-white hover:bg-white/15">
+        <button type="button" onClick={() => onOpenChange(null)} aria-label={t("preview.close")} className="ml-auto grid size-[38px] shrink-0 place-items-center rounded-[11px] bg-white/10 text-white hover:bg-white/15">
           <X aria-hidden className="size-[18px]" />
         </button>
       </div>

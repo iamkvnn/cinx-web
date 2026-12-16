@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, PanelLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { JourneyChapter, JourneyLesson } from "@/features/catalog/components/course/course-model";
 import { isEmbedded } from "@/shared/config/embed";
 import { cn } from "@/shared/lib/utils";
 import { markBack } from "@/shared/lib/view-transition";
 import { Button } from "@/shared/ui/Button";
+import { Kbd } from "@/shared/ui/Kbd";
 import { Tooltip } from "@/shared/ui/Tooltip";
 
 interface PlayerHeaderProps {
@@ -17,12 +18,13 @@ interface PlayerHeaderProps {
   percent: number;
   /** An action beside the progress, such as the way to study this lesson with others. */
   action?: ReactNode;
+  /** Shown while the outline is folded: opens it again from the header instead of a tab glued to the edge. */
+  onOpenOutline?: () => void;
 }
 
 /** The player's own compact header (D46, UI v2): back to "Học tập", where you are, chapter segments, the course ring. */
-export function PlayerHeader({ courseTitle, lesson, chapters, completed, percent, action }: PlayerHeaderProps) {
+export function PlayerHeader({ courseTitle, lesson, chapters, completed, percent, action, onOpenOutline }: PlayerHeaderProps) {
   const { t } = useTranslation("player");
-  const total = chapters.reduce((n, c) => n + c.lessons.length, 0);
   const chapter = lesson ? chapters[lesson.chapter - 1] : undefined;
   return (
     <header className="flex h-[60px] items-center gap-4 bg-surface px-5 font-learn shadow-[0_1px_0_var(--color-line)]">
@@ -33,6 +35,11 @@ export function PlayerHeader({ courseTitle, lesson, chapters, completed, percent
           </Button>
         </Tooltip>
       )}
+      {onOpenOutline ? (
+        <Tooltip content={<span className="flex items-center gap-1.5">{t("header.toggleOutline")}<Kbd>[</Kbd></span>}>
+          <Button variant="ghost" size="icon" aria-label={t("header.toggleOutline")} onClick={onOpenOutline}><PanelLeft /></Button>
+        </Tooltip>
+      ) : null}
       <span className="min-w-0">
         <b className="block truncate text-[14.5px] font-extrabold leading-tight text-fg">{courseTitle}</b>
         {lesson && chapter ? (
@@ -54,7 +61,6 @@ export function PlayerHeader({ courseTitle, lesson, chapters, completed, percent
             </i>
           );
         })}
-        <small className="ml-2 text-[12.5px] font-bold text-fg-subtle">{t("header.lessons", { d: completed.size, n: total })}</small>
       </span>
       <span
         role="img"

@@ -28,7 +28,7 @@ export function Field({ label, hint, error, counter, required, className, childr
   const note = error ?? hint;
   return (
     <FieldContext.Provider value={{ id, describedBy: note ? noteId : undefined, invalid: Boolean(error) }}>
-      <div className={cn("grid gap-1.5", className)}>
+      <div className={cn("grid grid-cols-1 gap-1.5", className)}>
         <div className="flex items-baseline justify-between gap-3">
           <label htmlFor={id} className="text-sm font-semibold text-fg">
             {label}
@@ -157,7 +157,7 @@ function Choice({ type, label, description, className, ...props }: ChoiceProps &
   return (
     // the whole label is the target, so a 16px box still has a 24px+ hit area
     <label className={cn("flex min-h-6 cursor-pointer items-start gap-2.5 text-base text-fg has-disabled:cursor-not-allowed has-disabled:opacity-60", className)}>
-      <input type={type} className={cn(box, type === "checkbox" ? "rounded-sm" : "rounded-full")} {...props} />
+      <input type={type} className={cn(box, type === "checkbox" ? "rounded-xs" : "rounded-full")} {...props} />
       <span className="grid gap-0.5">
         <span>{label}</span>
         {description ? <span className="text-sm text-fg-muted">{description}</span> : null}

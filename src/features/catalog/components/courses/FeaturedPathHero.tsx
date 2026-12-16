@@ -62,7 +62,7 @@ export function FeaturedPathHero({ paths, cycleMs = 5000, onOpenPath }: Featured
       <div className="relative grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] items-center gap-16 px-8 py-[30px] max-lg:grid-cols-1">
         <div className="max-w-[500px]">
           <span className="text-xs font-extrabold tracking-[.06em] text-brand">{t("hero.eyebrow")}</span>
-          <h1 className="relative z-0 m-0 mt-2.5 text-[44px] font-extrabold leading-[1.16] tracking-[-0.03em] text-fg max-md:text-[34px]">
+          <h1 className="relative z-0 m-0 mt-2.5 text-[44px] font-extrabold leading-snug tracking-[-0.03em] text-fg max-md:text-[34px]">
             {t("hero.title")}
             <br />
             <span

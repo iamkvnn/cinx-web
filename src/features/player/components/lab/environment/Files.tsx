@@ -49,7 +49,7 @@ export function EditorBody({ files, tutor = false, className }: { files: Machine
       {entry && !editable ? (
         <p className="env-rise m-0 flex shrink-0 items-start gap-2 bg-soft/70 px-4 py-2 text-xs text-fg-muted">
           <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fg-subtle" />
-          <span>{link ? t("lab.env.editor.readOnlyLink", { target: link }) : t("lab.env.editor.readOnly")}</span>
+          <span>{link ? t(files.sudo ? "lab.env.editor.readOnlyLink" : "lab.env.editor.readOnlyLinkNoSudo", { target: link }) : t(files.sudo ? "lab.env.editor.readOnly" : "lab.env.editor.readOnlyNoSudo")}</span>
         </p>
       ) : null}
       <div className="min-h-0 flex-1">

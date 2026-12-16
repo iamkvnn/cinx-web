@@ -62,11 +62,15 @@
     "streakNone": "Study today to start a streak",
     "day": "{{day}}: {{minutes}} min",
     "achievements": "See achievements",
-    "minutesValue": "{{n}} min",
-    "ofGoal": "of a {{goal}} goal",
+    "goalLabel": "Goal:",
     "streakValue": "{{n}} days",
     "streakSuffix": "in a row",
     "studiedSuffix": "studied this week"
+  },
+  "time": {
+    "h": "{{h}} h",
+    "m": "{{m}} min",
+    "hm": "{{h}} h {{m}} min"
   },
   "path": {
     "title": "Your path",

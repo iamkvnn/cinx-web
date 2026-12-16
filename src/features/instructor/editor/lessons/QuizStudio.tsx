@@ -117,7 +117,7 @@ export function QuizStudio(props: QuizStudioProps) {
           <button type="button" onClick={onClose} className={btn("ghost")}>{t("common.close")}</button>
           {locked || pane !== "question" || !editing ? null : (
             <button type="button" onClick={onSave} disabled={status === "saved" || status === "saving"} className={btn("primary")}>
-              {t("editor.quiz.v2.save")}<Kbd className="border-0 bg-transparent text-white/80 shadow-none ring-1 ring-inset ring-white/40">⌘S</Kbd>
+              {t("editor.quiz.v2.save")}<Kbd className="border-0 bg-transparent text-white/80 shadow-none ring-1 ring-inset ring-white/40 max-sm:hidden">⌘S</Kbd>
             </button>
           )}
         </>
@@ -133,7 +133,7 @@ export function QuizStudio(props: QuizStudioProps) {
               </label>
             </Tip>
           </div>
-          <ol ref={listRef} data-quiz-list className="m-0 min-h-0 flex-1 list-none overflow-y-auto px-2 pb-2 scrollbar-thin max-md:max-h-64">
+          <ol ref={listRef} data-quiz-list className="m-0 min-h-0 flex-1 list-none overflow-y-auto px-2 pb-2 scrollbar-thin max-md:max-h-64 max-sm:max-h-40">
             {shown.map(({ q, n: number }) => {
               const type = kindOf(q.type);
               const TypeIcon = type.icon;
@@ -174,12 +174,12 @@ export function QuizStudio(props: QuizStudioProps) {
             {locked ? null : (
               <Tip label={t("editor.quiz.v2.addTip")} side="right">
                 <button type="button" onClick={() => onAdd(editing?.type ?? "SINGLE_CHOICE")} className="flex h-9 w-full items-center gap-2 rounded-sm px-2.5 text-sm font-semibold text-brand transition-colors duration-fast hover:bg-brand-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 [&_svg]:size-4">
-                  <Plus aria-hidden />{t("editor.quiz.add")}<Kbd className="ml-auto">N</Kbd>
+                  <Plus aria-hidden />{t("editor.quiz.add")}<Kbd className="ml-auto max-sm:hidden">N</Kbd>
                 </button>
               </Tip>
             )}
             <button type="button" onClick={onSettings} aria-current={pane === "settings" || undefined} className="flex h-9 w-full items-center gap-2 rounded-sm px-2.5 text-sm font-medium text-fg-muted transition-colors duration-fast hover:bg-surface hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 aria-[current=true]:bg-surface aria-[current=true]:text-fg aria-[current=true]:shadow-xs aria-[current=true]:ring-1 aria-[current=true]:ring-line [&_svg]:size-4">
-              <Settings2 aria-hidden />{t("editor.quiz.v2.settingsTitle")}<Kbd className="ml-auto">,</Kbd>
+              <Settings2 aria-hidden />{t("editor.quiz.v2.settingsTitle")}<Kbd className="ml-auto max-sm:hidden">,</Kbd>
             </button>
           </div>
         </aside>
@@ -196,7 +196,9 @@ export function QuizStudio(props: QuizStudioProps) {
                   <span className="flex items-center gap-0.5">
                     <IconButton label={t("editor.quiz.v2.prev")} keys="↑" icon={ChevronUp} onClick={() => step(-1)} disabled={current <= 0} />
                     <IconButton label={t("editor.quiz.v2.next")} keys="↓" icon={ChevronDown} onClick={() => step(1)} disabled={current < 0 || current >= questions.length - 1} />
-                    {locked || !editing.id ? null : (
+                    {locked ? null : !editing.id ? (
+                      <IconButton label={t("editor.quiz.q.discard")} icon={Trash2} tone="bad" onClick={onRemove} />
+                    ) : (
                       <>
                         <span aria-hidden className="mx-1 h-5 w-px bg-line" />
                         <IconButton label={t("editor.quiz.q.duplicate", { n })} keys="⌘D" icon={Copy} onClick={onDuplicate} />

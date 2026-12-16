@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { StudyAtCampusLink } from "@/features/campus/entry";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Check, ChevronLeft, ChevronRight, ChevronUp, MessagesSquare, NotebookPen, PanelLeft, RefreshCw, RotateCcw, ScrollText } from "lucide-react";
+import { BookOpen, Check, ChevronLeft, ChevronRight, ChevronUp, MessagesSquare, NotebookPen, RefreshCw, RotateCcw, ScrollText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { selectUserId, useAuthStore } from "@/features/auth";
 import { clock } from "@/features/catalog/components/course/course-model";
@@ -15,10 +15,8 @@ import { useDecorativeMotionOff } from "@/shared/lib/use-decorative-motion-off";
 import { useReducedMotion } from "@/shared/lib/use-reduced-motion";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/Button";
-import { Kbd } from "@/shared/ui/Kbd";
 import { StickyActionBar } from "@/shared/ui/StickyActionBar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/Tabs";
-import { Tooltip } from "@/shared/ui/Tooltip";
 import { useToastStore } from "@/shared/stores/toast-store";
 import type { CertificateRequestResponse } from "@/shared/types";
 import { BottomSheet } from "@/shared/ui/learn/BottomSheet";
@@ -67,6 +65,18 @@ function useWide() {
   return wide;
 }
 
+/** Under 1600px the outline, the lesson and the open tutor column do not fit together: the outline folds while the tutor is open. */
+function useTight() {
+  const [tight, setTight] = useState(() => window.matchMedia("(max-width: 1599px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 1599px)");
+    const onChange = () => setTight(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return tight;
+}
+
 function useStoredFlag(key: string) {
   const [value, setValue] = useState(() => { try { return localStorage.getItem(key) === "1"; } catch { return false; } });
   const set = useCallback((next: boolean) => { setValue(next); try { localStorage.setItem(key, next ? "1" : "0"); } catch { /* no storage */ } }, [key]);
@@ -91,7 +101,7 @@ export function PlayerPage() {
   // the course-finished moment arms on the last lesson, once per course (the dialog's own once-per-course key)
   const [finishedBefore] = useState(() => { try { return !!localStorage.getItem(`cinx:finished-shown:${courseId}`); } catch { return false; } });
   const userId = useAuthStore(selectUserId) ?? null;
-  const [slim, setSlim] = useStoredFlag("cinx.player.slim");
+  const [slimSaved, setSlim] = useStoredFlag("cinx.player.slim");
   const [tab, setTab] = useState<Tab>("notes");
   const [qnaCount, setQnaCount] = useState<number | null>(null);
   const wide = useWide();
@@ -106,6 +116,10 @@ export function PlayerPage() {
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [scrolledPast, setScrolledPast] = useState(false);
   const agentOpen = useAgentStore((s) => s.open);
+  const tight = useTight();
+  const slim = slimSaved || (agentOpen && tight);
+  // asking for the outline while the tutor holds its room closes the tutor
+  const setOutlineSlim = useCallback((next: boolean) => { setSlim(next); if (!next && useAgentStore.getState().open && tight) useAgentStore.getState().setOpen(false); }, [setSlim, tight]);
   const reducedMotion = useReducedMotion();
   const lastCompleted = useRef<Set<string> | null>(null);
 
@@ -192,13 +206,13 @@ export function PlayerPage() {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       if (target.closest("input, textarea, select, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "[") { if (wide) setSlim(!slim); else setOutlineSheet((o) => !o); }
+      if (e.key === "[") { if (wide) setOutlineSlim(!slim); else setOutlineSheet((o) => !o); }
       else if (e.key === "]") useAgentStore.getState().toggle();
       else if (e.key === "n" || e.key === "N") { e.preventDefault(); setTab("notes"); window.setTimeout(() => document.getElementById(NOTE_INPUT)?.focus(), 0); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [slim, setSlim, wide]);
+  }, [slim, setOutlineSlim, wide]);
 
   useEffect(() => {
     if (!slot) return;
@@ -225,7 +239,8 @@ export function PlayerPage() {
   if (course.isError && (courseError?.status === 403 || courseError?.status === 400)) {
     return <NotEnrolled courseId={courseId} />;
   }
-  if (course.isPending || curriculum.isPending || progress.isPending) return <PlayerSkeleton />;
+  // curriculum and progress wait for the course, so they stay pending when it failed
+  if (course.isPending || (course.isSuccess && (curriculum.isPending || progress.isPending))) return <PlayerSkeleton />;
   if (course.isError || curriculum.isError || !course.data) {
     return (
       <Frame>
@@ -320,7 +335,7 @@ export function PlayerPage() {
           chapterSize={chapterSize}
           wide={wide}
           slim={slim}
-          setSlim={setSlim}
+          setSlim={setOutlineSlim}
           onPrev={nav.onPrev}
           onNext={nav.onNext}
           nextTitle={next?.title}
@@ -360,13 +375,6 @@ export function PlayerPage() {
               <b className="mt-1.5 block text-[15px] font-extrabold">{videoInfo.nextAt !== null ? t("video.cardAt", { t: clock(videoInfo.nextAt) }) : t("video.cardAllDone")}</b>
               <p className="m-0 mt-1 text-[13px] font-medium text-fg-muted">{t("video.cardText", { n: videoInfo.total })}</p>
             </div>
-          ) : null}
-          {next && !!wide ? (
-            <button type="button" onClick={() => open(next.id)} className="rounded-2xl bg-surface p-3.5 text-left shadow-[0_0_0_1px_var(--color-line)] hover:bg-soft">
-              <small className="text-[11px] font-extrabold tracking-[.04em] text-brand">{t("head.next").toUpperCase()} · {next.chapter}.{next.index}</small>
-              <b className="mt-1.5 block text-[15px] font-extrabold">{next.title}</b>
-              <p className="m-0 mt-1 text-[13px] font-medium text-fg-muted">{[t(`head.type.${next.kind}`), next.minutes ? t("head.minutes", { m: next.minutes }) : null].filter(Boolean).join(" · ")}</p>
-            </button>
           ) : null}
         </div>
       </>
@@ -445,6 +453,7 @@ export function PlayerPage() {
           chapters={outline.chapters}
           completed={outline.completed}
           percent={percent}
+          onOpenOutline={wide && slim ? () => setOutlineSlim(false) : undefined}
           action={lesson ? <StudyAtCampusLink courseId={courseId} lessonId={lesson.id} instructorId={courseData.instructor?.id} /> : null}
         />
       </div>
@@ -473,7 +482,7 @@ export function PlayerPage() {
             </button>
           ) : null}
           {!isLocked ? (
-            <section className={cn(media, "mt-[26px]")}>
+            <section className={cn(data?.kind === "LAB" ? "mt-6 w-full" : media, data?.kind !== "LAB" && "mt-[26px]")}>
               <Tabs value={shownTab} onValueChange={(next) => { if (next !== shownTab) emitOwlCue("peek"); setTab(next as Tab); }}>
                 <TabsList look="segmented">
                   <TabsTrigger value="notes"><NotebookPen aria-hidden />{t("notes.title")}</TabsTrigger>
@@ -519,14 +528,6 @@ export function PlayerPage() {
         </>
       ) : null}
 
-      {/* the outline's toggle sits on its own side: its « when open, this tab under the header when closed */}
-      {wide && slim ? (
-        <div className="fixed left-0 top-18 z-sticky">
-          <Tooltip content={<span className="flex items-center gap-1.5">{t("header.toggleOutline")}<Kbd>[</Kbd></span>} side="right">
-            <Button variant="secondary" size="icon" aria-label={t("header.toggleOutline")} onClick={() => setSlim(false)} className="rounded-l-none shadow-md"><PanelLeft /></Button>
-          </Tooltip>
-        </div>
-      ) : null}
       {armFinished && courseData ? <FinishedStage outfit={outfit} withCertificate={Boolean(courseData.hasCertificate)} /> : null}
       {finishedOpen ? (
         <CourseFinishedDialog
@@ -561,7 +562,7 @@ function PlayerSkeleton() {
   return (
     <div aria-busy className="min-h-screen bg-canvas font-learn">
       <div className="h-[60px] bg-surface shadow-[0_1px_0_var(--color-line)]" />
-      <div className="grid grid-cols-[320px_minmax(0,1fr)_380px] max-lg:grid-cols-[minmax(0,1fr)]">
+      <div className="grid grid-cols-[300px_minmax(0,1fr)] max-lg:grid-cols-[minmax(0,1fr)]">
         <div className="flex flex-col gap-4 bg-surface p-4 max-lg:hidden">
           <Skeleton className="h-3 w-40" />
           {[0, 1, 2, 3, 4].map((i) => (
@@ -573,7 +574,6 @@ function PlayerSkeleton() {
           <Skeleton className="mt-5 h-3 w-36" />
           <Skeleton className="mt-2.5 h-7 w-[420px] max-w-full" />
         </div>
-        <div className="flex flex-col gap-3 p-3.5 max-lg:hidden"><Skeleton className="h-10" /><Skeleton className="h-14" /><Skeleton className="h-24" /></div>
       </div>
     </div>
   );

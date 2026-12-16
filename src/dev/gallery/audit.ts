@@ -28,6 +28,9 @@ function lineCount(el: Element) {
 
 // Georgia is the certificate paper's script face, so it is not a stray font
 const APP_FONTS = /Plus Jakarta|Be Vietnam|JetBrains|Noto Sans|General Sans|Georgia/i;
+// the forms plugin's grey and blue, in both spellings a browser reports them
+const PLUGIN_GREY = /rgb\((107, 114, 128|142, 148, 163)\)|oklch\(0\.551 0\.027/;
+const PLUGIN_BLUE = /rgb\(37, 99, 235\)|oklch\(0\.546 0\.245/;
 
 const describe = (el: Element) => {
   const text = (el.getAttribute("aria-label") || (el as HTMLElement).innerText || "").trim().replace(/\s+/g, " ").slice(0, 32);
@@ -116,11 +119,11 @@ export function auditStage(stage: HTMLElement, box: Pick<DOMRect, "left" | "righ
       issues.push({ kind: "font", detail: `${describe(el)} dùng font ${cs.fontFamily.split(",")[0]}`, el });
     // @tailwindcss/forms gives every bare text field a grey 1px border and a blue focus ring
     if ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) && !["checkbox", "radio", "range", "file", "hidden", "color"].includes((el as HTMLInputElement).type ?? "")) {
-      if (["rgb(107, 114, 128)", "rgb(142, 148, 163)"].includes(cs.borderTopColor) && parseFloat(cs.borderTopWidth) >= 1)
+      if (PLUGIN_GREY.test(cs.borderTopColor) && parseFloat(cs.borderTopWidth) >= 1)
         issues.push({ kind: "default-style", detail: `${describe(el)} còn viền xám mặc định của plugin forms (thêm border-0 hoặc border riêng)`, el });
       el.focus({ preventScroll: true });
       const focused = getComputedStyle(el);
-      if (focused.boxShadow.includes("rgb(37, 99, 235)"))
+      if (PLUGIN_BLUE.test(focused.boxShadow) || (parseFloat(focused.borderTopWidth) >= 1 && PLUGIN_BLUE.test(focused.borderTopColor)))
         issues.push({ kind: "default-style", detail: `${describe(el)} hiện vòng focus xanh mặc định của plugin forms`, el });
       el.blur();
     }

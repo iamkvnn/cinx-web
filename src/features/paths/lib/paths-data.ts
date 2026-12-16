@@ -6,7 +6,7 @@ import { LearningPathApi } from "@/shared/api/endpoints/learning-api";
 import { toApiError } from "@/shared/api/errors";
 import type { AgentSessionSummary, LearningPathItemResponse, LearningPathResponse } from "@/shared/types";
 import type { StudyPlan } from "@/shared/types/study-plan";
-import { localeOf } from "@/shared/i18n";
+import { formatDayMonth } from "@/shared/i18n";
 
 // the active key is the week page's and "Học tập của tôi"'s: any change here refreshes them too
 export const pathsKeys = {
@@ -193,7 +193,7 @@ export function parseServerDate(value: string | null | undefined): Date | null {
 }
 
 export function shortDate(date: Date | null, language: string) {
-  return date ? new Intl.DateTimeFormat(localeOf(language), { day: "2-digit", month: "2-digit" }).format(date) : null;
+  return date ? formatDayMonth(date, language) : null;
 }
 
 /** "Tuần 3/4": weeks since the path was created, against the plan's finish date. Null without both. */

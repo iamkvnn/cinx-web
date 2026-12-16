@@ -32,9 +32,9 @@ export function ToolHeader({ kind, title, subtitle, progress, aside, focusKey }:
         {subtitle ? <p className="m-0 text-[12.5px] font-medium text-fg-subtle">{subtitle}</p> : null}
       </div>
       {progress ? (
-        <div className="text-right text-xs font-bold text-fg-muted">
+        <div className="text-right text-xs font-bold text-fg-muted max-sm:w-full max-sm:text-left">
           {progress.label}
-          <ProgressBar value={progress.value} className="mt-1.5 w-[180px] max-sm:w-28" />
+          <ProgressBar value={progress.value} className="mt-1.5 w-[180px] max-sm:w-full" />
         </div>
       ) : null}
       {aside}

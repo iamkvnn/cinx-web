@@ -125,9 +125,8 @@ export function QuestionTool({ group, now, onFinished }: ToolProps) {
                   className={box}
                 />
               </label>
-              <span className="min-w-0">{t("questions.tickHint")}</span>
-              <span className="flex-1" />
-              <span className="min-w-0 font-bold text-fg-muted">{t("questions.sortUpvotes")}</span>
+              <span className="min-w-0 flex-1">{t("questions.tickHint")}</span>
+              <span className="shrink-0 font-bold text-fg-muted">{t("questions.sortUpvotes")}</span>
             </div>
             {list.map((q) => {
               const on = picked.has(q.id);

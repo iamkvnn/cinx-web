@@ -6,13 +6,10 @@ import { cn } from "@/shared/lib/utils";
 import type { CourseResponse } from "@/shared/types";
 import { Badge } from "@/shared/ui/Badge";
 import { Price } from "@/shared/ui/learn/CourseCard";
-import { coursePricing } from "@/shared/lib/course-pricing";
 
-/** Price, or "Miễn phí" for a free course, never "0đ". */
+/** The course price; every course has one. */
 export function PriceTag({ course, large }: { course: CourseResponse; large?: boolean }) {
-  const { t } = useTranslation("instructors");
-  const free = coursePricing(course).effective === 0;
-  return free ? <Badge tone="ok" className={cn(large && "h-7 px-2.5 text-sm")}>{t("v2.free")}</Badge> : <Price course={course} large={large} />;
+  return <Price course={course} large={large} />;
 }
 
 /** The certificate, said the same way in the grid and the list. */

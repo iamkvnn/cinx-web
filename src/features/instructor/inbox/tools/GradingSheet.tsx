@@ -258,7 +258,7 @@ export function GradingSheet(props: GradingSheetProps) {
         <button type="button" onClick={onSave} disabled={saving || value.total === null} aria-busy={saving} className={btn("primary", "md", "flex-1")}>
           {saving ? <LoaderCircle aria-hidden className="animate-spin" /> : <Check aria-hidden />}
           {t("grade.saveNext")}
-          <Kbd className="bg-transparent text-white/85 shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]">↵</Kbd>
+          <Kbd className="max-sm:hidden bg-transparent text-white/85 shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]">↵</Kbd>
         </button>
         {nextLabel ? <small className="basis-full text-right text-[11.5px] font-medium text-fg-subtle">{nextLabel}</small> : null}
       </div>

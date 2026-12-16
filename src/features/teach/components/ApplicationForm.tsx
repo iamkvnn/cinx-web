@@ -80,10 +80,10 @@ export function ApplicationForm({ draft, onChange, onSubmit, again, hasCv, sendi
             <span className="text-xs text-fg-subtle">{t("cv.hint")}</span>
           </button>
         )}
-        <input ref={input} type="file" accept="application/pdf" className="sr-only" tabIndex={-1} aria-label={t("cv.label")} onChange={(e) => take(e.target.files?.[0])} />
+        <input ref={input} type="file" accept="application/pdf" className="sr-only" tabIndex={-1} aria-label={t("cv.label")} onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
         {errors.cv ? <p role="alert" className="m-0 text-xs font-medium text-bad-strong">{errors.cv}</p> : null}
       </div>
-      <Field label={t("bio.label")} hint={t("bio.hint")} error={errors.bio} counter={`${draft.bio.length}/${BIO_MAX}`}>
+      <Field label={t("bio.label")} hint={t("bio.hint", { count: BIO_MIN })} error={errors.bio} counter={`${draft.bio.length}/${BIO_MAX}`}>
         <Textarea rows={5} maxLength={BIO_MAX} value={draft.bio} placeholder={t("bio.placeholder")} onChange={(e) => onChange({ ...draft, bio: e.target.value })} />
       </Field>
       {failed && !sending ? <p role="alert" className="m-0 rounded-lg bg-bad-subtle px-4 py-3 text-sm text-bad-strong">{t("sendFailed")}</p> : null}

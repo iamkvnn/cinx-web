@@ -85,8 +85,8 @@ export function CourseTable({ courses, revenue }: CourseTableProps) {
                 <span role="cell" className="text-right">
                   {m && m.gross > 0 ? (
                     <>
-                      {compactVnd(m.gross, t, lang)}
-                      <small className="block text-[11px] font-medium text-fg-subtle">{t("overview.table.net", { value: compactVnd(m.net, t, lang) })}</small>
+                      {compactVnd(m.net, t, lang)}
+                      <small className="block text-[11px] font-medium text-fg-subtle">{t("overview.table.gross", { value: compactVnd(m.gross, t, lang) })}</small>
                     </>
                   ) : dash}
                 </span>

@@ -34,7 +34,9 @@ export const settledStatus = (status: string | undefined) => status === "DONE" |
  */
 export function useLab(lessonId: string, onPassed?: () => void) {
   const qc = useQueryClient();
-  const view = useQuery({ queryKey: labKeys.view(lessonId), queryFn: () => loadLabView(lessonId), staleTime: 30_000, retry: false });
+  const view = useQuery({ queryKey: labKeys.view(lessonId), queryFn: () => loadLabView(lessonId), staleTime: 30_000, retry: false,
+    // LabEntry already asked: refetching a 404 on mount would unmount this screen and loop
+    retryOnMount: false });
   const attempts = useQuery({ queryKey: labKeys.attempts(lessonId), queryFn: async () => (await LabApi.attempts(lessonId)).data ?? [] });
 
   const editor = useRef<CodeEditorHandle>(null);

@@ -16,7 +16,7 @@
   },
   "bio": {
     "label": "Giới thiệu bản thân",
-    "hint": "Hiện trên trang giảng viên của bạn sau khi được duyệt.",
+    "hint": "Tối thiểu {{count}} ký tự. Hiện trên trang giảng viên của bạn sau khi được duyệt.",
     "placeholder": "Bạn dạy gì, đã làm ở đâu. Ví dụ: 5 năm làm frontend, muốn dạy React cho người mới.",
     "tooShort": "Viết thêm một chút, tối thiểu {{count}} ký tự."
   },

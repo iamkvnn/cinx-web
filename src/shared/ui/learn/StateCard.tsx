@@ -11,12 +11,14 @@ interface StateCardProps {
   /** Draw as a surface card (home sections) or plain (inside an existing frame). */
   framed?: boolean;
   className?: string;
+  /** The icon is a picture that brings its own size (the owl), so it gets no tinted box. */
+  bare?: boolean;
   /** Heading level for the title; 2 when the card sits right under the page h1. */
   headingLevel?: 2 | 3;
 }
 
 /** Empty / error block with one line of guidance and an action (design-principles, anti-defaults #11). */
-export function StateCard({ icon, title, text, actions, tone = "neutral", framed = false, className, headingLevel = 3 }: StateCardProps) {
+export function StateCard({ icon, title, text, actions, tone = "neutral", framed = false, className, bare = false, headingLevel = 3 }: StateCardProps) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <div
@@ -29,8 +31,9 @@ export function StateCard({ icon, title, text, actions, tone = "neutral", framed
     >
       <span
         className={cn(
-          "mb-1 grid size-14 place-items-center rounded-lg [&_svg]:size-6",
-          tone === "error" ? "bg-bad-subtle text-bad" : "bg-brand-subtle text-brand",
+          "mb-1 grid place-items-center",
+          !bare && "size-14 rounded-lg [&_svg]:size-6",
+          !bare && (tone === "error" ? "bg-bad-subtle text-bad" : "bg-brand-subtle text-brand"),
         )}
       >
         {icon}

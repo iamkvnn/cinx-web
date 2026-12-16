@@ -25,6 +25,7 @@ export function useProfileEditor(user: UserDto) {
 
   function set<K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: undefined }));
     setStatus("idle");
   }
 
@@ -54,7 +55,13 @@ export function useProfileEditor(user: UserDto) {
   async function save() {
     const found = validate(draft);
     setErrors(found);
-    if (Object.keys(found).length || !user.userId) return;
+    const [invalid] = Object.keys(found);
+    if (invalid) {
+      const field = document.getElementById(`profile-${invalid}`);
+      field?.scrollIntoView({ block: "center" });
+      field?.focus({ preventScroll: true });
+    }
+    if (invalid || !user.userId) return;
     setStatus("saving");
     try {
       const saved = (await UserApi.updateUser(user.userId, updateBody(user, draft, photo.key))).data;

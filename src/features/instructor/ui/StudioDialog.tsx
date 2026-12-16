@@ -4,6 +4,7 @@ import { Maximize2, Minimize2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
 import { Tooltip } from "@/shared/ui/Tooltip";
+import { keyLabel } from "../lib/key-label";
 
 interface StudioDialogProps {
   title: ReactNode;
@@ -61,7 +62,7 @@ export function StudioDialog({ title, subtitle, closeLabel, onClose, footer, cla
             {subtitle ? <p className="col-start-1 row-start-2 m-0 mt-0.5 text-sm font-medium text-fg-subtle">{subtitle}</p> : null}
             <div className="col-start-2 row-span-2 row-start-1 flex items-center gap-1 self-center">
             {onFullscreen ? (
-              <Tooltip content={<span className="inline-flex items-center gap-2">{t(fullscreen ? "editor.dialog.exitFullscreen" : "editor.dialog.fullscreen")}<kbd className="rounded-sm bg-white/15 px-1 font-sans text-xs font-semibold">⌘⇧F</kbd></span>}>
+              <Tooltip content={<span className="inline-flex items-center gap-2">{t(fullscreen ? "editor.dialog.exitFullscreen" : "editor.dialog.fullscreen")}<kbd className="rounded-sm bg-white/15 px-1 font-sans text-xs font-semibold">{keyLabel("⌘⇧F")}</kbd></span>}>
                 <button type="button" aria-pressed={fullscreen} aria-label={t(fullscreen ? "editor.dialog.exitFullscreen" : "editor.dialog.fullscreen")} onClick={onFullscreen} className="grid size-8 place-items-center rounded-sm text-fg-subtle transition-colors duration-fast hover:bg-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 max-md:hidden [&_svg]:size-4">
                   <FullIcon aria-hidden />
                 </button>

@@ -92,7 +92,7 @@
     "order": "Đơn hàng",
     "place": "Đặt hàng · {{total}}",
     "placing": "Đang tạo đơn…",
-    "terms": "Bấm \"Đặt hàng\" là bạn đồng ý Điều khoản sử dụng",
+    "terms": "Bấm \"Đặt hàng\" là bạn đồng ý <a>Điều khoản sử dụng</a>",
     "errorTitle": "Chưa đặt được hàng",
     "errors": {
       "COURSE_UNAVAILABLE_FOR_PURCHASE": "Có khoá vừa ngừng bán. Quay lại giỏ để xoá khoá đó.",
@@ -108,8 +108,8 @@
     "learning": "Học tập của tôi"
   },
   "appReturn": {
-    "title": "Thanh toán xong rồi",
-    "text": "Đang mở ứng dụng Cinx để xem đơn hàng của bạn.",
+    "title": "Quay lại ứng dụng",
+    "text": "Đang mở ứng dụng cinx để bạn xem kết quả thanh toán.",
     "open": "Mở ứng dụng Cinx",
     "web": "Xem đơn hàng trên web",
     "missing": "Chưa tìm thấy đơn hàng để mở trong ứng dụng.",

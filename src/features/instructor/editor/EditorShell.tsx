@@ -459,7 +459,7 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
                 </div>
               ) : null}
               {tree}
-              {phoneList && canSubmit && !locked ? (
+              {phoneList && canSubmit && !locked && (ready || missing.size > 0) ? (
                 <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-line bg-surface/95 px-4 pb-safe-inset pt-3 backdrop-blur-md">
                   <button type="button" onClick={() => (ready ? setDialog("submit") : startQueue())} className={btn(ready ? "primary" : "ghost", "md", "w-full")}><Send aria-hidden />{ready ? t("editor.phone.send") : t("editor.map.queue", { count: missing.size })}</button>
                 </div>
@@ -469,7 +469,7 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
         )}
         {/* block flow below 1100px: stacked min-h-0 grid rows let the centre spill over the rail */}
         <div
-          className={cn("grid min-h-0 min-w-0", column ? "max-ed:block max-ed:overflow-y-auto scrollbar-thin" : "max-[1099px]:block max-[1099px]:overflow-y-auto", focus ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_300px]", phoneList && "max-ed:hidden", lesson && "max-ed:scroll-pt-28 max-ed:scroll-pb-40", "transition-[grid-template-columns] duration-base ease-standard motion-reduce:transition-none")}
+          className={cn("grid min-h-0 min-w-0", column ? "max-ed:block max-ed:overflow-y-auto scrollbar-thin" : "max-[1099px]:block max-[1099px]:overflow-y-auto", focus ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_300px] ed:gap-3 ed:pl-3", phoneList && "max-ed:hidden", lesson && "max-ed:scroll-pt-28 max-ed:scroll-pb-40", "transition-[grid-template-columns] duration-base ease-standard motion-reduce:transition-none")}
           style={!narrow && !focus ? { gridTemplateColumns: `minmax(0,1fr) ${column ? `${wide ? companionWidth : 72}px` : railShown ? "300px" : "64px"}` } : undefined}
         >
           {/* focus scrolls clear of the sticky top bar and the floating "next" island */}
@@ -508,6 +508,7 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
               ready={{ done: railDone, total: railItems.length }}
               narrow={false}
               overlay={!wide}
+              artLeft={84 + (treeShown ? 312 : 56) + 12}
               check={rail}
             />
           )}
