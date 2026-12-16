@@ -1,3 +1,6 @@
+import { env } from "@/shared/config/env";
+import { preview } from "./preview";
+
 /** The slice of Google Identity Services (accounts.google.com/gsi/client) this app uses. */
 type GoogleId = {
   initialize: (config: { client_id: string; callback: (response: { credential?: string }) => void; ux_mode?: "popup"; use_fedcm_for_button?: boolean }) => void;
@@ -9,6 +12,9 @@ declare global {
     google?: { accounts: { id: GoogleId } };
   }
 }
+
+/** Whether the Google button is drawn at all, so a screen can drop the "or" divider that leads to it. */
+export const googleOffered = () => !!env.googleClientId || preview("au-google");
 
 const SRC = "https://accounts.google.com/gsi/client";
 let loading: Promise<GoogleId> | undefined;

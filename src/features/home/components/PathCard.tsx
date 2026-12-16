@@ -5,7 +5,7 @@ import { dayMonth } from "@/features/my-learning/lib/my-learning-data";
 import type { LearningPathResponse, StudyPlan } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/Button";
-import type { PathStop } from "../lib/home-data";
+import { pathStep, type PathStop } from "../lib/home-data";
 
 /** The learner's path in a card: where they are, one segment per course, and the finish date against the plan. */
 export function PathCard({ path, stops, plan }: { path: LearningPathResponse | null; stops: PathStop[]; plan: StudyPlan | null }) {
@@ -21,13 +21,15 @@ export function PathCard({ path, stops, plan }: { path: LearningPathResponse | n
   }
   const at = stops.findIndex((s) => s.state === "current");
   const current = stops[at] ?? stops[stops.length - 1];
-  const done = path.completedItems ?? 0, total = path.totalItems ?? 0;
+  // the same count PathDetail shows: the path's own lessons, not whole courses
+  const done = stops.reduce((n, s) => n + s.done, 0), total = stops.reduce((n, s) => n + s.total, 0);
+  const step = pathStep(path);
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     <section className="flex flex-col gap-3 rounded-xl bg-surface p-5 shadow-sm">
       <header className="flex items-baseline gap-3">
         <h2 className="m-0 text-lg font-extrabold text-fg">{t("path.title")}</h2>
-        <span className="text-sm font-semibold text-fg-muted">{t("path.step", { n: (at < 0 ? stops.length : at + 1), total: stops.length })}</span>
+        <span className="text-sm font-semibold text-fg-muted">{t("path.step", step)}</span>
       </header>
       <b className="line-clamp-2 text-base font-bold text-fg">{path.title}</b>
       <div role="img" aria-label={t("path.progressLabel", { path: path.title ?? "" }) + ": " + t("path.progress", { done, total, pct })} className="flex gap-1.5">

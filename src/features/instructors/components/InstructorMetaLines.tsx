@@ -1,6 +1,6 @@
 import { BookOpen, CalendarDays, Star, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from "@/shared/i18n";
+import { formatNumber, formatRating } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import type { InstructorPublicResponse } from "@/shared/types";
 import { monthYear } from "../lib/profile-text";
@@ -18,7 +18,7 @@ export function InstructorMetaLines({ profile, className }: { profile: Instructo
     {
       id: "rating",
       icon: <Star aria-hidden className={profile.ratingAverage != null ? "fill-star text-star" : undefined} />,
-      text: profile.ratingAverage != null ? <><b className="font-semibold">{profile.ratingAverage.toFixed(1)}</b> {t("v2.meta.rating", { n: formatNumber(profile.ratingCount) })}</> : t("v2.meta.noRating"),
+      text: profile.ratingAverage != null ? <><b className="font-semibold">{formatRating(profile.ratingAverage)}</b> {t("v2.meta.rating", { n: formatNumber(profile.ratingCount) })}</> : t("v2.meta.noRating"),
     },
     joined ? { id: "joined", icon: <CalendarDays aria-hidden />, text: t("joined", { date: joined }) } : null,
   ].filter((row) => row !== null);

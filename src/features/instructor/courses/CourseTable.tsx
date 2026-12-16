@@ -50,8 +50,8 @@ export function CourseTable({ rows, loading, children, revenueFor, selected, onS
 
   return (
     <div className="overflow-x-auto">
-      <div role="table" aria-label={t("courses.title")} aria-busy={loading || undefined} className="min-w-[1180px]">
-        <div role="row" className={cn(COURSE_COLS, "h-11 border-b border-line text-[12.5px] font-semibold text-fg-muted")}>
+      <div role="table" aria-label={t("courses.title")} aria-busy={loading || undefined} className="min-w-[1180px] max-md:min-w-0">
+        <div role="row" className={cn(COURSE_COLS, "h-11 border-b border-line text-[12.5px] font-semibold text-fg-muted max-md:flex max-md:h-auto max-md:min-h-11 max-md:flex-wrap max-md:items-center max-md:gap-x-4 max-md:gap-y-1 max-md:py-1")}>
           <span role="columnheader" className="flex">
             <label className={checkHit}>
               <input
@@ -65,20 +65,20 @@ export function CourseTable({ rows, loading, children, revenueFor, selected, onS
               />
             </label>
           </span>
-          <span role="columnheader">{t("courses.col.course")}</span>
-          <span role="columnheader">{t("courses.col.status")}</span>
-          <span role="columnheader">{t("courses.col.notice")}</span>
+          <span role="columnheader" className="max-md:sr-only">{t("courses.col.course")}</span>
+          <span role="columnheader" className="max-md:hidden">{t("courses.col.status")}</span>
+          <span role="columnheader" className="max-md:hidden">{t("courses.col.notice")}</span>
           {sortable("date", t("courses.col.date"))}
           {sortable("learners", t("courses.col.learners"))}
           {sortable("waiting", t("courses.col.waiting"))}
-          <span role="columnheader">{t("courses.col.revenue")}</span>
+          <span role="columnheader" className="max-md:hidden">{t("courses.col.revenue")}</span>
         </div>
         {loading
           ? [0, 1, 2, 3, 4].map((i) => (
-              <div key={i} role="row" className={cn(COURSE_COLS, "min-h-[88px] border-b border-line py-2.5")}>
+              <div key={i} role="row" className={cn(COURSE_COLS, "min-h-[88px] border-b border-line py-2.5 max-md:[&>*:nth-child(n+4)]:hidden")}>
                 <span />
-                <span className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3.5">
-                  <Skeleton className="h-[68px] w-[120px]" />
+                <span className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3.5 max-md:grid-cols-[88px_minmax(0,1fr)]">
+                  <Skeleton className="h-[68px] w-[120px] max-md:h-[50px] max-md:w-[88px]" />
                   <span className="grid gap-2"><Skeleton className="h-3.5 w-[70%]" /><Skeleton className="h-2.5 w-[90%]" /></span>
                 </span>
                 <Skeleton className="h-3.5 w-20" />

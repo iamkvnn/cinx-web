@@ -56,7 +56,7 @@ function PageSkeleton() {
   return (
     <div className={frame} aria-busy>
       <div className="my-7 grid gap-2.5"><Skeleton className="h-7 w-60" /><Skeleton className="h-3.5 w-[420px] max-w-full" /></div>
-      <div className="grid grid-cols-[220px_minmax(0,780px)] gap-12 max-lg:grid-cols-1">
+      <div className="grid grid-cols-[220px_minmax(0,780px)] justify-center gap-12 max-lg:grid-cols-1">
         <div className="grid content-start gap-2.5 max-lg:hidden">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[38px] rounded-[10px]" />)}</div>
         <div className="grid gap-[18px]">
           {[0, 1, 2].map((i) => (
@@ -87,7 +87,8 @@ function ProfileForm({ user }: { user: UserDto }) {
   useEffect(() => () => { if (photoPreview) URL.revokeObjectURL(photoPreview); }, [photoPreview]);
 
   const errors: ProfileErrors = { ...validate(draft, photoError), ...serverErrors };
-  const errorCount = Object.keys(errors).length;
+  // a refused photo never joins the draft, so it must not lock saving the other fields
+  const errorCount = Object.keys(errors).filter((key) => key !== "photo").length;
   const dirty = isDirty(saved, draft);
   const fresh = !dirty && (!saved.name.trim() || !saved.bio.trim());
   const barState: SaveBarState = saving ? "saving" : errorCount > 0 ? "invalid" : dirty ? "dirty" : fresh ? "fresh" : "clean";
@@ -168,7 +169,7 @@ function ProfileForm({ user }: { user: UserDto }) {
           {t("profile.viewPublic")}<ExternalLink aria-hidden />
         </Link>
       </div>
-      <div className="grid grid-cols-[220px_minmax(0,780px)] gap-12 max-lg:grid-cols-1">
+      <div className="grid grid-cols-[220px_minmax(0,780px)] justify-center gap-12 max-lg:grid-cols-1">
         <ProfileRail />
         {/* a field reached by Tab scrolls clear of the sticky SaveBar (~96px) and the sticky studio header (98px) */}
         <div className="grid min-w-0 content-start gap-[18px] [&>section_:is(input,textarea,select,button,a)]:scroll-mb-40 [&>section_:is(input,textarea,select,button,a)]:scroll-mt-28">

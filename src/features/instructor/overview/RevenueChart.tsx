@@ -88,11 +88,11 @@ export function RevenueChart({ points, mode, onModeChange, revenue, onRetryReven
         <h2 className="m-0 text-sm font-extrabold">{t("overview.chart.title")}</h2>
         <small className="text-xs font-medium text-fg-subtle">{byMonth ? t("overview.chart.byMonth") : t("overview.chart.byDay")}</small>
         <span className="flex-1" />
-        {legend(GROSS, t("overview.chart.gross"))}
         {legend(NET, t("overview.chart.net"))}
+        {mode === "gross" ? legend(GROSS, t("overview.chart.gross")) : null}
         {legend(LINE, t("overview.chart.learners"), true)}
         <span role="radiogroup" aria-label={t("overview.chart.toggle")} className="inline-flex overflow-hidden rounded-lg shadow-[inset_0_0_0_1px_var(--color-line)]">
-          {(["gross", "net"] as const).map((m) => (
+          {(["net", "gross"] as const).map((m) => (
             <button
               key={m}
               type="button"

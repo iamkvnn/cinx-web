@@ -201,7 +201,8 @@ export function CourseQnA({ courseId, lessonId, currentUserId, onCount, compact,
           ) : null}
           <Textarea rows={3} value={detail} onChange={(e) => setDetail(e.target.value)} placeholder={t("qna.askDetail")} aria-label={t("qna.detailLabel")}
             className="min-h-0 resize-y bg-transparent px-1 py-1 shadow-none focus:ring-0" />
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {!title.trim() || !detail.trim() ? <small className="mr-auto px-1 text-xs font-semibold text-fg-subtle">{t("qna.postNeeds")}</small> : null}
             <Button variant="secondary" onClick={() => setAsking(false)}>{t("qna.cancel")}</Button>
             <Button type="submit" variant="tactile" disabled={!title.trim() || !detail.trim()} loading={busy}>{t("qna.post")}</Button>
           </div>

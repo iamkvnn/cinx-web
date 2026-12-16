@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
-import { CircleCheck, CircleX } from "lucide-react";
+import { CircleX, Smartphone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePageTitle } from "@/shared/components/PageTitle";
 import { Button } from "@/shared/ui/Button";
@@ -43,7 +43,7 @@ export function AppReturnPage() {
         <StateCard
           framed
           headingLevel={2}
-          icon={<CircleCheck aria-hidden />}
+          icon={<Smartphone aria-hidden />}
           title={t("appReturn.title")}
           text={t(plan ? "appReturn.planText" : "appReturn.text")}
           className="w-full max-w-[420px]"

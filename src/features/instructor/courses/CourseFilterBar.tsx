@@ -20,7 +20,7 @@ interface CourseFilterBarProps {
 
 const fchip = "inline-flex h-[30px] items-center gap-1.5 rounded-lg bg-soft pl-2.5 pr-1 text-[12.5px] font-medium text-fg [&_b]:font-semibold";
 const group = "mb-1 mt-2 px-1 text-[11px] font-bold uppercase tracking-[.06em] text-fg-subtle first:mt-0";
-const option = "flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-1.5 text-[13px] font-medium text-fg hover:bg-soft";
+const option = "flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-1.5 text-[13px] font-medium text-fg hover:bg-soft";
 
 function toggle<T>(list: T[], value: T) {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
@@ -91,9 +91,9 @@ export function CourseFilterBar({ value, categories, onChange, onClear }: Course
             ))}
           </fieldset>
           {categories.length ? (
-            <fieldset className="m-0 mt-2 border-0 p-0">
+            <fieldset className="m-0 mt-2 min-w-0 border-0 p-0">
               <legend className={group}>{t("courses.filter.groupCategory")}</legend>
-              <div className="max-h-[200px] overflow-y-auto">
+              <div className="max-h-[200px] min-w-0 overflow-y-auto">
                 <label className={option}>
                   <input type="radio" name="course-category" checked={!value.categoryId} onChange={() => onChange({ categoryId: "" })} className="size-4 border-line-strong text-brand focus:ring-brand/30" />
                   {t("courses.filter.anyCategory")}
@@ -134,7 +134,7 @@ export function CourseFilterBar({ value, categories, onChange, onClear }: Course
         }}
         placeholder={active ? undefined : t("courses.filter.placeholder")}
         aria-label={t("courses.filter.placeholder")}
-        className="h-8 min-w-[160px] flex-1 border-0 bg-transparent p-0 text-[13.5px] font-normal text-fg placeholder:text-fg-subtle focus:ring-0"
+        className="h-8 min-w-[160px] flex-1 truncate border-0 bg-transparent p-0 text-[13.5px] font-normal text-fg placeholder:text-fg-subtle focus:ring-0"
       />
       {active ? (
         <button type="button" onClick={() => { setDraft(""); onClear(); }} className="inline-flex min-h-6 items-center text-[12.5px] font-semibold text-brand hover:underline">

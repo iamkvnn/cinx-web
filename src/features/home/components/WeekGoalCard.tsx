@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { ProgressRing } from "@/features/my-learning/components/ProgressRing";
 import { cn } from "@/shared/lib/utils";
 import { RollingNumber } from "@/shared/ui/RollingNumber";
-import { clock } from "../lib/home-data";
 
 /** The week in two lines: minutes against the plan's goal, and the streak. Figures sit in sentences, not tiles. */
 export function WeekGoalCard({ days, today, weekSeconds, goalMinutes, streak }: { days: { date: string; seconds: number }[]; today?: string; weekSeconds: number | null; goalMinutes: number | null; streak: number | null }) {
@@ -14,6 +13,10 @@ export function WeekGoalCard({ days, today, weekSeconds, goalMinutes, streak }: 
   const minutes = Math.round((weekSeconds ?? 0) / 60);
   const pct = goalMinutes ? Math.min(100, Math.round((minutes / goalMinutes) * 100)) : 0;
   const left = goalMinutes ? Math.max(0, goalMinutes - minutes) : 0;
+  const duration = (value: number) => {
+    const h = Math.floor(value / 60), m = Math.round(value % 60);
+    return h === 0 ? t("time.m", { m }) : m === 0 ? t("time.h", { h }) : t("time.hm", { h, m });
+  };
   return (
     <section className="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
       <h2 className="m-0 text-lg font-extrabold text-fg">{t("week.title")}</h2>
@@ -23,9 +26,9 @@ export function WeekGoalCard({ days, today, weekSeconds, goalMinutes, streak }: 
           <li className="flex items-start gap-2">
             <Target aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
             <span>
-              <b className="font-extrabold text-fg"><RollingNumber value={minutes} format={(n) => t("week.minutesValue", { n })} /></b>{" "}
-              {goalMinutes ? t("week.ofGoal", { goal: clock(goalMinutes) }) : t("week.studiedSuffix")}
-              {goalMinutes ? <span className="block text-xs">{left > 0 ? t("week.left", { left: clock(left) }) : t("week.reached")}</span> : null}
+              <b className="font-extrabold text-fg"><RollingNumber value={minutes} format={duration} /></b>{goalMinutes ? null : <>{" "}{t("week.studiedSuffix")}</>}
+              {goalMinutes ? <span className="block"><b className="font-extrabold text-fg">{t("week.goalLabel")}</b> {duration(goalMinutes)}</span> : null}
+              {goalMinutes ? <span className="block text-xs">{left > 0 ? t("week.left", { left: duration(left) }) : t("week.reached")}</span> : null}
             </span>
           </li>
           <li className="flex items-start gap-2">

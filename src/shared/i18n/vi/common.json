@@ -55,6 +55,40 @@
       "minutes": "{{n}} phút trước",
       "hours": "{{n}} giờ trước",
       "days": "{{n}} ngày trước"
+    },
+    "fallback": {
+      "default": "Thông báo mới",
+      "coursePublished": "Khoá học đã xuất bản",
+      "coursePublishedText": "Khoá \"{{title}}\" đã được duyệt và đang mở bán.",
+      "contentPublished": "Nội dung khoá học mới",
+      "contentPublishedText": "Khoá \"{{title}}\" vừa có nội dung mới.",
+      "courseCompleted": "Hoàn thành khoá học",
+      "courseCompletedText": "Bạn đã học xong khoá \"{{title}}\". Chúc mừng nhé!",
+      "approvalRequested": "Yêu cầu duyệt khoá học",
+      "approvalRequestedText": "Khoá \"{{title}}\" đang chờ bạn duyệt.",
+      "certRequested": "Yêu cầu cấp chứng chỉ",
+      "certRequestedText": "Một học viên học xong \"{{title}}\" và xin cấp chứng chỉ.",
+      "certApproved": "Chứng chỉ đã được duyệt",
+      "certApprovedText": "Giảng viên đã duyệt chứng chỉ khoá \"{{title}}\" của bạn.",
+      "subtitleReview": "Phụ đề cần duyệt",
+      "subtitleFailed": "Chưa tạo được phụ đề",
+      "studyReminder": "Nhắc học",
+      "studyReminderText": "Học một bài để giữ mục tiêu hôm nay nhé.",
+      "paymentSucceeded": "Thanh toán thành công",
+      "paymentSucceededText": "Đơn {{orderId}} đã thanh toán xong.",
+      "paymentSucceededPrice": "Đơn {{orderId}} đã thanh toán xong · {{price}}.",
+      "orderCreated": "Đơn hàng đã tạo",
+      "orderCreatedText": "Đã tạo đơn {{orderId}}.",
+      "orderCancelled": "Đơn hàng đã huỷ",
+      "orderCancelledText": "Đơn {{orderId}} đã huỷ.",
+      "reviewCreated": "Đánh giá khoá học mới",
+      "reviewCreatedText": "Khoá \"{{title}}\" có đánh giá mới.",
+      "reviewCreatedRating": "Khoá \"{{title}}\" có đánh giá mới: {{rating}} sao.",
+      "questionCreated": "Có câu hỏi mới",
+      "answerCreated": "Có trả lời mới",
+      "collabInvited": "Lời mời cộng tác",
+      "friendRequest": "Lời mời kết bạn",
+      "friendAccepted": "Hai bạn đã là bạn bè"
     }
   },
   "confirm": {
@@ -82,6 +116,12 @@
   "state": {
     "retry": "Thử lại",
     "loading": "Đang tải…"
+  },
+  "routeError": {
+    "title": "Trang này đang gặp lỗi",
+    "text": "Thử tải lại trang. Nếu vẫn lỗi, hãy về trang chủ rồi quay lại sau.",
+    "retry": "Tải lại trang",
+    "home": "Về trang chủ"
   },
   "notFound": {
     "title": "Không tìm thấy trang",

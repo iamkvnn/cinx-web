@@ -55,6 +55,7 @@ export function QuizSettings({ lessonId, quiz, questionCount, questionsSettled }
     value: { session: sessionN, attempts, minutes, review, showAnswers, shuffleQuestions, shuffleOptions, mode },
     tracker,
     enabled: valid && !locked,
+    invalid: !valid && !locked,
     save: async (v) => {
       await questionsSettled();
       await QuizLessonApi.updateQuizSettings(courseId, lessonId, {
@@ -81,12 +82,13 @@ export function QuizSettings({ lessonId, quiz, questionCount, questionsSettled }
   );
   return (
     <div className="grid gap-3">
+      {!valid && !locked ? <p role="alert" className="m-0 text-sm font-semibold text-bad-strong">{t("editor.save.blocked")}</p> : null}
       <SettingGroup title={t("editor.quiz.v2.perAttempt")}>
         <div className="grid grid-cols-3 items-start gap-4 @max-xl:grid-cols-1">
           <Field id="quiz-session" label={t("editor.quiz.session")} info={t("editor.quiz.v2.sessionHint", { m: questionCount })} error={tooMany ? t("editor.quiz.tooMany", { n: sessionN, m: questionCount }) : sessionBad ? t("editor.quiz.sessionBad") : undefined} className="mb-0">
             {numberField("quiz-session", t("editor.quiz.v2.unitQuestions"), session, setSession, undefined, tooMany || sessionBad)}
           </Field>
-          <Field id="quiz-attempts" label={t("editor.quiz.attempts")} info={t("editor.quiz.v2.attemptsHint")} className="mb-0">
+          <Field id="quiz-attempts" label={t("editor.quiz.attempts")} info={t("editor.quiz.v2.attemptsHint")} error={attemptsBad ? t("editor.quiz.attemptsBad") : undefined} className="mb-0">
             {numberField("quiz-attempts", t("editor.quiz.v2.unitTimes"), attempts, setAttempts, t("editor.quiz.unlimited"), attemptsBad)}
           </Field>
           <Field id="quiz-minutes" label={t("editor.quiz.minutes")} info={t("editor.quiz.v2.minutesHint")} className="mb-0">

@@ -24,11 +24,13 @@ import { LearningProgressApi } from "@/shared/api/endpoints/learning-api";
 import { StudyPlanApi } from "@/shared/api/endpoints/study-plan-api";
 import { toApiError } from "@/shared/api/errors";
 import { usePageTitle } from "@/shared/components/PageTitle";
+import { formatNumber } from "@/shared/i18n";
 import type { CourseLinkState } from "@/shared/lib/course-link";
 import { useToastStore } from "@/shared/stores/toast-store";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
 import { StateCard } from "@/shared/ui/learn/StateCard";
 import { addToCartFailure, cartItemsQuery, ownedCourseIdsQuery, wishlistItemsQuery } from "@/shared/api/commerce-queries";
+import { cn } from "@/shared/lib/utils";
 
 const RELATED_COUNT = 12;
 
@@ -130,7 +132,8 @@ export function CourseDetailRoute() {
   const [ticketInView, setTicketInView] = useState(false);
   useEffect(() => {
     if (!ticket) return;
-    const observer = new IntersectionObserver(([entry]) => setTicketInView(entry.isIntersecting), { rootMargin: "-64px 0px 0px 0px" });
+    // a sliver of the ticket is not a buy button: most of it must clear the top bar and the phone tab bar
+    const observer = new IntersectionObserver(([entry]) => setTicketInView(entry.intersectionRatio >= 0.8), { rootMargin: "-64px 0px -80px 0px", threshold: 0.8 });
     observer.observe(ticket);
     return () => observer.disconnect();
   }, [ticket]);
@@ -309,7 +312,7 @@ export function CourseDetailRoute() {
           ...(path ? [{ id: "path", label: t("v4.navPath") }] : []),
           { id: "outline", label: t("stage.tabOutline", { n: lessons.length }) },
           ...(found.instructor?.name ? [{ id: "instructor", label: t("stage.tabInstructor") }] : []),
-          { id: "reviews", label: t("stage.tabReviews", { n: found.ratingCount ?? 0 }) },
+          { id: "reviews", label: t("stage.tabReviews", { n: formatNumber(found.ratingCount ?? 0) }) },
         ]}
         buy={buyState ? <NavBuy s={buyState} /> : undefined}
         watch={heroRef}
@@ -364,10 +367,10 @@ export function CourseDetailRoute() {
 
 function Shell({ children, padBottom }: { children: ReactNode; padBottom?: boolean }) {
   return (
-    <div className="min-h-screen bg-canvas font-learn text-fg">
+    <div className="flex min-h-screen flex-col bg-canvas font-learn text-fg">
       <LearnNav />
       {/* fixed purchase bar (80px, 64px below md) plus the assistant launcher above it (up to ~152px): keep both clear */}
-      <div className={padBottom ? "pb-24" : undefined}>{children}</div>
+      <div className={cn("flex-1", padBottom && "pb-24")}>{children}</div>
       <div className={padBottom ? "bg-ink pb-40" : undefined}><LearnFooter /></div>
     </div>
   );

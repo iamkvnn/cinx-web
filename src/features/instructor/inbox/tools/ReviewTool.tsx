@@ -18,6 +18,7 @@ import { useCommentTemplates, useUnrepliedReviews } from "../inbox-data";
 import { TemplatePopover } from "./Templates";
 import { ToolHeader } from "./ToolHeader";
 import type { ToolProps } from "./tool-props";
+import { useKeptState } from "./use-kept-state";
 
 function Stars({ n, label: text }: { n: number; label: string }) {
   return (
@@ -28,6 +29,8 @@ function Stars({ n, label: text }: { n: number; label: string }) {
     </span>
   );
 }
+
+const NO_TEXTS: Record<string, string> = {};
 
 /**
  * Đánh giá (sg-studio ?review): unreplied reviews of the course, answered in place and publicly. "Cảm ơn nhanh"
@@ -42,7 +45,7 @@ export function ReviewTool({ group, now, onFinished }: ToolProps) {
   const reviews = useUnrepliedReviews(group.courseId);
   const templates = useCommentTemplates("REVIEW");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [texts, setTexts] = useState<Record<string, string>>({});
+  const [texts, setTexts] = useKeptState("review:texts", NO_TEXTS);
   const [busy, setBusy] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [reporting, setReporting] = useState<string | null>(null);
@@ -61,6 +64,7 @@ export function ReviewTool({ group, now, onFinished }: ToolProps) {
       if (review.reply?.id) await ReviewApi.updateReviewReply(review.reply.id, { content: content.trim() });
       else await ReviewApi.createReviewReply(id, { content: content.trim() });
       setRepliedHere((n) => n + 1);
+      setTexts(({ [id]: _sent, ...rest }) => rest);
       const left = list.filter((r) => r.id !== id);
       queryClient.setQueryData<ReviewResponse[]>(studioKeys.reviews(group.courseId), (old) => old?.filter((r) => r.id !== id));
       void refresh();

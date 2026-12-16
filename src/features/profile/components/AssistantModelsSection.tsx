@@ -114,7 +114,7 @@ function KeyDialog({ target, onClose }: { target: AssistantModelKey | null; onCl
             <Input type="password" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} data-1p-ignore data-lpignore="true" autoFocus disabled={save.isPending} />
           </Field>
           <div className="flex flex-wrap justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={close} disabled={save.isPending}>{t("assistantModels.cancel")}</Button>
+            <Button variant="secondary" onClick={close} disabled={save.isPending}>{t("assistantModels.cancel")}</Button>
             <Button type="submit" variant="tactile" loading={save.isPending} disabled={!value.trim()}>{save.isPending ? t("assistantModels.checking") : t("assistantModels.save")}</Button>
           </div>
         </form>

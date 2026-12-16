@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Check, ChevronDown, Clapperboard, FileText, History, LoaderCircle, Maximize2, Minimize2, Pause, Play, Presentation, RefreshCw, Sparkles, TriangleAlert, Video, VolumeX, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, ChevronDown, Clapperboard, FileText, History, LoaderCircle, Pause, Play, Presentation, RefreshCw, Sparkles, TriangleAlert, Video, VolumeX, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAgentMark } from "@/features/assistant";
 import type { AssistantArtifact } from "@/shared/types";
@@ -17,16 +17,15 @@ import { OverflowMark } from "../lesson-ai/OverflowMark";
 import { Provenance } from "../lesson-ai/parts";
 import { SceneView } from "../lesson-ai/SceneView";
 import type { LayoutSet, LessonStyle } from "../lesson-ai/style/spec";
-import { useAiBuilds, useDraftEditor, useDraftRevision, useDraftRevisions, useLessonDraft, useRestoreRevision } from "../lesson-ai/queries";
+import { useAiBuilds, useCreateDraft, useDeleteDraft, useDraftEditor, useDraftRevision, useDraftRevisions, useLessonDraft, useRestoreRevision } from "../lesson-ai/queries";
 import { DraftScript, Narration } from "./DraftScript";
 import { hhmm } from "./time";
-import { ART_EXPANDED, ART_WIDTH, useCompanion } from "./store";
+import { useCompanion } from "./store";
 import { ReattachMark } from "./style/ReattachMark";
 import { useCourseStyle } from "./style/queries";
 import { useAttachBuild } from "./use-build";
 import { useFileExport } from "./use-file-export";
 
-const MIN_ART = 440;
 
 /** The scenes CozX has just changed: the draft's own list and the agent's mark of its last turn. */
 function useChanged(draft: LessonDraft) {
@@ -216,7 +215,8 @@ function Preview({ draft, title, scenes, readOnly, changed, onNarration, wide }:
   const voice = knownVoice(draft.voice) ? draft.voice : DEFAULT_VOICE;
   return (
     <div className={cn("mx-auto flex w-full flex-col gap-4", wide ? "max-w-5xl" : "max-w-3xl")}>
-      <div className="overflow-hidden rounded-xl bg-ink shadow-md ring-1 ring-line">
+      {/* the stage stops at the height that still leaves the strip and the narration in view (16:9 of that height) */}
+      <div className="mx-auto w-full overflow-hidden rounded-xl bg-ink shadow-md ring-1 ring-line" style={{ maxWidth: "max(360px, calc((100dvh - 440px) * 16 / 9))" }}>
         {scene ? <SceneView key={scene.id} scene={scene} style={courseStyle?.style} lessonSet={draft.layoutSet} assets={courseStyle?.assets} page={{ index: active, total: Math.max(total, scenes.length), lessonTitle: title }} onOverflowChange={setOverflowing} /> : <div className="aspect-video animate-pulse bg-soft motion-reduce:animate-none" />}
       </div>
       {draft.lessonType === "ARTICLE" ? null : <ScenePlayer key={draft.id} scenes={scenes} active={active} voice={voice} disabled={writing} />}
@@ -250,13 +250,11 @@ interface HeadProps {
   title: string;
   shown: number;
   saveState: "idle" | "saving" | "saved" | "error";
-  phone: boolean;
-  expanded: boolean;
   onRetry: () => void;
 }
 
 /** The panel's head: what the artifact is, its version, its two views, expand (over the chat) and close. */
-function Head({ draft, title, shown, saveState, phone, expanded, onRetry }: HeadProps) {
+function Head({ draft, title, shown, saveState, onRetry }: HeadProps) {
   const { t } = useTranslation("studio");
   const artTab = useCompanion((s) => s.artTab);
   const writingNow = useCompanion((s) => s.writing);
@@ -287,7 +285,6 @@ function Head({ draft, title, shown, saveState, phone, expanded, onRetry }: Head
           </button>
         ))}
       </div>
-      {phone ? null : <IconButton label={expanded ? t("companion.art.narrow") : t("companion.art.widen")} icon={expanded ? Minimize2 : Maximize2} onClick={() => set({ artWidth: expanded ? ART_WIDTH : ART_EXPANDED })} />}
       <IconButton label={t("companion.art.close")} keys="Esc" icon={X} onClick={() => set({ art: "closed" })} />
     </header>
   );
@@ -341,15 +338,18 @@ function Foot({ courseId, draft, title, scenes, flush }: { courseId: string; dra
 }
 
 /** The panel's body once the draft is read: the old-version strip, the two views, the foot. */
-function Loaded({ courseId, draft, title, phone, width }: { courseId: string; draft: LessonDraft; title: string; phone: boolean; width: number }) {
+function Loaded({ courseId, draft, title, width }: { courseId: string; draft: LessonDraft; title: string; width: number }) {
   const { t } = useTranslation("studio");
   const artTab = useCompanion((s) => s.artTab);
-  const artWidth = useCompanion((s) => s.artWidth);
   const version = useCompanion((s) => s.version);
   const focus = useCompanion((s) => s.focus);
   const set = useCompanion((s) => s.set);
   const editor = useDraftEditor(draft, () => blankContent(t("lessonAi.newScene"), t("lessonAi.newLine")));
   const restore = useRestoreRevision(draft);
+  const drop = useDeleteDraft(courseId, draft.lessonId);
+  const again = useCreateDraft(courseId, draft.lessonId);
+  // a failed draft is dropped and asked for again with the same brief, language and length
+  const retry = () => drop.mutateAsync(draft.id).then(() => again.mutate({ brief: draft.brief, language: draft.language, targetMinutes: draft.targetMinutes }));
   const changed = useChanged(draft);
   const viewing = version !== null && version !== draft.version ? version : null;
   const older = useDraftRevision(draft.id, viewing);
@@ -372,7 +372,7 @@ function Loaded({ courseId, draft, title, phone, width }: { courseId: string; dr
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
-      <Head draft={draft} title={title} shown={viewing ?? draft.version} saveState={editor.state} phone={phone} expanded={artWidth >= ART_EXPANDED} onRetry={editor.retry} />
+      <Head draft={draft} title={title} shown={viewing ?? draft.version} saveState={editor.state} onRetry={editor.retry} />
       {viewing !== null ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 bg-warn-subtle px-4 py-2 text-xs text-warn-strong">
           <History aria-hidden className="size-3.5 shrink-0" />
@@ -384,7 +384,11 @@ function Loaded({ courseId, draft, title, phone, width }: { courseId: string; dr
       ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 scrollbar-thin max-sm:px-3">
         {draft.status === "FAILED" ? (
-          <p role="alert" className="m-0 mx-auto flex max-w-xl items-start gap-2 text-sm leading-relaxed text-fg-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-bad-strong"><TriangleAlert aria-hidden />{t(draft.error === "TIMEOUT" ? "lessonAi.draftTimeoutText" : "lessonAi.draftFailedText")}</p>
+          <div className="mx-auto max-w-xl">
+            <p role="alert" className="m-0 mx-auto flex max-w-xl items-start gap-2 text-sm leading-relaxed text-fg-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-bad-strong"><TriangleAlert aria-hidden />{t(draft.error === "TIMEOUT" ? "lessonAi.draftTimeoutText" : "lessonAi.draftFailedText")}</p>
+            <button type="button" disabled={drop.isPending || again.isPending} onClick={() => void retry()} className={cn(btn("ghost", "sm"), "mt-3")}><RefreshCw aria-hidden />{t("lessonAi.retry")}</button>
+            {drop.isError || again.isError ? <p role="alert" className="m-0 mt-2 text-sm font-semibold text-bad-strong">{t("lessonAi.startFailed")}</p> : null}
+          </div>
         ) : artTab === "preview" ? (
           <Preview draft={draft} title={title} scenes={scenes} readOnly={viewing !== null} changed={changed} onNarration={editor.ops.narration} wide={width > 900} />
         ) : (
@@ -399,13 +403,13 @@ function Loaded({ courseId, draft, title, phone, width }: { courseId: string; dr
   );
 }
 
-function PanelBody({ courseId, lessonId, phone, width }: { courseId: string; lessonId: string; phone: boolean; width: number }) {
+function PanelBody({ courseId, lessonId, width }: { courseId: string; lessonId: string; width: number }) {
   const { t } = useTranslation("studio");
   const { lessons } = useEditor();
   const query = useLessonDraft(courseId, lessonId);
   const draft = query.data;
   const title = lessons.find((lesson) => lesson.id === lessonId)?.title ?? draft?.brief ?? "";
-  if (draft) return <Loaded key={draft.id} courseId={courseId} draft={draft} title={title} phone={phone} width={width} />;
+  if (draft) return <Loaded key={draft.id} courseId={courseId} draft={draft} title={title} width={width} />;
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-3">
@@ -426,18 +430,14 @@ function PanelBody({ courseId, lessonId, phone, width }: { courseId: string; les
 }
 
 /**
- * The artifact beside CozX's chat, as Claude shows one: a panel next to the column whose left edge drags wider, or
- * expanded over the editor and the chat ("Thu hẹp" brings the chat back). A phone gets the whole screen. It shows the
+ * The artifact beside CozX's chat: a column between the lesson tree and the chat that covers the lesson while open.
+ * A phone gets the whole screen. It shows the
  * open lesson's draft; a lesson with none has no panel.
  */
-export function ArtifactLayer({ courseId, lessonId, title, columnRight, phone }: { courseId: string; lessonId: string | undefined; title: string; columnRight: number; phone: boolean }) {
-  const { t } = useTranslation("studio");
+export function ArtifactLayer({ courseId, lessonId, title, columnRight, left, phone }: { courseId: string; lessonId: string | undefined; title: string; columnRight: number; left: number; phone: boolean }) {
   const art = useCompanion((s) => s.art);
-  const artWidth = useCompanion((s) => s.artWidth);
   const set = useCompanion((s) => s.set);
   const [viewport, setViewport] = useState(() => window.innerWidth);
-  const drag = useRef<{ x: number; w: number } | null>(null);
-  const [dragging, setDragging] = useState(false);
   const exists = useLessonDraft(courseId, lessonId ?? "", Boolean(lessonId) && art !== "closed");
   useEffect(() => {
     const resize = () => setViewport(window.innerWidth);
@@ -459,30 +459,15 @@ export function ArtifactLayer({ courseId, lessonId, title, columnRight, phone }:
   if (phone) {
     return (
       <div role="dialog" aria-modal="true" aria-label={title} data-audit-overlay className="fixed inset-0 z-overlay flex bg-canvas animate-fade-in motion-reduce:animate-none">
-        <div className="min-w-0 flex-1"><PanelBody courseId={courseId} lessonId={lessonId} phone width={viewport} /></div>
+        <div className="min-w-0 flex-1"><PanelBody courseId={courseId} lessonId={lessonId} width={viewport} /></div>
       </div>
     );
   }
-  // the panel stops 12px right of the studio's nav rail (84px)
-  const max = viewport - columnRight - 96;
-  const expanded = artWidth >= ART_EXPANDED;
-  const width = expanded ? viewport - 108 : Math.max(Math.min(artWidth, max), Math.min(MIN_ART, max));
-  const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    drag.current = { x: e.clientX, w: width };
-    setDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    const next = drag.current.w + drag.current.x - e.clientX;
-    set({ artWidth: Math.max(MIN_ART, Math.min(max, next)) });
-  };
+  // fills the space between the tree and CozX's column, on the same top, bottom and gap as both
+  const width = Math.max(viewport - left - columnRight, 0);
   return (
-    <div data-audit-overlay className={cn("fixed bottom-3 top-17 z-overlay rounded-xl bg-surface shadow-lg ring-1 ring-line animate-drawer-in motion-reduce:animate-none", !dragging && "transition-[width] duration-base ease-standard motion-reduce:transition-none")} style={{ right: expanded ? 12 : columnRight, width }}>
-      {expanded ? null : <div role="separator" aria-orientation="vertical" aria-label={t("companion.art.resize")} aria-valuenow={Math.round(width)} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; setDragging(false); }} onDoubleClick={() => set({ artWidth: ART_WIDTH })} className="group absolute inset-y-3 -left-1.5 z-sticky w-3 cursor-col-resize">
-        <span aria-hidden className="absolute inset-y-1/3 left-1/2 w-1 -translate-x-1/2 rounded-full bg-line-strong opacity-0 transition-opacity group-hover:opacity-100" />
-      </div>}
-      <div className="h-full overflow-hidden rounded-xl"><PanelBody courseId={courseId} lessonId={lessonId} phone={false} width={width} /></div>
+    <div data-audit-overlay className="fixed bottom-3 top-17 z-overlay rounded-xl bg-surface shadow-xs ring-1 ring-line animate-drawer-in motion-reduce:animate-none" style={{ left, right: columnRight }}>
+      <div className="h-full overflow-hidden rounded-xl"><PanelBody courseId={courseId} lessonId={lessonId} width={width} /></div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState, type Ref } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Laptop, LogOut, ShieldCheck, ShieldOff, Smartphone, TriangleAlert } from "lucide-react";
+import { KeyRound, Laptop, LogOut, RefreshCw, ShieldCheck, ShieldOff, Smartphone, WifiOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { logout } from "@/features/auth";
@@ -93,7 +93,7 @@ export function SecuritySection({ headingRef }: { headingRef?: Ref<HTMLHeadingEl
       <SectionHead title={t("security.title")} meta={t("security.sub")} headingRef={headingRef} />
 
       {security.isError ? (
-        <StateCard tone="error" framed icon={<TriangleAlert aria-hidden />} title={t("security.securityError")} actions={<Button variant="secondary" onClick={() => void security.refetch()}>{t("security.retry")}</Button>} />
+        <StateCard tone="error" framed icon={<WifiOff aria-hidden />} title={t("security.securityError")} actions={<Button onClick={() => void security.refetch()}><RefreshCw aria-hidden />{t("security.retry")}</Button>} />
       ) : (
         <>
           <SettingsGroup title={t("v2.groups.signIn")}>
@@ -145,7 +145,7 @@ export function SecuritySection({ headingRef }: { headingRef?: Ref<HTMLHeadingEl
           {others > 0 ? <Button variant="dangerSoft" size="sm" loading={revokeOthers.isPending} onClick={() => void signOutOthers()}>{t("security.signOutOthers")}</Button> : null}
         </div>
         {sessions.isError ? (
-          <StateCard tone="error" framed icon={<TriangleAlert aria-hidden />} title={t("security.devicesError")} text={t("security.devicesErrorText")} actions={<Button variant="secondary" onClick={() => void sessions.refetch()}>{t("security.retry")}</Button>} />
+          <StateCard tone="error" framed icon={<WifiOff aria-hidden />} title={t("security.devicesError")} text={t("security.devicesErrorText")} actions={<Button onClick={() => void sessions.refetch()}><RefreshCw aria-hidden />{t("security.retry")}</Button>} />
         ) : sessions.isPending ? (
           <div aria-busy className="grid gap-3 rounded-lg bg-surface px-4 py-4">
             {[0, 1].map((i) => <div key={i} className="flex items-center gap-3"><Skeleton className="size-8 shrink-0 rounded-md" /><div className="grid flex-1 gap-2"><Skeleton className="h-4 w-1/2" /><Skeleton className="h-3 w-1/3" /></div></div>)}
@@ -166,9 +166,9 @@ export function SecuritySection({ headingRef }: { headingRef?: Ref<HTMLHeadingEl
         </SettingRow>
       </SettingsGroup>
 
-      <ChangePasswordDialog open={dialog === "password"} onOpenChange={(open) => !open && setDialog(undefined)} />
+      {dialog === "password" ? <ChangePasswordDialog open onOpenChange={(open) => !open && setDialog(undefined)} /> : null}
       <EnableTotpDialog open={dialog === "totp-on"} onOpenChange={(open) => !open && setDialog(undefined)} />
-      <DisableTotpDialog open={dialog === "totp-off"} onOpenChange={(open) => !open && setDialog(undefined)} />
+      {dialog === "totp-off" ? <DisableTotpDialog open onOpenChange={(open) => !open && setDialog(undefined)} /> : null}
     </>
   );
 }

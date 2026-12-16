@@ -123,12 +123,12 @@ export function CourseFinishedDialog({ courseId, courseTitle, total, hasCertific
             <p style={{ "--d": 2 } as CSSProperties} className="finished-rise m-0 text-sm font-semibold text-fg-muted">{courseTitle}</p>
 
             {hasCertificate ? (
-              <div className="mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-ink p-3 text-left text-white">
+              <div className="mt-2.5 flex w-full flex-wrap items-center gap-3 rounded-2xl bg-ink p-3 text-left text-white">
                 <span ref={iconRef} className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-pop">
                   {sealed ? null : <Award aria-hidden className="size-5" />}
                   <img src="/rive/certificate-seal.png" alt="" className={cn("finished-seal absolute size-8.5", !sealed && "is-off")} />
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 basis-40">
                   <b className="block text-[14.5px] font-extrabold">{t("finished.cert")}</b>
                   <small className="text-xs font-semibold text-white/65">{passed ? t("finished.certText") : t("finished.certNotPassed")}</small>
                 </span>
@@ -136,7 +136,7 @@ export function CourseFinishedDialog({ courseId, courseTitle, total, hasCertific
                   <span className="rounded-xl bg-white/10 px-3 py-2 text-xs font-extrabold text-pop">{certLabel}</span>
                 ) : (
                   <button type="button" disabled={!passed || busy === "cert"} onClick={() => void requestCertificate()}
-                    className={cn("inline-flex h-10 items-center gap-1.5 rounded-xl bg-pop px-3.5 text-[13.5px] font-extrabold text-on-pop shadow-[0_3px_0_var(--color-pop-depth)] disabled:opacity-50", animate && phase === "done" && "finished-glow")}>
+                    className={cn("inline-flex h-10 items-center gap-1.5 rounded-xl bg-pop px-3.5 max-sm:w-full max-sm:justify-center text-[13.5px] font-extrabold text-on-pop shadow-[0_3px_0_var(--color-pop-depth)] disabled:opacity-50", animate && phase === "done" && "finished-glow")}>
                     {busy === "cert" ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}{t("finished.certGet")}
                   </button>
                 )}
@@ -153,8 +153,9 @@ export function CourseFinishedDialog({ courseId, courseTitle, total, hasCertific
                     </button>
                   ))}
                 </div>
-                <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("finished.reviewPlaceholder")}
+                <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("finished.reviewPlaceholder")} aria-label={t("finished.reviewPlaceholder")} aria-describedby="finished-review-min"
                   className="resize-none rounded-xl border-0 bg-canvas px-3 py-2.5 text-sm font-medium shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] outline-none" />
+                {text.trim().length < 10 ? <small id="finished-review-min" className="text-xs font-semibold text-fg-subtle">{t("finished.reviewMin", { n: 10 - text.trim().length })}</small> : null}
               </div>
             ) : null}
 

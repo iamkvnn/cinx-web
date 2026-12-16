@@ -30,11 +30,11 @@ function ActivityShell({ icon, label, badge, inline, children }: { icon: React.R
  * The lecture hall: the video floats above the card (on phones the two stack under the top bar), the card says what
  * runs and offers a seat and a raised hand; the host gets the controls instead of the hand.
  */
-export function LectureCardA({ snap: s, lecture, handle, isHost, onHost, demo }: { snap: NonNullable<HudProps["snap"]>; lecture: NonNullable<HudProps["snap"]>["lecture"]; handle: HudProps["handle"]; isHost: boolean; onHost: () => void; demo: boolean }) {
+export function LectureCardA({ snap: s, lecture, handle, isHost, onHost, demo, below }: { below?: boolean; snap: NonNullable<HudProps["snap"]>; lecture: NonNullable<HudProps["snap"]>["lecture"]; handle: HudProps["handle"]; isHost: boolean; onHost: () => void; demo: boolean }) {
   const { t } = useTranslation("campus");
   const meta = [lecture.total ? t("lecture.slide", { n: lecture.slide + 1, total: lecture.total }) : "", t("lecture.viewers", { count: lecture.viewers })].filter(Boolean).join(" · ");
   return (
-    <div className="pointer-events-none absolute inset-x-4 top-20 flex flex-col gap-2 md:inset-x-auto md:bottom-28 md:right-6 md:w-96 md:justify-end xl:w-112">
+    <div className={cn("pointer-events-none absolute inset-x-4 top-20 flex flex-col gap-2 md:inset-x-auto md:bottom-28 md:right-6 md:w-96 md:justify-end xl:w-112", below && "max-md:top-34")}>
       {lecture.live && lecture.videoUrl && (
         <LectureVideo
           src={lecture.videoUrl} title={lecture.title} playing={lecture.playing} position={lecture.position}
@@ -60,13 +60,14 @@ export function LectureCardA({ snap: s, lecture, handle, isHost, onHost, demo }:
   );
 }
 
-export function QuizCardA({ snap, isHost }: { snap: NonNullable<HudProps["snap"]>; isHost: boolean }) {
+/** `below` drops a phone's card under the session bar. */
+export function QuizCardA({ snap, isHost, below }: { snap: NonNullable<HudProps["snap"]>; isHost: boolean; below?: boolean }) {
   const { t } = useTranslation("campus");
   const q = snap.quiz;
   const reveal = q.phase === "reveal";
   if (q.phase === "idle") {
     return (
-      <section className="campus-chunk absolute inset-x-4 top-20 p-4 md:inset-x-auto md:bottom-28 md:right-6 md:top-auto md:w-104">
+      <section className={cn("campus-chunk absolute inset-x-4 top-20 p-4 md:inset-x-auto md:bottom-28 md:right-6 md:top-auto md:w-104", below && "max-md:top-34")}>
         <span className="text-xs font-bold uppercase tracking-wide text-fg-muted">{t("quiz.label")}</span>
         <p className="m-0 mt-1 text-lg font-extrabold">{isHost ? t("quiz.hostIdle") : t("quiz.waiting")}</p>
         <p className="m-0 mt-1 text-sm text-fg-muted">{isHost ? t("quiz.hostIdleText") : t("quiz.waitingText")}</p>
@@ -85,7 +86,7 @@ export function QuizCardA({ snap, isHost }: { snap: NonNullable<HudProps["snap"]
           ? { tone: "bg-ok-subtle text-ok-strong", text: t("quiz.right") }
           : { tone: "bg-bad-subtle text-bad-strong", text: t("quiz.wrong") };
   return (
-    <section className="campus-chunk absolute inset-x-4 top-20 p-4 md:inset-x-auto md:bottom-28 md:right-6 md:top-auto md:w-104">
+    <section className={cn("campus-chunk absolute inset-x-4 top-20 p-4 md:inset-x-auto md:bottom-28 md:right-6 md:top-auto md:w-104", below && "max-md:top-34")}>
       <header className="flex items-center gap-3">
         <span className="text-xs font-bold uppercase tracking-wide text-fg-muted">{t("quiz.label")} · {t("quiz.question", { n: q.index + 1, total: q.total })}</span>
         <span className="ml-auto">{reveal ? <Badge tone="ok">{t("quiz.answer")}: {LETTERS[q.answer]}</Badge> : <CountdownRing left={q.left} total={14} size={52} urgent={q.left < 4} />}</span>

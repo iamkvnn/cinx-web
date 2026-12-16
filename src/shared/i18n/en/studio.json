@@ -295,6 +295,11 @@
       "text": "The connection dropped, so the page could not show. Try again in a few seconds."
     }
   },
+  "materials": {
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "CozX will no longer use this file to answer. Your original file is not affected.",
+    "deleteConfirm": "Delete file"
+  },
   "money": {
     "billion": "{{v}}B",
     "million": "{{v}}M",
@@ -396,14 +401,14 @@
       "newLearners": "New learners",
       "rating": "Average rating",
       "waiting": "Tasks waiting",
-      "vsPrevious": "vs {{value}} previous period",
+      "vsPrevious": "gross last period {{value}}",
       "previousZero": "previous period: {{value}}",
       "overdue": "{{n}} overdue",
       "target": "target: handle within 48 hours",
       "totalLearners": "{{n}} learners in total",
       "reviews": "{{n}} reviews · {{unreplied}} without a reply",
       "outOf": "/ 5",
-      "noOrders": "No orders in {{days}} days · previous period {{value}}",
+      "noOrders": "No orders in {{days}} days · previous period (gross) {{value}}",
       "revenueError": "Revenue did not load"
     },
     "chart": {
@@ -440,7 +445,7 @@
       "rating": "Rating",
       "waiting": "Waiting",
       "newLearners": "+{{n}} new",
-      "net": "you receive {{value}}",
+      "gross": "gross {{value}}",
       "empty": "You have no courses to report on yet."
     },
     "status": {
@@ -1327,6 +1332,15 @@
     "create": {
       "title": "Create a new course",
       "name": "Course title",
+      "missing": "Still needed: {{list}}.",
+      "missingName": "a course title (at least {{n}} characters)",
+      "tooLong": "a title under {{n}} characters",
+      "missingCategory": "a category",
+      "missingDescription": "a short description",
+      "missingPrice": "a list price above 0",
+      "discardTitle": "Close and drop what you typed?",
+      "discardBody": "The course has not been created, so what you entered is lost.",
+      "discardConfirm": "Close, drop it",
       "nameHint": "5–255 characters",
       "category": "Category",
       "categoryPlaceholder": "Choose a category",
@@ -1441,7 +1455,12 @@
     },
     "del": {
       "lessonTitle": "Delete the lesson “{{title}}”?",
-      "lessonBody": "The brief, attachments and grading criteria of the lesson are removed from the draft. Learners who already submitted this assignment keep their submission.",
+      "lessonBody": "The lesson's content is removed from the draft.",
+      "lessonBody_VIDEO": "The video and subtitles of the lesson are removed from the draft. Learners who already took this lesson keep their progress.",
+      "lessonBody_ARTICLE": "The reading and its attachments are removed from the draft.",
+      "lessonBody_QUIZ": "The questions and settings of the quiz are removed from the draft. Attempts learners already submitted are kept.",
+      "lessonBody_ASSIGNMENT": "The brief, attachments and grading criteria of the lesson are removed from the draft. Learners who already submitted this assignment keep their submission.",
+      "lessonBody_LAB": "The lab brief, checks and released versions are removed from the draft. Learners who already did this lab keep their results.",
       "lessonConfirm": "Delete lesson",
       "chapterTitle": "Delete the chapter “{{title}}”?",
       "chapterBody_one": "The chapter has {{count}} lesson: {{breakdown}}. All its content is removed from the draft.",
@@ -1915,6 +1934,7 @@
         "first": "First"
       },
       "tooMany": "Questions per attempt ({{n}}) is more than the questions there are ({{m}})",
+      "attemptsBad": "Enter 1 or more, or leave empty for no limit.",
       "sessionBad": "Enter a whole number from 1",
       "syncTitle": "There are changes not yet synced to learners.",
       "syncText": "Edited questions apply, and earlier attempts are regraded, when you sync.",
@@ -1980,6 +2000,11 @@
         "edit": "Edit question {{n}}",
         "duplicate": "Duplicate question {{n}}",
         "remove": "Delete question {{n}}",
+        "discard": "Discard this question",
+        "discardTitle": "Discard the unfinished changes?",
+        "discardConfirm": "Discard",
+        "discardEditBody": "The question stays as it was last saved.",
+        "discardNewBody": "This question is not complete enough to save, so it will be lost.",
         "removeTitle": "Delete question {{n}}?",
         "removeBody": "The question is removed from the quiz. Attempts learners already submitted are kept.",
         "removeConfirm": "Delete question",
@@ -2658,7 +2683,7 @@
       "more": "More points for criterion {{n}}",
       "removeCriterion": "Remove criterion {{n}}",
       "total": "Total of the criteria",
-      "totalWrong": "Total {{n}}/10, must be exactly 10"
+      "totalWrong": "Total {{n}}/10, must be exactly 10 to save"
     },
     "info": {
       "title": "Course title",
@@ -3047,6 +3072,17 @@
         "before": "Before",
         "solve": "Solve",
         "after": "After",
+        "cell": {
+          "before": "Before solving: not checked",
+          "before_true": "Before solving: passes",
+          "before_false": "Before solving: fails",
+          "after": "After the solution: not checked",
+          "after_true": "After the solution: passes",
+          "after_false": "After the solution: fails",
+          "solve": "Solution run: not checked",
+          "solve_true": "Solution run: passes",
+          "solve_false": "Solution run: fails"
+        },
         "setup": {
           "none": "Not checked",
           "run": "Running…",
@@ -3684,7 +3720,11 @@
     "resize": "Drag to resize the CozX column",
     "railWait": "Needs you",
     "composerWorking": "Add a note while CozX works…",
-    "tabs": { "chat": "CozX", "files": "Materials", "check": "Before sending" },
+    "tabs": {
+      "chat": "CozX",
+      "files": "Materials",
+      "check": "Before sending"
+    },
     "status": {
       "ready": "Ready to help",
       "waiting": "Waiting for your answer",
@@ -3692,7 +3732,13 @@
       "writing": "Writing scene {{n}}/{{total}}",
       "building": "Building the video {{percent}}%"
     },
-    "chip": { "writing": "Writing {{percent}}%", "writingShort": "Writing", "draft": "AI draft", "building": "Building {{percent}}%", "attached": "Video built by CozX" },
+    "chip": {
+      "writing": "Writing {{percent}}%",
+      "writingShort": "Writing",
+      "draft": "AI draft",
+      "building": "Building {{percent}}%",
+      "attached": "Video built by CozX"
+    },
     "start": {
       "title": "Build the course with CozX",
       "text": "CozX reads your course and materials, asks when it needs to, then works straight in the course. Anything that spends minutes or reaches learners waits for your go-ahead.",
@@ -3770,7 +3816,9 @@
       "attached_article": "This lesson's file was made by CozX · AI-assisted",
       "open": "Open draft"
     },
-    "attached": { "openScript": "Open the script to edit and rebuild" },
+    "attached": {
+      "openScript": "Open the script to edit and rebuild"
+    },
     "changes": {
       "title_one": "{{count}} change by CozX",
       "title_other": "{{count}} changes by CozX",
@@ -3788,14 +3836,21 @@
       "kind_article": "Reading draft ·",
       "version": "Version {{n}}",
       "versionsFailed": "Could not load the versions",
-      "v": { "drafted": "CozX wrote the draft", "agent": "CozX edited", "instructor": "You edited the script" },
+      "v": {
+        "drafted": "CozX wrote the draft",
+        "agent": "CozX edited",
+        "instructor": "You edited the script"
+      },
       "byCozx": "CozX · {{at}}",
       "byYou": "You · {{at}}",
       "oldBanner": "Viewing version {{n}}: {{what}}",
       "latest": "Back to latest",
       "restore": "Restore this version",
       "views": "Draft views",
-      "tab": { "preview": "Preview", "script": "Script" },
+      "tab": {
+        "preview": "Preview",
+        "script": "Script"
+      },
       "scenes": "Scenes",
       "silent": "No sound yet",
       "silentHint": "{{voice}}'s voice is made when you export the video. Here the scenes only advance by their length.",
@@ -3939,5 +3994,12 @@
       "saveFailed": "Couldn't save the mapping. Try again.",
       "layoutOf": "Layout for {{kind}} scenes"
     }
+  },
+  "practiceLoad": {
+    "quizzesError": "Could not load the quiz list."
+  },
+  "campusPlaceholder": {
+    "eventTitle": "React quiz, week 5",
+    "zoneTitle": "Data Science Lab"
   }
 }

@@ -2,11 +2,12 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactElement, type ReactNod
 import { Info, type LucideIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { Tooltip } from "@/shared/ui/Tooltip";
+import { keyLabel } from "../../lib/key-label";
 
 /** A tooltip with an optional shortcut, for the editor's controls. */
 export function Tip({ label, keys, side, children }: { label: ReactNode; keys?: string; side?: "top" | "right" | "bottom" | "left"; children: ReactElement }) {
   return (
-    <Tooltip side={side} content={keys ? <span className="inline-flex items-center gap-2">{label}<kbd className="rounded-sm bg-white/15 px-1 font-sans text-xs font-semibold">{keys}</kbd></span> : label}>
+    <Tooltip side={side} content={keys ? <span className="inline-flex items-center gap-2">{label}<kbd className="rounded-sm bg-white/15 px-1 font-sans text-xs font-semibold">{keyLabel(keys)}</kbd></span> : label}>
       {children}
     </Tooltip>
   );

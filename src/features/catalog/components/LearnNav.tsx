@@ -102,7 +102,7 @@ export function LearnNav() {
   // home's path card and from "Học tập". "Tuần của tôi" lives in "Học tập của tôi" since UI v2, so that tab is "/week" too
   const tabs: BottomNavItem[] = [
     { key: "home", label: t("nav.tabHome"), icon: House, to: "/", end: true },
-    { key: "learning", label: t("nav.tabLearning"), icon: Library, to: "/my-learning", alsoAt: ["/week"] },
+    { key: "learning", label: t("nav.tabLearning"), icon: Library, to: "/my-learning", alsoAt: ["/week", "/learning-paths"] },
     { key: "explore", label: t("nav.tabExplore"), icon: Compass, to: "/courses" },
     { key: "campus", label: t("campus:nav.tab"), icon: Tent, to: "/campus" },
     ...(openAssistant ? [{ key: "assistant", label: t("nav.tabAssistant"), icon: Sparkles, onClick: openAssistant, tone: "ai" as const }] : []),
@@ -141,10 +141,7 @@ export function LearnNav() {
                 <Tab to="/campus"><span className="inline-flex items-center gap-1.5">{t("campus:nav.tab")}<span className="campus-live-dot size-1.5 rounded-full bg-bad text-bad" /></span></Tab>
               </>
             ) : (
-              <>
-                <NavLink to="/courses" end className={() => linkClass({ isActive: false })}>{t("nav.paths")}</NavLink>
-                <NavLink to="/instructor" className={linkClass}>{t("nav.teach")}</NavLink>
-              </>
+              <NavLink to="/instructor" className={linkClass}>{t("nav.teach")}</NavLink>
             )}
           </nav>
           {collapsed ? (

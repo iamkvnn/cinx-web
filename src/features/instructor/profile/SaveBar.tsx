@@ -32,7 +32,7 @@ export function SaveBar({ state, errorCount, onSave, onDiscard }: SaveBarProps) 
   }[state];
 
   return (
-    <div className="sticky bottom-0 z-10 mt-6 bg-gradient-to-t from-canvas from-70% to-transparent pb-5 pt-3">
+    <div data-pinned-bar className="sticky bottom-(--bottom-offset) z-10 mt-6 bg-gradient-to-t from-canvas from-70% to-transparent pb-5 pt-3 max-md:pb-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-surface py-3 pl-5 pr-3.5 shadow-[0_8px_28px_rgba(20,19,43,.12),0_0_0_1px_var(--color-line)] max-sm:px-4">
         <p
           role="status"

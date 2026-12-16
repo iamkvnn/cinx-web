@@ -39,7 +39,13 @@ export function NoResults({ state, categories, onChange }: NoResultsProps) {
     retry: false,
   });
 
-  const title = state.query
+  // a page past the last one is not a filter problem
+  const pastEnd = state.page > 1;
+  const title = pastEnd
+    ? t("nores.titlePage")
+    : !state.query && filters.length === 0
+    ? t("nores.titleEmpty")
+    : state.query
     ? filters.length > 0
       ? t("nores.title", { q: state.query, n: filters.length })
       : t("nores.titleQueryOnly", { q: state.query })
@@ -55,7 +61,15 @@ export function NoResults({ state, categories, onChange }: NoResultsProps) {
       <div className="mx-auto my-10 flex max-w-[560px] flex-col items-center gap-2.5 px-6 text-center">
         <span className="mb-1 grid size-16 place-items-center rounded-[20px] bg-brand-subtle text-brand"><SearchX aria-hidden className="size-7" /></span>
         <h2 className="m-0 text-xl font-extrabold leading-snug text-fg">{title}</h2>
-        {candidates.length > 0 ? (
+        {pastEnd ? (
+          <button
+            type="button"
+            onClick={() => onChange({ ...state, page: 1 })}
+            className="mt-2 inline-flex h-11 items-center rounded-xl px-4 text-sm font-extrabold text-brand inset-ring inset-ring-line-strong hover:bg-soft"
+          >
+            {t("nores.firstPage")}
+          </button>
+        ) : candidates.length > 0 ? (
           <>
             <p className="m-0 text-sm leading-relaxed text-fg-muted">{t("nores.hint")}</p>
             <ul className="m-0 mt-1.5 flex w-full max-w-[420px] list-none flex-col gap-1.5 p-0">

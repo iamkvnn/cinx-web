@@ -79,7 +79,7 @@
   "banner": {
     "billingOff": "Thanh toán gói đang tạm đóng. Bạn vẫn xem được các gói và quản lý gói hiện tại.",
     "ending": "Gói {{name}} của bạn sẽ kết thúc vào {{date}} và không tự gia hạn.",
-    "grace": "Thanh toán gia hạn gói {{name}} chưa thành công. Hãy cập nhật phương thức thanh toán để giữ gói.",
+    "grace": "Thanh toán gia hạn gói {{name}} chưa thành công. Bạn vẫn dùng được trong thời gian gia hạn; hãy kiểm tra thẻ còn hạn và đủ số dư để giữ gói.",
     "pending": "Đang xác nhận thanh toán của bạn. Việc này thường mất vài giây.",
     "timeout": "Chưa xác nhận được thanh toán.",
     "refresh": "Làm mới"

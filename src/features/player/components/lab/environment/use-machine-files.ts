@@ -21,7 +21,7 @@ const ancestors = (path: string) => path.split("/").slice(0, -1).map((_, i, part
  * file is read when its tab opens, and an edit is written back 1 s after the last keystroke. Paths here are relative to
  * `workDir`; the machine's own permissions decide what is read-only (`writable` false).
  */
-export function useMachineFiles(link: MachineLink | null, workDir: string) {
+export function useMachineFiles(link: MachineLink | null, workDir: string, sudo = true) {
   const abs = useCallback((path: string) => (path ? `${workDir}/${path}` : workDir), [workDir]);
   const [dirs, setDirs] = useState<Record<string, FsEntry[]>>({});
   const [openDirs, setOpenDirs] = useState<Record<string, boolean>>({});
@@ -256,6 +256,7 @@ export function useMachineFiles(link: MachineLink | null, workDir: string) {
   }, [link, abs, load, tabs, active]);
 
   return {
+    sudo,
     entries, folders, entryOf, contents, tabs, active, setActive, open, close, onEdit, changed, save, retrySave, editor, create, problemFor, refresh, rename, remove, lockOf, canAddIn, openDir,
     linkOf: (p: string) => links.get(p),
     fileState: (p: string): FileState | undefined => fileStates[p],

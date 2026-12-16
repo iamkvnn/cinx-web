@@ -2,7 +2,9 @@ import { useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CircleAlert, Lock, RefreshCw, ShieldCheck, WifiOff } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { usePolicies } from "@/features/policies/api/queries";
+import { policyPath } from "@/features/policies/lib/policy";
 import { LearnFooter } from "@/features/catalog/components/LearnFooter";
 import { Reveal } from "@/features/catalog/components/course/Reveal";
 import { StickyActionBar } from "@/shared/ui/StickyActionBar";
@@ -41,6 +43,7 @@ export function CheckoutPage() {
   const code = params.get("voucher")?.trim().toUpperCase() || null;
   const { data: user } = useCurrentUser();
   const cart = useCartLines();
+  const policies = usePolicies();
   const lines = cart.data ?? [];
   const signature = cartSignature(lines);
   const preview = useVoucherPreview(code, signature);
@@ -162,7 +165,7 @@ export function CheckoutPage() {
               voucher={code && discount != null ? { code, discount } : null}
               blocked={null}
               title={t("checkout.order")}
-              footnote={<span className="flex items-center gap-2"><ShieldCheck aria-hidden />{t("checkout.terms")}</span>}
+              footnote={<span className="flex items-center gap-2"><ShieldCheck aria-hidden /><span><Trans t={t} i18nKey="checkout.terms" components={{ a: <a href={policyPath(policies.data, "TERMS")} target="_blank" rel="noopener" className="font-bold text-white underline underline-offset-2" /> }} /></span></span>}
               action={
                 <>
                   {error ? (

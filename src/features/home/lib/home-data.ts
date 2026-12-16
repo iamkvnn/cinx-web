@@ -52,12 +52,6 @@ export function weekGoal(plan: StudyPlan | null | undefined) {
   return plan ? plan.week.days.reduce((sum, d) => sum + (d.free && !d.dayOff ? d.capacityMinutes ?? 0 : 0), 0) : null;
 }
 
-/** "2h30" or "45 phút"-style minutes, without the unit word for hours and minutes mixed. */
-export function clock(minutes: number) {
-  const h = Math.floor(minutes / 60), m = Math.round(minutes % 60);
-  return h ? `${h}h${String(m).padStart(2, "0")}` : `${m}'`;
-}
-
 export interface PathStop {
   courseId: string;
   title: string;
@@ -90,15 +84,25 @@ export function pathStops(path: LearningPathResponse | null | undefined, courses
     stops.set(item.courseId, stop);
   }
   const list = [...stops.values()];
-  // a course the learner holds knows its own progress better than the path's item list
-  for (const stop of list) {
-    const course = mine.get(stop.courseId);
-    if (course) { stop.done = course.completedItems; stop.total = course.totalItems; }
-  }
   let current = false;
   for (const stop of list) {
     if (stop.total > 0 && stop.done >= stop.total) stop.state = "done";
     else if (!current) { stop.state = "current"; current = true; }
   }
   return list;
+}
+
+/** "Chặng n/m" as the path page counts it: runs of one named phase, else runs of one course; n is the first run not finished. */
+export function pathStep(path: LearningPathResponse): { n: number; total: number } {
+  const items = [...(path.items ?? [])].filter((i) => i.courseId && i.lessonId).sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+  const byPhase = items.length > 0 && items.every((i) => i.phase);
+  const runs: boolean[] = [];
+  let last: string | undefined;
+  for (const item of items) {
+    const key = byPhase ? item.phase! : item.courseId!;
+    if (key !== last) { runs.push(true); last = key; }
+    if (!item.isCompleted) runs[runs.length - 1] = false;
+  }
+  const at = runs.findIndex((done) => !done);
+  return { n: at < 0 ? runs.length : at + 1, total: runs.length };
 }

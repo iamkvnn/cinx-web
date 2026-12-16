@@ -24,6 +24,7 @@ export function useLessonMeta(lesson: FlatLesson) {
     value: { title: title.trim(), isPreview },
     tracker,
     enabled: valid && !locked,
+    invalid: !valid && !locked,
     save: async (v) => {
       await LessonApi.updateLesson(courseId, lesson.sectionId, lesson.id, { title: v.title, isPreview: v.isPreview });
       await refreshCurriculum();

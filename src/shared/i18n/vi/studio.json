@@ -295,6 +295,11 @@
       "text": "Kết nối bị gián đoạn nên trang chưa hiện được. Hãy thử lại sau vài giây."
     }
   },
+  "materials": {
+    "deleteTitle": "Xoá tài liệu “{{name}}”?",
+    "deleteBody": "CozX sẽ không dùng tài liệu này để trả lời nữa. Tệp gốc của bạn không bị ảnh hưởng.",
+    "deleteConfirm": "Xoá tài liệu"
+  },
   "money": {
     "billion": "{{v}} tỷ",
     "million": "{{v}} tr",
@@ -396,14 +401,14 @@
       "newLearners": "Học viên mới",
       "rating": "Đánh giá trung bình",
       "waiting": "Việc đang chờ",
-      "vsPrevious": "so với {{value}} kỳ trước",
+      "vsPrevious": "doanh thu gộp kỳ trước {{value}}",
       "previousZero": "kỳ trước: {{value}}",
       "overdue": "{{n}} quá hạn",
       "target": "mục tiêu xử lý trong 48 giờ",
       "totalLearners": "tổng {{n}} học viên",
       "reviews": "{{n}} đánh giá · {{unreplied}} chưa phản hồi",
       "outOf": "/ 5",
-      "noOrders": "Chưa có đơn trong {{days}} ngày · kỳ trước {{value}}",
+      "noOrders": "Chưa có đơn trong {{days}} ngày · kỳ trước (gộp) {{value}}",
       "revenueError": "Chưa tải được doanh thu"
     },
     "chart": {
@@ -440,7 +445,7 @@
       "rating": "Đánh giá",
       "waiting": "Việc chờ",
       "newLearners": "+{{n}} mới",
-      "net": "bạn nhận {{value}}",
+      "gross": "gộp {{value}}",
       "empty": "Bạn chưa có khoá học nào để thống kê."
     },
     "status": {
@@ -1299,6 +1304,15 @@
     "create": {
       "title": "Tạo khoá học mới",
       "name": "Tên khoá học",
+      "missing": "Còn thiếu: {{list}}.",
+      "missingName": "tên khoá (ít nhất {{n}} ký tự)",
+      "tooLong": "tên khoá ngắn hơn {{n}} ký tự",
+      "missingCategory": "danh mục",
+      "missingDescription": "mô tả ngắn",
+      "missingPrice": "giá gốc lớn hơn 0",
+      "discardTitle": "Đóng và bỏ thông tin đã nhập?",
+      "discardBody": "Khoá chưa được tạo, những gì bạn đã nhập sẽ mất.",
+      "discardConfirm": "Đóng, bỏ thông tin",
       "nameHint": "5–255 ký tự",
       "category": "Danh mục",
       "categoryPlaceholder": "Chọn một danh mục",
@@ -1406,7 +1420,12 @@
     },
     "del": {
       "lessonTitle": "Xoá bài “{{title}}”?",
-      "lessonBody": "Đề bài, tệp đính kèm và tiêu chí chấm của bài sẽ bị xoá khỏi bản nháp. Học viên vừa nộp bài tập này vẫn giữ bài nộp của họ.",
+      "lessonBody": "Nội dung của bài sẽ bị xoá khỏi bản nháp.",
+      "lessonBody_VIDEO": "Video và phụ đề của bài sẽ bị xoá khỏi bản nháp. Học viên đã học bài này vẫn giữ tiến độ của họ.",
+      "lessonBody_ARTICLE": "Nội dung bài đọc và tệp đính kèm sẽ bị xoá khỏi bản nháp.",
+      "lessonBody_QUIZ": "Các câu hỏi và cài đặt của bài kiểm tra sẽ bị xoá khỏi bản nháp. Lượt làm bài học viên đã nộp vẫn được giữ.",
+      "lessonBody_ASSIGNMENT": "Đề bài, tệp đính kèm và tiêu chí chấm của bài sẽ bị xoá khỏi bản nháp. Học viên vừa nộp bài tập này vẫn giữ bài nộp của họ.",
+      "lessonBody_LAB": "Đề lab, bài kiểm tra và các bản đã phát hành sẽ bị xoá khỏi bản nháp. Học viên đã làm lab này vẫn giữ kết quả của họ.",
       "lessonConfirm": "Xoá bài",
       "chapterTitle": "Xoá chương “{{title}}”?",
       "chapterBody": "Chương có {{count}} bài: {{breakdown}}. Toàn bộ nội dung các bài này bị xoá khỏi bản nháp.",
@@ -1860,6 +1879,7 @@
         "first": "Lần đầu"
       },
       "tooMany": "Số câu mỗi lượt ({{n}}) lớn hơn số câu hiện có ({{m}})",
+      "attemptsBad": "Nhập số từ 1 trở lên, hoặc để trống để không giới hạn.",
       "sessionBad": "Cần một số nguyên từ 1",
       "syncTitle": "Có thay đổi chưa đồng bộ cho học viên.",
       "syncText": "Câu hỏi đã sửa sẽ áp dụng và chấm lại các lượt làm cũ khi bạn đồng bộ.",
@@ -1925,6 +1945,11 @@
         "edit": "Sửa câu hỏi {{n}}",
         "duplicate": "Nhân bản câu hỏi {{n}}",
         "remove": "Xoá câu hỏi {{n}}",
+        "discard": "Bỏ câu đang soạn",
+        "discardTitle": "Bỏ phần đang soạn dở?",
+        "discardConfirm": "Bỏ, không lưu",
+        "discardEditBody": "Câu hỏi giữ nguyên như lần lưu gần nhất.",
+        "discardNewBody": "Câu này chưa đủ để lưu nên sẽ mất.",
         "removeTitle": "Xoá câu hỏi {{n}}?",
         "removeBody": "Câu hỏi bị xoá khỏi bài quiz. Các lượt làm bài học viên đã nộp được giữ nguyên.",
         "removeConfirm": "Xoá câu hỏi",
@@ -2578,7 +2603,7 @@
       "more": "Tăng điểm tiêu chí {{n}}",
       "removeCriterion": "Bỏ tiêu chí {{n}}",
       "total": "Tổng điểm các tiêu chí",
-      "totalWrong": "Tổng {{n}}/10, cần đúng 10"
+      "totalWrong": "Tổng {{n}}/10, cần đúng 10 mới lưu được"
     },
     "info": {
       "title": "Tên khoá học",
@@ -2954,6 +2979,17 @@
         "before": "Trước",
         "solve": "Giải",
         "after": "Sau",
+        "cell": {
+          "before": "Trước khi giải: chưa kiểm",
+          "before_true": "Trước khi giải: đạt",
+          "before_false": "Trước khi giải: chưa đạt",
+          "after": "Sau khi chạy lời giải: chưa kiểm",
+          "after_true": "Sau khi chạy lời giải: đạt",
+          "after_false": "Sau khi chạy lời giải: chưa đạt",
+          "solve": "Lời giải chạy: chưa kiểm",
+          "solve_true": "Lời giải chạy: đạt",
+          "solve_false": "Lời giải chạy: chưa đạt"
+        },
         "setup": {
           "none": "Chưa kiểm",
           "run": "Đang chạy…",
@@ -3580,7 +3616,11 @@
     "resize": "Kéo để đổi độ rộng cột CozX",
     "railWait": "Chờ bạn",
     "composerWorking": "Nhắn thêm trong lúc CozX làm…",
-    "tabs": { "chat": "CozX", "files": "Tài liệu", "check": "Trước khi gửi" },
+    "tabs": {
+      "chat": "CozX",
+      "files": "Tài liệu",
+      "check": "Trước khi gửi"
+    },
     "status": {
       "ready": "Sẵn sàng giúp bạn",
       "waiting": "Chờ bạn trả lời",
@@ -3588,7 +3628,13 @@
       "writing": "Đang viết cảnh {{n}}/{{total}}",
       "building": "Đang dựng video {{percent}}%"
     },
-    "chip": { "writing": "Đang soạn {{percent}}%", "writingShort": "Đang soạn", "draft": "Nháp AI", "building": "Đang dựng {{percent}}%", "attached": "Video do CozX dựng" },
+    "chip": {
+      "writing": "Đang soạn {{percent}}%",
+      "writingShort": "Đang soạn",
+      "draft": "Nháp AI",
+      "building": "Đang dựng {{percent}}%",
+      "attached": "Video do CozX dựng"
+    },
     "start": {
       "title": "Soạn khoá cùng CozX",
       "text": "CozX đọc khoá và tài liệu của bạn, hỏi lại khi cần, rồi làm thẳng vào khoá. Việc tốn phút hay tới học viên luôn chờ bạn cho phép.",
@@ -3666,7 +3712,9 @@
       "attached_article": "Tệp của bài này do CozX tạo · có AI hỗ trợ",
       "open": "Mở bản nháp"
     },
-    "attached": { "openScript": "Mở kịch bản để sửa và dựng lại" },
+    "attached": {
+      "openScript": "Mở kịch bản để sửa và dựng lại"
+    },
     "changes": {
       "title_one": "{{count}} thay đổi của CozX",
       "title_other": "{{count}} thay đổi của CozX",
@@ -3684,14 +3732,21 @@
       "kind_article": "Bản nháp bài đọc ·",
       "version": "Phiên bản {{n}}",
       "versionsFailed": "Không tải được các phiên bản",
-      "v": { "drafted": "CozX viết bản nháp", "agent": "CozX chỉnh sửa", "instructor": "Bạn sửa kịch bản" },
+      "v": {
+        "drafted": "CozX viết bản nháp",
+        "agent": "CozX chỉnh sửa",
+        "instructor": "Bạn sửa kịch bản"
+      },
       "byCozx": "CozX · {{at}}",
       "byYou": "Bạn · {{at}}",
       "oldBanner": "Đang xem phiên bản {{n}}: {{what}}",
       "latest": "Về bản mới nhất",
       "restore": "Khôi phục bản này",
       "views": "Cách xem bản nháp",
-      "tab": { "preview": "Xem thử", "script": "Kịch bản" },
+      "tab": {
+        "preview": "Xem thử",
+        "script": "Kịch bản"
+      },
       "scenes": "Các cảnh",
       "silent": "Chưa có tiếng",
       "silentHint": "Giọng {{voice}} được tạo khi bạn xuất video. Ở đây cảnh chỉ tự chuyển theo thời lượng.",
@@ -3834,5 +3889,12 @@
       "saveFailed": "Chưa lưu được cách ghép. Thử lại.",
       "layoutOf": "Bố cục cho cảnh {{kind}}"
     }
+  },
+  "practiceLoad": {
+    "quizzesError": "Không tải được danh sách bài kiểm tra."
+  },
+  "campusPlaceholder": {
+    "eventTitle": "Quiz React tuần 5",
+    "zoneTitle": "Phòng thí nghiệm Dữ liệu"
   }
 }

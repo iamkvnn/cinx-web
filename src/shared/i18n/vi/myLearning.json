@@ -17,6 +17,8 @@
     "ring": "{{time}}",
     "ringOf": "/ {{goal}} tuần này",
     "steady": "Tuần này bạn đang đều tay",
+    "notStarted": "Tuần này chưa học phút nào",
+    "goalTitle": "Mục tiêu tuần này",
     "left": "Còn {{left}} để đạt mục tiêu tuần.",
     "reached": "Đã đạt mục tiêu tuần",
     "reachedText": "Giữ nhịp này đến hết tuần nhé.",
@@ -39,7 +41,7 @@
     "ringLabel": "Đã học {{time}} trong tuần"
   },
   "time": {
-    "hm": "{{h}}h{{m}}′",
+    "hm": "{{h}}h{{m}}",
     "h": "{{h}} giờ",
     "m": "{{m}} phút",
     "hmLong": "{{h}} giờ {{m}} phút"
@@ -115,6 +117,7 @@
     "actionLabel": "{{action}}: {{title}}"
   },
   "noMatch": {
+    "certificates": "Không có chứng chỉ nào khớp “{{q}}”",
     "title": "Không có khoá nào của bạn khớp “{{q}}”",
     "text": "Thử từ khoá ngắn hơn, hoặc tìm trong toàn bộ khoá học trên cinx.",
     "clear": "Xoá tìm kiếm",
@@ -130,7 +133,7 @@
     "steps": [
       {
         "title": "Chọn khoá",
-        "text": "học thử bài miễn phí trước khi mua"
+        "text": "xem thử bài học trước khi mua"
       },
       {
         "title": "Học đều mỗi ngày",

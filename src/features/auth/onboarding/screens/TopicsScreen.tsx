@@ -47,10 +47,11 @@ export function TopicsScreen({ flow, onBack }: { flow: OnboardingFlow; onBack: (
       )}
       <div key={flow.topicIds.join()} className="mt-5"><TopicsSim ids={flow.topicIds} count={count} /></div>
       {flow.agreement.required ? <div className="mt-4"><Agree flow={flow} /></div> : null}
+      {flow.agreement.required && !flow.agreed ? <p id="ob-need-agree" className="m-0 mt-1.5 text-sm text-fg-muted">{t("interests.needAgree")}</p> : null}
       {flow.failed ? <div className="mt-4"><Note tone="error">{t("interests.submitError")}</Note></div> : null}
       <Actions lead={<BackButton onClick={onBack} disabled={flow.busy} />}>
-        <Button variant="ghost" size="lg" aria-disabled={blocked || undefined} onClick={() => !blocked && flow.finish(false)}>{t("interests.skip")}</Button>
-        <Button variant="tactile" size="lg" aria-disabled={blocked || undefined} loading={flow.busy} onClick={() => !blocked && flow.finish(true)}>
+        <Button variant="ghost" size="lg" aria-describedby={flow.agreement.required && !flow.agreed ? "ob-need-agree" : undefined} aria-disabled={blocked || undefined} onClick={() => !blocked && flow.finish(false)}>{t("interests.skip")}</Button>
+        <Button variant="tactile" size="lg" aria-describedby={flow.agreement.required && !flow.agreed ? "ob-need-agree" : undefined} aria-disabled={blocked || undefined} loading={flow.busy} onClick={() => !blocked && flow.finish(true)}>
           {flow.busy ? t("interests.busy") : t("interests.finish")}
         </Button>
       </Actions>

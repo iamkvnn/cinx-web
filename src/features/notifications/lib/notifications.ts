@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { tidyText } from "@/shared/lib/tidy-text";
+import i18n, { formatVnd } from "@/shared/i18n";
 
 export function parseMetadata(metadata: any): any {
   if (!metadata) return {};
@@ -101,73 +102,78 @@ interface NotificationDetails {
   displayMessage: string;
 }
 
+/** A fallback line for a notification the server sent without a title or message. */
+function fb(key: string, options?: Record<string, unknown>): string {
+  return i18n.t(`common:notifications.fallback.${key}`, options);
+}
+
 export function getNotificationHelper(n: any): NotificationDetails {
   const type = n.type || "";
   const metadata = parseMetadata(n.metadata);
 
   let icon: ComponentType<{ className?: string }> = Bell;
   let color = "bg-brand-subtle border-transparent text-brand";
-  let displayTitle = n.title || "Thông báo mới";
+  let displayTitle: string = n.title || "";
   let displayMessage = n.message || "";
 
   switch (type) {
     case "COURSE_PUBLISHED":
       icon = BookOpen;
       color = "bg-ok-subtle border-transparent text-ok-strong";
-      displayTitle = displayTitle || "Khoá học đã xuất bản";
+      displayTitle = displayTitle || fb("coursePublished");
       if (!displayMessage && metadata.courseTitle) {
-        displayMessage = `Khoá học "${metadata.courseTitle}" đã được duyệt và xuất bản thành công.`;
+        displayMessage = fb("coursePublishedText", { title: metadata.courseTitle });
       }
       break;
     case "COURSE_CONTENT_PUBLISHED":
       icon = BookOpen;
       color = "bg-brand-subtle border-transparent text-brand";
-      displayTitle = displayTitle || "Nội dung khoá học mới";
+      displayTitle = displayTitle || fb("contentPublished");
       if (!displayMessage && metadata.courseTitle) {
-        displayMessage = `Khoá học "${metadata.courseTitle}" có nội dung cập nhật mới.`;
+        displayMessage = fb("contentPublishedText", { title: metadata.courseTitle });
       }
       break;
     case "COURSE_COMPLETED":
       icon = BookOpen;
       color = "bg-brand-subtle border-transparent text-brand";
-      displayTitle = displayTitle || "Hoàn thành khoá học";
+      displayTitle = displayTitle || fb("courseCompleted");
       if (!displayMessage && metadata.courseTitle) {
-        displayMessage = `Chúc mừng bạn đã hoàn thành tất cả nội dung khoá học "${metadata.courseTitle}".`;
+        displayMessage = fb("courseCompletedText", { title: metadata.courseTitle });
       }
       break;
     case "COURSE_APPROVAL_REQUESTED":
       icon = BookOpen;
       color = "bg-warn-subtle border-transparent text-warn-strong";
-      displayTitle = displayTitle || "Yêu cầu duyệt khoá học";
+      displayTitle = displayTitle || fb("approvalRequested");
       if (!displayMessage && metadata.courseTitle) {
-        displayMessage = `Khoá học "${metadata.courseTitle}" đang chờ bạn duyệt nội dung giáo trình.`;
+        displayMessage = fb("approvalRequestedText", { title: metadata.courseTitle });
       }
       break;
     case "CERTIFICATE_REQUESTED":
       icon = Award;
       color = "bg-warn-subtle border-transparent text-warn-strong";
-      displayTitle = displayTitle || "Yêu cầu cấp chứng chỉ";
+      displayTitle = displayTitle || fb("certRequested");
       if (!displayMessage && metadata.courseTitle) {
-        displayMessage = `Học viên đã hoàn thành khoá học "${metadata.courseTitle}" và gửi yêu cầu cấp chứng chỉ.`;
+        displayMessage = fb("certRequestedText", { title: metadata.courseTitle });
       }
       break;
     case "CERTIFICATE_APPROVED":
       icon = Award;
       color = "bg-ok-subtle border-transparent text-ok-strong";
-      displayTitle = displayTitle || "Chứng chỉ đã được duyệt";
+      displayTitle = displayTitle || fb("certApproved");
       if (!displayMessage && metadata.courseTitle) {
-        displayMessage = `Yêu cầu cấp chứng chỉ cho khoá học "${metadata.courseTitle}" đã được giảng viên phê duyệt thành công.`;
+        displayMessage = fb("certApprovedText", { title: metadata.courseTitle });
       }
       break;
     case "SUBTITLE_REVIEW":
       icon = Captions;
       color = "bg-warn-subtle border-transparent text-warn-strong";
-      displayTitle = displayTitle || "Phụ đề cần duyệt";
+      displayTitle = displayTitle || fb("subtitleReview");
       break;
     case "SUBTITLE_FAILED":
       icon = Captions;
       color = "bg-bad-subtle border-transparent text-bad-strong";
-      displayTitle = displayTitle || "Tạo phụ đề không thành công";
+      displayTitle = displayTitle || fb("subtitleFailed");
       break;
     case "CAMPUS_EVENT_SCHEDULED":
     case "CAMPUS_EVENT_REMINDER":
@@ -182,71 +188,72 @@ export function getNotificationHelper(n: any): NotificationDetails {
     case "DAILY_LEARNING_REMINDER":
       icon = Clock;
       color = "bg-brand-subtle border-transparent text-brand";
-      displayTitle = displayTitle || "Nhắc nhở học tập";
-      if (!displayMessage && metadata.goalType) {
-        displayMessage = `Nhắc nhở hoàn thành mục tiêu học tập hàng ngày: mục tiêu ${metadata.goalType}.`;
-      }
+      displayTitle = displayTitle || fb("studyReminder");
+      if (!displayMessage) displayMessage = fb("studyReminderText");
       break;
     case "PAYMENT_SUCCEEDED":
       icon = CreditCard;
       color = "bg-ok-subtle border-transparent text-ok-strong";
-      displayTitle = displayTitle || "Thanh toán thành công";
+      displayTitle = displayTitle || fb("paymentSucceeded");
       if (!displayMessage && metadata.orderId) {
-        const priceStr = metadata.totalPrice ? metadata.totalPrice : "";
-        displayMessage = `Thanh toán thành công đơn hàng ${metadata.orderId} ${priceStr ? 'với số tiền ' + priceStr : ''}.`;
+        const total = Number(metadata.totalPrice);
+        displayMessage = Number.isFinite(total) && total > 0
+          ? fb("paymentSucceededPrice", { orderId: metadata.orderId, price: formatVnd(total) })
+          : fb("paymentSucceededText", { orderId: metadata.orderId });
       }
       break;
     case "ORDER_CREATED":
       icon = CreditCard;
       color = "bg-brand-subtle border-transparent text-brand";
-      displayTitle = displayTitle || "Đơn hàng đã tạo";
+      displayTitle = displayTitle || fb("orderCreated");
       if (!displayMessage && metadata.orderId) {
-        displayMessage = `Đơn hàng ${metadata.orderId} đã được khởi tạo thành công.`;
+        displayMessage = fb("orderCreatedText", { orderId: metadata.orderId });
       }
       break;
     case "ORDER_CANCELLED":
       icon = CreditCard;
       color = "bg-bad-subtle border-transparent text-bad-strong";
-      displayTitle = displayTitle || "Đơn hàng đã hủy";
+      displayTitle = displayTitle || fb("orderCancelled");
       if (!displayMessage && metadata.orderId) {
-        displayMessage = `Đơn hàng ${metadata.orderId} đã bị hủy bỏ.`;
+        displayMessage = fb("orderCancelledText", { orderId: metadata.orderId });
       }
       break;
     case "COURSE_REVIEW_CREATED":
       icon = MessageSquare;
       color = "bg-brand-subtle border-transparent text-brand";
-      displayTitle = displayTitle || "Đánh giá khoá học mới";
+      displayTitle = displayTitle || fb("reviewCreated");
       if (!displayMessage && metadata.courseTitle) {
-        const ratingStr = metadata.rating ? `(${metadata.rating} sao)` : "";
-        displayMessage = `Bạn nhận được đánh giá mới ${ratingStr} từ học viên cho khoá học "${metadata.courseTitle}".`;
+        displayMessage = metadata.rating
+          ? fb("reviewCreatedRating", { title: metadata.courseTitle, rating: metadata.rating })
+          : fb("reviewCreatedText", { title: metadata.courseTitle });
       }
       break;
     case "COURSE_QUESTION_CREATED":
       icon = MessageSquare;
       color = "bg-brand-subtle border-transparent text-brand";
-      displayTitle = displayTitle || "Câu hỏi thảo luận mới";
+      displayTitle = displayTitle || fb("questionCreated");
       break;
     case "COURSE_ANSWER_CREATED":
       icon = MessageSquare;
       color = "bg-brand-subtle border-transparent text-brand";
-      displayTitle = displayTitle || "Phản hồi thảo luận mới";
+      displayTitle = displayTitle || fb("answerCreated");
       break;
     case "COURSE_COLLABORATOR_INVITED":
       icon = UserPlus;
       color = "bg-brand-subtle border-transparent text-brand";
-      displayTitle = displayTitle || "Lời mời cộng tác";
+      displayTitle = displayTitle || fb("collabInvited");
       break;
     case "FRIEND_REQUEST":
       icon = UserPlus;
       color = "bg-pop-subtle border-transparent text-on-pop";
-      displayTitle = displayTitle || "Lời mời kết bạn";
+      displayTitle = displayTitle || fb("friendRequest");
       break;
     case "FRIEND_ACCEPTED":
       icon = UserCheck;
       color = "bg-pop-subtle border-transparent text-on-pop";
-      displayTitle = displayTitle || "Hai bạn đã là bạn bè";
+      displayTitle = displayTitle || fb("friendAccepted");
       break;
   }
 
-  return { icon, color, displayTitle, displayMessage: tidyText(displayMessage) };
+  return { icon, color, displayTitle: displayTitle || fb("default"), displayMessage: tidyText(displayMessage) };
 }

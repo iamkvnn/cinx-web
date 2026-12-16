@@ -60,9 +60,9 @@ export function WeekCard({ weekSeconds, goalMinutes, days, today, streak }: Week
       <div className="min-w-0">
         {hasPlan ? (
           <>
-            <h2 className="m-0 text-[17px] font-extrabold leading-tight text-fg">{reached ? t("week.reached") : t("week.steady")}</h2>
+            <h2 className="m-0 text-[17px] font-extrabold leading-tight text-fg">{reached ? t("week.reached") : minutes == null ? t("week.goalTitle") : minutes === 0 ? t("week.notStarted") : t("week.steady")}</h2>
             <p className="m-0 mb-2.5 mt-1 text-[13px] font-semibold leading-snug text-fg-muted">
-              {reached ? t("week.reachedText") : minutes == null ? "" : t("week.left", { left: duration(goalMinutes - minutes, t) })}
+              {reached ? t("week.reachedText") : minutes == null ? "" : t("week.left", { left: duration(goalMinutes - minutes, t, true) })}
             </p>
             {chipDays != null ? (
               <span ref={chipRef} className={cn("inline-flex h-[38px] max-w-full items-center gap-1 rounded-xl pl-1.5 pr-3 text-sm font-extrabold", streakTone(chipDays))}>
@@ -107,11 +107,12 @@ function streakTone(days: number) {
   return "bg-[#fff7ed] text-[#c2410c]";
 }
 
-function duration(minutes: number, t: TFunction<"myLearning">) {
+/** `long` spells the units out; the ring's big figure keeps the short "1h57". */
+function duration(minutes: number, t: TFunction<"myLearning">, long = false) {
   const m = Math.max(0, Math.round(minutes));
   const h = Math.floor(m / 60);
   const rest = m % 60;
   if (h === 0) return t("time.m", { m: rest });
   if (rest === 0) return t("time.h", { h });
-  return t("time.hm", { h, m: rest });
+  return t(long ? "time.hmLong" : "time.hm", { h, m: rest });
 }

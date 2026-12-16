@@ -195,13 +195,18 @@
   p {
     @apply font-sans text-base text-fg-muted leading-relaxed;
   }
-  /* a bare text field keeps the app's border and focus colour instead of the forms plugin's grey border and blue ring */
-  :where(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], input[type="password"], textarea, select) {
+  /* a bare text field keeps the app's border and focus colour instead of the forms plugin's grey border and blue ring;
+     `html` lifts the selector over the plugin's own, and a field wanting a ring sets one with a utility */
+  html :is(input, textarea, select):where(:not([type]), [type="text"], [type="search"], [type="email"], [type="tel"], [type="url"], [type="number"], [type="password"]) {
     border-color: var(--color-line-strong);
     &:focus {
       border-color: var(--color-brand);
-      --tw-ring-color: color-mix(in srgb, var(--color-brand) 30%, transparent);
+      box-shadow: none;
     }
+  }
+  /* Edge draws its own eye on a password field next to the app's toggle */
+  input[type="password"]::-ms-reveal {
+    display: none;
   }
   /* a long unbroken string (URL, id, pasted text) wraps instead of pushing its container wider */
   body {

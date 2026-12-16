@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, Crown, Sparkle, Keyboard, Lock, LogOut, Map as MapIcon, MapPin, Maximize2, Send, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Crown, Sparkle, Keyboard, Lock, LogOut, Map as MapIcon, MapPin, Maximize2, Send, Sparkles, UserRoundSearch } from "lucide-react";
 import { Button } from "@/shared/ui/Button";
 import { Kbd } from "@/shared/ui/Kbd";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/Popover";
@@ -207,12 +207,12 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
             <b className="block truncate text-base leading-tight">{placeTitle}</b>
             {/* a dropped connection the SDK is resuming: the count would be stale, so the line says so instead */}
             {s?.link === "reconnecting" ? (
-              <span role="status" className="flex items-center gap-1.5 truncate text-xs font-semibold text-fg-muted">
+              <span role="status" className="flex flex-wrap items-center gap-x-1.5 text-xs font-semibold text-fg-muted">
                 <span className="campus-live-dot size-1.5 rounded-full bg-warn text-warn" />
                 {t("access.reconnecting")}
               </span>
             ) : (
-              <span className="flex items-center gap-1.5 truncate text-xs font-semibold text-fg-muted">
+              <span className="flex flex-wrap items-center gap-x-1.5 text-xs font-semibold text-fg-muted">
                 <span className="campus-live-dot size-1.5 rounded-full bg-ok text-ok" />
                 {s ? t("hud.online", { online: s.online, capacity: s.capacity }) : "…"}
                 {!inZone && channels > 1 && <> · {t("lobby.channel", { n: channel })}</>}
@@ -256,7 +256,7 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
           <Tooltip content={<span className="flex items-center gap-1.5">{t("hud.quick")}<Kbd>⌘K</Kbd></span>}>
             <button type="button" aria-label={t("hud.quick")} onClick={() => setQuick(true)} className={cn("grid size-9 place-items-center rounded-full text-fg-muted hover:bg-soft hover:text-fg", ses && "max-sm:hidden")}><Sparkle aria-hidden className="size-4" /></button>
           </Tooltip>
-          {ses && <SessionsButton count={ses.rows.length} active={!!ses.session} open={ses.open} onOpen={ses.onOpen} />}
+          {ses && <><span aria-hidden className="mx-0.5 h-5 w-px bg-line" /><SessionsButton count={ses.rows.length} active={!!ses.session} open={ses.open} onOpen={ses.onOpen} /><span aria-hidden className="mx-0.5 h-5 w-px bg-line" /></>}
           <Tooltip content={<span className="flex items-center gap-1.5">{t("hud.map")}<Kbd>M</Kbd></span>}>
             <button type="button" aria-label={t("hud.map")} onClick={() => setMapOpen(true)} className="grid size-9 place-items-center rounded-full text-fg-muted hover:bg-soft hover:text-fg"><MapIcon aria-hidden className="size-4" /></button>
           </Tooltip>
@@ -265,13 +265,13 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
             <Tooltip content={t("hud.people")}>
               <PopoverTrigger asChild>
                 <button type="button" aria-label={t("hud.people")} className="relative grid size-9 place-items-center rounded-full text-fg-muted hover:bg-soft hover:text-fg">
-                  <Users aria-hidden className="size-4" />
+                  <UserRoundSearch aria-hidden className="size-4" />
                   {s?.nearby.length ? <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-xs font-bold leading-none text-on-brand">{s.nearby.length}</span> : null}
                 </button>
               </PopoverTrigger>
             </Tooltip>
             {/* the focus trap moves focus without scrolling; the list scrolls, so whatever gets focus is brought into view */}
-            <PopoverContent align="end" onFocusCapture={(e) => (e.target as HTMLElement).scrollIntoView?.({ block: "nearest" })} className="grid max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto">
+            <PopoverContent align="end" collisionPadding={{ bottom: 96 }} onFocusCapture={(e) => (e.target as HTMLElement).scrollIntoView?.({ block: "nearest" })} className="grid max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto">
               <MyStatusLine onEdit={() => { setPeopleOpen(false); setStatusOpen(true); }} />
               <FriendsOnlineGroup query={friends} moves={friendMoves} />
               <div className="border-t border-line pt-3">
@@ -312,7 +312,7 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
           {!tipDone && <MapTip onClose={closeTip} />}
         </div>
       )}
-      {s && !tipDone && !ses?.invite && <div className="absolute bottom-36 right-4 w-60 md:hidden"><MapTip touch onClose={closeTip} /></div>}
+      {s && !tipDone && !ses?.invite && <div className="absolute bottom-36 right-4 w-60 pointer-coarse:bottom-68 md:hidden"><MapTip touch onClose={closeTip} /></div>}
 
       {/* a gate ahead */}
       {s?.gate && (
@@ -326,12 +326,12 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
       )}
 
       {/* the activity where you stand */}
-      {s && s.spot === "arena" && <QuizCardA snap={s} isHost={isHost} />}
-      {s && lecture && s.spot === "lecture" && <LectureCardA snap={s} lecture={lecture} handle={handle} isHost={isHost} onHost={() => openHost("lecture")} demo={demoVideo} />}
+      {s && s.spot === "arena" && <QuizCardA snap={s} isHost={isHost} below={!!ses?.session} />}
+      {s && lecture && s.spot === "lecture" && <LectureCardA snap={s} lecture={lecture} handle={handle} isHost={isHost} onHost={() => openHost("lecture")} demo={demoVideo} below={!!ses?.session} />}
 
       {/* the interactive place in reach: what E does here */}
       {s?.hotspot && !action && (
-        <div className="absolute inset-x-4 bottom-24 flex justify-center max-sm:bottom-40 md:bottom-28">
+        <div className="absolute inset-x-4 bottom-24 flex justify-center max-sm:bottom-40 max-md:pointer-coarse:bottom-68 md:bottom-28">
           <Button variant="secondary" onClick={() => handle?.useHotspot()} className="campus-chunk campus-pop h-auto gap-2.5 py-2 pl-2 pr-4 text-sm">
             <Kbd className="max-md:hidden">E</Kbd>
             <span className="truncate font-bold">{hotspotPrompt(t, s.hotspot, zones)}</span>
@@ -351,7 +351,8 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
               </Tooltip>
             ))}
           </div>
-          <form onSubmit={send} className="campus-bubble flex min-w-0 flex-1 items-center gap-2 py-1 pl-4 pr-1">
+          {/* inside a docked session the panel owns the chat: one input at a time, so a message never lands in the wrong place */}
+          {docked && ses?.session ? null : <form onSubmit={send} className="campus-bubble flex min-w-0 flex-1 items-center gap-2 py-1 pl-4 pr-1">
             <input
               ref={chat} value={message} maxLength={120} onChange={(e) => setMessage(e.target.value)}
               placeholder={t("hud.chatPlaceholder")} aria-label={t("hud.chat")}
@@ -359,7 +360,7 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
             />
             <Kbd className="max-md:hidden">Enter</Kbd>
             <Button type="submit" variant="tactile" size="icon" aria-label={t("hud.send")} className="rounded-full"><Send aria-hidden /></Button>
-          </form>
+          </form>}
         </div>
       </div>
 

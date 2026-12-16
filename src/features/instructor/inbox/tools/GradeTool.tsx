@@ -23,6 +23,7 @@ import { GradingSheet } from "./GradingSheet";
 import { SubmissionViewer } from "./SubmissionViewer";
 import { ToolHeader } from "./ToolHeader";
 import type { ToolProps } from "./tool-props";
+import { useKeptState } from "./use-kept-state";
 import { groupTitle } from "../use-count-label";
 import { serverDate } from "@/shared/lib/server-date";
 
@@ -33,6 +34,9 @@ const isToday = (value: string | null, now: number) => Boolean(value) && serverD
  * (↵ outside the comment, ⌘↵ anywhere) sends PUT …/grade with the version the sheet was opened on, then opens the
  * next ungraded submission; the last one hands the group back to the page.
  */
+const NO_DRAFTS: Record<string, GradeDraft> = {};
+const NO_APPLIED: Record<string, { id: string; payload: GradingSuggestionPayload }> = {};
+
 // a plan without lượt says so; any other skip stays silent and grading works as before
 const UPSELL = new Set(["QUOTA", "NOT_IN_PLAN", "DAILY_SHARE"]);
 
@@ -50,7 +54,7 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
   const myUserId = useAuthStore(selectUserId);
   const grading = useGrading(group.targetId);
   const [currentId, setCurrentId] = useState<string | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, GradeDraft>>({});
+  const [drafts, setDrafts] = useKeptState("grade:drafts", NO_DRAFTS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<GradingSubmission | null>(null);
@@ -67,7 +71,7 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
   const setAutomation = useSetAutomation("ASSIGNMENT", group.targetId, group.courseId);
   const gradingOn = Boolean(automation.data?.items.find((i) => i.kind === "GRADING")?.enabled);
   // the background grade that filled a draft, by submission, to report on save whether it was kept or edited
-  const [applied, setApplied] = useState<Record<string, { id: string; payload: GradingSuggestionPayload }>>({});
+  const [applied, setApplied] = useKeptState("grade:applied", NO_APPLIED);
 
   const data = grading.data;
   const criteria = data?.criteria ?? [];
@@ -161,7 +165,7 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
     const payload = suggestion.payload;
     setApplied((all) => ({ ...all, [current.id]: { id: suggestion.id, payload } }));
     setDrafts((all) => ({ ...all, [current.id]: withSuggestion(initialDraft(current, rubric), rubric, { submissionId: current.id, ...payload }) }));
-  }, [background.data, current, drafts, applied, data]);
+  }, [background.data, current, drafts, applied, data, setApplied, setDrafts]);
 
   // fills the sheet as a draft; the instructor checks it and saves with the usual button
   async function aiSuggest() {
@@ -288,7 +292,8 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
                 onCancel={() => setEditingCriteria(false)}
                 onSaved={(list) => {
                   patchCache((d) => ({ ...d, criteria: list }));
-                  setDrafts({});
+                  // only this assignment's drafts follow the old criteria
+                  setDrafts((all) => Object.fromEntries(Object.entries(all).filter(([id]) => !subs.some((s) => s.id === id))));
                   setEditingCriteria(false);
                 }}
               />

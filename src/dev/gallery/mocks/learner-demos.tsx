@@ -36,7 +36,7 @@ import { BottomSheet } from "@/shared/ui/learn/BottomSheet";
 import * as M from "./learner";
 
 const noop = () => {};
-const noopAsync = async () => false;
+const noopAsync = async () => "wrong" as const;
 
 /** Query data a specimen starts with; `errors` are keys put in the error state. */
 export type Seed = { data?: [QueryKey, unknown][]; errors?: QueryKey[] };

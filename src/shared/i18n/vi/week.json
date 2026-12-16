@@ -139,7 +139,8 @@
     "allDone": "Bạn đã học xong các khoá đã chọn",
     "create": "Tạo kế hoạch",
     "needDay": "Chọn ít nhất một ngày rảnh",
-    "needCourse": "Chọn ít nhất một khoá"
+    "needCourse": "Chọn ít nhất một khoá",
+    "pickLimit": "Chọn tối đa 12 khoá"
   },
   "dialog": {
     "title": "Ngày rảnh & thời lượng",

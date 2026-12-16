@@ -69,6 +69,19 @@ export function SubtitlePanel({ lessonId, tracks, videoUrl, seconds = 0, onChang
     }
   }
 
+  // a failed translation is retried for the same language, without the picker
+  async function retryTranslation(job: SubtitleJobResponse) {
+    if (!source?.id || !job.targetLanguageCode) return setDialog("translate");
+    try {
+      await tracker.track(`subtitle-translate-${lessonId}`, () => SubtitleTrackApi.createTranslationJobs(courseId, lessonId, { sourceSubtitleId: source.id, targetLanguageCodes: [job.targetLanguageCode!] }));
+      toasts.push({ text: t("editor.sub.started"), tone: "info" });
+      await jobs.refetch();
+    } catch (error) {
+      const noMinutes = toApiError(error)?.code === "QUOTA_EXCEEDED";
+      toasts.push({ text: t(noMinutes ? "editor.sub.skipped.SUBTITLE_NO_MINUTES" : "editor.errors.failed"), tone: "error" });
+    }
+  }
+
   async function makeDefault(track: SubtitleTrackResponse) {
     if (!track.id) return;
     try {
@@ -122,7 +135,7 @@ export function SubtitlePanel({ lessonId, tracks, videoUrl, seconds = 0, onChang
         onOpen={setReviewing}
         onMakeDefault={(track) => void makeDefault(track)}
         onRemove={setRemoving}
-        onRetry={(job) => (job.jobType === "TRANSLATE" ? setDialog("translate") : void generate())}
+        onRetry={(job) => (job.jobType === "TRANSLATE" ? void retryTranslation(job) : void generate())}
       />
       {tracks.length === 0 && orphanJobs.length === 0 && failedJobs.length === 0 ? <p className="m-0 border-t border-line pt-3 text-[13px] text-fg-subtle">{t("editor.sub.none")}</p> : null}
       {awaitingApproval && !locked ? <p className="m-0 border-t border-line pt-3 text-[12.5px] text-fg-muted">{t("editor.sub.translateNeedsApproval")}</p> : null}

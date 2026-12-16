@@ -48,7 +48,7 @@ export function Overview({ s, check, issues, ready, block, releaseOpen, onReleas
           <span key={text} className="inline-flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:text-fg-subtle"><Icon aria-hidden />{text}</span>
         ))}
       </p>
-      <ol aria-label={t("editor.labEnv.list.title")} style={{ ["--rows" as string]: Math.ceil((c.steps.length + 1) / 2) }} className="m-0 grid list-none gap-x-6 gap-y-0.5 p-0 text-sm sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(var(--rows),auto)]">
+      <ol aria-label={t("editor.labEnv.list.title")} style={{ ["--rows" as string]: Math.ceil((c.steps.length + 1) / 2) }} className="m-0 grid grid-cols-1 list-none gap-x-6 gap-y-0.5 p-0 text-sm sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(var(--rows),auto)]">
         <li>
           <button type="button" onClick={() => onJump({ kind: "setup" })} className="flex min-h-8 w-full items-center gap-2 rounded-sm px-1.5 text-left text-fg-muted transition-colors duration-fast hover:bg-soft hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
             {dot(setupState(s))}<span className="min-w-0 flex-1 truncate">{t("editor.labEnv.list.setup")}</span>

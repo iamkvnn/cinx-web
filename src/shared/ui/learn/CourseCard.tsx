@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Award, Check, Clock, ExternalLink, Heart, Share2, ShoppingCart, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { CourseResponse } from "@/shared/types";
-import { formatNumber, formatVnd } from "@/shared/i18n";
+import { formatNumber, formatRating, formatVnd } from "@/shared/i18n";
 import { courseLinkState } from "@/shared/lib/course-link";
 import { cn } from "@/shared/lib/utils";
 import { useToastStore } from "@/shared/stores/toast-store";
@@ -28,7 +28,7 @@ export function Meta({ course }: { course: CourseResponse }) {
       {typeof course.rating === "number" && course.rating > 0 ? (
         <span className="inline-flex items-center gap-1 font-extrabold text-warn-strong">
           <Star aria-hidden className="size-3.5 fill-star text-star" />
-          {course.rating.toFixed(1)}
+          {formatRating(course.rating)}
           {course.ratingCount ? <span className="font-semibold text-fg-subtle">({formatNumber(course.ratingCount)})</span> : null}
         </span>
       ) : null}
@@ -210,7 +210,7 @@ function CoursePreview({ course, wished, canAdd, onAdd, onWish }: { course: Cour
         ) : null}
         <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-fg-muted">
           {h ? <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{tc("card.hours", { n: h })}</span> : null}
-          {typeof course.rating === "number" && course.rating > 0 ? <span className="inline-flex items-center gap-1"><Star aria-hidden className="size-3.5 fill-star text-star" />{course.rating.toFixed(1)}</span> : null}
+          {typeof course.rating === "number" && course.rating > 0 ? <span className="inline-flex items-center gap-1"><Star aria-hidden className="size-3.5 fill-star text-star" />{formatRating(course.rating)}</span> : null}
           {course.hasCertificate ? <span className="inline-flex items-center gap-1"><Award aria-hidden className="size-3.5" />{tc("card.certificate")}</span> : null}
         </p>
         <div className="flex items-center gap-2">
@@ -290,7 +290,7 @@ export function CourseCard({ course, note, action, onOpen, rich, stacked }: Cour
           <span className="flex min-w-0 items-center gap-1.5 text-sm text-fg-muted">
             <span className="truncate">{instructor?.name}</span>
             {typeof course.rating === "number" && course.rating > 0 ? (
-              <span className="inline-flex shrink-0 items-center gap-0.5 font-bold text-fg"><Star aria-hidden className="size-3.5 fill-star text-star" />{course.rating.toFixed(1)}</span>
+              <span className="inline-flex shrink-0 items-center gap-0.5 font-bold text-fg"><Star aria-hidden className="size-3.5 fill-star text-star" />{formatRating(course.rating)}</span>
             ) : null}
           </span>
         ) : instructor?.id ? (

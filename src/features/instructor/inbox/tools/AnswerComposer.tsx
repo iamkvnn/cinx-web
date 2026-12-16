@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/Popover";
 import { agoLabel, mmss, parseMmss } from "../../lib/studio-format";
 import { btn, chip, field } from "../../ui/classes";
 import { Kbd } from "../../ui/StudioBits";
+import { useKeptState } from "./use-kept-state";
 import { BackgroundDraft } from "./BackgroundDraft";
 import { TemplatePopover } from "./Templates";
 
@@ -35,7 +36,7 @@ interface AnswerComposerProps {
  */
 export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, lessonLink, now, focusSignal = 0 }: AnswerComposerProps) {
   const { t } = useTranslation("studio");
-  const [text, setText] = useState("");
+  const [text, setText] = useKeptState(`answer:${lessonLink.lessonId}`, "");
   // the assistant's draft went into this answer; cleared with the text
   const [usedDraft, setUsedDraft] = useState(false);
   const [sending, setSending] = useState(false);

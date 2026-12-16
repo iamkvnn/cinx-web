@@ -7,12 +7,12 @@ import type { DailyQuiz } from "@/shared/types/featured";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
 import { cn } from "@/shared/lib/utils";
 
-/** Used when no daily question is configured or the call fails, and for "Câu khác" after the daily one. */
+/** Used when no daily question is configured or the call fails, and for "Câu khác" after the daily one; prompt and explanation come from `home:quiz.builtIn`. */
 const BUILT_IN: DailyQuiz[] = [
   {
     id: "built-in-404",
     topic: "BACKEND",
-    prompt: "Không tìm thấy đơn hàng, API nên trả về mã nào?",
+    prompt: "",
     codeSnippet: '@GetMapping("/orders/{id}")\nOrder get(@PathVariable Long id) {\n  return repo.findById(id).orElseThrow(/* ? */);\n}',
     options: [
       { key: "A", text: "200 OK" },
@@ -21,12 +21,12 @@ const BUILT_IN: DailyQuiz[] = [
       { key: "D", text: "500 Server Error" },
     ],
     answerKey: "C",
-    explanation: "404 Not Found: tài nguyên được yêu cầu không tồn tại. 400 dành cho yêu cầu sai định dạng, 500 cho lỗi phía server.",
+    explanation: "",
   },
   {
     id: "built-in-409",
     topic: "BACKEND",
-    prompt: "Tạo đơn trùng mã đã có, API nên trả về mã nào?",
+    prompt: "",
     codeSnippet: null,
     options: [
       { key: "A", text: "400 Bad Request" },
@@ -35,12 +35,12 @@ const BUILT_IN: DailyQuiz[] = [
       { key: "D", text: "500 Server Error" },
     ],
     answerKey: "B",
-    explanation: "409 Conflict: yêu cầu hợp lệ nhưng xung đột với trạng thái hiện tại của tài nguyên.",
+    explanation: "",
   },
   {
     id: "built-in-key",
     topic: "FRONTEND",
-    prompt: "Trong React, prop nào giúp React nhận ra từng phần tử khi render một danh sách?",
+    prompt: "",
     codeSnippet: "items.map((item) => <Row ??? />)",
     options: [
       { key: "A", text: "id" },
@@ -49,9 +49,11 @@ const BUILT_IN: DailyQuiz[] = [
       { key: "D", text: "name" },
     ],
     answerKey: "C",
-    explanation: "key giúp React so khớp phần tử giữa các lần render; nên dùng id ổn định, không dùng chỉ số mảng.",
+    explanation: "",
   },
 ];
+
+const BUILT_IN_KEYS: Record<string, string> = { "built-in-404": "q404", "built-in-409": "q409", "built-in-key": "qKey" };
 
 interface TryQuizProps {
   /** Light side-box variant ("Tuần của tôi"): no code block, 2×2 options, the caller's heading. */
@@ -71,7 +73,8 @@ export function TryQuiz({ compact, title }: TryQuizProps = {}) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
 
-  const questions = daily.data ? [daily.data, ...BUILT_IN] : BUILT_IN;
+  const builtIn = BUILT_IN.map((q) => ({ ...q, prompt: t(`quiz.builtIn.${BUILT_IN_KEYS[q.id]}.prompt`), explanation: t(`quiz.builtIn.${BUILT_IN_KEYS[q.id]}.explanation`) }));
+  const questions = daily.data ? [daily.data, ...builtIn] : builtIn;
   const quiz = questions[index % questions.length];
 
   if (daily.isPending && compact) {

@@ -68,7 +68,7 @@ function Body({ onOpenChange, sections, onQueryChange, loading }: Omit<CommandPa
           value={query}
           onValueChange={change}
           placeholder={t("ux.palette.placeholder")}
-          className="h-12 min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-subtle"
+          className="h-12 min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-fg outline-none placeholder:text-fg-subtle focus:ring-0"
         />
         {loading ? <Loader aria-hidden className="size-4 shrink-0 animate-spin text-fg-subtle motion-reduce:animate-none" /> : null}
       </div>

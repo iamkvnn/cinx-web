@@ -55,7 +55,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; on
           </div>
           {errors.form ? <p role="alert" className="m-0 text-sm font-medium text-bad-strong">{errors.form}</p> : null}
           <div className="flex flex-wrap justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>{t("security.cancel")}</Button>
+            <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={busy}>{t("security.cancel")}</Button>
             <Button type="submit" variant="tactile" loading={busy}>{t("security.changeSubmit")}</Button>
           </div>
         </form>
@@ -125,7 +125,7 @@ export function DisableTotpDialog({ open, onOpenChange }: { open: boolean; onOpe
           <CodeInput key={attempt} value={code} onChange={(v) => { setCode(v); setError(undefined); }} onComplete={(v) => void submit(v)} invalid={!!error} disabled={busy} label={t("security.totpCodeLabel")} />
           {error ? <p role="alert" className="m-0 text-sm font-medium text-bad-strong">{error}</p> : null}
           <div className="flex flex-wrap justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>{t("security.cancel")}</Button>
+            <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={busy}>{t("security.cancel")}</Button>
             <Button type="submit" variant="danger" loading={busy} disabled={code.length !== 6}>{t("security.totpDisableSubmit")}</Button>
           </div>
         </form>
