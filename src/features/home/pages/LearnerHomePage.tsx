@@ -72,7 +72,7 @@ export function LearnerHomePage() {
     const fresh = all.length === 0;
     const cards = (
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-5"><TodayList plan={plan.data ?? null} studiedMinutes={studiedToday} /></div>
+        <div className="grid lg:col-span-5"><TodayList plan={plan.data ?? null} studiedMinutes={studiedToday} /></div>
         <div className="grid lg:col-span-3">{week}</div>
         <div className="grid lg:col-span-4"><PathCard path={path.data ?? null} stops={stops} plan={plan.data ?? null} /></div>
       </div>
@@ -87,10 +87,10 @@ export function LearnerHomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas font-learn text-fg">
+    <div className="flex min-h-screen flex-col bg-canvas font-learn text-fg">
       <LearnNav />
       <AgentPage placement="home" pageName={t("pageTitle")} />
-      <main className="mx-auto max-w-400 px-8 pb-14 pt-6 max-sm:px-4">{body}</main>
+      <main className="mx-auto w-full max-w-400 flex-1 px-8 pb-14 pt-6 max-sm:px-4">{body}</main>
       <LearnFooter />
     </div>
   );

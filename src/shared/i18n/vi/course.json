@@ -114,7 +114,9 @@
     "save": "Lưu",
     "cancel": "Huỷ",
     "thanks": "Cảm ơn bạn đã đánh giá",
-    "failed": "Chưa gửi được đánh giá, thử lại nhé"
+    "failed": "Chưa gửi được đánh giá, thử lại nhé",
+    "needStars": "Chọn số sao để gửi đánh giá",
+    "label": "Nội dung đánh giá"
   },
   "report": {
     "title": "Báo cáo đánh giá này",
@@ -131,10 +133,14 @@
     "send": "Gửi báo cáo",
     "cancel": "Huỷ",
     "sent": "Đã gửi báo cáo, cảm ơn bạn",
-    "failed": "Chưa gửi được báo cáo, thử lại nhé"
+    "failed": "Chưa gửi được báo cáo, thử lại nhé",
+    "noteLabel": "Ghi chú thêm"
   },
   "related": "Khoá cùng chủ đề {{category}}",
-  "rail": { "prev": "Xem các khoá trước", "next": "Xem thêm khoá" },
+  "rail": {
+    "prev": "Xem các khoá trước",
+    "next": "Xem thêm khoá"
+  },
   "bar": {
     "label": "Mua khoá học",
     "lessons": "{{l}} bài",

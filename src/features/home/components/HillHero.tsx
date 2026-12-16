@@ -51,7 +51,7 @@ export function HillHero({ pick, name, sky, fresh = false }: { pick: HeroPick; n
         ) : null}
         <div className="mt-auto flex w-full flex-wrap items-center gap-x-5 gap-y-3 pt-3">
           {course ? (
-            <Button asChild variant="tactile" size="lg">
+            <Button asChild variant="tactile" size="lg" className="bg-pop text-on-pop hover:bg-pop [--depth:var(--color-pop-depth)]">
               <Link to={playerHref(course)}>
                 <Play aria-hidden />{pick.mode === "start" ? t("hero.startCta") : t("hero.resumeCta")}
                 {next?.remainingMinutes ? <span className="font-semibold opacity-80">· {t("hero.minutes", { n: next.remainingMinutes })}</span> : null}

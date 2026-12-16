@@ -46,7 +46,7 @@ export function TreeFilter({ query, onQuery, kind, onKind, counts, searchRef, on
           aria-label={t("editor.filter.placeholder")}
           className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] font-medium text-fg placeholder:text-fg-subtle focus:ring-0"
         />
-        <Kbd className="shrink-0">{focused || query ? "/" : "/ · ⌘K"}</Kbd>
+        <Kbd className="shrink-0 max-sm:hidden">{focused || query ? "/" : "/ · ⌘K"}</Kbd>
       </label>
       <div role="group" aria-label={t("editor.filter.label")} className="mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none]">
         {KINDS.map((k) => (

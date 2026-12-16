@@ -12,6 +12,7 @@ import { InstructorActionCard } from "./InstructorActionCard";
 /** Practice questions for a quiz: start a job, then approve, edit or dismiss each question as it arrives. */
 export function PracticePanel({ courseId }: { courseId: string }) {
   const { t } = useTranslation("assistant");
+  const { t: ts } = useTranslation("studio");
   const queryClient = useQueryClient();
   const [quizLessonId, setQuizLessonId] = useState("");
   const [count, setCount] = useState(5);
@@ -48,6 +49,12 @@ export function PracticePanel({ courseId }: { courseId: string }) {
   return (
     <section aria-label={t("instructor.practice.title")} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
       <p className="m-0 text-xs font-semibold leading-snug text-fg-muted">{t("instructor.practice.hint")}</p>
+      {quizzes.isError ? (
+        <div role="alert" className="flex items-center justify-between gap-2 text-xs font-bold text-bad">
+          {ts("practiceLoad.quizzesError")}
+          <button type="button" onClick={() => void quizzes.refetch()} className="shrink-0 text-brand hover:underline">{ts("common.retry")}</button>
+        </div>
+      ) : null}
       <label className="flex flex-col gap-1 text-xs font-bold text-fg-subtle">{t("instructor.practice.quiz")}
         <Select value={quizLessonId} onValueChange={setQuizLessonId} aria-label={t("instructor.practice.quiz")} placeholder={quizzes.isPending ? t("instructor.practice.loadingQuizzes") : t("instructor.practice.pickQuiz")} className="rounded-xl px-2 text-sm font-semibold shadow-none ring-1 ring-inset ring-line-strong">
           {(quizzes.data ?? []).map((q) => <SelectItem key={q.lessonId} value={q.lessonId}>{q.title}</SelectItem>)}

@@ -26,6 +26,7 @@
     "error": "Could not load the topics. You can still finish and choose later.",
     "retry": "Try again",
     "skip": "Skip interests",
+    "needAgree": "Tick the box above to accept the terms, then finish or skip.",
     "finish": "Finish",
     "busy": "Creating your profile…",
     "submitError": "Could not create your profile. Check your connection and try again."

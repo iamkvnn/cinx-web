@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { CircleCheck, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { CourseResponse } from "@/shared/types";
-import { formatVnd } from "@/shared/i18n";
+import { formatRating, formatVnd } from "@/shared/i18n";
 import { courseLinkState } from "@/shared/lib/course-link";
 import { coursePricing } from "@/shared/lib/course-pricing";
 
@@ -41,7 +41,7 @@ export function PathCourseCard({ course, tag, owned }: PathCourseCardProps) {
         ) : null}
         <span className="flex gap-2.5 text-[12.5px] font-semibold text-fg-subtle">
           {typeof course.rating === "number" ? (
-            <span className="inline-flex items-center gap-1 font-extrabold text-[#b45309]"><Star aria-hidden className="size-3.5 fill-star text-star" />{course.rating.toFixed(1)}</span>
+            <span className="inline-flex items-center gap-1 font-extrabold text-[#b45309]"><Star aria-hidden className="size-3.5 fill-star text-star" />{formatRating(course.rating)}</span>
           ) : null}
           {hours ? <span>{t("common:card.hours", { n: hours })}</span> : null}
         </span>

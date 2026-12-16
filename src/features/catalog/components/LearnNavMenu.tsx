@@ -11,8 +11,6 @@ interface MenuLink {
   end?: boolean;
   /** another exact path the link stands for ("/" is "Tuần của tôi" for a learner) */
   alsoAt?: string;
-  /** the guest "Lộ trình học" points at /courses but is never the current tab, as in the bar */
-  neverActive?: boolean;
 }
 
 interface LearnNavMenuProps {
@@ -70,7 +68,7 @@ export function LearnNavMenu({ signedIn, onSearch }: LearnNavMenuProps) {
         { to: "/learning-paths", label: t("nav.paths") },
       ]
     : [
-        { to: "/courses", label: t("nav.paths"), end: true, neverActive: true },
+        { to: "/courses", label: t("nav.explore"), end: true },
         { to: "/instructor", label: t("nav.teach") },
       ];
 
@@ -112,7 +110,7 @@ export function LearnNavMenu({ signedIn, onSearch }: LearnNavMenuProps) {
                   to={link.to}
                   end={link.end}
                   className={({ isActive }) => {
-                    const current = !link.neverActive && (isActive || location.pathname === link.alsoAt);
+                    const current = isActive || location.pathname === link.alsoAt;
                     return cn("flex h-12 items-center rounded-md px-3 text-lg font-bold", current ? "bg-brand-subtle text-brand" : "text-fg hover:bg-soft");
                   }}
                 >

@@ -190,10 +190,8 @@ export function TodayPlan({ name, courses, fallback, fallbackHero }: TodayPlanPr
         <PlanHero data={heroPlan ?? data} name={name} courses={courses} next={heroNext} />
         <div className="grid gap-3">
           <WeekCard weekSeconds={weekSeconds} goalMinutes={goalMinutes} days={[]} today={today} streak={streak.data ? streak.data.currentStreak ?? 0 : null} />
-          {/* the finish date belongs to the path when the plan follows one, otherwise to the plan's own settings */}
-          {data.source === "PATH" ? (
-            <Link to="/learning-paths" className={FINISH_ROW}>{finish}</Link>
-          ) : (
+          {/* a path plan's finish date is on the home's path card; only a course plan keeps it here, as its settings entry */}
+          {data.source === "PATH" ? null : (
             <Button variant="ghost" onClick={() => setSettingsOpen(true)} className={cn(FINISH_ROW, "h-auto w-full justify-start hover:bg-surface")}>{finish}</Button>
           )}
         </div>

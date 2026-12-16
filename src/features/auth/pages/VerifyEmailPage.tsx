@@ -31,6 +31,7 @@ export function VerifyEmailPage() {
     return seeded === "CODE_INVALID" ? t("errors.CODE_INVALID", { count: 3 }) : seeded === "CODE_EXPIRED" ? t("errors.CODE_EXPIRED") : undefined;
   });
   const [info, setInfo] = useState<string>();
+  const [resending, setResending] = useState(false);
   const [busy, setBusy] = useState(preview("au-busy"));
   const [left, startCountdown] = useCountdown(state?.resendAfterSeconds ?? (preview("au-fill") ? 38 : 0));
 
@@ -56,6 +57,8 @@ export function VerifyEmailPage() {
   }
 
   async function resend() {
+    if (resending) return;
+    setResending(true);
     setError(undefined);
     setInfo(undefined);
     try {
@@ -68,6 +71,8 @@ export function VerifyEmailPage() {
       const problem = authProblem(e);
       if (problem?.code === "RESEND_TOO_SOON") startCountdown(problem.retryAfterSeconds ?? 60);
       setError(authMessage(t, e, problem));
+    } finally {
+      setResending(false);
     }
   }
 
@@ -90,7 +95,7 @@ export function VerifyEmailPage() {
         {info && !error ? <p role="status" className="m-0 text-sm font-medium text-ok-strong">{info}</p> : null}
         <Button type="submit" variant="tactile" size="lg" loading={busy} disabled={code.length !== 6}>{t("verify.submit")}</Button>
       </form>
-      <Button variant="ghost" onClick={() => void resend()} disabled={left > 0 || busy} className="justify-self-center">
+      <Button variant="ghost" onClick={() => void resend()} disabled={left > 0 || busy || resending} className="justify-self-center">
         {left > 0 ? t("verify.resendIn", { count: left }) : t("verify.resend")}
       </Button>
     </AuthLayout>

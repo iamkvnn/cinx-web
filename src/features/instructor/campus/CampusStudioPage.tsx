@@ -271,6 +271,7 @@ function Agenda({ events, title }: { events: CampusEvent[]; title: string }) {
 
 function NoZone({ mine }: { mine: MyCampusZone }) {
   const { t } = useTranslation("campus");
+  const { t: ts } = useTranslation("studio");
   const save = useSaveMyZone();
   const [title, setTitle] = useState("");
   return (
@@ -283,7 +284,7 @@ function NoZone({ mine }: { mine: MyCampusZone }) {
       </div>
       <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); if (title.trim()) save.mutate({ title: title.trim(), subtitle: "" }); }}>
         <Field label={t("studio.zoneTitle")} required>
-          <Input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="Phòng thí nghiệm Dữ liệu" />
+          <Input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder={ts("campusPlaceholder.zoneTitle")} />
         </Field>
         <Button type="submit" loading={save.isPending} disabled={!title.trim() || !mine.canHost}>{t("studio.create")}</Button>
       </form>

@@ -26,6 +26,7 @@
     "error": "Không tải được danh sách chủ đề. Bạn vẫn có thể hoàn tất và chọn sau.",
     "retry": "Thử lại",
     "skip": "Bỏ qua sở thích",
+    "needAgree": "Đánh dấu đồng ý điều khoản ở trên để hoàn tất hoặc bỏ qua.",
     "finish": "Hoàn tất",
     "busy": "Đang tạo hồ sơ…",
     "submitError": "Không tạo được hồ sơ. Kiểm tra kết nối rồi thử lại."

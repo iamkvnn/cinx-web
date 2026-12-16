@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { getAssignmentSubmissionAction, submitAssignmentAction } from "@/features/learning/api/learning";
 import { LearningPresignedUrlApi } from "@/shared/api/endpoints/learning-api";
 import { cn } from "@/shared/lib/utils";
+import { useConfirmStore } from "@/shared/stores/confirm-store";
 import { useToastStore } from "@/shared/stores/toast-store";
 import type { AssignmentLessonResponse } from "@/shared/types/course";
 import type { AssignmentSubmissionResponse } from "@/shared/types/learning";
@@ -45,6 +46,7 @@ function upload(file: File, onProgress: (p: number) => void) {
 export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted }: AssignmentLessonProps) {
   const { t, i18n } = useTranslation("player");
   const addToast = useToastStore((s) => s.addToast);
+  const confirm = useConfirmStore((s) => s.confirm);
   const [work, setWork] = useState<AssignmentSubmissionResponse | null>(submission);
   const [content, setContent] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -63,6 +65,7 @@ export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted
 
   async function submit() {
     if (!content.trim() || !files.length || busy) return;
+    if (!(await confirm({ title: t("assignment.confirmTitle"), message: t("assignment.confirmText", { count: files.length }), confirmText: t("assignment.submit"), cancelText: t("assignment.confirmBack"), type: "warning" }))) return;
     setBusy(true);
     setMessage(undefined);
     try {

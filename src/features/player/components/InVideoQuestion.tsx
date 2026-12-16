@@ -5,13 +5,15 @@ import { cn } from "@/shared/lib/utils";
 import type { VideoQuestionResponse } from "@/shared/types/course";
 import { clock } from "@/features/catalog/components/course/course-model";
 
+export type AnswerResult = "right" | "wrong" | "failed";
+
 interface InVideoQuestionProps {
   question: VideoQuestionResponse;
   index: number;
   total: number;
   atSeconds: number;
-  /** Resolves true when the answer is right (the video resumes). */
-  onAnswer: (optionIds: string[]) => Promise<boolean>;
+  /** A right answer resumes the video; "failed" means the answer never reached the server. */
+  onAnswer: (optionIds: string[]) => Promise<AnswerResult>;
   onRewind: () => void;
 }
 
@@ -20,28 +22,31 @@ export function InVideoQuestion({ question, index, total, atSeconds, onAnswer, o
   const { t } = useTranslation("player");
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [wrong, setWrong] = useState(false);
+  const [result, setResult] = useState<AnswerResult | null>(null);
+  const wrong = result === "wrong";
+  const failed = result === "failed";
   const panelRef = useRef<HTMLDivElement>(null);
   const multi = question.questionType === "MULTI_CHOICE";
   const options = question.options ?? [];
 
   useEffect(() => {
     setSelected([]);
-    setWrong(false);
+    setResult(null);
     panelRef.current?.querySelector<HTMLElement>("button")?.focus();
   }, [question.id]);
 
   function toggle(id: string) {
-    setWrong(false);
+    setResult(null);
     setSelected((current) => (multi ? (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]) : [id]));
   }
 
   async function answer() {
     if (!selected.length || busy) return;
     setBusy(true);
-    const ok = await onAnswer(selected);
+    setResult(null);
+    const outcome = await onAnswer(selected);
     setBusy(false);
-    if (!ok) setWrong(true);
+    setResult(outcome);
   }
 
   /** Enter on a button activates that button (an option, rewind, answer); Tab stays inside the overlay. */
@@ -104,8 +109,8 @@ export function InVideoQuestion({ question, index, total, atSeconds, onAnswer, o
         })}
       </div>
       <div className="flex flex-wrap items-center gap-3 text-[12.5px] font-semibold text-white/60">
-        <span aria-live="polite" className={wrong ? "font-bold text-amber-300" : undefined}>
-          {wrong ? t("vq.wrong") : multi ? t("vq.multi", { n: selected.length }) : t("vq.single")}
+        <span aria-live="polite" className={wrong || failed ? "font-bold text-amber-300" : undefined}>
+          {failed ? t("vq.failed") : wrong ? t("vq.wrong") : multi ? t("vq.multi", { n: selected.length }) : t("vq.single")}
         </span>
         <span className="flex-1" />
         <button type="button" onClick={onRewind} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white/[.08] px-3 text-[13px] font-bold text-white hover:bg-white/[.14]">

@@ -166,9 +166,10 @@ export function Workspace({ s, lessonTitle, wide, saved, check, issues, ready, b
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-5 py-2.5 max-sm:px-4">
           <CheckChip check={check} issues={issues} next={next} onJump={wide ? jump : undefined} onRetry={() => void s.flush()} />
           <LiveLine s={s} className="max-sm:hidden" />
-          <span className="flex-1" />
-          <Versions s={s} now={now} />
-          <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} />
+          <span className="ml-auto flex items-center gap-x-3">
+            <Versions s={s} now={now} />
+            <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} />
+          </span>
         </div>
 
         <div ref={scroller} data-s3-scroller className="min-h-0 flex-1 overflow-y-auto bg-canvas scrollbar-thin">

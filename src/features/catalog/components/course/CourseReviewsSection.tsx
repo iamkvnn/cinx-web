@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { Flag, MessageSquareText, Pencil, RefreshCw, Star, ThumbsUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ReviewApi, SocialStatisticsApi } from "@/shared/api/endpoints/social-api";
-import { formatNumber, localeOf } from "@/shared/i18n";
+import { formatNumber, formatRating, localeOf } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { useToastStore } from "@/shared/stores/toast-store";
 import type { ReviewResponse } from "@/shared/types";
@@ -175,7 +175,7 @@ export function CourseReviewsSection({ courseId, canWrite, currentUserId }: Cour
           ) : (
             <>
               <span className="flex items-baseline gap-2">
-                <b className="text-[44px] font-extrabold leading-none tracking-[-0.03em] text-fg">{count ? average.toFixed(1) : "–"}</b>
+                <b className="text-[44px] font-extrabold leading-none tracking-[-0.03em] text-fg">{count ? formatRating(average) : "–"}</b>
                 <span className="text-[13px] font-semibold text-fg-subtle">{t("reviews.outOf")}</span>
               </span>
               <Stars value={Math.round(average)} size="lg" className="mb-3.5 mt-1.5" />

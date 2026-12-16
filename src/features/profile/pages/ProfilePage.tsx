@@ -79,9 +79,9 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas font-learn text-fg">
+    <div className="flex min-h-screen flex-col bg-canvas font-learn text-fg">
       <LearnNav />
-      <main className="mx-auto max-w-[1600px] px-8 max-sm:px-4">{body}</main>
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-8 max-sm:px-4">{body}</main>
       <LearnFooter />
     </div>
   );

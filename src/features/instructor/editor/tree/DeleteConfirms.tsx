@@ -21,7 +21,7 @@ export function DeleteConfirms({ target, onDelete, onDeleteChapter, onClose }: D
     const { lesson } = target;
     return (
       <ConfirmDialog title={t("editor.del.lessonTitle", { title: lesson.title })} confirmLabel={t("editor.del.lessonConfirm")} tone="badSolid" onConfirm={async () => onDelete(lesson)} onClose={onClose}>
-        <p className="m-0">{t("editor.del.lessonBody")}</p>
+        <p className="m-0">{t("editor.del.lessonBody", { context: lesson.type })}</p>
       </ConfirmDialog>
     );
   }

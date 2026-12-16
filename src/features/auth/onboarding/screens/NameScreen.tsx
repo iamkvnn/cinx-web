@@ -16,7 +16,11 @@ export function NameScreen({ flow }: { flow: OnboardingFlow }) {
   // a phone error opens the fold, so the message is never hidden
   const open = more || Boolean(errors.phone);
   return (
-    <form noValidate className="grid grid-cols-1 gap-5" onSubmit={(event) => { event.preventDefault(); flow.next(); }}>
+    <form noValidate className="grid grid-cols-1 gap-5" onSubmit={(event) => {
+      event.preventDefault();
+      if (!draft.name.trim()) event.currentTarget.querySelector("input")?.focus();
+      flow.next();
+    }}>
       <Field label={t("profile.name")} required error={errors.name ? t("profile.nameError") : undefined}>
         <Input autoComplete="name" value={draft.name} placeholder={t("profile.namePlaceholder")} className="h-14 px-4 text-xl font-semibold" onChange={(event) => flow.patchDraft({ name: event.target.value })} />
       </Field>
@@ -24,7 +28,7 @@ export function NameScreen({ flow }: { flow: OnboardingFlow }) {
         <button type="button" aria-expanded={open} onClick={() => setMore(!open)} className="flex min-h-12 w-full items-center gap-2 rounded-lg px-4 text-left text-sm font-semibold text-fg outline-none hover:bg-line/40 focus-visible:ring-2 focus-visible:ring-brand/40">
           <UserRound aria-hidden className="size-4 text-brand" />
           {t("v2.a.more")}
-          <span className="font-normal text-fg-subtle">· {t("profile.optional")}</span>
+          <span className="shrink-0 whitespace-nowrap font-normal text-fg-subtle">· {t("profile.optional")}</span>
           <ChevronDown aria-hidden className={cn("ml-auto size-4 text-fg-muted transition-transform duration-base ease-standard", open && "rotate-180")} />
         </button>
         <div className={cn("ob-collapse grid", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
@@ -51,7 +55,7 @@ export function NameScreen({ flow }: { flow: OnboardingFlow }) {
         </div>
       </div>
       <Actions>
-        <Button type="submit" variant="tactile" size="lg" aria-disabled={!draft.name.trim() || undefined}>{t("profile.next")}<ArrowRight aria-hidden /></Button>
+        <Button type="submit" variant="tactile" size="lg">{t("profile.next")}<ArrowRight aria-hidden /></Button>
       </Actions>
     </form>
   );

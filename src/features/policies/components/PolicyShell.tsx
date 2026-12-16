@@ -8,9 +8,9 @@ export const policyGhostLink = "inline-flex h-12 items-center rounded-[14px] bg-
 /** The learner frame both policy pages sit in. */
 export function PolicyShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-canvas font-learn text-fg">
+    <div className="flex min-h-screen flex-col bg-canvas font-learn text-fg">
       <LearnNav />
-      {children}
+      <div className="flex-1">{children}</div>
       <LearnFooter />
     </div>
   );

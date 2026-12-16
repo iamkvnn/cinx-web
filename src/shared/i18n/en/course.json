@@ -114,7 +114,9 @@
     "save": "Save",
     "cancel": "Cancel",
     "thanks": "Thanks for your review",
-    "failed": "Couldn't submit your review, try again"
+    "failed": "Couldn't submit your review, try again",
+    "needStars": "Pick a star rating to send your review",
+    "label": "Your review"
   },
   "report": {
     "title": "Report this review",
@@ -131,10 +133,14 @@
     "send": "Send report",
     "cancel": "Cancel",
     "sent": "Report sent, thank you",
-    "failed": "Couldn't send the report, try again"
+    "failed": "Couldn't send the report, try again",
+    "noteLabel": "Extra note"
   },
   "related": "More {{category}} courses",
-  "rail": { "prev": "Previous courses", "next": "More courses" },
+  "rail": {
+    "prev": "Previous courses",
+    "next": "More courses"
+  },
   "bar": {
     "label": "Buy this course",
     "lessons": "{{l}} lessons",

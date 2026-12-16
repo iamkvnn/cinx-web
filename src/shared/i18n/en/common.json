@@ -55,6 +55,40 @@
       "minutes": "{{n}} min ago",
       "hours": "{{n}}h ago",
       "days": "{{n}} days ago"
+    },
+    "fallback": {
+      "default": "New notification",
+      "coursePublished": "Course published",
+      "coursePublishedText": "\"{{title}}\" was approved and is now on sale.",
+      "contentPublished": "New course content",
+      "contentPublishedText": "\"{{title}}\" just got new content.",
+      "courseCompleted": "Course completed",
+      "courseCompletedText": "You finished \"{{title}}\". Congratulations!",
+      "approvalRequested": "Course review requested",
+      "approvalRequestedText": "\"{{title}}\" is waiting for your review.",
+      "certRequested": "Certificate requested",
+      "certRequestedText": "A learner finished \"{{title}}\" and asked for a certificate.",
+      "certApproved": "Certificate approved",
+      "certApprovedText": "The instructor approved your certificate for \"{{title}}\".",
+      "subtitleReview": "Subtitles need review",
+      "subtitleFailed": "Couldn't create the subtitles",
+      "studyReminder": "Study reminder",
+      "studyReminderText": "Do one lesson to keep today's goal.",
+      "paymentSucceeded": "Payment successful",
+      "paymentSucceededText": "Order {{orderId}} is paid.",
+      "paymentSucceededPrice": "Order {{orderId}} is paid · {{price}}.",
+      "orderCreated": "Order created",
+      "orderCreatedText": "Order {{orderId}} was created.",
+      "orderCancelled": "Order cancelled",
+      "orderCancelledText": "Order {{orderId}} was cancelled.",
+      "reviewCreated": "New course review",
+      "reviewCreatedText": "\"{{title}}\" has a new review.",
+      "reviewCreatedRating": "\"{{title}}\" has a new review: {{rating}} stars.",
+      "questionCreated": "New question",
+      "answerCreated": "New answer",
+      "collabInvited": "Collaboration invite",
+      "friendRequest": "Friend request",
+      "friendAccepted": "You are now friends"
     }
   },
   "confirm": {
@@ -82,6 +116,12 @@
   "state": {
     "retry": "Try again",
     "loading": "Loading…"
+  },
+  "routeError": {
+    "title": "This page ran into a problem",
+    "text": "Reload the page. If it keeps failing, go home and come back later.",
+    "retry": "Reload",
+    "home": "Back to home"
   },
   "notFound": {
     "title": "Page not found",

@@ -58,6 +58,8 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [removing, setRemoving] = useState<{ n: number; id: string } | null>(null);
+  /** unfinished edits about to be thrown away, and whether the workspace closes with them */
+  const [discard, setDiscard] = useState<"close" | "draft" | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [studio, setStudio] = useState<QuizPane | null>(null);
   const [cleanSnap, setCleanSnap] = useState("");
@@ -179,7 +181,12 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
       setStudio("settings");
     },
     close: () => {
-      if (!leave()) return;
+      const unfinished = editing !== null && hasProblems(draftProblems(editing));
+      if (unfinished && snapshot(editing) !== clean.current) {
+        setDiscard("close");
+        return;
+      }
+      if (!unfinished) leave();
       setEditing(null);
       setStudio(null);
     },
@@ -283,6 +290,8 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
               onRemove={() => {
                 const i = questions.findIndex((q) => q.id === editing?.id);
                 if (editing?.id) setRemoving({ n: i + 1, id: editing.id });
+                else if (editing && snapshot(editing) !== clean.current) setDiscard("draft");
+                else setEditing(null);
               }}
               onRetry={studioActions.save}
               onClose={studioActions.close}
@@ -293,6 +302,21 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
       ) : null}
 
       <PrerequisitesSection lesson={lesson} />
+
+      {discard ? (
+        <ConfirmDialog
+          title={t("editor.quiz.q.discardTitle")}
+          confirmLabel={t("editor.quiz.q.discardConfirm")}
+          tone="badSolid"
+          onConfirm={async () => {
+            setEditing(null);
+            if (discard === "close") setStudio(null);
+          }}
+          onClose={() => setDiscard(null)}
+        >
+          <p className="m-0">{t(editing?.id ? "editor.quiz.q.discardEditBody" : "editor.quiz.q.discardNewBody")}</p>
+        </ConfirmDialog>
+      ) : null}
 
       {removing ? (
         <ConfirmDialog

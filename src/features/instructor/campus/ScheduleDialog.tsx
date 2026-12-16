@@ -23,6 +23,7 @@ function localDate(d: Date) {
 /** Schedule an event in the instructor's zone; spends one of the month's `campus.events.scheduled`. */
 export function ScheduleDialog({ open, onClose, left, day }: { open: boolean; onClose: () => void; left: number | null; day?: Date }) {
   const { t } = useTranslation("campus");
+  const { t: ts } = useTranslation("studio");
   const schedule = useScheduleEvent();
   const addToast = useToastStore((s) => s.addToast);
   const [title, setTitle] = useState("");
@@ -66,15 +67,15 @@ export function ScheduleDialog({ open, onClose, left, day }: { open: boolean; on
         description={t("studio.scheduleHint")}
         footer={
           <>
-            <span className="mr-auto text-xs text-fg-muted">{out ? t("studio.quotaOut") : left === null ? null : t("studio.quotaNote", { n: left })}</span>
-            <Button variant="secondary" onClick={onClose}>{t("studio.keep")}</Button>
+            <span className="mr-auto text-xs text-fg-muted max-sm:w-full">{out ? t("studio.quotaOut") : left === null ? null : t("studio.quotaNote", { n: left })}</span>
+            <Button variant="secondary" onClick={onClose}>{ts("common.cancel")}</Button>
             <Button type="submit" form="campus-schedule" loading={schedule.isPending} disabled={out || !title.trim() || !valid}>{t("studio.submit")}</Button>
           </>
         }
       >
         <form id="campus-schedule" onSubmit={submit} className="grid gap-4">
           <Field label={t("studio.fieldTitle")} required>
-            <Input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="Quiz React tuần 5" />
+            <Input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={ts("campusPlaceholder.eventTitle")} />
           </Field>
           <AudienceField value={audience} onChange={setAudience} />
           <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">

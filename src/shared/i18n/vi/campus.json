@@ -849,16 +849,16 @@
       "removed": "Bạn đã được mời ra khỏi phiên."
     },
     "denied": {
-      "in-session": "Bạn đang ở một phiên khác. Rời phiên đó trước.",
-      "title": "Tên phiên chưa hợp lệ.",
-      "limit": "Đã đạt giới hạn. Khu có tối đa 20 phiên, mỗi phiên ghim tối đa 5 bài.",
-      "private-only": "Ở Quảng trường chỉ có phiên học riêng hai người.",
-      "not-found": "Không tìm thấy phiên hoặc người này.",
-      "private": "Đây là phiên học riêng.",
-      "not-member": "Bạn chưa ở trong phiên.",
+      "in-session": "Bạn đang ở một nhóm học khác. Rời nhóm đó trước.",
+      "title": "Tên nhóm học chưa hợp lệ.",
+      "limit": "Đã hết chỗ: mỗi khu tối đa 20 nhóm học, mỗi nhóm ghim tối đa 5 bài.",
+      "private-only": "Ở Quảng trường chỉ có nhóm học riêng hai người.",
+      "not-found": "Không tìm thấy nhóm học hoặc người này.",
+      "private": "Đây là nhóm học riêng.",
+      "not-member": "Bạn chưa ở trong nhóm học.",
       "not-allowed": "Bạn không có quyền làm việc này. Bài học chỉ ghim được khi bạn đã có khoá học.",
-      "duplicate": "Việc này đã được làm rồi.",
-      "busy": "Người này đang ở một phiên khác.",
+      "duplicate": "Bạn làm việc này rồi.",
+      "busy": "Người này đang ở một nhóm học khác.",
       "expired": "Lời mời đã hết hạn.",
       "other": "Không thực hiện được. Thử lại sau."
     }

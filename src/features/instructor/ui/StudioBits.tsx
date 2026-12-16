@@ -1,3 +1,4 @@
+import { keyLabel } from "../lib/key-label";
 import type { ReactNode } from "react";
 import { UserRound } from "lucide-react";
 import type { InboxKind } from "@/shared/types";
@@ -38,7 +39,7 @@ export function Avatar({ src, name, size = 32, className }: { src?: string | nul
 export function Kbd({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <kbd className={cn("inline-grid h-5 min-w-5 place-items-center rounded-[5px] bg-surface px-[5px] font-learn text-[11px] font-bold text-fg-subtle shadow-[inset_0_0_0_1px_var(--color-line)]", className)}>
-      {children}
+      {typeof children === "string" ? keyLabel(children) : children}
     </kbd>
   );
 }

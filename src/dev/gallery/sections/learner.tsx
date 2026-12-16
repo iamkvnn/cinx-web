@@ -91,7 +91,7 @@ import {
 // ---------------------------------------------------------------- seeds
 
 const noop = () => {};
-const noopAsync = async () => false;
+const noopAsync = async () => "wrong" as const;
 const lessonPosition = () => 312;
 
 const s = (name: string, source: string, render: () => ReactNode, extra: Partial<Specimen> = {}): Specimen => ({ name, source, render, ...extra });

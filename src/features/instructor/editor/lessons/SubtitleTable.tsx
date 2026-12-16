@@ -79,7 +79,7 @@ export function SubtitleTable({ tracks, failedJobs, orphanJobs, locked, stateOf,
                     <span className="text-xs uppercase text-fg-subtle">{track.languageCode}</span>
                     {track.isDefault ? (
                       <Tip label={t("editor.sub.defaultTip")}>
-                        <button type="button" className="inline-flex h-5 shrink-0 items-center rounded-sm px-1.5 text-xs font-medium text-fg-muted ring-1 ring-line">{t("editor.sub.default")}</button>
+                        <button type="button" className="inline-flex h-6 shrink-0 items-center rounded-sm px-1.5 text-xs font-medium text-fg-muted ring-1 ring-line">{t("editor.sub.default")}</button>
                       </Tip>
                     ) : null}
                   </span>
@@ -132,7 +132,10 @@ export function SubtitleTable({ tracks, failedJobs, orphanJobs, locked, stateOf,
             <tr key={job.id}>
               <td className={td}><b className="truncate text-sm font-semibold">{job.displayName ?? langName(job.targetLanguageCode)}</b></td>
               <td className={cn(td, "@max-xl:hidden")}><span className="inline-flex items-center gap-1.5 text-sm text-fg-muted [&_svg]:size-3.5 [&_svg]:text-fg-subtle"><Sparkles aria-hidden />AI</span></td>
-              <td className={cn(td, "@max-md:hidden")} title={job.errorMessage?.slice(0, 200)}>{status("fail", t(skipLabel(job.errorCode), { defaultValue: t("editor.sub.failed") }))}</td>
+              <td className={cn(td, "@max-md:hidden")} title={job.errorMessage?.slice(0, 200)}>
+                {status("fail", t(skipLabel(job.errorCode), { defaultValue: t("editor.sub.failed") }))}
+                {job.errorMessage && !(job.errorCode && SKIPPED.has(job.errorCode)) ? <small className="mt-0.5 block truncate text-xs text-fg-subtle">{job.errorMessage}</small> : null}
+              </td>
               <td className={cn(td, "@max-3xl:hidden")} />
               <td className={cn(td, "pr-0 text-right")}>
                 {locked || !canRetry(job) ? null : <button type="button" onClick={() => onRetry(job)} className={btn("ghost", "sm")}><RefreshCw aria-hidden />{t("common.retry")}</button>}

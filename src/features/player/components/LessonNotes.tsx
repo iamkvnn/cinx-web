@@ -8,6 +8,8 @@ import { useUndoable } from "@/shared/lib/undo";
 import { useToastStore } from "@/shared/stores/toast-store";
 import type { LessonNote } from "@/shared/types";
 import { Segmented } from "@/shared/ui/Tabs";
+import { Button } from "@/shared/ui/Button";
+import { Skeleton } from "@/shared/ui/learn/Skeleton";
 import { playerKeys } from "../lib/player-data";
 import { AskSelection } from "./AskSelection";
 import { SwipeRow } from "@/shared/ui/SwipeRow";
@@ -53,6 +55,7 @@ export function LessonNotes({ courseId, lessonId, isVideo, position, onSeek, tex
   const lessonList = useMemo(() => visible(lessonNotes.data), [lessonNotes.data, pending]); // eslint-disable-line react-hooks/exhaustive-deps
   const courseList = useMemo(() => visible(courseNotes.data), [courseNotes.data, pending]); // eslint-disable-line react-hooks/exhaustive-deps
   const notes = scope === "lesson" ? lessonList : courseList;
+  const query = scope === "lesson" ? lessonNotes : courseNotes;
   const date = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(localeOf(i18n.language)) : "");
 
   async function save() {
@@ -141,7 +144,14 @@ export function LessonNotes({ courseId, lessonId, isVideo, position, onSeek, tex
         ]}
       />
 
-      {notes.length === 0 ? (
+      {query.isError ? (
+        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md bg-surface p-4 text-sm font-semibold text-bad-strong ring-1 ring-line">
+          <span className="min-w-0 flex-1">{t("notes.loadError")}</span>
+          <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>{t("state.retry")}</Button>
+        </div>
+      ) : query.isPending ? (
+        <Skeleton className="h-14 rounded-md" />
+      ) : notes.length === 0 ? (
         <p className="m-0 flex items-center gap-2 rounded-xl bg-surface p-4 text-sm font-semibold text-fg-subtle shadow-[0_0_0_1px_var(--color-line)]">
           <NotebookPen aria-hidden className="size-4" />{t("notes.empty")}
         </p>

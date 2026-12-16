@@ -49,7 +49,7 @@ export function HeroSky({ clock }: { clock: SkyClock }) {
           </label>
           <button type="submit" className="tactile">{t("hero.searchButton")}</button>
         </form>
-        {stats.data ? (
+        {stats.data && stats.data.learnerCount > 0 && stats.data.instructorCount > 0 ? (
           <p className="ld-proof max-sm:flex max-sm:flex-wrap max-sm:gap-x-1 max-sm:gap-y-1">
             <Trans t={t} i18nKey="hero.proof" values={{ learners: formatNumber(stats.data.learnerCount), instructors: formatNumber(stats.data.instructorCount) }} components={{ b: <b /> }} />
           </p>

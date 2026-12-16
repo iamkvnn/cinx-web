@@ -1,28 +1,39 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
 import { CloudOff, Layers, ListTree, Plus, RefreshCw, SearchX, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
 import { btn } from "../ui/classes";
+import { useCompanionAvailable } from "../companion/available";
+import { useCompanionWidth } from "../companion/store";
+import { useMediaQuery } from "../course/course-context";
 
 const blank = "grid justify-items-center gap-2.5 px-6 py-20 text-center [&>svg]:size-10 [&>svg]:text-line-strong";
 
-/** The workspace while the draft and the curriculum load (ew-editor ?load): skeleton rows, centre and rail. */
+/** The workspace while the draft and the curriculum load (ew-editor ?load): the shell's own columns, so nothing moves when it arrives. */
 export function EditorSkeleton() {
+  const column = useCompanionAvailable();
+  const companionWidth = useCompanionWidth();
+  const wide = useMediaQuery("(min-width: 1280px)");
+  const right = column ? `${wide ? companionWidth : 72}px` : "300px";
   return (
-    <div aria-busy className="grid h-full min-h-0 grid-cols-[312px_minmax(0,1fr)_300px] max-[1099px]:grid-cols-[312px_minmax(0,1fr)] max-[899px]:grid-cols-1">
-      <div className="grid content-start gap-2.5 border-r border-line p-3 max-[899px]:hidden">
-        {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-7" />)}
-      </div>
-      <div className="grid content-start gap-4 px-9 py-6 max-sm:px-4">
-        <Skeleton className="h-5 w-56" />
-        <Skeleton className="h-12" />
-        <Skeleton className="h-[300px]" />
-        <Skeleton className="h-[120px]" />
-      </div>
-      <div className="grid content-start gap-2.5 border-l border-line p-4 max-[1099px]:hidden">
-        <Skeleton className="h-[22px] w-[70%]" />
-        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[30px]" />)}
+    <div aria-busy className="h-full min-h-0 bg-canvas">
+      <div className="grid h-full min-h-0 grid-cols-[312px_minmax(0,1fr)] max-[899px]:grid-cols-1">
+        <div className="grid content-start gap-2.5 p-3 max-[899px]:hidden">
+          {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-7" />)}
+        </div>
+        <div className="grid min-h-0 grid-cols-1 ed:grid-cols-[minmax(0,1fr)_var(--right)] ed:gap-3 ed:pl-3" style={{ "--right": right } as CSSProperties}>
+          <div className="grid content-start gap-4 bg-surface px-9 py-6 ed:my-3 ed:rounded-md ed:shadow-xs ed:ring-1 ed:ring-line max-sm:px-4">
+            <Skeleton className="h-5 w-56" />
+            <Skeleton className="h-12" />
+            <Skeleton className="h-[300px]" />
+            <Skeleton className="h-[120px]" />
+          </div>
+          <div className={column ? "m-3 ml-0 rounded-xl bg-surface p-4 ring-1 ring-line max-ed:hidden" : "grid content-start gap-2.5 p-4 max-ed:hidden"}>
+            <Skeleton className="h-[22px] w-[70%]" />
+            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="mt-2.5 h-[30px]" />)}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -111,7 +111,7 @@ export function CoursesPage() {
           <Link to="/courses" className="font-bold text-brand hover:underline">{t("hero.breadcrumb")}</Link>
           {categoryName ? <> / {categoryName}</> : null}
         </div>
-        <h1 className="m-0 mt-2 text-[28px] font-extrabold leading-[1.2] tracking-[-0.02em] text-fg">
+        <h1 className="m-0 mt-2 text-[28px] font-extrabold leading-snug tracking-[-0.02em] text-fg">
           {state.query ? t("search.resultsTitle", { q: state.query }) : t("search.resultsTitleNoQuery")}
         </h1>
       </section>
@@ -124,7 +124,7 @@ export function CoursesPage() {
     header = (
       <section className="border-b border-line-strong px-8 pb-[18px] pt-[22px]">
         <div className="text-[13px] font-semibold text-fg-subtle">{t("hero.breadcrumb")}</div>
-        <h1 className="m-0 mt-2 text-[28px] font-extrabold leading-[1.2] tracking-[-0.02em] text-fg">{t("hero.fallbackTitle")}</h1>
+        <h1 className="m-0 mt-2 text-[28px] font-extrabold leading-snug tracking-[-0.02em] text-fg">{t("hero.fallbackTitle")}</h1>
       </section>
     );
   }
@@ -188,10 +188,10 @@ export function CoursesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface font-learn text-fg">
+    <div className="flex min-h-screen flex-col bg-surface font-learn text-fg">
       <LearnNav />
       {header}
-      <div className="grid grid-cols-[264px_minmax(0,1fr)] items-stretch max-lg:grid-cols-1">
+      <div className="grid flex-1 grid-cols-[264px_minmax(0,1fr)] content-start items-stretch max-lg:grid-cols-1">
         <CoursesFilterSidebar state={state} categories={categoryList} totalCount={courseTotal} onChange={change} />
         <main className="min-w-0 pb-10">
           <CoursesActionBar

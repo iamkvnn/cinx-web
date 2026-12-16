@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { CertificateApi, LearningPathApi, MyCoursesApi, StreakApi } from "@/shared/api/endpoints/learning-api";
+import { localeOf } from "@/shared/i18n";
 import { StudyPlanApi } from "@/shared/api/endpoints/study-plan-api";
 import { toApiError } from "@/shared/api/errors";
 import type { CourseLinkState } from "@/shared/lib/course-link";
@@ -198,8 +199,9 @@ export function finishedOn(course: MyCourse) {
   return iso ? dayMonth(iso) : "";
 }
 
+/** One decimal in the reader's locale: "8,8" in Vietnamese. */
 export function round1(value: number) {
-  return Math.round(value * 10) / 10;
+  return (Math.round(value * 10) / 10).toLocaleString(localeOf());
 }
 
 export function mmss(seconds: number) {

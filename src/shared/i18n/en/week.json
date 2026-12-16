@@ -139,7 +139,8 @@
     "allDone": "You have finished the courses you picked",
     "create": "Create plan",
     "needDay": "Pick at least one free day",
-    "needCourse": "Pick at least one course"
+    "needCourse": "Pick at least one course",
+    "pickLimit": "Pick up to 12 courses"
   },
   "dialog": {
     "title": "Free days & time",

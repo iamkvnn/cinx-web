@@ -98,6 +98,8 @@ export function QnaThread({ question, courseId, currentUserId, compact, onBack, 
       <h4 className="m-0 border-t border-line pt-3 text-xs font-extrabold uppercase tracking-wide text-fg-subtle">{t("qna.answers", { n: answers.data?.length ?? question.answersCount ?? 0 })}</h4>
       {answers.isPending ? (
         <div className="grid gap-2.5" aria-busy="true">{[0, 1].map((i) => <Skeleton key={i} className="h-24 rounded-md" />)}</div>
+      ) : answers.isError ? (
+        <LoadFailed text={t("qna.answersError")} retry={t("qna.retry")} onRetry={() => void answers.refetch()} />
       ) : list.length === 0 ? (
         <p className="m-0 text-sm italic text-fg-subtle">{t("qna.noThread")}</p>
       ) : (
@@ -117,6 +119,15 @@ export function QnaThread({ question, courseId, currentUserId, compact, onBack, 
           <Button type="submit" variant="tactile" size="icon" aria-label={t("qna.answer")} disabled={!text.trim()} loading={busy}>{busy ? null : <Send aria-hidden />}</Button>
         </Tooltip>
       </form>
+    </div>
+  );
+}
+
+function LoadFailed({ text, retry, onRetry }: { text: string; retry: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center gap-2 text-sm font-semibold text-bad-strong">
+      {text}
+      <Button variant="secondary" size="sm" onClick={onRetry}>{retry}</Button>
     </div>
   );
 }
@@ -210,6 +221,7 @@ function AnswerItem({ answer: a, question, courseId, currentUserId, compact, onR
 
       {showReplies && (
         <ol className="m-0 mt-2 grid list-none gap-3 border-l-2 border-line py-1 pl-3">
+          {replies.isError ? <li><LoadFailed text={t("qna.repliesError")} retry={t("qna.retry")} onRetry={() => void replies.refetch()} /></li> : null}
           {replies.isPending ? <li><Skeleton className="h-12 rounded-sm" /></li> : (replies.data ?? []).map((r) => (
             <li key={r.id} className="grid gap-1">
               <Byline user={r.user} fallback={t("qna.anonymous")} when={ago(t, lang, r.createdAt)} title={exactTime(lang, r.createdAt)} compact>

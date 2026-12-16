@@ -41,6 +41,6 @@ type LoadedProps = LabLessonProps & {
 };
 
 function Loaded(props: LoadedProps) {
-  const files = useMachineFiles(props.machine.link, props.view.workDir);
+  const files = useMachineFiles(props.machine.link, props.view.workDir, props.view.sudo);
   return <EnvLayout {...props} files={files} />;
 }

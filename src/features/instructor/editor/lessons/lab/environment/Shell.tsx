@@ -133,10 +133,11 @@ export function Shell({ s, lessonTitle, wide, check, issues, ready, block, relea
           ) : null}
           <LiveLine s={s} className="max-2xl:hidden" />
           <ReviewLine s={s} />
-          <span className="flex-1" />
-          <Versions s={s} now={now} />
-          {wide ? <PackageMenu s={s} lessonTitle={lessonTitle} /> : null}
-          <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} toReview={s.content?.profile === "ROOT"} />
+          <span className="ml-auto flex items-center gap-x-3">
+            <Versions s={s} now={now} />
+            {wide ? <PackageMenu s={s} lessonTitle={lessonTitle} /> : null}
+            <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} toReview={s.content?.profile === "ROOT"} />
+          </span>
         </div>
         {!wide ? (
           <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto bg-canvas p-4 scrollbar-thin">

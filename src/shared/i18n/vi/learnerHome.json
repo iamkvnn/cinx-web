@@ -62,11 +62,15 @@
     "streakNone": "Học hôm nay để bắt đầu chuỗi ngày",
     "day": "{{day}}: {{minutes}} phút",
     "achievements": "Xem thành tích",
-    "minutesValue": "{{n}} phút",
-    "ofGoal": "trên mục tiêu {{goal}}",
+    "goalLabel": "Mục tiêu:",
     "streakValue": "{{n}} ngày",
     "streakSuffix": "học liên tiếp",
     "studiedSuffix": "đã học tuần này"
+  },
+  "time": {
+    "h": "{{h}} giờ",
+    "m": "{{m}} phút",
+    "hm": "{{h}} giờ {{m}} phút"
   },
   "path": {
     "title": "Lộ trình của bạn",

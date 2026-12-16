@@ -55,7 +55,7 @@ export function CourseMenu({ course, courseId, active, folded = false, counts = 
 
   return (
     <aside className={cn("min-h-0 overflow-y-auto border-r border-line", folded ? "px-2 py-3.5" : "px-3 py-3.5", "overflow-x-hidden scrollbar-thin")}>
-      <nav aria-label={t("course.menu.label")} className="grid content-start">
+      <nav aria-label={t("course.menu.label")} className="grid grid-cols-[minmax(0,1fr)] content-start">
         <Link
           to="/instructor/courses"
           aria-label={folded ? t("course.menu.back") : undefined}
@@ -98,12 +98,12 @@ export function CourseMenu({ course, courseId, active, folded = false, counts = 
               aria-label={item.count ? `${item.label} (${item.count})` : undefined}
               className={cn(
                 "relative flex items-center rounded-[10px] text-fg-muted hover:bg-soft [&>svg]:shrink-0",
-                folded ? "h-[62px] flex-col justify-center gap-[5px] px-0.5 text-center text-xs font-semibold leading-tight [&>svg]:size-5" : "h-[46px] gap-4 px-3.5 text-sm font-semibold [&>svg]:size-5",
+                folded ? "min-h-[62px] flex-col justify-center gap-[5px] px-0.5 py-1 text-center text-xs font-semibold leading-tight [&>svg]:size-5" : "h-[46px] gap-4 px-3.5 text-sm font-semibold [&>svg]:size-5",
                 current && "bg-soft text-fg [&>svg]:text-brand",
               )}
             >
               <Icon aria-hidden />
-              <span className={folded ? "max-w-full truncate" : undefined}>
+              <span className={folded ? "max-w-full text-balance break-words" : undefined}>
                 {item.label}
               </span>
               {count}

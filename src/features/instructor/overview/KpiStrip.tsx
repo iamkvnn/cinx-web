@@ -87,7 +87,7 @@ export function KpiStrip({ overview, revenue, days, points }: KpiStripProps) {
     const netShare = r.gross > 0 ? (r.net / r.gross) * 100 : 100 - r.feePercent;
     revenueCell = (
       <>
-        <Value unit="₫">{compactVnd(r.gross, t, lang)}</Value>
+        <Value unit="₫">{compactVnd(r.net, t, lang)}</Value>
         {r.gross === 0 ? (
           <span className={note}>{t("overview.kpi.noOrders", { days, value: compactVnd(r.previousGross, t, lang) })}</span>
         ) : (
@@ -103,7 +103,7 @@ export function KpiStrip({ overview, revenue, days, points }: KpiStripProps) {
               <i className="block h-full bg-[#d9d7f5]" style={{ width: `${100 - netShare}%` }} />
             </span>
             <span className="col-span-2 mt-0.5 flex flex-wrap gap-x-3 text-xs font-bold text-fg-muted tabular-nums">
-              <span>{t("overview.kpi.net")} <b className="font-extrabold text-fg">{compactVnd(r.net, t, lang)}</b></span>
+              <span>{t("overview.kpi.gross")} <b className="font-extrabold text-fg">{compactVnd(r.gross, t, lang)}</b></span>
               <span>{t("overview.kpi.fee", { pct: score(r.feePercent, lang) })} <b className="font-extrabold text-fg">{compactVnd(r.fee, t, lang)}</b></span>
             </span>
           </>
@@ -112,7 +112,7 @@ export function KpiStrip({ overview, revenue, days, points }: KpiStripProps) {
     );
   }
 
-  const grossSpark = r && !revenue.isError && r.gross > 0 ? <Sparkline values={points.map((p) => p.gross)} color="var(--color-brand)" /> : undefined;
+  const netSpark = r && !revenue.isError && r.gross > 0 ? <Sparkline values={points.map((p) => p.net)} color="var(--color-brand)" /> : undefined;
   const learnerSpark = overview.newLearners > 0 ? <Sparkline values={points.map((p) => p.learners)} color="var(--color-ok)" /> : undefined;
 
   return (
@@ -120,7 +120,7 @@ export function KpiStrip({ overview, revenue, days, points }: KpiStripProps) {
       aria-label={t("overview.kpi.label")}
       className="grid grid-cols-4 gap-px overflow-hidden rounded-xl bg-line shadow-[0_0_0_1px_var(--color-line)] max-lg:grid-cols-2 max-sm:grid-cols-1"
     >
-      <Cell icon={Wallet} label={t("overview.kpi.gross")} spark={grossSpark}>{revenueCell}</Cell>
+      <Cell icon={Wallet} label={t("overview.kpi.net")} spark={netSpark}>{revenueCell}</Cell>
       <Cell icon={UserPlus} label={t("overview.kpi.newLearners")} spark={learnerSpark}>
         <Value>{integer(overview.newLearners, lang)}</Value>
         <span className={note}>

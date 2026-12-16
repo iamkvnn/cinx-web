@@ -70,7 +70,7 @@ export function DayAgenda({ day, isToday, next, last, busyMoved, streak, busyPen
         {isPrimary && heroPrimary ? (
           <Badge tone="brand">{t("agenda.upNext", { m: left })}</Badge>
         ) : isPrimary ? (
-          <Link to={lessonHref(session)} className="tactile inline-flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[14px] bg-brand px-[18px] text-sm font-extrabold text-on-brand hover:bg-brand-hover">
+          <Link to={lessonHref(session)} className="tactile inline-flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[14px] bg-pop px-[18px] text-sm font-extrabold text-on-pop [--depth:var(--color-pop-depth)]">
             <Play aria-hidden className="size-4" />{t("agenda.continue", { m: left })}
           </Link>
         ) : (

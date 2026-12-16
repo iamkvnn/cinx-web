@@ -14,6 +14,10 @@ const FOCUSABLE = "button:not(:disabled), [href], input:not(:disabled), textarea
 /** The course page's modal frame: portal, scrim click and Esc close, scroll lock, the app behind made inert, focus trap, focus back to the opener. */
 export function CourseDialog({ labelledBy, onClose, className, children }: CourseDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -23,7 +27,11 @@ export function CourseDialog({ labelledBy, onClose, className, children }: Cours
     const hide = requestAnimationFrame(() => app?.setAttribute("inert", ""));
     document.body.style.overflow = "hidden";
     panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    // on the document, so Esc still works once a click has moved focus off the panel
+    const onEscape = (event: globalThis.KeyboardEvent) => event.key === "Escape" && close.current();
+    document.addEventListener("keydown", onEscape);
     return () => {
+      document.removeEventListener("keydown", onEscape);
       cancelAnimationFrame(hide);
       app?.removeAttribute("inert");
       document.body.style.overflow = "";
@@ -32,11 +40,6 @@ export function CourseDialog({ labelledBy, onClose, className, children }: Cours
   }, []);
 
   function onKeyDown(event: KeyboardEvent) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-      return;
-    }
     if (event.key !== "Tab" || !panelRef.current) return;
     const focusable = [...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
     if (focusable.length === 0) return;
@@ -49,7 +52,7 @@ export function CourseDialog({ labelledBy, onClose, className, children }: Cours
   return createPortal(
     <div
       role="presentation"
-      className="fixed inset-0 z-50 grid place-items-center bg-[rgba(8,7,24,.72)] p-4 font-learn"
+      className="fixed inset-0 z-50 grid grid-cols-1 place-items-center bg-[rgba(8,7,24,.72)] p-4 font-learn"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div

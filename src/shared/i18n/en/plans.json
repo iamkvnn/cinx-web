@@ -79,7 +79,7 @@
   "banner": {
     "billingOff": "Plan payments are paused. You can still view the plans and manage your current one.",
     "ending": "Your {{name}} plan ends on {{date}} and will not renew.",
-    "grace": "The renewal payment for {{name}} did not go through. Update your payment method to keep the plan.",
+    "grace": "The renewal payment for {{name}} did not go through. You can still use the plan during the grace period; check that your card is valid and has enough funds to keep it.",
     "pending": "Confirming your payment. This usually takes a few seconds.",
     "timeout": "We could not confirm the payment yet.",
     "refresh": "Refresh"

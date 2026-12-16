@@ -14,7 +14,7 @@ import { CourseStatusGlyph } from "./CourseStatusGlyph";
 
 /** The list's columns (ky-courses .th/.tr): tick · course · status · notices · date · learners · waiting · revenue. */
 export const COURSE_COLS =
-  "grid grid-cols-[24px_minmax(260px,1fr)_140px_190px_110px_84px_84px_110px] items-center gap-[18px] px-2 [&>*:nth-child(n+6)]:justify-self-end [&>*:nth-child(n+6)]:text-right";
+  "grid grid-cols-[24px_minmax(260px,1fr)_140px_190px_110px_84px_84px_110px] items-center gap-[18px] px-2 md:[&>*:nth-child(n+6)]:justify-self-end md:[&>*:nth-child(n+6)]:text-right max-md:grid-cols-[24px_minmax(0,1fr)] max-md:items-start max-md:gap-x-3 max-md:gap-y-2 max-md:[&>*:nth-child(n+3)]:col-start-2";
 
 interface CourseRowProps {
   course: InstructorCourseRow;
@@ -84,12 +84,12 @@ export function CourseRow({ course, revenue, selected, onSelect, onAction, now }
           />
         </label>
       </span>
-      <span role="cell" className="grid min-w-0 grid-cols-[120px_minmax(0,1fr)] items-start gap-3.5">
+      <span role="cell" className="grid min-w-0 grid-cols-[120px_minmax(0,1fr)] items-start gap-3.5 max-md:grid-cols-[88px_minmax(0,1fr)] max-md:gap-3">
         <span className="relative">
           {course.thumbnailUrl ? (
-            <img src={course.thumbnailUrl} alt="" className="block h-[68px] w-[120px] rounded-lg object-cover" />
+            <img src={course.thumbnailUrl} alt="" className="block h-[68px] w-[120px] rounded-lg object-cover max-md:h-[50px] max-md:w-[88px]" />
           ) : (
-            <span aria-hidden className="grid h-[68px] w-[120px] place-items-center rounded-lg bg-soft text-fg-subtle [&_svg]:size-6"><BookOpen /></span>
+            <span aria-hidden className="grid h-[68px] w-[120px] place-items-center rounded-lg bg-soft max-md:h-[50px] max-md:w-[88px] text-fg-subtle [&_svg]:size-6"><BookOpen /></span>
           )}
           <span className="absolute bottom-1 right-1 rounded bg-black/70 px-[5px] py-0.5 text-[11px] font-semibold leading-none text-white">{thumbLabel(course, t)}</span>
         </span>
@@ -122,7 +122,7 @@ export function CourseRow({ course, revenue, selected, onSelect, onAction, now }
       <span role="cell" className="min-w-0">
         <CourseNotice course={course} now={now} />
       </span>
-      <span role="cell" className="min-w-0">
+      <span role="cell" className="min-w-0 max-md:hidden">
         {date ? (
           <>
             <b className="block text-[13px] font-medium leading-snug">{date}</b>
@@ -130,9 +130,14 @@ export function CourseRow({ course, revenue, selected, onSelect, onAction, now }
           </>
         ) : dash}
       </span>
-      <span role="cell">{course.learners ? integer(course.learners, lang) : dash}</span>
-      <span role="cell">{course.waiting ? integer(course.waiting, lang) : dash}</span>
-      <span role="cell">{money}</span>
+      <span role="cell" className="max-md:hidden">{course.learners ? integer(course.learners, lang) : dash}</span>
+      <span role="cell" className="max-md:hidden">{course.waiting ? integer(course.waiting, lang) : dash}</span>
+      <span role="cell" className="max-md:hidden">{money}</span>
+      <span role="cell" className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs font-normal text-fg-muted md:hidden">
+        <span>{t("courses.col.learners")} <b className="font-semibold text-fg">{course.learners ? integer(course.learners, lang) : "—"}</b></span>
+        <span>{t("courses.col.waiting")} <b className="font-semibold text-fg">{course.waiting ? integer(course.waiting, lang) : "—"}</b></span>
+        <span>{t("courses.col.revenue")} <b className="font-semibold text-fg">{money}</b></span>
+      </span>
     </div>
   );
 }

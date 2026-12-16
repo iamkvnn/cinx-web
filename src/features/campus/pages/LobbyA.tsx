@@ -55,7 +55,7 @@ export function LobbyA({ name, look, onChangeLook, view, onView, lobby, channel,
       <div className="campus-vignette pointer-events-none absolute inset-0" />
       <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-ink/60 via-ink/20 to-transparent md:w-[46rem]" />
 
-      <div className="absolute inset-x-0 bottom-28 top-0 overflow-y-auto pb-4 md:bottom-32">
+      <div className="absolute inset-x-0 bottom-28 top-0 overflow-y-auto pb-8 [mask-image:linear-gradient(to_bottom,#000_calc(100%-1.5rem),transparent)] md:bottom-32">
         <header className="flex items-center gap-3 px-4 pt-4 md:px-6 md:pt-5">
           {isHostEmbed() ? (
             <Button variant="secondary" size="sm" className="campus-glass" onClick={closeHost}><ArrowLeft aria-hidden />{t("back")}</Button>
@@ -119,7 +119,7 @@ export function LobbyA({ name, look, onChangeLook, view, onView, lobby, channel,
             <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-ink text-white shadow-md transition-transform duration-fast group-hover:scale-110"><Shirt aria-hidden className="size-3.5" /></span>
           </button>
           <span className="min-w-0 flex-1">
-            <b className="block truncate text-lg">{name}</b>
+            <b className="line-clamp-2 break-words text-lg leading-tight">{name}</b>
             {current && channels.length > 1 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

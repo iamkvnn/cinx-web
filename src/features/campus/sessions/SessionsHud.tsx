@@ -358,7 +358,7 @@ function LessonFrame({ pin, beside, onClose }: { pin: SessionPin; beside: boolea
 function InviteCard({ invite, onAnswer, docked }: { invite: SessionInvite; onAnswer: (accept: boolean) => void; docked: boolean }) {
   const { t } = useTranslation("campus");
   return (
-    <div className={cn("pointer-events-none absolute inset-x-4 bottom-24 flex justify-center max-sm:bottom-40", docked && "lg:pr-94")}>
+    <div className={cn("pointer-events-none absolute inset-x-4 bottom-24 flex justify-center max-sm:bottom-40 max-md:pointer-coarse:bottom-68", docked && "lg:pr-94")}>
     <div role="alertdialog" aria-label={`${invite.name} ${t("session.invited")}`} className="campus-chunk campus-pop pointer-events-auto flex max-w-full items-center gap-3 p-2">
       <Face m={invite} className="size-10 text-sm" />
       <p className="m-0 min-w-0 text-sm leading-snug"><b className="block truncate">{invite.name}</b><span className="text-fg-muted">{t("session.invited")}</span></p>

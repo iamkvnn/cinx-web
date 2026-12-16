@@ -266,7 +266,7 @@ export function MachineTree({ files, workDir, className, note = true }: { files:
         </ContextMenuContent>
       </ContextMenu>
       {files.error ? <FsProblem code={files.error} onDismiss={files.dismissError} className="shrink-0 border-t border-line" /> : null}
-      {note ? <p className="m-0 flex shrink-0 items-start gap-2 border-t border-line px-3.5 py-2 text-xs text-fg-subtle"><Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />{t("lab.env.tree.note")}</p> : null}
+      {note ? <p className="m-0 flex shrink-0 items-start gap-2 border-t border-line px-3.5 py-2 text-xs text-fg-subtle"><Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />{t(files.sudo ? "lab.env.tree.note" : "lab.env.tree.noteNoSudo")}</p> : null}
       <Dialog open={confirm !== null} onOpenChange={(o) => { if (!o && !busy) setConfirm(null); }}>
         {confirm ? (
           <DialogContent

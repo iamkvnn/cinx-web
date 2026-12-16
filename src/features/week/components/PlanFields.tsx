@@ -63,8 +63,10 @@ export function PlanFields({ value, onChange, pathTitle, courses }: PlanFieldsPr
                   key={course.id}
                   type="button"
                   aria-pressed={order >= 0}
+                  disabled={order < 0 && picked.length >= 12}
+                  title={order < 0 && picked.length >= 12 ? t("setup.pickLimit") : undefined}
                   onClick={() => set({ courseIds: order >= 0 ? picked.filter((id) => id !== course.id) : [...picked, course.id].slice(0, 12) })}
-                  className={cn("inline-flex h-10 max-w-[280px] items-center gap-2 rounded-xl px-3 text-[13px] font-bold", order >= 0 ? "bg-brand-subtle text-brand" : "bg-soft text-fg-muted hover:text-fg")}
+                  className={cn("inline-flex h-10 max-w-[280px] items-center gap-2 rounded-xl px-3 text-[13px] font-bold", order >= 0 ? "bg-brand-subtle text-brand" : "bg-soft text-fg-muted hover:text-fg", "disabled:opacity-50")}
                 >
                   {order >= 0 ? <b className="grid size-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] text-on-brand">{order + 1}</b> : null}
                   <span className="truncate">{course.title}</span>

@@ -10,14 +10,28 @@
     "searchPlaceholder": "Bạn muốn học gì? Ví dụ: Spring Boot, React…",
     "searchButton": "Tìm khoá học",
     "proof": "<b>{{learners}} học viên</b> đang học cùng <b>{{instructors}} giảng viên</b>",
-    "cta": "Bắt đầu học miễn phí"
+    "cta": "Bắt đầu học"
   },
   "quiz": {
     "eyebrow": "THỬ NGAY · KHÔNG CẦN ĐĂNG KÝ",
     "seconds": "30 giây",
     "correct": "Chính xác!",
     "wrong": "Chưa đúng — đáp án là {{key}}.",
-    "next": "Câu khác"
+    "next": "Câu khác",
+    "builtIn": {
+      "q404": {
+        "prompt": "Không tìm thấy đơn hàng, API nên trả về mã nào?",
+        "explanation": "404 Not Found: tài nguyên được yêu cầu không tồn tại. 400 dành cho yêu cầu sai định dạng, 500 cho lỗi phía server."
+      },
+      "q409": {
+        "prompt": "Tạo đơn trùng mã đã có, API nên trả về mã nào?",
+        "explanation": "409 Conflict: yêu cầu hợp lệ nhưng xung đột với trạng thái hiện tại của tài nguyên."
+      },
+      "qKey": {
+        "prompt": "Trong React, prop nào giúp React nhận ra từng phần tử khi render một danh sách?",
+        "explanation": "key giúp React so khớp phần tử giữa các lần render; nên dùng id ổn định, không dùng chỉ số mảng."
+      }
+    }
   },
   "sky": {
     "hint": "Cuộn để đi qua các đảo",
@@ -111,7 +125,7 @@
         "Vương miện"
       ],
       "foot": "Lịch tự cập nhật khi kế hoạch của bạn thay đổi",
-      "cta": "Bắt đầu học miễn phí"
+      "cta": "Bắt đầu học"
     },
     "help": {
       "tag": "Có người đồng hành",
@@ -150,7 +164,7 @@
       "meta": "5 khoá học · 78 giờ học",
       "input": "Nhập tên của bạn để xem thử",
       "proof": "<b>{{learners}} học viên</b> đang học cùng {{instructors}} giảng viên",
-      "cta": "Bắt đầu học miễn phí"
+      "cta": "Bắt đầu học"
     }
   },
   "courses2": {
@@ -196,6 +210,6 @@
   "closing": {
     "title": "Bắt đầu bài học đầu tiên hôm nay",
     "text": "Chọn mục tiêu, cinx xếp lịch, CozX đồng hành cùng bạn đến chứng chỉ.",
-    "cta": "Bắt đầu học miễn phí"
+    "cta": "Bắt đầu học"
   }
 }

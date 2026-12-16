@@ -325,13 +325,15 @@ interface CompanionColumnProps {
   ready: { done: number; total: number };
   narrow: boolean;
   overlay?: boolean;
+  /** x where the draft column starts, right of the lesson tree */
+  artLeft?: number;
 }
 
 /**
  * CozX as a column of the course editor, beside the lesson, holding the readiness checklist as another tab, on the real
  * assistant turn: placement `instructor_course`, the open lesson as the page. Folds to a rail; a bottom sheet on a phone.
  */
-export function CompanionColumn({ courseId, lessonId, lessonTitle, courseTitle, check, ready, narrow, overlay }: CompanionColumnProps) {
+export function CompanionColumn({ courseId, lessonId, lessonTitle, courseTitle, check, ready, narrow, overlay, artLeft = 0 }: CompanionColumnProps) {
   const { t } = useTranslation("studio");
   const open = useCompanion((s) => s.open);
   const width = useCompanion((s) => s.width);
@@ -402,7 +404,7 @@ export function CompanionColumn({ courseId, lessonId, lessonTitle, courseTitle, 
   );
   const hidesDock = (
     <>
-      <ArtifactLayer courseId={courseId} lessonId={lessonId} title={lessonTitle ?? courseTitle} phone={narrow} columnRight={!open ? 84 : overlay ? Math.min(width, 440) + 24 : width + 24} />
+      <ArtifactLayer courseId={courseId} lessonId={lessonId} title={lessonTitle ?? courseTitle} phone={narrow} columnRight={!open ? 84 : overlay ? Math.min(width, 440) + 24 : width + 12} left={artLeft} />
     </>
   );
 

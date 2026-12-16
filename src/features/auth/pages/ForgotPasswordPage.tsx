@@ -10,11 +10,11 @@ import { FormError } from "../components/FormError";
 import { PasswordField, PasswordStrength } from "../components/PasswordField";
 import { useLoginOutcome } from "../complete-sign-in";
 import { webDevice } from "../device";
+import { emailIssue, focusFirstInvalid } from "../lib/field-checks";
 import { authMessage } from "../lib/messages";
 import { preview, previewErrorCode } from "../lib/preview";
 import { useCountdown } from "../lib/use-countdown";
 import { safeReturnUrl } from "../session";
-import { EMAIL_PATTERN } from "./LoginPage";
 
 /** Router state when the profile opens this screen for an account with no password yet: the code is sent on arrival. */
 type ForgotState = { email: string; mode?: "set"; returnUrl?: string } | null;
@@ -70,19 +70,34 @@ export function ForgotPasswordPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function submitEmail(event: FormEvent) {
+  const lengthIssue = password.length < 8 || password.length > 128;
+
+  /** Leaving a field that holds something says what is wrong with it; an empty one waits for the submit. */
+  function checkEmail() {
+    const issue = email.trim() ? emailIssue(email) : undefined;
+    if (issue) setEmailError(t(`errors.${issue}`));
+  }
+
+  function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!EMAIL_PATTERN.test(email.trim())) return setEmailError(email.trim() ? t("errors.emailInvalid") : t("errors.required"));
+    const issue = emailIssue(email);
+    if (issue) {
+      setEmailError(t(`errors.${issue}`));
+      return focusFirstInvalid(event.currentTarget);
+    }
     void send(email.trim());
   }
 
-  async function submitReset(event: FormEvent) {
+  async function submitReset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setCodeError(undefined);
     setPasswordError(undefined);
     setFormError(undefined);
-    if (code.length !== 6) return setCodeError(t("errors.required"));
-    if (password.length < 8 || password.length > 128) return setPasswordError(t("errors.LENGTH"));
+    if (code.length !== 6) return setCodeError(t("errors.codeShort"));
+    if (lengthIssue) {
+      setPasswordError(t("errors.LENGTH"));
+      return focusFirstInvalid(event.currentTarget);
+    }
     setBusy(true);
     try {
       await outcome(await AuthApi.resetPassword({ ...webDevice(), email, code, newPassword: password }));
@@ -103,6 +118,8 @@ export function ForgotPasswordPage() {
   }
 
   async function resend() {
+    if (busy) return;
+    setBusy(true);
     setInfo(undefined);
     setCodeError(undefined);
     try {
@@ -115,6 +132,8 @@ export function ForgotPasswordPage() {
       const problem = authProblem(error);
       if (problem?.code === "RESEND_TOO_SOON") startCountdown(problem.retryAfterSeconds ?? 60);
       setCodeError(authMessage(t, error, problem));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -125,7 +144,7 @@ export function ForgotPasswordPage() {
       <AuthLayout pageTitle={t("forgot.pageTitle")} title={t("forgot.title")} subtitle={t("forgot.sub")} footer={back}>
         <form noValidate onSubmit={submitEmail} className="grid gap-4">
           <Field label={t("common.email")} error={emailError}>
-            <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("common.emailPlaceholder")} autoComplete="email" autoFocus disabled={busy} />
+            <Input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailError(undefined); }} onBlur={checkEmail} placeholder={t("common.emailPlaceholder")} autoComplete="email" autoFocus disabled={busy} />
           </Field>
           {formError ? <FormError>{formError}</FormError> : null}
           <Button type="submit" variant="tactile" size="lg" loading={busy}>{t("forgot.send")}</Button>
@@ -146,7 +165,7 @@ export function ForgotPasswordPage() {
           <CodeInput key={attempt} value={code} onChange={(v) => { setCode(v); setCodeError(undefined); }} invalid={!!codeError} disabled={busy} label={t("verify.groupLabel")} autoFocus={!setting || !busy} />
         </Field>
         <div className="grid gap-2.5">
-          <PasswordField label={t("common.newPassword")} value={password} onChange={setPassword} autoComplete="new-password" error={passwordError} disabled={busy} />
+          <PasswordField label={t("common.newPassword")} value={password} onChange={(value) => { setPassword(value); setPasswordError(undefined); }} onLeave={() => { if (password && lengthIssue) setPasswordError(t("errors.LENGTH")); }} autoComplete="new-password" error={passwordError} disabled={busy} />
           <PasswordStrength password={password} />
         </div>
         {formError ? <FormError>{formError}</FormError> : null}

@@ -7,6 +7,7 @@ import { LearnNav } from "@/features/catalog/components/LearnNav";
 import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import { FeaturedApi } from "@/shared/api/endpoints/featured-api";
 import { LearningPathApi } from "@/shared/api/endpoints/learning-api";
+import { Button } from "@/shared/ui/Button";
 import { StateCard } from "@/shared/ui/learn/StateCard";
 import type { LearningPathDraftPayload } from "@/shared/types";
 import { useInvalidatePaths } from "../lib/paths-data";
@@ -25,11 +26,12 @@ export function NewPathRoute() {
   const [params] = useSearchParams();
   const invalidate = useInvalidatePaths();
   const [failed, setFailed] = useState(false);
-  const started = useRef(false);
+  const [attempt, setAttempt] = useState(0);
+  const started = useRef(-1);
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
+    if (started.current === attempt) return;
+    started.current = attempt;
     const start = params.get("start") ?? "ai";
     const template = params.get("template");
     const path = params.get("path");
@@ -69,7 +71,7 @@ export function NewPathRoute() {
         void navigate(`/learning-paths/workspace/${draft.sessionId}`, { replace: true });
       })
       .catch(() => setFailed(true));
-  }, [params, navigate, invalidate, queryClient]);
+  }, [params, navigate, invalidate, queryClient, attempt]);
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-canvas font-learn text-fg">
@@ -80,7 +82,7 @@ export function NewPathRoute() {
             tone="error"
             icon={<TriangleAlert />}
             title={t("ws.createFailed")}
-            actions={<Link to="/learning-paths" className="tactile inline-flex h-11 items-center rounded-[14px] bg-brand px-5 text-sm font-extrabold text-on-brand">{t("ws.back")}</Link>}
+            actions={<><Button onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>{t("common:state.retry")}</Button><Button asChild variant="secondary"><Link to="/learning-paths">{t("ws.back")}</Link></Button></>}
           />
         ) : (
           <p role="status" className="flex items-center gap-2 text-sm font-bold text-fg-muted [&_svg]:size-4 [&_svg]:animate-spin">

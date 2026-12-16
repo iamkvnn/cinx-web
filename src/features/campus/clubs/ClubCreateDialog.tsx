@@ -98,8 +98,9 @@ function CreateForm({ onClose, onCreated }: { onClose: () => void; onCreated?: (
         </p>
       )}
       {mine.isError && (
-        <p role="alert" className="m-0 text-sm text-bad-strong">
-          <Button variant="link" size="sm" className="text-bad-strong" onClick={() => mine.refetch()}>{t("create.loadError")}</Button>
+        <p role="alert" className="m-0 flex flex-wrap items-center gap-x-1 text-sm text-bad-strong">
+          {t("create.loadError")}
+          <Button variant="link" size="sm" className="text-bad-strong" onClick={() => mine.refetch()}>{t("directory.retry")}</Button>
         </p>
       )}
 

@@ -103,7 +103,7 @@ export function CourseSettingsPage() {
   return (
     <div className="px-7 pb-10 pt-[18px] max-md:px-4">
       <h1 className="m-0 mb-[18px] text-[22px] font-bold leading-tight">{t("course.settings.title")}</h1>
-      <div className="max-w-[880px]">
+      <div className="mx-auto max-w-[880px]">
         <section className={section}>
           <h2 className={h2}>{t("course.settings.state")}</h2>
           {course.lifecycle === "LIVE" && course.publishedAt ? (

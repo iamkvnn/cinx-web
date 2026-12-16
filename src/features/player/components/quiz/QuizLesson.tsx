@@ -10,8 +10,10 @@ import {
 } from "@/features/learning/api/learning";
 import { clock } from "@/features/catalog/components/course/course-model";
 import { cn } from "@/shared/lib/utils";
+import { useConfirmStore } from "@/shared/stores/confirm-store";
 import type { QuizLessonResponse } from "@/shared/types/course";
 import type { QuizSessionQuestionResponse, QuizSessionResponse } from "@/shared/types/learning";
+import { Button } from "@/shared/ui/Button";
 import { AiAssistedChip } from "@/shared/ui/learn/AiAssistedChip";
 import { emitOwlCue } from "@/shared/ui/learn/owl-bus";
 import { track } from "@/shared/analytics";
@@ -46,6 +48,10 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
   const [questions, setQuestions] = useState<QuizSessionQuestionResponse[]>([]);
   const [answers, setAnswers] = useState<Record<string, QuizAnswer>>({});
   const [flags, setFlags] = useState<Set<string>>(new Set());
+  const [saves, setSaves] = useState<Record<string, "saving" | "saved" | "error">>({});
+  // the latest write per question: an older answer's reply must not overwrite its state
+  const saveSeq = useRef<Record<string, number>>({});
+  const confirm = useConfirmStore((s) => s.confirm);
   const [at, setAt] = useState(0);
   const [left, setLeft] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -63,13 +69,14 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
   const open = useCallback(async (next: QuizSessionResponse) => {
     if (!next.id) return false;
     const res = await getQuizSessionQuestionsAction(next.id);
-    if (!res.success) { setMessage(res.error ?? t("quiz.failed")); return false; }
+    if (!res.success) { setMessage(t("quiz.failed")); return false; }
     const list = res.data ?? [];
     setSession(next);
     setQuestions(list);
     setAnswers(Object.fromEntries(list.map((q) => [questionKey(q), decodeAnswer(q, q.userAnswer)])));
     setAt(0);
     setFlags(new Set());
+    setSaves(Object.fromEntries(list.filter((q) => q.userAnswer).map((q) => [questionKey(q), "saved" as const])));
     setView("run");
     return true;
   }, [t]);
@@ -98,7 +105,7 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
       // an attempt already running: open it
       const again = await getQuizSessionsAction(lessonId);
       const running = again.success ? again.data?.find((s) => s.status === "IN_PROGRESS") : undefined;
-      if (!running || !(await open(running))) setMessage(res.error ?? t("quiz.failed"));
+      if (!running || !(await open(running))) setMessage(t("quiz.failed"));
     }
     setBusy(false);
   }
@@ -106,7 +113,17 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
   function setAnswer(q: QuizSessionQuestionResponse, value: QuizAnswer) {
     const key = questionKey(q);
     setAnswers((current) => ({ ...current, [key]: value }));
-    if (session?.id) void chooseQuizAnswerAction(session.id, { questionId: key, userAnswer: encodeAnswer(q, value) });
+    void save(q, value);
+  }
+
+  async function save(q: QuizSessionQuestionResponse, value: QuizAnswer) {
+    if (!session?.id) return;
+    const key = questionKey(q);
+    const seq = (saveSeq.current[key] ?? 0) + 1;
+    saveSeq.current[key] = seq;
+    setSaves((current) => ({ ...current, [key]: "saving" }));
+    const res = await chooseQuizAnswerAction(session.id, { questionId: key, userAnswer: encodeAnswer(q, value) });
+    if (saveSeq.current[key] === seq) setSaves((current) => ({ ...current, [key]: res.success ? "saved" : "error" }));
   }
 
   const submit = useCallback(async () => {
@@ -119,7 +136,7 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
         .map(({ key, q }) => ({ questionId: key, userAnswer: encodeAnswer(q, answers[key]) })),
     });
     setBusy(false);
-    if (!res.success) { setMessage(res.error ?? t("quiz.failed")); return; }
+    if (!res.success) { setMessage(t("quiz.submitFailed")); return; }
     if (res.data) { setSession(res.data); setSessions((current) => [res.data!, ...current.filter((s) => s.id !== res.data!.id)]); }
     setView("result");
     track("learning_action_completed", { action: "quiz_submitted", courseId, lessonId });
@@ -131,6 +148,12 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
 
   useEffect(() => { submitRef.current = () => void submit(); }, [submit]);
 
+  // by hand only: time running out submits without asking
+  async function confirmSubmit(blank: number) {
+    if (blank && !(await confirm({ title: t("quiz.blankTitle"), message: t("quiz.blankText", { n: blank }), confirmText: t("quiz.submit"), cancelText: t("quiz.blankBack"), type: "warning" }))) return;
+    submitRef.current();
+  }
+
   // countdown; at zero the attempt submits itself
   useEffect(() => {
     if (view !== "run" || !quiz?.duration || !session?.startTime) return;
@@ -138,7 +161,10 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
     const tick = () => {
       const s = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
       setLeft(s);
-      if (s <= 0) submitRef.current();
+      if (s <= 0) {
+        useConfirmStore.getState().onCancel();
+        submitRef.current();
+      }
     };
     tick();
     const id = window.setInterval(tick, 1000);
@@ -148,7 +174,7 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
   async function openReview(target: QuizSessionResponse) {
     if (!target.id) return;
     const res = await getQuizSessionQuestionsAction(target.id);
-    if (!res.success) { setMessage(res.error ?? t("quiz.failed")); return; }
+    if (!res.success) { setMessage(t("quiz.failed")); return; }
     setReview({ session: target, questions: res.data ?? [] });
     setView("review");
   }
@@ -189,7 +215,16 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
           <button type="button" disabled={at === 0} onClick={() => setAt(at - 1)} className="inline-flex h-11 items-center gap-1.5 rounded-[14px] bg-surface px-3.5 text-sm font-bold shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] disabled:opacity-50">
             <ChevronLeft aria-hidden className="size-4" />{t("quiz.prevQ")}
           </button>
-          {isAnswered(answers[key]) ? <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-ok-strong"><Check aria-hidden className="size-3.5" />{t("quiz.saved")}</span> : null}
+          <span role="status" className="inline-flex items-center gap-1 text-xs font-bold">
+            {saves[key] === "saved" ? <span className="inline-flex items-center gap-1 text-ok-strong"><Check aria-hidden className="size-3.5" />{t("quiz.saved")}</span> : null}
+            {saves[key] === "saving" ? <span className="text-fg-subtle">{t("quiz.saving")}</span> : null}
+            {saves[key] === "error" ? (
+              <>
+                <span className="text-bad-strong">{t("quiz.saveFailed")}</span>
+                <Button variant="link" size="sm" onClick={() => void save(q, answers[key])}>{t("quiz.resave")}</Button>
+              </>
+            ) : null}
+          </span>
           <span className="flex-1" />
           <button type="button" aria-pressed={flags.has(key)} onClick={() => setFlags((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; })}
             className={cn("inline-flex h-11 items-center gap-1.5 rounded-[14px] px-3.5 text-sm font-bold shadow-[inset_0_0_0_1.5px_var(--color-line-strong)]", flags.has(key) ? "bg-amber-50 text-warn-strong" : "bg-surface")}>
@@ -203,7 +238,7 @@ export function QuizLesson({ courseId, lessonId, title, courseTitle, quiz, onSub
         </div>
         <div className="flex items-center justify-between border-t border-line pt-3 text-[13px] font-semibold text-fg-subtle">
           <span>{t("quiz.answered", { a: answeredCount, n: questions.length, f: flags.size })}</span>
-          <button type="button" disabled={busy} onClick={() => void submit()}
+          <button type="button" disabled={busy} onClick={() => void confirmSubmit(questions.length - answeredCount)}
             className={cn("inline-flex h-10 items-center gap-2 rounded-[14px] px-4 text-[13.5px] font-extrabold disabled:opacity-60", at === questions.length - 1 ? "tactile bg-brand text-on-brand" : "bg-surface text-fg shadow-[inset_0_0_0_1.5px_var(--color-line-strong)]")}>
             {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}{t("quiz.submit")}
           </button>

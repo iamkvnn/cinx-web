@@ -11,15 +11,17 @@ type PasswordFieldProps = Omit<ComponentProps<typeof Field>, "children"> & {
   autoComplete: "current-password" | "new-password";
   autoFocus?: boolean;
   disabled?: boolean;
+  /** Focus left the input and its toggle together. */
+  onLeave?: () => void;
 };
 
 /** A password input with its own show/hide toggle; the label, hint and error come from Field. */
-export function PasswordField({ value, onChange, autoComplete, autoFocus, disabled, ...field }: PasswordFieldProps) {
+export function PasswordField({ value, onChange, autoComplete, autoFocus, disabled, onLeave, ...field }: PasswordFieldProps) {
   const { t } = useTranslation("auth");
   const [shown, setShown] = useState(false);
   return (
     <Field {...field}>
-      <span className="flex items-center rounded-md bg-surface shadow-xs transition-[box-shadow] duration-fast ease-standard focus-within:ring-2 focus-within:ring-brand/40 has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-bad/40">
+      <span onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onLeave?.(); }} className="flex items-center rounded-md bg-surface shadow-xs transition-[box-shadow] duration-fast ease-standard focus-within:ring-2 focus-within:ring-brand/40 has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-bad/40">
         <Input
           type={shown ? "text" : "password"}
           value={value}

@@ -330,7 +330,7 @@ export function WeekPage() {
                 <p className="m-0 mt-1.5 text-[14.5px] leading-relaxed text-fg-muted">{t("finished.text", { n: milestones.length })}</p>
               </div>
               <div className="flex flex-col gap-2">
-                <Link to="/my-learning" className="tactile inline-flex h-12 items-center gap-2 rounded-[14px] bg-brand px-5 text-[15px] font-extrabold text-on-brand hover:bg-brand-hover"><Award aria-hidden className="size-4" />{t("finished.cert")}</Link>
+                <Link to="/my-learning?tab=certificates" className="tactile inline-flex h-12 items-center gap-2 rounded-[14px] bg-brand px-5 text-[15px] font-extrabold text-on-brand hover:bg-brand-hover"><Award aria-hidden className="size-4" />{t("finished.cert")}</Link>
                 <Link to="/courses" className="inline-flex h-12 items-center justify-center rounded-[14px] px-5 text-[15px] font-bold text-fg shadow-[inset_0_0_0_1.5px_var(--color-line-strong)] hover:bg-soft">{t("finished.next")}</Link>
               </div>
             </section>
@@ -409,9 +409,9 @@ export function WeekPage() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-canvas font-learn text-fg">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-canvas font-learn text-fg">
       <LearnNav />
-      <main className="mx-auto max-w-[1600px] px-8 pb-16 max-sm:px-4 max-sm:pb-24">{body}</main>
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-8 pb-16 max-sm:px-4 max-sm:pb-24">{body}</main>
       <LearnFooter />
     </div>
   );

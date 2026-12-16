@@ -77,7 +77,7 @@ export function CoursePicker({ courses, selected, onSelect, hideCounts = false }
       aria-label={t("inbox.courses")}
       // a chip barely peeking at the edge counts as visible to the browser, so focus would stay under the actions beside
       onFocus={(e) => { if (e.currentTarget.contains(e.target)) e.target.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
-      className="flex min-w-0 items-center gap-1.5 overflow-x-auto py-1 max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-16px),transparent)]"
+      className="flex min-w-0 items-center gap-1.5 overflow-x-auto py-1 [mask-image:linear-gradient(to_right,#000_calc(100%-16px),transparent)]"
     >
       <button type="button" aria-current={selected === "all" ? "true" : undefined} onClick={() => onSelect("all")} className={cn(chip(selected === "all"), "pl-3")}>
         {t("inbox.all")} {count(total, selected === "all")}

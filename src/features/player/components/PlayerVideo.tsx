@@ -12,7 +12,7 @@ import { clock } from "@/features/catalog/components/course/course-model";
 import { cn } from "@/shared/lib/utils";
 import type { VideoLessonResponse, VideoQuestionResponse } from "@/shared/types/course";
 import { emitOwlCue } from "@/shared/ui/learn/owl-bus";
-import { InVideoQuestion } from "./InVideoQuestion";
+import { InVideoQuestion, type AnswerResult } from "./InVideoQuestion";
 
 export interface VideoControl {
   seek: (seconds: number) => void;
@@ -227,19 +227,20 @@ export function PlayerVideo({ courseId, lessonId, poster, video, resumeSeconds, 
     setActive(due);
   }
 
-  async function answer(optionIds: string[]) {
-    if (!active?.id) return false;
+  async function answer(optionIds: string[]): Promise<AnswerResult> {
+    if (!active?.id) return "failed";
     const res = await submitVideoQuestionAnswerAction(courseId, lessonId, { videoAssessmentId: active.id, userAnswer: `[${[...optionIds].sort((a, b) => a.localeCompare(b)).join(", ")}]` });
     if (!res.success) {
-      if (res.code === "VIDEO_QUESTION_ANSWER_INCORRECT") emitOwlCue("cheer", "answer");
-      return false;
+      if (res.code !== "VIDEO_QUESTION_ANSWER_INCORRECT") return "failed";
+      emitOwlCue("cheer", "answer");
+      return "wrong";
     }
     emitOwlCue("praise", "answer");
     setAnswered((current) => new Set(current).add(active.id!));
     passedThisRun.current.add(active.id);
     setActive(undefined);
     void videoRef.current?.play().catch(() => undefined);
-    return true;
+    return "right";
   }
 
   function rewindFromQuestion() {

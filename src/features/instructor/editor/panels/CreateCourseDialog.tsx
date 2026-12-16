@@ -7,6 +7,7 @@ import { toApiError } from "@/shared/api/errors";
 import { useToastStore } from "@/shared/stores/toast-store";
 import { useCategories, useCoursesRefresh } from "../../courses/courses-data";
 import { btn } from "../../ui/classes";
+import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { StudioDialog } from "../../ui/StudioDialog";
 import { editorPath } from "../editor-model";
 import { TITLE_MAX, TITLE_MIN } from "../lib/course-form";
@@ -36,20 +37,27 @@ export function CreateCourseDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [server, setServer] = useState<Partial<Record<FieldName, string>>>({});
   const [notVerified, setNotVerified] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const closeRef = useRef(onClose);
+  const confirmingRef = useRef(false);
+  const touched = Boolean(title.trim() || categoryId || description.trim() || price);
+  // closing with anything typed asks first: Esc, the scrim, the X and Cancel all come here
+  const requestClose = () => (touched ? setConfirmClose(true) : onClose());
   useEffect(() => {
-    closeRef.current = busy ? () => undefined : onClose;
+    closeRef.current = busy || confirmClose ? () => undefined : requestClose;
+    confirmingRef.current = confirmClose;
   });
 
   // opened by the URL (?new=1 on load) the dialog can mount before the page holds focus: keep focus and Esc inside it anyway
   useEffect(() => {
     const inside = (node: EventTarget | null) => node instanceof Node && Boolean(titleRef.current?.closest("[role=dialog]")?.contains(node));
     const place = () => {
+      if (confirmingRef.current) return;
       if (!inside(document.activeElement)) titleRef.current?.focus();
     };
     const onFocusIn = (e: FocusEvent) => {
-      if (!inside(e.target)) place();
+      if (!confirmingRef.current && !inside(e.target)) place();
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape" && !inside(e.target)) closeRef.current();
@@ -69,6 +77,13 @@ export function CreateCourseDialog({ onClose }: { onClose: () => void }) {
   const titleLength = title.trim().length;
   const priceValue = parseMoney(price);
   const ready = titleLength >= TITLE_MIN && titleLength <= TITLE_MAX && Boolean(categoryId) && Boolean(description.trim()) && priceValue !== null && priceValue > 0;
+
+  const missing = [
+    titleLength < TITLE_MIN ? t("editor.create.missingName", { n: TITLE_MIN }) : titleLength > TITLE_MAX ? t("editor.create.tooLong", { n: TITLE_MAX }) : null,
+    categoryId ? null : t("editor.create.missingCategory"),
+    description.trim() ? null : t("editor.create.missingDescription"),
+    priceValue !== null && priceValue > 0 ? null : t("editor.create.missingPrice"),
+  ].filter((x): x is string => x !== null);
 
   async function submit() {
     if (!ready || busy) return;
@@ -109,11 +124,11 @@ export function CreateCourseDialog({ onClose }: { onClose: () => void }) {
     <StudioDialog
       title={t("editor.create.title")}
       closeLabel={t("common.close")}
-      onClose={() => (busy ? undefined : onClose())}
+      onClose={() => (busy || confirmClose ? undefined : requestClose())}
       className="w-[540px]"
       footer={
         <>
-          <button type="button" onClick={onClose} disabled={busy} className={btn("ghost")}>{t("common.cancel")}</button>
+          <button type="button" onClick={requestClose} disabled={busy} className={btn("ghost")}>{t("common.cancel")}</button>
           <button type="button" onClick={() => void submit()} disabled={!ready || busy || notVerified} aria-busy={busy} className={btn("primary")}>
             {busy ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : null}
             {busy ? t("editor.create.submitting") : t("editor.create.submit")}
@@ -147,9 +162,15 @@ export function CreateCourseDialog({ onClose }: { onClose: () => void }) {
           </Field>
         </fieldset>
         {notVerified ? <p role="alert" className="m-0 mb-3 text-[13px] font-semibold text-bad">{t("editor.create.notVerified")}</p> : null}
+        {missing.length ? <p className="m-0 pb-2 text-sm font-semibold text-fg-muted">{t("editor.create.missing", { list: missing.join(", ") })}</p> : null}
         <p className="m-0 pb-3 text-[13px] font-medium leading-relaxed text-fg-muted">{t("editor.create.note")}</p>
         <button type="submit" hidden />
       </form>
+      {confirmClose ? (
+        <ConfirmDialog title={t("editor.create.discardTitle")} confirmLabel={t("editor.create.discardConfirm")} tone="badSolid" onConfirm={async () => onClose()} onClose={() => setConfirmClose(false)}>
+          <p className="m-0">{t("editor.create.discardBody")}</p>
+        </ConfirmDialog>
+      ) : null}
     </StudioDialog>
   );
 }

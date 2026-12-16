@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useMatch, useSearchParams } from "react-router";
-import { AgentPage } from "@/features/assistant";
+import { AgentPage, AssistantFab, useAgentStore } from "@/features/assistant";
 import { useLauncherStore } from "@/features/assistant/lib/launcher-store";
 import { Award, Ellipsis, Inbox, LayoutDashboard, Library, Sparkles, type LucideIcon, Tent } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import { useCommandPalette } from "@/shared/ui/command-palette-store";
 import { useHotkey } from "@/shared/ui/use-hotkey";
 import { useInstructorCourse } from "../courses/courses-data";
 import { useCompanionAvailable } from "../companion/available";
+import { useMediaQuery } from "../course/course-context";
 import { StudioBar } from "./StudioBar";
 import { StudioMoreSheet, type MorePlace } from "./StudioMoreSheet";
 import { StudioPalette } from "./StudioPalette";
@@ -87,13 +88,43 @@ export function StudioShell({ active, counts = {}, children }: StudioShellProps)
   ];
 
   const inEditor = Boolean(useMatch("/instructor/courses/:courseId/edit"));
+  // from 1280px the bar spans the window and CozX sits in a column under it, where the editor draws its own column
+  const canAssist = useCompanionAvailable();
+  const wideEnough = useMediaQuery("(min-width: 1280px)");
+  const hostOn = canAssist && wideEnough && !inEditor;
+  const agentOpen = useAgentStore((s) => s.open);
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!hostOn || !host) return;
+    useAgentStore.getState().setHost(host);
+    return () => {
+      if (useAgentStore.getState().host === host) useAgentStore.getState().setHost(null);
+    };
+  }, [hostOn, host]);
   // the course editor binds ⌘K to its own command palette
   useHotkey("mod+k", () => setPaletteOpen(!paletteOpen), !inEditor);
 
   return (
     <div className="min-h-dvh bg-canvas font-learn text-fg [--studio-header:calc(3.5rem+1px)]">
       <StudioBar active={active} counts={counts} tabs={TABS} learnerSite={LEARNER_SITE} name={name} avatar={user?.avatarUrl} onSearch={() => setPaletteOpen(true)} />
-      <main className="min-w-0">{children}</main>
+      {hostOn ? (
+        <div className="flex">
+          <main className="min-w-0 flex-1">{children}</main>
+          <div
+            inert={!agentOpen}
+            aria-hidden={!agentOpen || undefined}
+            className="sticky shrink-0 overflow-hidden transition-[width] duration-slow ease-standard motion-reduce:transition-none"
+            style={{ top: "var(--studio-header)", height: "calc(100dvh - var(--studio-header))", width: agentOpen ? 424 : 0 }}
+          >
+            <div className="h-full w-[424px] p-3">
+              <div ref={setHost} className="h-full overflow-hidden rounded-xl shadow-md ring-1 ring-line" />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <main className="min-w-0">{children}</main>
+      )}
+      {hostOn && !agentOpen ? <AssistantFab open={false} onClick={() => useAgentStore.getState().setOpen(true)} /> : null}
       <StudioPalette open={paletteOpen} onOpenChange={setPaletteOpen} tabs={TABS} learnerSite={LEARNER_SITE} />
       <StudioAssistant />
       {/* inside the editor the tab bar steps aside, as in the player */}

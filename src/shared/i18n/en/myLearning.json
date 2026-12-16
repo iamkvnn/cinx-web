@@ -17,6 +17,8 @@
     "ring": "{{time}}",
     "ringOf": "/ {{goal}} this week",
     "steady": "You're on a steady week",
+    "notStarted": "Nothing studied yet this week",
+    "goalTitle": "This week's goal",
     "left": "{{left}} left to reach this week's goal.",
     "reached": "Weekly goal reached",
     "reachedText": "Keep this pace to the end of the week.",
@@ -39,7 +41,7 @@
     "ringLabel": "Studied {{time}} this week"
   },
   "time": {
-    "hm": "{{h}}h{{m}}′",
+    "hm": "{{h}}h{{m}}",
     "h": "{{h}} h",
     "m": "{{m}} min",
     "hmLong": "{{h}} h {{m}} min"
@@ -115,6 +117,7 @@
     "actionLabel": "{{action}}: {{title}}"
   },
   "noMatch": {
+    "certificates": "No certificate matches “{{q}}”",
     "title": "None of your courses match “{{q}}”",
     "text": "Try a shorter word, or search every course on cinx.",
     "clear": "Clear search",
@@ -130,7 +133,7 @@
     "steps": [
       {
         "title": "Pick a course",
-        "text": "try free lessons before you buy"
+        "text": "preview lessons before you buy"
       },
       {
         "title": "Study a little every day",
