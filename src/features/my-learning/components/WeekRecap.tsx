@@ -176,7 +176,7 @@ function WeekRecapStories({ data, onClose }: { data: RecapData; onClose: () => v
   const pill = "pointer-events-auto";
 
   return createPortal(
-    <div onClick={(event) => event.target === event.currentTarget && onClose()} className="fixed inset-0 z-modal bg-ink md:grid md:place-items-center md:bg-ink/80 md:backdrop-blur-sm">
+    <div role="presentation" onClick={(event) => event.target === event.currentTarget && onClose()} className="fixed inset-0 z-modal bg-ink md:grid md:place-items-center md:bg-ink/80 md:backdrop-blur-sm">
       <div
         ref={frame}
         role="dialog"
