@@ -45,6 +45,8 @@
     "cancel": "Huỷ gói {{name}}",
     "pending": "Đang xác nhận…",
     "closed": "Chưa mở bán",
+    "scheduled": "Đã lên lịch",
+    "undoScheduled": "Huỷ thay đổi",
     "signin": "Đăng nhập để nâng cấp",
     "register": "Bắt đầu miễn phí",
     "resume": "Tiếp tục gói",
@@ -58,6 +60,7 @@
     "tagPending": "Đang xác nhận",
     "tagEnding": "Sẽ kết thúc {{date}}",
     "tagGrace": "Chưa trả gia hạn",
+    "scheduled": "Sắp chuyển sang {{name}} ngày {{date}}",
     "status": "Trạng thái",
     "statusActive": "Đang dùng",
     "statusCanceled": "Đã đặt huỷ",
@@ -117,6 +120,7 @@
     "upgraded": "Đã nâng cấp lên {{name}}.",
     "cancelled": "Đã đặt huỷ. Gói của bạn dùng được đến {{date}}.",
     "resumed": "Đã tiếp tục gói.",
+    "scheduledUndone": "Đã huỷ thay đổi. Bạn giữ gói {{name}}.",
     "changed": "Đã gửi yêu cầu đổi gói."
   },
   "cards": {

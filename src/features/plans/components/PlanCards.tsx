@@ -217,7 +217,7 @@ interface CardButtonProps {
 /** A plan's action: lime for the featured plan, a gold plate for the top one, outlined for another plan to buy, quiet otherwise. */
 export function CardButton({ plan, action, ticket, lime = false, compact = false, metal = false, currentName, onAction }: CardButtonProps) {
   const { t } = useTranslation("plans");
-  const inert = action === "current" || action === "pending" || action === "busy" || action === "closed";
+  const inert = action === "current" || action === "scheduled" || action === "pending" || action === "busy" || action === "closed";
   const quiet = inert || action === "downgrade" || action === "cancel" || action === "signin" || action === "register";
   const plate = metal && !inert;
   return (

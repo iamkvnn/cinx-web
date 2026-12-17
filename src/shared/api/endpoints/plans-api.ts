@@ -24,6 +24,10 @@ export const SubscriptionApi = {
   cancel(key: string): Promise<ApiResponse<null>> {
     return apiClient.post("/api/v1/subscriptions/me/cancel", undefined, { headers: idempotencyHeaders(key) });
   },
+  /** Drops the plan change that waits for the period end; the plan in force stays. */
+  cancelScheduledChange(key: string): Promise<ApiResponse<null>> {
+    return apiClient.delete("/api/v1/subscriptions/me/scheduled-change", { headers: idempotencyHeaders(key) });
+  },
   resume(key: string): Promise<ApiResponse<null>> {
     return apiClient.post("/api/v1/subscriptions/me/resume", undefined, { headers: idempotencyHeaders(key) });
   },

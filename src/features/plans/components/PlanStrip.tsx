@@ -1,4 +1,4 @@
-import { Loader } from "lucide-react";
+import { CalendarClock, Loader } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
@@ -16,11 +16,13 @@ interface PlanStripProps {
   busy: boolean;
   onCancel: () => void;
   onResume: () => void;
+  scheduledPlan?: PublishedPlan;
+  onUndoScheduled: () => void;
   onRetry: () => void;
 }
 
 /** "Gói của tôi" as one band above the plans: the plan and its state, this month's credits, then cancel or resume. */
-export function PlanStrip({ status, subscription, plan, usage, pending, busy, onCancel, onResume, onRetry }: PlanStripProps) {
+export function PlanStrip({ status, subscription, plan, usage, pending, busy, onCancel, onResume, onRetry, scheduledPlan, onUndoScheduled }: PlanStripProps) {
   const { t } = useTranslation("plans");
   const shell = "flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl bg-surface px-6 py-5 shadow-sm max-sm:px-4";
 
@@ -60,6 +62,7 @@ export function PlanStrip({ status, subscription, plan, usage, pending, busy, on
   const tag = pending ? t("mine.tagPending") : ending ? t("mine.tagEnding", { date: end }) : grace ? t("mine.tagGrace") : t("mine.tagCurrent");
   const warn = !pending && (ending || grace);
   const message = ending ? t("mine.ending", { date: end }) : grace ? t("mine.grace") : pending ? t("mine.pending") : paid ? t("mine.renews", { date: end }) : t("mine.free");
+  const scheduled = ending ? null : subscription.scheduledChange;
   const used = usage?.limit ? Math.min(100, (usage.used / usage.limit) * 100) : null;
 
   return (
@@ -74,6 +77,17 @@ export function PlanStrip({ status, subscription, plan, usage, pending, busy, on
           </span>
         </h2>
         <p className="m-0 text-sm text-fg-muted">{message}</p>
+        {scheduled ? (
+          <p className="m-0 flex flex-wrap items-center gap-x-3 text-sm font-semibold text-fg">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarClock aria-hidden className="size-4 text-fg-subtle" />
+              {t("mine.scheduled", { name: scheduledPlan?.name ?? scheduled.planCode, date: formatPlanDate(scheduled.effectiveAt) })}
+            </span>
+            <button type="button" aria-disabled={busy || pending} onClick={onUndoScheduled} className="inline-flex min-h-11 items-center font-extrabold text-brand aria-disabled:opacity-50">
+              {t("action.undoScheduled")}
+            </button>
+          </p>
+        ) : null}
       </div>
 
       {usage && used !== null ? (

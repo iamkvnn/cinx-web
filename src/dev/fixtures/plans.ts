@@ -4,7 +4,7 @@ import { ok, problem } from "./envelope";
 import type { FixtureContext, FixtureRoute } from "./types";
 
 // flags: "plus" (the learner holds Học viên Plus), "plan-ending" (Plus, cancelled at the period end), "plan-grace"
-// (Plus, renewal unpaid), "plan-none" (signed in, no plan in force), "billing-off" (paid plans not for sale)
+// (Plus, renewal unpaid), "plan-scheduled" (Max, moving to Plus at the period end), "plan-none" (signed in, no plan in force), "billing-off" (paid plans not for sale)
 
 const on = (key: string): PlanFeature => ({ key, valueType: "BOOLEAN", enabled: true });
 const off = (key: string): PlanFeature => ({ key, valueType: "BOOLEAN", enabled: false });
@@ -47,6 +47,9 @@ function mine(): SubscriptionResponse | null {
   if (previewProposal("plan-none")) return null;
   if (previewProposal("plan-ending")) return sub("LEARNER_PLUS", { billingStatus: "CANCELED", cancelAtPeriodEnd: true });
   if (previewProposal("plan-grace")) return sub("LEARNER_PLUS", { billingStatus: "GRACE", accessStatus: "GRACE" });
+  if (previewProposal("plan-scheduled")) {
+    return sub("LEARNER_MAX", { scheduledChange: { planCode: "LEARNER_PLUS", offerId: "LEARNER_PLUS-m", effectiveAt: "2027-01-17T00:00:00+07:00" } });
+  }
   if (previewProposal("plus")) return sub("LEARNER_PLUS");
   return sub("LEARNER_FREE");
 }

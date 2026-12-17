@@ -138,6 +138,15 @@ export function PlansRoute() {
     }
   }
 
+  async function undoScheduled() {
+    try {
+      await commands.undoScheduled.mutateAsync();
+      addToast(t("toast.scheduledUndone", { name: currentPlan?.name ?? current?.planCode ?? "" }), "success");
+    } catch (error) {
+      failed(error);
+    }
+  }
+
   async function resume() {
     try {
       await commands.resume.mutateAsync();
@@ -297,6 +306,8 @@ export function PlansRoute() {
             busy={commands.busy}
             onCancel={() => void askCancel()}
             onResume={() => void resume()}
+            scheduledPlan={allPlans.find((plan) => plan.code === current?.scheduledChange?.planCode)}
+            onUndoScheduled={() => void undoScheduled()}
             onRetry={() => void subscription.refetch()}
           />
         </div>

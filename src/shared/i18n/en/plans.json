@@ -45,6 +45,8 @@
     "cancel": "Cancel {{name}}",
     "pending": "Confirming…",
     "closed": "Not on sale yet",
+    "scheduled": "Scheduled",
+    "undoScheduled": "Undo change",
     "signin": "Sign in to upgrade",
     "register": "Start free",
     "resume": "Keep my plan",
@@ -58,6 +60,7 @@
     "tagPending": "Confirming",
     "tagEnding": "Ends {{date}}",
     "tagGrace": "Renewal unpaid",
+    "scheduled": "Switching to {{name}} on {{date}}",
     "status": "Status",
     "statusActive": "Active",
     "statusCanceled": "Cancelled",
@@ -117,6 +120,7 @@
     "upgraded": "You are now on {{name}}.",
     "cancelled": "Cancelled. Your plan stays available until {{date}}.",
     "resumed": "Your plan will continue.",
+    "scheduledUndone": "Change undone. You keep {{name}}.",
     "changed": "Your plan change was sent."
   },
   "cards": {
