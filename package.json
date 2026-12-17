@@ -14,8 +14,7 @@
     "typecheck": "tsc -b --noEmit",
     "ui:check": "playwright test",
     "ui:shots": "playwright test --project=m390 --project=t768 --project=d1440 --project=d1920",
-    "e2e:live": "playwright test -c playwright.live.config.ts --project=web --project=admin",
-    "e2e:film": "playwright test -c playwright.live.config.ts --project=film && node e2e/support/stitch-film.mjs"
+    "e2e:system": "playwright test -c playwright.system.config.ts"
   },
   "packageManager": "pnpm@11.18.0",
   "dependencies": {
