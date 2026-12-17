@@ -348,7 +348,7 @@
     },
     "quota": {
       "title": "Hết credit AI tháng này",
-      "text": "Bạn đã dùng {{used}}/{{limit}} credit. Hạn mức làm mới vào {{date}}.",
+      "text": "Bạn đã dùng hết {{limit}} credit tháng này. Credit được cấp lại vào {{date}}.",
       "qna": "Trong lúc chờ, hỏi giảng viên và học viên khác ở tab Hỏi đáp.",
       "openQnA": "Mở Hỏi đáp"
     },
@@ -391,7 +391,10 @@
     "needsApproval": "Cần bạn duyệt",
     "placeholder": "Hỏi, hoặc nhờ CozX làm giúp…",
     "askBar": "Hỏi CozX về trang này…",
-    "credits": "{{used}}/{{limit}} credit",
+    "creditShort": "{{pct}}% credit",
+    "creditMeter": "Credit CozX còn {{pct}}%",
+    "creditTip": "Còn {{left}} trên {{limit}} credit tháng này, làm mới {{date}}.",
+    "creditsUnlimited": "Không giới hạn credit",
     "historyTitle": "Cuộc trò chuyện",
     "open": "Mở CozX",
     "stepsIn": "Đã xong {{count}} bước · {{seconds}} giây",

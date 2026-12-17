@@ -33,7 +33,7 @@ interface StudioShellProps {
 }
 
 /** "Trang học viên": the catalog, since "/" sends instructors back to /instructor/courses (HomePage.tsx:19). */
-const LEARNER_SITE = "/courses";
+const LEARNER_SITE = "/";
 
 const TABS: { tab: StudioTab; href: string; icon: LucideIcon }[] = [
   { tab: "overview", href: "/instructor/dashboard", icon: LayoutDashboard },

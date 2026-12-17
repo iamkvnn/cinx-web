@@ -91,6 +91,26 @@ function ContextMeter({ tokens, limit, composer, onCompact, onNew }: { tokens: n
   );
 }
 
+/** What is left of the month's CozX credits, under the composer so it is not read as the context meter; the numbers and the refresh date are in its tip. */
+function CreditMeter({ left, limit, resetsAt }: { left: number; limit: number; resetsAt?: string | null }) {
+  const { t } = useTranslation("assistant");
+  const pct = Math.max(0, Math.min(100, Math.round((left / Math.max(1, limit)) * 100)));
+  const r = 7;
+  const c = 2 * Math.PI * r;
+  const tone = pct <= 10 ? "text-bad" : pct <= 30 ? "text-warn" : "text-ai";
+  return (
+    <Tooltip content={t("agent.creditTip", { left, limit, date: shortDate(resetsAt) })}>
+      <Button type="button" variant="ghost" size="sm" aria-label={t("agent.creditMeter", { pct })} className="h-7 shrink-0 gap-1 px-1.5 text-xs font-semibold tabular-nums text-fg-subtle">
+        <svg viewBox="0 0 18 18" aria-hidden className={cn("size-4 -rotate-90", tone)}>
+          <circle cx="9" cy="9" r={r} fill="none" stroke="currentColor" strokeOpacity=".2" strokeWidth="2.5" />
+          <circle cx="9" cy="9" r={r} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
+        </svg>
+        {t("agent.creditShort", { pct })}
+      </Button>
+    </Tooltip>
+  );
+}
+
 /** A context item in the composer: small and quiet, so the text field keeps the room. */
 function ContextPill({ icon: Icon, label, removeLabel, onRemove }: { icon: LucideIcon; label: string; removeLabel: string; onRemove: () => void }) {
   return (
@@ -473,7 +493,7 @@ export function AgentChat({
                 ) : null}
                 {quota ? (
                   <Notice tone="warn" icon={Lock} title={t("errors.quota.title")}
-                    text={`${t("errors.quota.text", { used: usage.data?.used ?? usage.data?.limit ?? 0, limit: usage.data?.limit ?? 0, date: shortDate(usage.data?.resetsAt) })}${onOpenQnA ? ` ${t("errors.quota.qna")}` : ""}`}
+                    text={`${t("errors.quota.text", { limit: usage.data?.limit ?? 0, date: shortDate(usage.data?.resetsAt) })}${onOpenQnA ? ` ${t("errors.quota.qna")}` : ""}`}
                     action={onOpenQnA ? <Button type="button" size="sm" variant="secondary" className="self-start" onClick={onOpenQnA}><MessagesSquare />{t("errors.quota.openQnA")}</Button> : undefined} />
                 ) : blockedCode === "FEATURE_NOT_ENTITLED" ? (
                   <Notice tone="warn" icon={Lock} title={t("errors.entitled.title")} action={
@@ -554,8 +574,9 @@ export function AgentChat({
                   )}
                 </div>
               </div>
-              <p className="m-0 mt-1.5 text-center text-xs text-fg-subtle">
-                {ownKey ? `${t("models.ownFooter")} · ` : usage.data ? `${t("agent.credits", { used: usage.data.used, limit: usage.data.limit ?? "∞" })} · ` : ""}{t("agent.disclaimer")}
+              <p className="m-0 mt-1 flex flex-wrap items-center justify-center gap-x-1 text-xs text-fg-subtle">
+                {!ownKey && usage.data?.limit != null ? <CreditMeter left={Math.max(0, usage.data.limit - usage.data.used)} limit={usage.data.limit} resetsAt={usage.data.resetsAt} /> : null}
+                <span>{ownKey ? `${t("models.ownFooter")} · ` : usage.data?.limit === null ? `${t("agent.creditsUnlimited")} · ` : ""}{t("agent.disclaimer")}</span>
               </p>
             </form>
           )}
