@@ -26,6 +26,8 @@ export const PREVIEW_ROUTES: PreviewRoute[] = [
   // campus (flow 2026-11-02-campus-3d, design round 2): "Sân chơi ấm" for learners, the week-first Studio page; the world on the offline simulation
   { id: "campus-lobby", path: "/campus", persona: "learner", states: ["default", "empty", "error", "loading"], flags: "cmp-a" },
   { id: "campus-plaza", path: "/campus", persona: "learner", states: ["default"], flags: "cmp-a+cmp-world" },
+  // the real app with nobody online: no walkers in the plaza
+  { id: "campus-plaza-empty", path: "/campus", persona: "learner", states: ["default"], flags: "cmp-a+cmp-world+cmp-empty" },
   // campus sessions (flow 2026-11-19-campus-sessions, design round): the docked panel on demo data
   { id: "campus-ses-list", path: "/campus?zone=z-lan", persona: "learner", states: ["default"], flags: "cmp-a+cmp-study+cmp-ses" },
   { id: "campus-ses-none", path: "/campus?zone=z-lan", persona: "learner", states: ["default"], flags: "cmp-a+cmp-study+cmp-ses+cmp-ses-none" },

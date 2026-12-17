@@ -11,6 +11,10 @@ import type { AreaId } from "../scene/world";
 import { flatTheme, ghibliTheme, isoTheme } from "../scene/theme";
 import type { Hotspot, WorldCopy } from "../scene/world";
 import { BOTS, QUIZ, SLIDES, TEXT } from "../demo";
+import { isPreviewFrame, previewProposal } from "@/shared/config/preview";
+
+/** Nobody walks the offline world in the real app: the people there are the ones the server reports. */
+const NO_BOTS: CampusOptions["bots"] = { names: [], lines: [], replies: [] };
 
 export type CampusView = "flat" | "iso" | "follow";
 
@@ -116,7 +120,7 @@ export function CampusCanvas({ view, me, copy, start, zoneId, zoneTitle, showcas
       me,
       world: copy,
       text: TEXT,
-      bots: BOTS,
+      bots: isPreviewFrame() && !previewProposal("cmp-empty") ? BOTS : NO_BOTS,
       quiz: QUIZ,
       slides: SLIDES,
       showcase,
