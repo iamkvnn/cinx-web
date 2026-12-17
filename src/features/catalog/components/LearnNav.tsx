@@ -117,8 +117,8 @@ export function LearnNav() {
           {collapsed ? (
             <span key={`m-${collapsed}`} className="min-w-0 flex-1 truncate text-base font-extrabold text-fg animate-fade-in lg:hidden">{collapsed}</span>
           ) : null}
-          {/* on a learner's phone Khám phá lives in the tab bar */}
-          <Tab to="/courses" end className={user ? "max-md:hidden" : undefined}>{t("nav.explore")}</Tab>
+          {/* a guest has Khám phá first; a learner gets it after Trang chủ, in the links below */}
+          {user ? null : <Tab to="/courses" end>{t("nav.explore")}</Tab>}
           <form onSubmit={search} role="search" className="flex h-10.5 min-w-37.5 max-w-75 flex-1 items-center gap-2 rounded-md bg-soft px-3.5 max-lg:hidden">
             <button type="submit" aria-label={t("nav.searchPlaceholder")} className="-m-2 grid size-8 shrink-0 place-items-center rounded-lg text-fg-subtle hover:text-fg"><Search className="size-4" /></button>
             <input
@@ -136,6 +136,7 @@ export function LearnNav() {
             {user ? (
               <>
                 <Tab to="/" end>{t("nav.home")}</Tab>
+                <Tab to="/courses" end>{t("nav.explore")}</Tab>
                 <Tab to="/my-learning" alsoAt="/week">{t("nav.myLearning")}</Tab>
                 <Tab to="/learning-paths">{t("nav.paths")}</Tab>
                 <Tab to="/campus"><span className="inline-flex items-center gap-1.5">{t("campus:nav.tab")}<span className="campus-live-dot size-1.5 rounded-full bg-bad text-bad" /></span></Tab>

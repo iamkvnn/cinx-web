@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import { useRive } from "@rive-app/react-canvas-lite";
-import { OWL_RIV } from "./rive-runtime";
+import { OWL_RIV, RIVE_SPLASH_MS } from "./rive-runtime";
 import { OWL_SLOTS } from "./owl-skins";
 
 const MOODS = ["listening", "thinking", "talking", "reading", "writing"] as const;
@@ -20,7 +20,7 @@ const REACH = 160;
  * Values are written to the view model directly, so pointer moves do not re-render.
  */
 export function RiveOwl({ host, onReady }: { host: RefObject<HTMLElement | null>; onReady: () => void }) {
-  const { rive, RiveComponent } = useRive({ src: OWL_RIV, artboard: "Owl", stateMachines: "Owl", autoplay: true, autoBind: true, onLoad: onReady });
+  const { rive, RiveComponent } = useRive({ src: OWL_RIV, artboard: "Owl", stateMachines: "Owl", autoplay: true, autoBind: true, onLoad: () => { window.setTimeout(onReady, RIVE_SPLASH_MS); } });
 
   useEffect(() => {
     const el = host.current, vm = rive?.viewModelInstance;

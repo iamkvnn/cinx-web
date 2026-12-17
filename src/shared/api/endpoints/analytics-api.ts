@@ -1,8 +1,7 @@
 import { apiClient } from "@/shared/api/client";
 import { getAccessToken } from "@/shared/api/http";
 import { env } from "@/shared/config/env";
-import type { ApiResponse } from "@/shared/types";
-import type { ExperimentAssignment, ProductEventPayload } from "@/shared/types/analytics";
+import type { ProductEventPayload } from "@/shared/types/analytics";
 
 const EVENTS = "/api/v1/reporting/events";
 
@@ -25,7 +24,4 @@ export const AnalyticsApi = {
     }).catch(() => undefined);
   },
 
-  assignments(signal?: AbortSignal): Promise<ApiResponse<ExperimentAssignment[]>> {
-    return apiClient.get("/api/v1/reporting/experiments/me", { signal });
-  },
 };

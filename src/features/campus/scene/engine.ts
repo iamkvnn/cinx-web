@@ -291,7 +291,8 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
     bots.push(bot);
   };
   const link = opts.link;
-  if (!link) {
+  // an empty cast leaves the offline world empty; only the design preview fills it
+  if (!link && opts.bots.names.length > 0) {
     for (let i = 0; i < 12; i++) addBot("plaza", "wander");
     for (let i = 0; i < 5; i++) addBot("zone", "arena");
     for (let i = 0; i < 3; i++) addBot("zone", "lecture");

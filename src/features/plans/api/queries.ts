@@ -63,8 +63,9 @@ export function useSubscriptionCommands() {
     },
   });
   const change = useMutation({
-    mutationFn: async (offerId: string) => (await SubscriptionApi.change(offerId, keyFor(`change:${offerId}`))).data,
-    onSuccess: async (_data, offerId) => {
+    mutationFn: async ({ offerId, resume = false }: { offerId: string; resume?: boolean }) =>
+      (await SubscriptionApi.change(offerId, keyFor(`change:${offerId}`), resume)).data,
+    onSuccess: async (_data, { offerId }) => {
       keys.current.delete(`change:${offerId}`);
       await refresh();
     },
@@ -76,6 +77,13 @@ export function useSubscriptionCommands() {
       await refresh();
     },
   });
+  const undoScheduled = useMutation({
+    mutationFn: async () => SubscriptionApi.cancelScheduledChange(keyFor("undoScheduled")),
+    onSuccess: async () => {
+      keys.current.delete("undoScheduled");
+      await refresh();
+    },
+  });
   const resume = useMutation({
     mutationFn: async () => SubscriptionApi.resume(keyFor("resume")),
     onSuccess: async () => {
@@ -84,5 +92,12 @@ export function useSubscriptionCommands() {
     },
   });
 
-  return { checkout, change, cancel, resume, busy: checkout.isPending || change.isPending || cancel.isPending || resume.isPending };
+  return {
+    checkout,
+    change,
+    cancel,
+    resume,
+    undoScheduled,
+    busy: checkout.isPending || change.isPending || cancel.isPending || resume.isPending || undoScheduled.isPending,
+  };
 }

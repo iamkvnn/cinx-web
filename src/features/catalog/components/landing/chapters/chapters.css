@@ -8,7 +8,7 @@
 
 /* cards */
 .ld-card { position: relative; z-index: 3; justify-self: center; width: min(560px, 100%); padding: 26px; border-radius: 26px; background: rgb(255 255 255 / .95); color: var(--color-fg); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 30px 60px -24px rgb(20 19 43 / .45), 0 0 0 1px rgb(20 19 43 / .06); opacity: 0; transform: translateY(40px); transition: opacity .7s, transform .8s cubic-bezier(.2, .8, .2, 1); }
-.ld-card.is-seen, .is-still .ld-card { opacity: 1; transform: none; }
+.ld-card[data-seen], .is-still .ld-card { opacity: 1; transform: none; }
 .ld-tag { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--color-brand); }
 .ld-tag b { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--color-brand); color: #fff; font-size: 13px; letter-spacing: 0; box-shadow: 0 2px 0 var(--color-brand-depth); }
 .ld-card h2 { margin: 14px 0 6px; font-size: clamp(24px, 2.4vw, 31px); font-weight: 800; line-height: 1.12; letter-spacing: -.025em; color: var(--color-ink); text-wrap: balance; }
@@ -189,7 +189,7 @@
 
 /* the roaming owl, tinted for the hour's light */
 .ld-flyer { position: fixed; z-index: 2; left: 0; top: 0; width: 170px; height: 170px; pointer-events: none; opacity: 0; will-change: transform; transition: opacity .6s, filter 2s; }
-.ld-flyer.is-on { opacity: 1; }
+.ld-flyer.is-on[data-shown] { opacity: 1; }
 .ld-flyer canvas { width: 100%; height: 100%; }
 .ld[data-light="night"] .ld-flyer { filter: brightness(.62) saturate(.8); }
 .ld[data-light="dawn"] .ld-flyer { filter: brightness(.92) saturate(.95) hue-rotate(-6deg); }

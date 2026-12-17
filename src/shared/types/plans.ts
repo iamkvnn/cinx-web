@@ -2,7 +2,7 @@
 
 export interface PlanFeature {
   key: string;
-  valueType: "BOOLEAN" | "QUOTA";
+  valueType: "BOOLEAN" | "QUOTA" | "LIMIT";
   enabled: boolean;
   quotaLimit?: number | null;
   quotaUnlimited?: boolean;
@@ -48,6 +48,14 @@ export interface SubscriptionResponse {
   currentPeriodEnd?: string | null;
   cancelAtPeriodEnd: boolean;
   entitlementVersion: number;
+  /** A plan change the provider applies when the period ends; null or absent when none waits. */
+  scheduledChange?: ScheduledChange | null;
+}
+
+export interface ScheduledChange {
+  planCode: string;
+  offerId: string;
+  effectiveAt: string;
 }
 
 export interface CheckoutSessionResponse {

@@ -5,11 +5,10 @@ import type { FrameInput, SkyWorld } from "./world";
  * A hill painted in the manner of hand-drawn animation, the 3D hill's fallback on slower machines: a saturated
  * sky with big cumulus, a grassy slope rising to a lone tree, wildflowers, a dirt path, blades of grass in front.
  * Everything is one full-screen shader in screen space, coloured for the visitor's hour. The wind combs the grass,
- * the pointer parts the blades in front of it, a press sends a gust across the hill. The tree's foot is published as
+ * a press sends a gust across the hill. The tree's foot is published as
  * CSS variables on the canvas's parent, so the figure under it (HillFolk) stands in the right place.
  */
 
-const WAKE = 10, WAKE_LIFE = 1.6;
 const PHONE = 860;
 
 interface Palette { top: string; hor: string; grassL: string; grassD: string; rim: string; cloudL: string; cloudS: string; far: string; leafL: string; leafD: string }
@@ -26,7 +25,6 @@ const SHADER = /* glsl */ `
   uniform vec3 uTop, uHor, uGrassL, uGrassD, uRim, uCloudL, uCloudS, uFar, uLeafL, uLeafD, uSunCol;
   uniform vec2 uSun; uniform float uSunVis, uNight;
   uniform vec4 uHill; uniform vec2 uTree; uniform float uTreeS;
-  uniform vec4 uWake[ ${WAKE} ];
 
   float hash1( float n ) { return fract( sin( n * 127.1 ) * 43758.5453 ); }
   float hash2( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
@@ -46,17 +44,6 @@ const SHADER = /* glsl */ `
 
   // the wind: slow gusts rolling across the hill, plus a pressed gust when the visitor clicks
   float wind( float x, float y ) { return 0.5 + 0.5 * sin( x * 4.0 - y * 2.0 - uTime * 1.3 + fbm( vec2( x, y ) * 2.0 + uTime * 0.1 ) * 3.0 ) + uGust * 0.8 * sin( x * 3.0 - uTime * 6.0 ); }
-
-  // the pointer's recent path pushes blades aside
-  float push( vec2 base ) {
-    float s = 0.0;
-    for ( int i = 0; i < ${WAKE}; i ++ ) {
-      vec2 d = base - uWake[ i ].xy;
-      float near = ( 1.0 - smoothstep( 0.0, 0.09, length( d ) ) ) * uWake[ i ].z;
-      s += sign( d.x ) * near;
-    }
-    return clamp( s, -1.5, 1.5 );
-  }
 
   float smin( float a, float b, float k ) { float h = clamp( 0.5 + 0.5 * ( b - a ) / k, 0.0, 1.0 ); return mix( b, a, h ) - k * h * ( 1.0 - h ); }
 
@@ -174,7 +161,7 @@ const SHADER = /* glsl */ `
       float bh = hgt * ( 0.45 + 0.9 * hash1( c * 2.11 + seed ) );
       float t = ( p.y - by ) / bh;
       if ( t < 0.0 || t > 1.0 ) continue;
-      float lean = ( ( wind( bx, by ) - 0.4 ) * 0.5 + push( vec2( bx, by + bh * 0.5 ) ) * 1.6 + ( hh - 0.5 ) * 0.6 ) * t * t * bh * 0.7;
+      float lean = ( ( wind( bx, by ) - 0.4 ) * 0.5 + ( hh - 0.5 ) * 0.6 ) * t * t * bh * 0.7;
       float w = wid * ( 1.0 - t ) * ( 0.7 + 0.6 * hash1( c * 5.3 + seed ) );
       if ( abs( p.x - ( bx + lean ) ) < w ) {
         vec3 col = mix( uGrassD, uGrassL, t * 0.9 + 0.1 * hh );
@@ -289,14 +276,13 @@ export function createHillWorld(canvas: HTMLCanvasElement): SkyWorld {
     uLeafL: { value: colour(DAY.leafL) }, uLeafD: { value: colour(DAY.leafD) }, uSunCol: { value: new THREE.Color(1, 0.96, 0.85) },
     uSun: { value: new THREE.Vector2() }, uSunVis: { value: 1 }, uNight: { value: 0 },
     uHill: { value: new THREE.Vector4() }, uTree: { value: new THREE.Vector2() }, uTreeS: { value: 0.4 },
-    uWake: { value: Array.from({ length: WAKE }, () => new THREE.Vector4(0, -9, 0, 0)) },
   };
   const material = new THREE.ShaderMaterial({ uniforms: U, vertexShader: "void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }", fragmentShader: SHADER, depthTest: false, depthWrite: false });
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
   const host = canvas.parentElement;
 
-  let width = 1, height = 1, ratio = 0, lastTime = -1, wakeHead = 0;
-  const last = new THREE.Vector2(-9, -9), tmp = new THREE.Color();
+  let width = 1, height = 1, ratio = 0, lastTime = -1;
+  const tmp = new THREE.Color();
   const pal = Object.fromEntries(KEYS.map((k) => [k, new THREE.Color()])) as Record<keyof Palette, THREE.Color>;
 
   const resize = (w: number, h: number) => {
@@ -313,7 +299,7 @@ export function createHillWorld(canvas: HTMLCanvasElement): SkyWorld {
     ratio = 0;
   };
 
-  const frame = ({ time, sky: s, scrollY, pointer, covered }: FrameInput) => {
+  const frame = ({ time, sky: s, scrollY, covered }: FrameInput) => {
     const dt = lastTime < 0 ? 0 : time - lastTime;
     lastTime = time;
     U.uTime.value = time;
@@ -335,14 +321,6 @@ export function createHillWorld(canvas: HTMLCanvasElement): SkyWorld {
     U.uSunVis.value = Math.min(1, Math.max(0, (s.sun.el + 2) / 6)) * (1 - s.night);
     U.uSunCol.value.setHSL(0.11, 0.6 + s.low * 0.3, 0.9 - s.low * 0.2);
 
-    // the pointer's wake through the blades in front and on the hill
-    const px = (pointer.x + 0.5) * aspect, py = 0.5 - pointer.y;
-    if (Math.hypot(px - last.x, py - last.y) > 0.012) {
-      U.uWake.value[wakeHead].set(px, py, 1, 0);
-      wakeHead = (wakeHead + 1) % WAKE;
-      last.set(px, py);
-    }
-    for (const w of U.uWake.value) w.z *= Math.exp(-dt / WAKE_LIFE);
     U.uGust.value *= Math.exp(-dt / 1.4);
 
     // where the tree stands on screen, for the figure under it

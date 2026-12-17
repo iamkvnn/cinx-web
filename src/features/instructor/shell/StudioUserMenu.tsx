@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Bell, ExternalLink, LogOut, Tent, UserRound } from "lucide-react";
+import { Bell, ExternalLink, LogOut, Sparkles, Tent, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { logout } from "@/features/auth";
 import { queryClient } from "@/shared/api/query-client";
@@ -8,7 +8,7 @@ import { Avatar } from "../ui/StudioBits";
 
 const item = "gap-2.5 px-2.5 py-2 font-learn text-[13px] font-semibold text-fg-muted focus:bg-soft focus:text-fg [&_svg]:size-4";
 
-/** The avatar menu of the studio nav: profile, notifications, campus, the learner side, sign out. */
+/** The avatar menu of the studio nav: profile, notifications, campus, my plan, the learner side, sign out. */
 export function StudioUserMenu({ name, avatar }: { name: string; avatar?: string }) {
   const { t } = useTranslation("studio");
 
@@ -41,8 +41,10 @@ export function StudioUserMenu({ name, avatar }: { name: string; avatar?: string
           <Link to="/instructor/campus"><Tent />{t("nav.campus")}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className={item}>
-          {/* "/" sends instructors back to /instructor/courses (HomePage.tsx:19), so the learner side is the catalog */}
-          <Link to="/courses"><ExternalLink />{t("nav.learnerSite")}</Link>
+          <Link to="/plans?tab=creator"><Sparkles />{t("nav.myPlan")}</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className={item}>
+          <Link to="/"><ExternalLink />{t("nav.learnerSite")}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator className="-mx-1.5 my-1 h-px bg-line" />
         <DropdownMenuItem className={`${item} focus:text-bad`} onSelect={() => void signOut()}>

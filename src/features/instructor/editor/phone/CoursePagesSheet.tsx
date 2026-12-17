@@ -64,7 +64,7 @@ export function CoursePagesSheet({ courseId, title }: { courseId: string; title:
               {dot && dots[dot] ? <span aria-hidden className={cn("ml-auto size-2 rounded-full", dot === "overdue" ? "bg-bad" : "bg-brand")} /> : null}
             </Link>
           ))}
-          <Link to="/courses" onClick={() => setOpen(false)} className={item}><ExternalLink aria-hidden />{t("nav.learnerSite")}</Link>
+          <Link to="/" onClick={() => setOpen(false)} className={item}><ExternalLink aria-hidden />{t("nav.learnerSite")}</Link>
           <button
             type="button"
             onClick={() => {

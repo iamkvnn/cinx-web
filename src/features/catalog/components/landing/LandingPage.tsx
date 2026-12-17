@@ -7,11 +7,10 @@ import { useReducedMotion } from "@/shared/lib/use-reduced-motion";
 import { Chapters } from "./chapters/Chapters";
 import { ClosingCall } from "./ClosingCall";
 import { HeroSky } from "./HeroSky";
-import { HillFolk } from "./HillFolk";
 import { LandingFaq } from "./LandingFaq";
 import { ReviewWall } from "./ReviewWall";
 import { createSkyClock } from "./sky/clock";
-import { pickRenderMode, startsFlat, type RenderMode } from "./sky/render-mode";
+import { pickRenderMode, type RenderMode } from "./sky/render-mode";
 import { SkyStage } from "./sky/SkyStage";
 import { TopCourses } from "./TopCourses";
 import "./landing.css";
@@ -47,16 +46,11 @@ export function LandingPage() {
     else el.scrollIntoView({ block: "start" });
   }, []);
   const fallBack = useCallback(() => setPicked("lite"), []);
-  // the 3D hill steps down to the 2D painting before the still; a weak device starts on the painting
-  const [flat, setFlat] = useState(startsFlat);
-  const hillFallBack = useCallback(() => setFlat(true), []);
 
   return (
     <div ref={root} className="ld min-h-screen font-learn text-fg" data-mode={mode}>
       <LearnNav />
-      <SkyStage key={flat ? "2d" : "3d"} mode={mode} clock={clock} coverRef={cover} onFallback={flat ? fallBack : hillFallBack} painted={!flat} />
-      {/* the 3D hill holds the learner itself; the 2D painting still needs the drawn one */}
-      {flat ? <HillFolk clock={clock} /> : null}
+      <SkyStage mode={mode} clock={clock} coverRef={cover} onFallback={fallBack} />
       <HeroSky clock={clock} />
       <Chapters mode={mode === "still" ? "still" : "full"} scrollTo={scrollTo} />
       <div ref={cover} className="ld-after">
