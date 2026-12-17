@@ -1,4 +1,4 @@
-import i18n, { localeOf } from "@/shared/i18n";
+import { formatDayMonth } from "@/shared/i18n";
 
 /** 252_000 → "04:12"; an hour or more → "1:04:12", as the tutor cites it. */
 export function clock(ms: number) {
@@ -32,5 +32,5 @@ export function splitCheckQuestion(text: string): { body: string; check: string 
 /** "01/11": the day credits come back. */
 export function shortDate(iso: string | null | undefined) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString(localeOf(i18n.language), { day: "2-digit", month: "2-digit" });
+  return formatDayMonth(new Date(iso));
 }

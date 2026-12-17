@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import { toApiError } from "@/shared/api/errors";
 import { uploadFileWithPresignedUrl } from "@/shared/lib/presigned-upload";
+import { useConfirmStore } from "@/shared/stores/confirm-store";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
 
 const ACCEPT = ".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation";
@@ -13,6 +14,8 @@ const MAX_BYTES = 25 * 1024 * 1024;
 /** The instructor's files for this course: uploaded through learning, read and indexed by the assistant. */
 export function MaterialsPanel({ courseId }: { courseId: string }) {
   const { t } = useTranslation("assistant");
+  const { t: ts } = useTranslation("studio");
+  const confirm = useConfirmStore((s) => s.confirm);
   const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -44,7 +47,9 @@ export function MaterialsPanel({ courseId }: { courseId: string }) {
     }
   }
 
-  async function remove(materialId: string) {
+  async function remove(materialId: string, name: string) {
+    const ok = await confirm({ title: ts("materials.deleteTitle", { name }), message: ts("materials.deleteBody"), confirmText: ts("materials.deleteConfirm"), cancelText: ts("common.cancel"), type: "danger" });
+    if (!ok) return;
     await AssistantApi.deleteMaterial(courseId, materialId).catch(() => setError(t("instructor.failed")));
     await queryClient.invalidateQueries({ queryKey: key });
   }
@@ -78,7 +83,7 @@ export function MaterialsPanel({ courseId }: { courseId: string }) {
                     : (<><TriangleAlert aria-hidden className="mr-1 inline size-3" />{m.error ?? t("instructor.failed")}</>)}
                 </small>
               </span>
-              <button type="button" onClick={() => void remove(m.id)} aria-label={t("instructor.materials.delete", { name: m.fileName })}
+              <button type="button" onClick={() => void remove(m.id, m.fileName)} aria-label={t("instructor.materials.delete", { name: m.fileName })}
                 className="grid size-8 place-items-center rounded-[10px] text-fg-muted hover:bg-soft hover:text-bad"><Trash2 aria-hidden className="size-4" /></button>
             </li>
           ))}
