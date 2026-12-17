@@ -138,12 +138,46 @@ export function PlansRoute() {
     }
   }
 
+  async function undoScheduled() {
+    try {
+      await commands.undoScheduled.mutateAsync();
+      addToast(t("toast.scheduledUndone", { name: currentPlan?.name ?? current?.planCode ?? "" }), "success");
+    } catch (error) {
+      failed(error);
+    }
+  }
+
   async function resume() {
     try {
       await commands.resume.mutateAsync();
       addToast(t("toast.resumed"), "success");
     } catch (error) {
       failed(error);
+    }
+  }
+
+  /** A plan set to end is kept by a change: ask first, and tell the backend to un-cancel it. Null means the user declined. */
+  async function confirmKeeping(force = false): Promise<boolean | null> {
+    if (!force && !current?.cancelAtPeriodEnd) return false;
+    const ok = await confirm({
+      title: t("dialog.keepTitle"),
+      message: t("dialog.keepText", { name: currentPlan?.name ?? current?.planCode ?? "", date: formatPlanDate(current?.currentPeriodEnd) }),
+      confirmText: t("dialog.keepConfirm"),
+      cancelText: t("dialog.dismiss"),
+      type: "info",
+    });
+    return ok ? true : null;
+  }
+
+  /** The plan may have been set to end since the page loaded: the backend then answers 409, and the same confirm leads to a retry with the flag. */
+  async function changeKeeping(offerId: string, resume: boolean) {
+    try {
+      await commands.change.mutateAsync({ offerId, resume });
+    } catch (error) {
+      if (resume || toApiError(error)?.code !== "SUBSCRIPTION_CANCEL_PENDING") throw error;
+      const ok = await confirmKeeping(true);
+      if (ok === null) return;
+      await commands.change.mutateAsync({ offerId, resume: true });
     }
   }
 
@@ -164,8 +198,10 @@ export function PlansRoute() {
         type: "warning",
       });
       if (!ok) return;
+      const resume = await confirmKeeping();
+      if (resume === null) return;
       try {
-        await commands.change.mutateAsync(offer.offerId);
+        await changeKeeping(offer.offerId, resume);
         addToast(t("toast.changed"), "success");
       } catch (error) {
         failed(error);
@@ -185,7 +221,9 @@ export function PlansRoute() {
     if (!ok) return;
     try {
       if (current && currentPlan && !isFree(currentPlan) && !free) {
-        await commands.change.mutateAsync(offer.offerId);
+        const resume = await confirmKeeping();
+        if (resume === null) return;
+        await changeKeeping(offer.offerId, resume);
         waitForPayment(plan);
         return;
       }
@@ -297,6 +335,8 @@ export function PlansRoute() {
             busy={commands.busy}
             onCancel={() => void askCancel()}
             onResume={() => void resume()}
+            scheduledPlan={allPlans.find((plan) => plan.code === current?.scheduledChange?.planCode)}
+            onUndoScheduled={() => void undoScheduled()}
             onRetry={() => void subscription.refetch()}
           />
         </div>

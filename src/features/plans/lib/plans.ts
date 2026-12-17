@@ -53,6 +53,7 @@ export type PlanAction =
   | "register"
   | "signin"
   | "pending"
+  | "scheduled"
   | "busy"
   | "closed"
   | "choose"
@@ -76,6 +77,7 @@ export interface ActionContext {
 export function actionFor(plan: PublishedPlan, ctx: ActionContext): PlanAction {
   if (!ctx.signedIn) return isFree(plan) ? "register" : "signin";
   if (ctx.current && ctx.current.planCode === plan.code) return "current";
+  if (ctx.current?.scheduledChange?.planCode === plan.code) return "scheduled";
   if (ctx.busy) return "busy";
   if (ctx.pending) return "pending";
   if (!isFree(plan) && !plan.purchasable) return "closed";
