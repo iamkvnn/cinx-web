@@ -30,7 +30,7 @@ export function Chapters({ mode, scrollTo }: { mode: RenderMode; scrollTo: (el: 
 
   useEffect(() => {
     const cards = sections.current.map((s) => s?.querySelector<HTMLElement>(".ld-card") ?? null);
-    const reveal = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("is-seen")), { rootMargin: "0px 0px -20% 0px" });
+    const reveal = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.setAttribute("data-seen", "")), { rootMargin: "0px 0px -20% 0px" });
     cards.forEach((c) => c && reveal.observe(c));
     let shown = -1, dressed = -1;
     const perches: Perch[] = [];

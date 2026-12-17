@@ -1,7 +1,7 @@
-import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import { useRive } from "@rive-app/react-canvas-lite";
 import type { OwlCueKind } from "@/shared/ui/learn/owl-bus";
-import { OWL_RIV } from "@/shared/ui/learn/rive-runtime";
+import { OWL_RIV, RIVE_SPLASH_MS } from "@/shared/ui/learn/rive-runtime";
 
 /** A place the owl can land: an island's grass or a card's top edge, in viewport pixels. */
 export interface Perch { el: HTMLElement; x: number; y: number; visible: boolean }
@@ -25,14 +25,11 @@ const CAP = 760;
  */
 export function RoamingOwl({ pilot }: { pilot: Ref<OwlPilot> }) {
   const host = useRef<HTMLDivElement>(null);
-  const { rive, RiveComponent } = useRive({ src: OWL_RIV, artboard: "Owl", stateMachines: "Owl", autoplay: true, autoBind: true });
+  const { rive, RiveComponent } = useRive({ src: OWL_RIV, artboard: "Owl", stateMachines: "Owl", autoplay: true, autoBind: true, onLoad: () => { window.setTimeout(() => setShown(true), RIVE_SPLASH_MS); } });
+  // the free-plan splash plays on a new canvas; the owl stays hidden until it is over
+  const [shown, setShown] = useState(false);
+  // never paused: a Rive canvas that resumes replays its free-plan splash, which shows as a black square
   const s = useRef({ x: 0, y: 0, vx: 0, vy: 0, perched: false, perch: null as HTMLElement | null, tx: 0, ty: 0, until: 0, acted: false, flying: false, active: false, cue: null as OwlCueKind | null });
-
-  // the owl only animates while the chapters are on screen
-  useEffect(() => {
-    if (!rive) return;
-    if (s.current.active) rive.play(); else rive.pause();
-  }, [rive]);
 
   useImperativeHandle(pilot, () => {
     const vm = () => rive?.viewModelInstance ?? null;
@@ -59,7 +56,7 @@ export function RoamingOwl({ pilot }: { pilot: Ref<OwlPilot> }) {
         if (active !== st.active) {
           st.active = active;
           el.classList.toggle("is-on", active);
-          if (active) { st.x = window.innerWidth + 120; st.y = window.innerHeight * 0.3; decide(time, perches); rive?.play(); } else rive?.pause();
+          if (active) { st.x = window.innerWidth + 120; st.y = window.innerHeight * 0.3; decide(time, perches); }
         }
         if (!active || dt <= 0) return;
         let tx = st.tx, ty = st.ty;
@@ -107,7 +104,7 @@ export function RoamingOwl({ pilot }: { pilot: Ref<OwlPilot> }) {
   }, [rive]);
 
   return (
-    <div ref={host} aria-hidden className="ld-flyer">
+    <div ref={host} aria-hidden className="ld-flyer" data-shown={shown ? "" : undefined}>
       <RiveComponent />
     </div>
   );
