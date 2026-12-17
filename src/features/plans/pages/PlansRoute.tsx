@@ -156,6 +156,19 @@ export function PlansRoute() {
     }
   }
 
+  /** A plan set to end is kept by a change: ask first, and tell the backend to un-cancel it. Null means the user declined. */
+  async function confirmKeeping(): Promise<boolean | null> {
+    if (!current?.cancelAtPeriodEnd) return false;
+    const ok = await confirm({
+      title: t("dialog.keepTitle"),
+      message: t("dialog.keepText", { name: currentPlan?.name ?? current.planCode, date: formatPlanDate(current.currentPeriodEnd) }),
+      confirmText: t("dialog.keepConfirm"),
+      cancelText: t("dialog.dismiss"),
+      type: "info",
+    });
+    return ok ? true : null;
+  }
+
   async function onAction(plan: PublishedPlan, action: PlanAction) {
     if (action === "signin") return void login("/plans");
     if (action === "register") return void register("/plans");
@@ -173,8 +186,10 @@ export function PlansRoute() {
         type: "warning",
       });
       if (!ok) return;
+      const resume = await confirmKeeping();
+      if (resume === null) return;
       try {
-        await commands.change.mutateAsync(offer.offerId);
+        await commands.change.mutateAsync({ offerId: offer.offerId, resume });
         addToast(t("toast.changed"), "success");
       } catch (error) {
         failed(error);
@@ -194,7 +209,9 @@ export function PlansRoute() {
     if (!ok) return;
     try {
       if (current && currentPlan && !isFree(currentPlan) && !free) {
-        await commands.change.mutateAsync(offer.offerId);
+        const resume = await confirmKeeping();
+        if (resume === null) return;
+        await commands.change.mutateAsync({ offerId: offer.offerId, resume });
         waitForPayment(plan);
         return;
       }

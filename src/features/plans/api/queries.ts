@@ -63,8 +63,9 @@ export function useSubscriptionCommands() {
     },
   });
   const change = useMutation({
-    mutationFn: async (offerId: string) => (await SubscriptionApi.change(offerId, keyFor(`change:${offerId}`))).data,
-    onSuccess: async (_data, offerId) => {
+    mutationFn: async ({ offerId, resume = false }: { offerId: string; resume?: boolean }) =>
+      (await SubscriptionApi.change(offerId, keyFor(`change:${offerId}`), resume)).data,
+    onSuccess: async (_data, { offerId }) => {
       keys.current.delete(`change:${offerId}`);
       await refresh();
     },
