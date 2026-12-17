@@ -1,4 +1,4 @@
-import { Check, ChevronDown, GraduationCap, Minus, Sparkles, Wallet, type LucideIcon } from "lucide-react";
+import { Check, ChevronDown, GraduationCap, Minus, Sparkles, Tent, Wallet, Wrench, type LucideIcon } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatNumber, formatVnd } from "@/shared/i18n";
@@ -33,16 +33,43 @@ interface PlanCompareProps {
   onAction: (plan: PublishedPlan, action: PlanAction) => void;
 }
 
-/** Feature rows by group, in reading order; a key no plan carries is left out. */
-const GROUPS: { id: "learn" | "ai"; icon: LucideIcon; keys: string[] }[] = [
-  { id: "learn", icon: GraduationCap, keys: ["learning.subscription-catalog.access"] },
+/** Feature rows by group, in reading order; a key no shown plan enables is left out. */
+const GROUPS: { id: string; icon: LucideIcon; keys: string[] }[] = [
   {
-    id: "ai",
+    id: "learn",
+    icon: GraduationCap,
+    keys: ["learning.subscription-catalog.access", "learning.subscription-catalog.extended", "learning.offline-download", "learning.lab.runs", "learning.lab.environment-minutes"],
+  },
+  { id: "ai", icon: Sparkles, keys: ["recommendation.agent.advanced", "assistant.credits", "recommendation.agent.requests"] },
+  {
+    id: "campus",
+    icon: Tent,
+    keys: ["campus.zone.host", "campus.zone.capacity", "campus.lecture-hall", "campus.leaderboard", "campus.quiz.sessions", "campus.events.scheduled",
+      "campus.club.create", "campus.club.capacity", "campus.club.lecture", "campus.club.private", "campus.club.quiz"],
+  },
+  {
+    id: "creator_ai",
     icon: Sparkles,
-    keys: ["recommendation.agent.advanced", "assistant.credits", "learning.instructor.ai-slides",
-      "learning.instructor.ai-video.minutes", "learning.instructor.ai-video.max-minutes"],
+    keys: ["assistant.instructor.credits", "recommendation.instructor.authoring.requests", "learning.instructor.ai-slides", "learning.instructor.ai-video.minutes",
+      "learning.instructor.ai-video.max-minutes", "learning.instructor.subtitle.minutes", "learning.instructor.subtitle.max-video-minutes",
+      "assistant.qna-drafts", "assistant.grading-suggestions", "assistant.course-checks"],
+  },
+  {
+    id: "creator_tools",
+    icon: Wrench,
+    keys: ["learning.instructor.bulk-tools", "learning.instructor.analytics.advanced", "studio.lab.environment.root", "studio.lab.test-machine-minutes"],
   },
 ];
+
+/** The unit shown under a number, from the feature's own unit; a limit has no period. */
+const QUOTA_UNIT: Record<string, string> = { CREDIT: "unitCredit", REQUEST: "unitRequest", MINUTE: "unitMinute" };
+const LIMIT_UNIT: Record<string, string> = {
+  "campus.zone.capacity": "limitPeople",
+  "campus.club.capacity": "limitPeople",
+  "campus.club.create": "limitClub",
+  "learning.instructor.ai-video.max-minutes": "limitMinute",
+  "learning.instructor.subtitle.max-video-minutes": "limitMinute",
+};
 
 type Row = { id: string; label: string; cell: (plan: PublishedPlan) => ReactNode };
 type Group = { id: string; label: string; icon: LucideIcon; rows: Row[] };
@@ -71,7 +98,7 @@ export function PlanCompare({ plans, cycle, ctx, featured, title, onAction }: Pl
       label: t(`compare.group_${group.id}`),
       icon: group.icon,
       rows: group.keys
-        .filter((key) => known.has(key))
+        .filter((key) => known.has(key) && plans.some((plan) => featureOf(plan, key)?.enabled))
         .map((key) => ({ id: key, label: t(`features.${FEATURE_LABEL[key]}`), cell: (plan: PublishedPlan) => <Value plan={plan} featureKey={key} top={top} featured={plan.code === featured} /> })),
     })),
   ].filter((group) => group.rows.length > 0);
@@ -244,23 +271,36 @@ function Price({ plan, cycle }: { plan: PublishedPlan; cycle: Cycle }) {
   );
 }
 
-/** A quota is its number, its unit and a short bar against the largest; a yes is a ringed tick, a no a faint dash. */
+/** A quota or limit is its number and unit; the credits also get a short bar against the largest. A yes is a ringed tick, a no a faint dash. */
 function Value({ plan, featureKey, top, featured }: { plan: PublishedPlan; featureKey: string; top: number; featured: boolean }) {
   const { t } = useTranslation("plans");
   const feature = featureOf(plan, featureKey);
+  const number = feature?.quotaUnlimited ? t("table.unlimited") : formatNumber(feature?.quotaLimit ?? 0);
   if (feature?.valueType === "QUOTA" && feature.enabled) {
+    const unit = feature.resetPolicy === "CALENDAR_DAY" && feature.quotaUnit === "REQUEST" ? "unitRequestDay" : QUOTA_UNIT[feature.quotaUnit ?? ""];
     const share = feature.quotaUnlimited ? 1 : (feature.quotaLimit ?? 0) / top;
     return (
       <span className="inline-flex flex-col items-center gap-1">
-        {feature.quotaUnlimited ? t("table.unlimited") : formatNumber(feature.quotaLimit ?? 0)}
-        <small className="text-xs font-semibold text-fg-subtle">{t("compare.creditsCaption")}</small>
-        <span aria-hidden className="mt-0.5 h-1.5 w-16 overflow-hidden rounded-full bg-line max-sm:w-12">
-          <i className={cn("block h-full rounded-full", featured ? "bg-brand" : "bg-brand/60")} style={{ width: `${Math.max(6, share * 100)}%` }} />
-        </span>
+        {number}
+        {unit ? <small className="text-xs font-semibold text-fg-subtle">{t(`compare.${unit}`)}</small> : null}
+        {featureKey === "assistant.credits" ? (
+          <span aria-hidden className="mt-0.5 h-1.5 w-16 overflow-hidden rounded-full bg-line max-sm:w-12">
+            <i className={cn("block h-full rounded-full", featured ? "bg-brand" : "bg-brand/60")} style={{ width: `${Math.max(6, share * 100)}%` }} />
+          </span>
+        ) : null}
       </span>
     );
   }
-  if (feature?.enabled) {
+  if (feature?.valueType === "LIMIT" && feature.enabled && (feature.quotaUnlimited || (feature.quotaLimit ?? 0) > 0)) {
+    const unit = LIMIT_UNIT[featureKey];
+    return (
+      <span className="inline-flex flex-col items-center gap-1">
+        {number}
+        {unit ? <small className="text-xs font-semibold text-fg-subtle">{t(`compare.${unit}`)}</small> : null}
+      </span>
+    );
+  }
+  if (feature?.valueType === "BOOLEAN" && feature.enabled) {
     return (
       <span className="inline-grid size-7 place-items-center rounded-full border-2 border-brand/70 text-brand">
         <Check aria-hidden className="size-4" strokeWidth={2.5} />

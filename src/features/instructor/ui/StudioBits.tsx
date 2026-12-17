@@ -28,7 +28,7 @@ export function KindTile({ kind, size = 36, className }: { kind: InboxKind; size
 /** A learner's avatar, their initials when there is no picture, or a person icon when there is no name either. */
 export function Avatar({ src, name, size = 32, className }: { src?: string | null; name: string; size?: number; className?: string }) {
   const style = { width: size, height: size };
-  if (src) return <img src={src} alt="" style={style} className={cn("shrink-0 rounded-full object-cover", className)} />;
+  if (src) return <img src={src} alt="" style={style} className={cn("shrink-0 rounded-full object-cover ring-1 ring-line", className)} />;
   return (
     <span aria-hidden style={style} className={cn("grid shrink-0 place-items-center rounded-full bg-soft text-[11px] font-extrabold text-fg-muted", className)}>
       {name.trim() ? initials(name) : <UserRound className="size-[55%]" />}

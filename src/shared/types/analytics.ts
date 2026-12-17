@@ -15,7 +15,6 @@ export type ProductEvents = {
     lessonId?: string;
     correct?: boolean;
   };
-  experiment_exposed: { experimentKey: string; variant: string };
 };
 
 export type ProductEventName = keyof ProductEvents;
@@ -27,8 +26,3 @@ export interface ProductEventPayload {
   props: Record<string, unknown>;
 }
 
-/** GET /api/v1/reporting/experiments/me: the caller's variant of each running experiment; anything absent is control. */
-export interface ExperimentAssignment {
-  experimentKey: string;
-  variant: string;
-}

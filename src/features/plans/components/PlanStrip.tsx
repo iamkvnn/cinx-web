@@ -63,7 +63,9 @@ export function PlanStrip({ status, subscription, plan, usage, pending, busy, on
   const warn = !pending && (ending || grace);
   const message = ending ? t("mine.ending", { date: end }) : grace ? t("mine.grace") : pending ? t("mine.pending") : paid ? t("mine.renews", { date: end }) : t("mine.free");
   const scheduled = ending ? null : subscription.scheduledChange;
-  const used = usage?.limit ? Math.min(100, (usage.used / usage.limit) * 100) : null;
+  // what is left, not what was spent: "used / total" read as the balance
+  const left = usage?.limit ? Math.max(0, usage.limit - usage.used) : null;
+  const leftPct = usage?.limit && left !== null ? (left / usage.limit) * 100 : null;
 
   return (
     <section aria-label={t("mine.label")} className={shell}>
@@ -90,15 +92,15 @@ export function PlanStrip({ status, subscription, plan, usage, pending, busy, on
         ) : null}
       </div>
 
-      {usage && used !== null ? (
+      {usage && leftPct !== null && left !== null ? (
         <div className="grid min-w-56 flex-1 gap-2">
           <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-fg-muted">
-            <b className="text-base font-extrabold tabular-nums text-fg">{formatNumber(usage.used)} / {formatNumber(usage.limit ?? 0)}</b>
-            {t("mine.usage")}
+            <b className="text-base font-extrabold tabular-nums text-fg">{t("mine.left", { left: formatNumber(left) })}</b>
+            {t("mine.leftOf", { limit: formatNumber(usage.limit ?? 0) })}
             <small className="ml-auto text-xs font-semibold text-fg-subtle">{t("mine.resets", { date: formatPlanDate(usage.resetsAt) })}</small>
           </div>
-          <div role="progressbar" aria-valuemin={0} aria-valuemax={usage.limit ?? 0} aria-valuenow={Math.min(usage.used, usage.limit ?? 0)} aria-label={t("mine.usage")} className="h-2 overflow-hidden rounded-full bg-soft">
-            <i className={cn("block h-full rounded-full", used >= 90 ? "bg-warn" : "bg-brand")} style={{ width: `${used}%` }} />
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={usage.limit ?? 0} aria-valuenow={left} aria-label={t("mine.usage")} className="h-2 overflow-hidden rounded-full bg-soft">
+            <i className={cn("block h-full rounded-full", leftPct <= 10 ? "bg-warn" : "bg-brand")} style={{ width: `${leftPct}%` }} />
           </div>
         </div>
       ) : null}

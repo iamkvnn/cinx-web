@@ -358,11 +358,9 @@ test.describe("admin", () => {
     expect(problems).toEqual([]);
   }
 
-  test("AD-10 reports, experiments, funnels and notifications open without errors", async ({ admin }) => {
+  test("AD-10 reports and notifications open without errors", async ({ admin }) => {
     await openWithoutErrors(admin, [
       ["/reports", "Xử lý Báo cáo Vi phạm"],
-      ["/experiments", "Thí nghiệm"],
-      ["/funnels", "Phễu"],
       ["/notifications", "Thông báo"],
     ]);
   });

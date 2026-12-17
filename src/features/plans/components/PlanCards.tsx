@@ -7,6 +7,7 @@ import type { PublishedPlan } from "@/shared/types";
 import {
   actionIn,
   creditsOf,
+  CARD_FEATURES,
   featureKeys,
   featureOf,
   FEATURE_LABEL,
@@ -165,7 +166,7 @@ function CreditBar({ ticket, limit, unlimited, share }: { ticket: boolean; limit
 /** What the plan adds over the one before it; the first plan lists what it includes and what it does not. */
 function Deltas({ plan, prev, ticket }: { plan: PublishedPlan; prev?: PublishedPlan; ticket: boolean }) {
   const { t } = useTranslation("plans");
-  const keys = featureKeys([plan]).filter((key) => featureOf(plan, key)?.valueType === "BOOLEAN");
+  const keys = featureKeys([plan]).filter((key) => CARD_FEATURES.has(key) && featureOf(plan, key)?.valueType === "BOOLEAN");
   const added = prev ? keys.filter((key) => featureOf(plan, key)?.enabled && !featureOf(prev, key)?.enabled) : keys;
   const was = prev ? creditsOf(prev)?.quotaLimit ?? 0 : 0;
   const now = creditsOf(plan)?.quotaLimit ?? 0;

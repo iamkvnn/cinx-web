@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Compass, GraduationCap, Sprout } from "lucide-react";
+import { ArrowLeft, Compass, GraduationCap, Sprout } from "lucide-react";
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { LearnMark } from "@/features/catalog/components/LearnNav";
 import { usePageTitle } from "@/shared/components/PageTitle";
@@ -25,6 +26,9 @@ export function AuthLayout({ title, subtitle, pageTitle, children, footer }: { t
     <main className="au-page font-learn" data-light={light} style={stills}>
       <div aria-hidden className="au-sky" />
       <div aria-hidden className="au-wash" />
+      <Link to="/" className="au-chip absolute left-4 top-4 inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold no-underline sm:left-6 sm:top-6 lg:left-16 xl:left-28">
+        <ArrowLeft aria-hidden className="size-4" />{t("common.backHome")}
+      </Link>
       <div className="flex flex-1 items-start justify-center px-4 pb-10 pt-24 sm:pt-28 lg:items-center lg:justify-start lg:px-16 lg:py-10 xl:px-28">
         <div className="au-rise w-full max-w-md rounded-xl bg-surface p-6 shadow-lg sm:p-8">
           <LearnMark className="mb-5 w-fit text-xl" />

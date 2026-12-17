@@ -13,7 +13,6 @@ import type { FrameInput, SkyWorld } from "./world";
  */
 
 const PHONE = 860;
-const WAKE = 12, WAKE_R = 2.0, WAKE_LIFE = 1.8;
 // a stone's throw ahead and to the right of the viewer, on a low rise
 const TREE = new THREE.Vector3(6, 0, -19);
 const TREE_SCALE = 0.74;
@@ -296,8 +295,7 @@ export function createGhibliWorld(canvas: HTMLCanvasElement): SkyWorld {
   scene.add(ground);
   const groundU = (ground.material as THREE.ShaderMaterial).uniforms;
 
-  // --- grass: blades coloured by the ground they grow from, soft-edged, combed by gusts, parted by the pointer ----
-  const wake = { value: Array.from({ length: WAKE }, () => new THREE.Vector4(0, -999, 0, 0)) };
+  // --- grass: blades coloured by the ground they grow from, soft-edged, combed by gusts ----
   const holeC = { value: new THREE.Vector2() };
   const bodyU = { value: [new THREE.Vector4(0, -999, 1, 0), new THREE.Vector4(0, -999, 1, 0), new THREE.Vector4(0, -999, 1, 0)] };
   const lanternU = { value: new THREE.Vector4(0, -99, 0, 0) };
@@ -320,12 +318,12 @@ export function createGhibliWorld(canvas: HTMLCanvasElement): SkyWorld {
     geo.instanceCount = n;
     disposables.push(geo);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { ...U, uCam: { value: new THREE.Vector2() }, uTile: { value: tile }, uH: { value: bladeH }, uHole: { value: hole }, uHoleC: holeC, uWake: wake, uBody: bodyU, uLantern: lanternU },
+      uniforms: { ...U, uCam: { value: new THREE.Vector2() }, uTile: { value: tile }, uH: { value: bladeH }, uHole: { value: hole }, uHoleC: holeC, uBody: bodyU, uLantern: lanternU },
       side: THREE.DoubleSide,
       alphaToCoverage: true,
       vertexShader: /* glsl */ `
         ${GLSL}
-        uniform vec2 uCam, uHoleC; uniform float uTile, uH, uHole; uniform vec4 uWake[ ${WAKE} ]; uniform vec4 uBody[ 3 ]; uniform vec4 uLantern;
+        uniform vec2 uCam, uHoleC; uniform float uTile, uH, uHole; uniform vec4 uBody[ 3 ]; uniform vec4 uLantern;
         attribute vec2 aOffset; attribute vec4 aRand; attribute float aSide;
         varying float vT; varying vec3 vTone; varying float vDist; varying float vGust; varying float vPressed; varying float vLamp; varying float vSide;
         void main() {
@@ -343,10 +341,6 @@ export function createGhibliWorld(canvas: HTMLCanvasElement): SkyWorld {
           float bend = ( 0.2 + 1.2 * smoothstep( 0.35, 0.85, g ) ) * ( 0.6 + 0.4 * aRand.z ) + sin( uTime * 2.6 + aRand.w * 30.0 ) * 0.05;
           vec2 dir = normalize( vec2( 1.0, 0.3 ) );
           vec2 push = vec2( 0.0 );
-          for ( int i = 0; i < ${WAKE}; i ++ ) {
-            vec2 away = p - uWake[ i ].xz;
-            push += normalize( away + 0.0001 ) * ( 1.0 - smoothstep( 0.0, ${WAKE_R.toFixed(1)}, length( away ) ) ) * uWake[ i ].w;
-          }
           // the learner's body: blades under it lie flat and splay outwards
           for ( int i = 0; i < 3; i ++ ) {
             vec2 away = p - uBody[ i ].xy;
@@ -643,8 +637,8 @@ export function createGhibliWorld(canvas: HTMLCanvasElement): SkyWorld {
   disposables.push(flyGeo);
 
   // --- layout --------------------------------------------------------------------------------------------------
-  let w = 1, h = 1, ratio = 0, lastTime = -1, wakeHead = 0;
-  const lastWake = new THREE.Vector3(0, -999, 0), tmp = new THREE.Color();
+  let w = 1, h = 1, ratio = 0, lastTime = -1;
+  const tmp = new THREE.Color();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   const pal = Object.fromEntries(KEYS.map((k) => [k, new THREE.Color()])) as Record<keyof Palette, THREE.Color>;
   const camBase = new THREE.Vector3(), look = new THREE.Vector3(), fwd = new THREE.Vector3();
@@ -714,7 +708,7 @@ export function createGhibliWorld(canvas: HTMLCanvasElement): SkyWorld {
     grass[0].mat.uniforms.uCam.value.copy(holeC.value);
     grass[1].mat.uniforms.uCam.value.set(camera.position.x + fwd.x * 50, camera.position.z + fwd.z * 50);
 
-    // the pointer's wake through the grass
+    // where the pointer meets the hill: the learner looks there
     ndc.set(pointer.x * 2, -pointer.y * 2);
     ray.setFromCamera(ndc, camera);
     plane.constant = -hillAt(camera.position.x, camera.position.z - 8);
@@ -722,13 +716,7 @@ export function createGhibliWorld(canvas: HTMLCanvasElement): SkyWorld {
     if (ray.ray.intersectPlane(plane, hit)) {
       aimed = hit;
       hit.y = hillAt(hit.x, hit.z);
-      if (hit.distanceTo(camera.position) < 60 && hit.distanceTo(lastWake) > 0.4) {
-        wake.value[wakeHead].set(hit.x, hit.y, hit.z, 1);
-        wakeHead = (wakeHead + 1) % WAKE;
-        lastWake.copy(hit);
-      }
     }
-    for (const v of wake.value) v.w *= Math.exp(-dt / WAKE_LIFE);
 
     flies.material.opacity = s.night * 0.95;
     if (s.night > 0.05) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useSkySnapshot, type SkyClock } from "./clock";
-import { forcedRenderMode, type RenderMode } from "./render-mode";
+import { forcedRenderMode, rememberSlow, type RenderMode } from "./render-mode";
 import { onFrame } from "./ticker";
 import type { SkyWorld } from "./world";
 
@@ -9,15 +9,13 @@ interface SkyStageProps {
   clock: SkyClock;
   /** the first section that covers the sky completely (the courses); past it nothing is drawn */
   coverRef: RefObject<HTMLElement | null>;
-  /** the hill could not load or runs slower than ~35 fps: the page steps down */
+  /** the hill could not load or runs slower than ~35 fps: the page steps down to the stills */
   onFallback: () => void;
-  /** the 3D painted hill; false draws its 2D painting, for slower machines */
-  painted: boolean;
 }
 
 /** The fixed background of the landing: the hill in WebGL in full mode, its stills in CSS otherwise. */
-export function SkyStage({ mode, clock, coverRef, onFallback, painted }: SkyStageProps) {
-  if (mode === "full") return <FullSky clock={clock} coverRef={coverRef} onFallback={onFallback} painted={painted} />;
+export function SkyStage({ mode, clock, coverRef, onFallback }: SkyStageProps) {
+  if (mode === "full") return <FullSky clock={clock} coverRef={coverRef} onFallback={onFallback} />;
   return <HillStill clock={clock} />;
 }
 
@@ -25,7 +23,7 @@ const PHONE = 860;
 // frames between these seconds after the first draw decide whether full mode stays (shader compiles come first)
 const SAMPLE_FROM = 1, SAMPLE_TO = 3, SLOW_FRAME = 0.028;
 
-function FullSky({ clock, coverRef, onFallback, painted }: Omit<SkyStageProps, "mode">) {
+function FullSky({ clock, coverRef, onFallback }: Omit<SkyStageProps, "mode">) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fallback = useRef(onFallback);
   useEffect(() => { fallback.current = onFallback; }, [onFallback]);
@@ -44,8 +42,7 @@ function FullSky({ clock, coverRef, onFallback, painted }: Omit<SkyStageProps, "
     };
     const onResize = () => world?.resize(window.innerWidth, window.innerHeight);
 
-    const make = painted ? import("./ghibli").then((m) => m.createGhibliWorld) : import("./hill").then((m) => m.createHillWorld);
-    make.then((create) => {
+    import("./ghibli").then((m) => m.createGhibliWorld).then((create) => {
       if (cancelled) return;
       try {
         world = create(canvas);
@@ -72,7 +69,7 @@ function FullSky({ clock, coverRef, onFallback, painted }: Omit<SkyStageProps, "
           if (time - first > SAMPLE_FROM) { sum += dt; count++; }
           if (time - first > SAMPLE_TO) {
             decided = true;
-            if (count && sum / count > SLOW_FRAME) fallback.current();
+            if (count && sum / count > SLOW_FRAME) { rememberSlow(); fallback.current(); }
           }
         },
       });
@@ -89,7 +86,7 @@ function FullSky({ clock, coverRef, onFallback, painted }: Omit<SkyStageProps, "
       window.removeEventListener("pointerdown", onPress);
       window.removeEventListener("resize", onResize);
     };
-  }, [clock, coverRef, painted]);
+  }, [clock, coverRef]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className="ld-sky" />;
 }

@@ -2,7 +2,7 @@
 
 export interface PlanFeature {
   key: string;
-  valueType: "BOOLEAN" | "QUOTA";
+  valueType: "BOOLEAN" | "QUOTA" | "LIMIT";
   enabled: boolean;
   quotaLimit?: number | null;
   quotaUnlimited?: boolean;
