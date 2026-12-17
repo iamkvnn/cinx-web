@@ -19,12 +19,7 @@ export type AccessClaims = {
 export type Role =
   | "LEARNER"
   | "INSTRUCTOR"
-  | "INSTRUCTOR_OPERATIONS"
-  | "CONTENT_REVIEWER"
-  | "CATALOG_MANAGER"
-  | "COMMUNITY_MODERATOR"
   | "PLATFORM_ADMIN"
-  | "BREAK_GLASS_ADMIN"
   | (string & {});
 
 export function decodeAccessToken(token: string | undefined): AccessClaims | undefined {

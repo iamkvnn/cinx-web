@@ -68,7 +68,7 @@ skip (reason). Edited by the main session only; agents report their rows.
 | AD-07 | Coupons: create, edit, deactivate a test coupon | | pass |
 | AD-08 | Policies: create a draft, publish a version | | pass |
 | AD-09 | Featured content, daily quiz, owl skins: open, change one test item | | pass |
-| AD-10 | Reports, AI reports, experiments, funnels, notifications pages open without errors | | pass; AI reports: 500 (assistant not running) |
+| AD-10 | Reports, AI reports, notifications pages open without errors | | pass; AI reports: 500 (assistant not running) |
 | **F** | **Filmed journeys** (video) | agent6 · `live/film.spec.ts` | |
 | F1 | New learner: register → onboarding → Học tập | | pass |
 | F2 | Find and buy: search → course → cart → coupon → checkout → sandbox page | | pass, ends at the pending order (no gateway credentials) |
