@@ -10,8 +10,8 @@ const PORT = 5174;
  */
 export default defineConfig({
   testDir: "e2e",
-  // the live suite has its own config (playwright.live.config.ts) and never runs here
-  testIgnore: ["live/**"],
+  // the system (E2E) suite has its own config (playwright.system.config.ts) and never runs here
+  testIgnore: ["system/**"],
   outputDir: "e2e/.out/results",
   fullyParallel: true,
   timeout: 60_000,

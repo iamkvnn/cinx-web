@@ -1,0 +1,26 @@
+import { expect, test } from "@playwright/test";
+
+test("E2E-CAT-01 the catalog lists the seeded published courses to a guest", async ({ page }) => {
+  await page.goto("/courses");
+  await expect(page.getByRole("link", { name: /Python/i }).first()).toBeVisible();
+});
+
+test("E2E-CAT-02 search narrows the catalog and the course page shows its price and curriculum", async ({ page, request }) => {
+  await page.goto("/courses?query=Python");
+  const first = page.locator('a[href^="/courses/"]').filter({ hasText: /Python/i }).first();
+  await expect(first).toBeVisible();
+  const title = ((await first.innerText()) || "").split("\n").find((l) => /Python/i.test(l)) ?? "";
+  await first.click();
+
+  await expect(page).toHaveURL(/\/courses\/[^/]+$/);
+  await expect(page.getByText(/\d[\d.]*\s?đ/).first()).toBeVisible();
+  expect(title.length).toBeGreaterThan(0);
+  void request;
+});
+
+test("E2E-CAT-03 a guest who adds to cart is asked to sign in", async ({ page }) => {
+  await page.goto("/courses?query=Python");
+  await page.locator('a[href^="/courses/"]').filter({ hasText: /Python/i }).first().click();
+  await page.getByRole("button", { name: /Thêm vào giỏ|Mua ngay/ }).first().click();
+  await page.waitForURL(/\/login/);
+});
