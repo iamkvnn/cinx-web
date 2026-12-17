@@ -3638,6 +3638,7 @@
     "startAction": "Write the draft",
     "startCost": "Uses CozX credits",
     "startFailed": "Could not start writing. Try again in a few minutes.",
+    "retryNoCredits": "Your plan has no credits left, so the draft cannot be written again.",
     "quotaTitle": "Out of CozX credits",
     "quotaText": "The course's plan has used all its CozX credits for this period. They renew next period.",
     "drafting": "CozX is writing the draft",

@@ -3536,6 +3536,7 @@
     "startAction": "Soạn bản nháp",
     "startCost": "Trừ credit CozX",
     "startFailed": "Chưa bắt đầu soạn được. Thử lại sau ít phút.",
+    "retryNoCredits": "Gói của bạn đã hết credit nên chưa soạn lại được.",
     "quotaTitle": "Hết credit CozX",
     "quotaText": "Gói của khoá đã dùng hết credit CozX trong kỳ này. Credit được cấp lại ở kỳ sau.",
     "drafting": "CozX đang soạn bản nháp",

@@ -169,6 +169,10 @@ export const LessonDraftApi = {
   get(draftId: string, options?: { signal?: AbortSignal }): Promise<LessonDraft> {
     return apiClient.get(`${BASE}/${draftId}`, { signal: options?.signal });
   },
+  /** Writes a FAILED first draft again from its approved outline: the draft is DRAFTING again; 409 when it did not fail, 429 without credits. */
+  retry(draftId: string): Promise<LessonDraft> {
+    return apiClient.post(`${BASE}/${draftId}/retry`);
+  },
   /** Scene operations applied in order against `version`; 409 CONFLICT when someone saved in between. */
   patch(draftId: string, body: DraftPatch): Promise<LessonDraft> {
     return apiClient.patch(`${BASE}/${draftId}`, body);
