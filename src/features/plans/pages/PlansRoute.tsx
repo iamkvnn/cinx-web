@@ -157,16 +157,28 @@ export function PlansRoute() {
   }
 
   /** A plan set to end is kept by a change: ask first, and tell the backend to un-cancel it. Null means the user declined. */
-  async function confirmKeeping(now: boolean): Promise<boolean | null> {
-    if (!current?.cancelAtPeriodEnd) return false;
+  async function confirmKeeping(force = false): Promise<boolean | null> {
+    if (!force && !current?.cancelAtPeriodEnd) return false;
     const ok = await confirm({
       title: t("dialog.keepTitle"),
-      message: t(now ? "dialog.keepTextNow" : "dialog.keepTextLater", { name: currentPlan?.name ?? current.planCode, date: formatPlanDate(current.currentPeriodEnd) }),
+      message: t("dialog.keepText", { name: currentPlan?.name ?? current?.planCode ?? "", date: formatPlanDate(current?.currentPeriodEnd) }),
       confirmText: t("dialog.keepConfirm"),
       cancelText: t("dialog.dismiss"),
       type: "info",
     });
     return ok ? true : null;
+  }
+
+  /** The plan may have been set to end since the page loaded: the backend then answers 409, and the same confirm leads to a retry with the flag. */
+  async function changeKeeping(offerId: string, resume: boolean) {
+    try {
+      await commands.change.mutateAsync({ offerId, resume });
+    } catch (error) {
+      if (resume || toApiError(error)?.code !== "SUBSCRIPTION_CANCEL_PENDING") throw error;
+      const ok = await confirmKeeping(true);
+      if (ok === null) return;
+      await commands.change.mutateAsync({ offerId, resume: true });
+    }
   }
 
   async function onAction(plan: PublishedPlan, action: PlanAction) {
@@ -186,10 +198,10 @@ export function PlansRoute() {
         type: "warning",
       });
       if (!ok) return;
-      const resume = await confirmKeeping(false);
+      const resume = await confirmKeeping();
       if (resume === null) return;
       try {
-        await commands.change.mutateAsync({ offerId: offer.offerId, resume });
+        await changeKeeping(offer.offerId, resume);
         addToast(t("toast.changed"), "success");
       } catch (error) {
         failed(error);
@@ -209,9 +221,9 @@ export function PlansRoute() {
     if (!ok) return;
     try {
       if (current && currentPlan && !isFree(currentPlan) && !free) {
-        const resume = await confirmKeeping(action === "upgrade");
+        const resume = await confirmKeeping();
         if (resume === null) return;
-        await commands.change.mutateAsync({ offerId: offer.offerId, resume });
+        await changeKeeping(offer.offerId, resume);
         waitForPayment(plan);
         return;
       }
