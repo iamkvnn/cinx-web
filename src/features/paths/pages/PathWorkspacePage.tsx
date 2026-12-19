@@ -23,7 +23,7 @@ import { StateCard } from "@/shared/ui/learn/StateCard";
 import type { LearningPathDraftPayload, LearningPathProposalResponse, ProposalOperation } from "@/shared/types";
 import type { FeaturedPath } from "@/shared/types/featured";
 import { useCourseCovers, useFeaturedPaths, useInvalidatePaths, usePath } from "../lib/paths-data";
-import { applyOperation, applyPhaseOperation, phasesFromCourses, coursesNeeded, draftKeys, draftTypeOf, fillPhases, lessonsOfCourses, settlePhase, toProposal, useSessionDraft, type DraftAction } from "../workspace/assistant-draft";
+import { applyOperation, applyPhaseOperation, phasesFromCourses, coursesNeeded, draftKeys, draftTypeOf, fillPhases, lessonsOfCourses, placeInPhase, toProposal, useSessionDraft, type DraftAction } from "../workspace/assistant-draft";
 import { PhaseList } from "../workspace/PhaseList";
 import { DraftCanvas } from "../workspace/DraftCanvas";
 import { BottomSheet } from "@/shared/ui/learn/BottomSheet";
@@ -247,19 +247,22 @@ export function PathWorkspacePage() {
     return save(applyOperation(draft?.payload ?? emptyPayload(t("ws.untitled")), operation, lessonsOf), remember);
   };
 
-  const dropAt = async (index: number, item: { courseId: string; lessonId: string; fromDraft: boolean }) => {
+  const dropAt = async (index: number, item: { courseId: string; lessonId: string; fromDraft: boolean }, phase: string | null) => {
     const base = draft?.payload ?? emptyPayload(t("ws.untitled"));
     const lessonsOf = (courseId: string) => curricula.get(courseId);
     if (item.fromDraft) {
       const from = base.items.findIndex((i) => i.lessonId === item.lessonId);
       const moved = applyOperation(base, { operation: "MOVE_LESSON", lessonId: item.lessonId, orderIndex: from < index ? index - 1 : index, version: 0 }, lessonsOf);
-      await save(settlePhase(moved, item.lessonId), true);
+      const settled = placeInPhase(moved, item.lessonId, phase);
+      // dropped where it already is: nothing to save
+      if (JSON.stringify(settled.items) === JSON.stringify(base.items)) return;
+      await save(settled, true);
       return;
     }
     // added and placed in one save, so the draft never holds the lesson at the end first
     const added = applyOperation(base, { operation: "ADD_LESSON", courseId: item.courseId, lessonIds: [item.lessonId], version: 0 }, lessonsOf);
     const placed = applyOperation(added, { operation: "MOVE_LESSON", lessonId: item.lessonId, orderIndex: index, version: 0 }, lessonsOf);
-    await save(settlePhase(placed, item.lessonId), true);
+    await save(placeInPhase(placed, item.lessonId, phase), true);
   };
 
   const applyTemplate = async (path: FeaturedPath) => {
@@ -501,7 +504,7 @@ export function PathWorkspacePage() {
                     marked={draftMark?.keys ?? null}
                     pending={buildPending}
                     onRemove={(lessonId) => void edit((version) => ({ operation: "REMOVE_LESSON", lessonIds: [lessonId], version }))}
-                    onDropAt={(index, payload) => void dropAt(index, payload)}
+                    onDropAt={(index, payload, phase) => void dropAt(index, payload, phase)}
                     onAsk={(title) => { setFolded(false); setCopilotSheet(true); setPrefill({ id: Date.now(), text: `${title}: ` }); }}
                     onRename={(start, name) => draft && void save(applyPhaseOperation(draft.payload, { operation: "RENAME_PHASE", start, name }), true)}
                     onSplit={(at) => draft && void save(applyPhaseOperation(draft.payload, { operation: "SPLIT_PHASE", at, name: t("phaseEdit.newName", { n: (phases ?? []).filter((p) => p.start < at).length + 1 }) }), true)}
@@ -526,7 +529,7 @@ export function PathWorkspacePage() {
                     recentAi={recentAi}
                     aiFocus={aiFocus}
                     onRemove={(lessonId) => void edit((version) => ({ operation: "REMOVE_LESSON", lessonIds: [lessonId], version }))}
-                    onDropAt={(index, payload) => void dropAt(index, payload)}
+                    onDropAt={(index, payload, phase) => void dropAt(index, payload, phase)}
                     onAddFromCourse={() => setDrawer("mine")}
                     onAsk={(title) => { setFolded(false); setCopilotSheet(true); setPrefill({ id: Date.now(), text: `${title}: ` }); }}
                   />
