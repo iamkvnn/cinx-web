@@ -109,6 +109,11 @@
     "lessonMetaPhase": "{{phase}} · {{course}} · {{minutes}} phút",
     "lessonMeta": "Chặng {{n}} · {{course}} · {{minutes}} phút"
   },
+  "pay": {
+    "someUnavailable_one": "{{count}} khoá chưa thêm được vào giỏ vì đang không bán.",
+    "someUnavailable_other": "{{count}} khoá chưa thêm được vào giỏ vì đang không bán.",
+    "failed": "Chưa mở được giỏ hàng. Thử lại sau nhé."
+  },
   "leftover": {
     "label_other": "Có thay đổi chưa cập nhật · còn {{count}} ngày",
     "label_one": "Có thay đổi chưa cập nhật · còn {{count}} ngày",

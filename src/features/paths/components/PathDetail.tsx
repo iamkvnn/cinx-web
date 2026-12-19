@@ -1,12 +1,15 @@
 import { cloneElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Ellipsis, Flag, Layers, Pencil, Play, RotateCcw, Share2, ShoppingCart, Sparkles, Target, Trash, Trophy, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAgentMark } from "@/features/assistant";
-import { priceOf, useCartLines } from "@/features/cart/lib/cart-data";
+import { priceOf, useBuyCourses, useCartLines } from "@/features/cart/lib/cart-data";
 import { useMyCourses, useWeekPlan } from "@/features/my-learning/lib/my-learning-data";
+import { fetchCoursesById } from "@/shared/api/endpoints/enrollment-api";
 import { formatVnd } from "@/shared/i18n";
+import { coursePricing } from "@/shared/lib/course-pricing";
+import { useToastStore } from "@/shared/stores/toast-store";
 import { cn } from "@/shared/lib/utils";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import type { LearningPathResponse } from "@/shared/types";
@@ -60,6 +63,10 @@ export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, lefto
   const plan = useWeekPlan().data;
   const cart = useCartLines();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const addToast = useToastStore((state) => state.addToast);
+  const buyCourses = useBuyCourses();
+  const [paying, setPaying] = useState(false);
   const myCourses = useMyCourses();
   const agentMark = useAgentMark("learning_path", path.id);
 
@@ -86,7 +93,33 @@ export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, lefto
     const line = lineOf(stages[i].courseId);
     return line ? formatVnd(priceOf(line).price) : null;
   };
-  const unpaidAmount = [...new Set(locked.map((i) => stages[i].courseId))].reduce((sum, id) => sum + (lineOf(id) ? priceOf(lineOf(id)!).price : 0), 0);
+  // an unpaid course is priced from the cart line, else from the course itself: one the learner took out of the cart still counts
+  const unpaidIds = useMemo(() => [...new Set(stages.filter((s) => !s.entitled).map((s) => s.courseId))], [stages]);
+  const unpaidRecords = useQuery({
+    queryKey: ["course", "records", [...unpaidIds].sort((x, y) => x.localeCompare(y)).join(",")],
+    queryFn: () => fetchCoursesById(unpaidIds),
+    enabled: mode === "pending" && unpaidIds.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
+  const unpaidPrice = (id: string) => {
+    const line = lineOf(id);
+    return line ? priceOf(line).price : coursePricing(unpaidRecords.data?.get(id)).effective;
+  };
+  const unpaidAmount = unpaidIds.reduce((sum, id) => sum + unpaidPrice(id), 0);
+  // "Thanh toán": the courses still missing go into the cart and are ticked there, then the cart opens
+  const pay = async () => {
+    if (paying) return;
+    setPaying(true);
+    try {
+      const { failed } = await buyCourses(unpaidIds, new Set((cart.data ?? []).map((line) => line.courseId)));
+      if (failed.length) addToast(t("pay.someUnavailable", { count: failed.length }), "warning");
+      void navigate("/cart");
+    } catch {
+      addToast(t("pay.failed"), "error");
+    } finally {
+      setPaying(false);
+    }
+  };
   const stageList = (list: number[]) => list.map((i) => i + 1).join(i18n.language === "en" ? " and " : " và ");
   const learnable = stages.map((s, i) => (s.entitled ? i : -1)).filter((i) => i >= 0);
   // with named phases the stage numbers no longer match the list, so the purchase speaks in courses
@@ -140,7 +173,7 @@ export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, lefto
           covers={locked.slice(0, 2).map((i) => stages[i].cover)}
           title={locked.map((i) => stages[i].courseTitle).join(" · ")}
           meta={!learnable.length ? "" : phases ? t("next.unlockTextCourses", { list: ownedTitles.join(", ") }) : t("next.unlockText", { list: stageList(learnable) })}
-          action={<Link to="/cart" className="pscene-pop"><ShoppingCart />{t("next.pay", { count: lockedCourses })}</Link>}
+          action={<button type="button" onClick={() => void pay()} disabled={paying} className="pscene-pop"><ShoppingCart />{t("next.pay", { count: lockedCourses })}</button>}
           secondary={next ? (
             <button type="button" onClick={() => onPlay(next.lesson)} className="pscene-link max-w-full">
               <Play /><span className="truncate">{phases ? t("next.studyFirstLesson", { lesson: next.lesson.title }) : t("next.studyFirst", { n: next.stage + 1 })}</span>
@@ -264,13 +297,13 @@ export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, lefto
               <div className="flex flex-col gap-2.5">
                 {[...new Set(locked.map((i) => stages[i].courseId))].map((id) => {
                   const stage = stages.find((s) => s.courseId === id)!;
-                  const line = lineOf(id);
-                  return <Kv key={id} label={stage.courseTitle} value={line ? formatVnd(priceOf(line).price) : "—"} strong />;
+                  const known = lineOf(id) || unpaidRecords.data?.get(id);
+                  return <Kv key={id} label={stage.courseTitle} value={known ? formatVnd(unpaidPrice(id)) : "—"} strong />;
                 })}
               </div>
-              <Link to="/cart" className="tactile mt-3.5 flex h-12 w-full items-center justify-center rounded-[14px] bg-brand text-[15px] font-extrabold text-on-brand">
+              <button type="button" onClick={() => void pay()} disabled={paying} className="tactile mt-3.5 flex h-12 w-full items-center justify-center rounded-[14px] bg-brand disabled:opacity-60 text-[15px] font-extrabold text-on-brand">
                 {t("side.pay")} {formatVnd(unpaidAmount)}
-              </Link>
+              </button>
               <p className="mt-3 text-[12.5px] font-semibold leading-relaxed text-fg-muted">{t("side.payText")}</p>
             </SideBox>
           ) : null}

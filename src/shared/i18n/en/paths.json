@@ -109,6 +109,11 @@
     "lessonMetaPhase": "{{phase}} · {{course}} · {{minutes}} min",
     "lessonMeta": "Stage {{n}} · {{course}} · {{minutes}} min"
   },
+  "pay": {
+    "someUnavailable_one": "{{count}} course could not be added to the cart because it is not on sale.",
+    "someUnavailable_other": "{{count}} courses could not be added to the cart because they are not on sale.",
+    "failed": "Could not open the cart. Try again."
+  },
   "leftover": {
     "label_one": "Unapplied changes · {{count}} day left",
     "label_other": "Unapplied changes · {{count}} days left",
