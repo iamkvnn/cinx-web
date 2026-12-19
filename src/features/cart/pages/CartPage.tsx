@@ -16,7 +16,7 @@ import { StateCard } from "@/shared/ui/learn/StateCard";
 import { CartLine } from "../components/CartLine";
 import { CartSummary, TicketSkeleton } from "../components/CartSummary";
 import { WishlistStrip } from "../components/WishlistStrip";
-import { cartSignature, priceOf, useCartActions, useCartLines, useVoucherPreview, useWishlistLines, voucherMessage } from "../lib/cart-data";
+import { cartSignature, priceOf, useCartActions, useCartLines, useCartSelection, useVoucherPreview, useWishlistLines, voucherMessage } from "../lib/cart-data";
 
 /** /cart (ui-spec-cart.md, layout CA, D57–D58): the lines, a sticky summary with the voucher, and the wishlist strip. */
 export function CartPage() {
@@ -30,8 +30,12 @@ export function CartPage() {
   const [appliedOnce, setAppliedOnce] = useState<string | null>(null);
 
   const lines = cart.data ?? [];
-  const signature = cartSignature(lines);
-  const preview = useVoucherPreview(code, signature);
+  const selection = useCartSelection(lines);
+  // everything below (totals, voucher, the way to checkout) follows the ticked courses, not the whole cart
+  const picked = lines.filter((l) => selection.selected.has(l.courseId));
+  const pickedIds = picked.map((l) => l.courseId);
+  const signature = cartSignature(picked);
+  const preview = useVoucherPreview(code, signature, pickedIds);
   useEffect(() => {
     if (preview.isSuccess && code) setAppliedOnce(code);
   }, [preview.isSuccess, code]);
@@ -39,28 +43,30 @@ export function CartPage() {
   const wished = new Set((wishlist.data ?? []).map((w) => w.courseId));
   const inCart = new Set(lines.map((l) => l.courseId));
   const strip = (wishlist.data ?? []).filter((w) => !inCart.has(w.courseId));
-  const stopped = lines.filter((l) => !l.sellable).length;
-  const owned = lines.filter((l) => l.sellable && l.owned).length;
-  const blocked = stopped ? { kind: "stopped" as const, count: stopped } : owned ? { kind: "owned" as const, count: owned } : null;
+  const allPicked = selection.buyable.length > 0 && picked.length === selection.buyable.length;
 
   const voucher = !code ? null
+    : picked.length === 0 ? { code, error: t("voucher.errors.pickFirst", { code }) }
     : preview.isPending ? { code, checking: true }
     : preview.isError ? { code, error: appliedOnce === code ? t("voucher.errors.dropped", { code }) : voucherMessage(preview.error, code, t) }
     : { code, discount: preview.data?.discountAmount ?? 0 };
-  const saved = lines.filter((l) => l.sellable && !l.owned).reduce((sum, l) => sum + ((priceOf(l).was ?? priceOf(l).price) - priceOf(l).price), 0)
+  const saved = picked.reduce((sum, l) => sum + ((priceOf(l).was ?? priceOf(l).price) - priceOf(l).price), 0)
     + (voucher && "discount" in voucher && voucher.discount ? voucher.discount : 0);
   const discount = voucher && "discount" in voucher && voucher.discount ? voucher.discount : 0;
-  const total = Math.max(0, lines.filter((l) => l.sellable && !l.owned).reduce((sum, l) => sum + priceOf(l).price, 0) - discount);
+  const total = Math.max(0, picked.reduce((sum, l) => sum + priceOf(l).price, 0) - discount);
 
+  // checkout reads the chosen courses from the address, so a link (or a reload) always means the same purchase
+  const checkoutQuery = new URLSearchParams({ courses: pickedIds.join(",") });
+  if (voucher && "discount" in voucher && voucher.discount != null && !("error" in voucher)) checkoutQuery.set("voucher", voucher.code);
   // the main action: in the summary from md up, pinned to the bottom with the total on a phone
-  const proceed = blocked ? (
-    <span role="link" aria-disabled="true" aria-describedby="cart-blocked" className="inline-flex h-[54px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-soft text-base font-extrabold text-fg-subtle">
+  const proceed = picked.length === 0 ? (
+    <span role="link" aria-disabled="true" aria-describedby="cart-pick" className="inline-flex h-[54px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-soft text-base font-extrabold text-fg-subtle">
       {t("summary.proceed")}<ArrowRight aria-hidden className="size-4" />
     </span>
   ) : (
     <Link
       viewTransition
-      to={voucher && "discount" in voucher && voucher.discount != null && !("error" in voucher) ? `/checkout?voucher=${encodeURIComponent(voucher.code)}` : "/checkout"}
+      to={`/checkout?${checkoutQuery.toString()}`}
       className="group/go tactile inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-pop text-base font-extrabold text-on-pop [--depth:var(--color-pop-depth)]"
     >
       {t("summary.proceed")}<ArrowRight aria-hidden className="size-4 transition-transform duration-fast group-hover/go:translate-x-0.5 motion-reduce:transition-none" />
@@ -133,11 +139,25 @@ export function CartPage() {
         </p>
         <div className="mt-[22px] grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6 max-lg:grid-cols-1">
           <div className="flex flex-col gap-3">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-sm font-extrabold text-fg shadow-xs ring-1 ring-line has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+              <input
+                type="checkbox"
+                checked={allPicked}
+                disabled={selection.buyable.length === 0}
+                ref={(el) => { if (el) el.indeterminate = picked.length > 0 && !allPicked; }}
+                onChange={(event) => selection.setAll(event.target.checked)}
+                className="size-4 cursor-pointer rounded border-line-strong text-brand focus:ring-brand/30 disabled:cursor-not-allowed"
+              />
+              {t("selectAll")}
+              <span className="font-semibold text-fg-muted">· {t("selectedOf", { n: picked.length, total: selection.buyable.length })}</span>
+            </label>
             {lines.map((line, i) => (
               <Reveal key={line.courseId} variant="row" delay={Math.min(i, 5) * 60}>
                 <CartLine
                   line={line}
                   wished={wished.has(line.courseId)}
+                  selected={selection.selected.has(line.courseId)}
+                  onSelect={() => selection.toggle(line.courseId)}
                   busy={actions.busy === `remove:${line.courseId}` || actions.busy === `wish:${line.courseId}`}
                   onToggleWish={() => void actions.toggleWish(line.courseId, wished.has(line.courseId))}
                   onMove={() => void actions.removeUndoable(line, true)}
@@ -148,14 +168,19 @@ export function CartPage() {
           </div>
           <aside className="sticky top-[88px] max-lg:static">
             <CartSummary
-              eyebrow={t("count", { n: lines.length })}
-              lines={lines}
+              eyebrow={t("summary.selectedEyebrow", { n: picked.length })}
+              lines={picked}
               voucher={voucher}
               onApply={(value) => { setAppliedOnce(null); setCode(value); }}
               onClear={() => { setAppliedOnce(null); setCode(null); }}
-              blocked={blocked}
+              blocked={null}
               title={t("summary.title")}
-              action={<div className="max-md:hidden">{proceed}</div>}
+              action={
+                <>
+                  {picked.length === 0 ? <p id="cart-pick" className="m-0 text-xs font-bold leading-snug text-white/80">{t("summary.pickOne")}</p> : null}
+                  <div className="max-md:hidden">{proceed}</div>
+                </>
+              }
             />
           </aside>
         </div>

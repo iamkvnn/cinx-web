@@ -44,9 +44,13 @@ export function CheckoutPage() {
   const { data: user } = useCurrentUser();
   const cart = useCartLines();
   const policies = usePolicies();
-  const lines = cart.data ?? [];
+  // `courses` names what the cart page ticked; without it (an old link, the mobile app) the whole cart is bought
+  const asked = params.get("courses")?.split(",").map((id) => id.trim()).filter(Boolean) ?? [];
+  const everyLine = cart.data ?? [];
+  const lines = asked.length ? everyLine.filter((l) => asked.includes(l.courseId)) : everyLine;
+  const courseIds = asked.length ? lines.map((l) => l.courseId) : undefined;
   const signature = cartSignature(lines);
-  const preview = useVoucherPreview(code, signature);
+  const preview = useVoucherPreview(code, signature, courseIds);
   const [method, setMethod] = useState<PaymentMethod>("vnpay");
   const [placing, setPlacing] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -56,7 +60,7 @@ export function CheckoutPage() {
     setPlacing(true);
     setError(null);
     try {
-      const order = (await OrderApi.checkout(code && preview.isSuccess ? { voucherCode: code } : {}, checkoutKey(signature))).data;
+      const order = (await OrderApi.checkout({ ...(code && preview.isSuccess ? { voucherCode: code } : {}), ...(courseIds ? { courseIds } : {}) }, checkoutKey(signature))).data;
       clearCheckoutKey(signature);
       // a view transition swaps the route only after its snapshot, so the emptied cart can render here first
       if (order) {
