@@ -24,6 +24,7 @@ export const draftKeys = {
 };
 
 const PATH_TYPES = new Set<string>(["learning_path.create", "learning_path.replace_items"]);
+const CREATE_TYPE = "learning_path.create";
 
 /** The session's newest path draft, whatever its state (PENDING to edit, EXPIRED to refresh, EXECUTED done). */
 export function useSessionDraft(sessionId: string | null) {
@@ -38,16 +39,45 @@ export function useSessionDraft(sessionId: string | null) {
   });
 }
 
-/** Pending path drafts in the shape the /learning-paths panel lists (it predates the assistant). */
+/** Pending drafts of paths not created yet, in the shape the /learning-paths panel lists; an edit of a running path is never listed. */
 export function usePathDrafts() {
   return useQuery({
     queryKey: draftKeys.list,
     queryFn: async ({ signal }): Promise<AgentSessionSummary[]> => {
       const { items } = await AssistantApi.pendingActions<LearningPathDraftPayload>({ status: "PENDING" }, { signal });
-      return items.filter((a) => PATH_TYPES.has(a.type) && a.sessionId).map(toSummary);
+      return items.filter((a) => a.type === CREATE_TYPE && a.sessionId).map(toSummary);
     },
     staleTime: 15_000,
   });
+}
+
+/** The pending edit of each running path, by path id: the work a learner left unfinished (hidden from the drafts list). */
+export function useEditDrafts() {
+  return useQuery({
+    queryKey: [...draftKeys.list, "edit"],
+    queryFn: async ({ signal }): Promise<Map<string, DraftAction>> => {
+      const { items } = await AssistantApi.pendingActions<LearningPathDraftPayload>({ status: "PENDING" }, { signal });
+      const byPath = new Map<string, DraftAction>();
+      for (const action of items) {
+        const pathId = action.payload.pathId;
+        if (action.type === "learning_path.replace_items" && action.sessionId && pathId && !byPath.has(pathId)) byPath.set(pathId, action);
+      }
+      return byPath;
+    },
+    staleTime: 15_000,
+  });
+}
+
+/** True when an edit draft differs from the path it edits: the lessons, their order or their phases. */
+export function editsPath(draft: DraftAction, path: { items?: { courseId?: string; lessonId?: string; orderIndex?: number; phase?: string | null }[] | null }): boolean {
+  const saved = [...(path.items ?? [])].filter((i) => i.courseId && i.lessonId).sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+  if (saved.length !== draft.payload.items.length) return true;
+  return draft.payload.items.some((item, i) => item.lessonId !== saved[i].lessonId || (item.phase ?? null) !== (saved[i].phase ?? null));
+}
+
+/** Whole days an unfinished edit has left before the draft expires (at least 1). */
+export function daysLeft(expiresAt: string): number {
+  return Math.max(1, Math.ceil((Date.parse(expiresAt) - Date.now()) / 86_400_000));
 }
 
 function toSummary(action: DraftAction): AgentSessionSummary {
@@ -163,14 +193,10 @@ export function applyPhaseOperation(payload: LearningPathDraftPayload, op: Phase
   }
 }
 
-/** A lesson added or moved takes the phase of the lesson before it (the first one's, at the top). */
-export function settlePhase(payload: LearningPathDraftPayload, lessonId: string): LearningPathDraftPayload {
-  if (!payload.items.some((i) => i.phase)) return payload;
-  const index = payload.items.findIndex((i) => i.lessonId === lessonId);
-  if (index < 0) return payload;
-  const neighbour = payload.items[index - 1] ?? payload.items[index + 1];
-  const items = payload.items.map((i, k) => (k === index ? { ...i, phase: neighbour?.phase ?? i.phase } : i));
-  return { ...payload, items };
+/** A dropped lesson takes the phase of the place it was dropped on (a draft without phases stays without). */
+export function placeInPhase(payload: LearningPathDraftPayload, lessonId: string, phase: string | null): LearningPathDraftPayload {
+  if (!phase || !payload.items.some((i) => i.phase)) return payload;
+  return { ...payload, items: payload.items.map((i) => (i.lessonId === lessonId ? { ...i, phase } : i)) };
 }
 
 /** A draft grouped by course gets phases: each run of one course's lessons becomes a phase named after the course. */

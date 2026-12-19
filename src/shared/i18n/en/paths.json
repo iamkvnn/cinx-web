@@ -109,6 +109,22 @@
     "lessonMetaPhase": "{{phase}} · {{course}} · {{minutes}} min",
     "lessonMeta": "Stage {{n}} · {{course}} · {{minutes}} min"
   },
+  "pay": {
+    "someUnavailable_one": "{{count}} course could not be added to the cart because it is not on sale.",
+    "someUnavailable_other": "{{count}} courses could not be added to the cart because they are not on sale.",
+    "failed": "Could not open the cart. Try again."
+  },
+  "leftover": {
+    "label_one": "Unapplied changes · {{count}} day left",
+    "label_other": "Unapplied changes · {{count}} days left",
+    "resume": "Keep editing",
+    "discard": "Discard",
+    "discardTitle": "Discard the unapplied changes?",
+    "discardText": "The path stays as it is now. What you edited so far is lost.",
+    "discardConfirm": "Discard changes",
+    "discardKeep": "Keep them",
+    "discardFailed": "Could not discard the changes. Try again."
+  },
   "header": {
     "edit": "Edit in workspace",
     "editShort": "Edit",
@@ -125,6 +141,7 @@
     "draftTitle": "In this draft",
     "draftCount": "{{lessons}} lessons · {{courses}} courses",
     "openAll": "Expand all",
+    "closeAll": "Collapse all",
     "done": "Done",
     "show": "Show {{count}} lessons",
     "here": "YOU ARE HERE",
@@ -212,9 +229,17 @@
     "loadFailed": "Could not open the draft",
     "creating": "Creating draft…",
     "createFailed": "Could not create the draft, try again",
-    "rail": { "templates": "Templates", "mine": "My courses", "search": "Find lessons", "undo": "Undo", "sessions": "Past sessions", "help": "How it works" },
+    "rail": { "templates": "Templates", "mine": "My courses", "search": "Find lessons", "undo": "Undo", "help": "How it works" },
     "kpis": { "lessons": "{{lessons}} lessons · {{stages}} stages", "hours": "~{{hours}} h", "weeks": "~{{weeks}} weeks", "buy": "{{count}} to buy" },
-    "sync": { "saved": "Saved · version {{version}}", "saving": "Saving…", "ai": "AI is editing…" },
+    "discard": {
+      "button": "Discard changes",
+      "title": "Discard the unapplied changes?",
+      "text": "The path stays as it is now. What you edited so far is lost.",
+      "confirm": "Discard changes",
+      "keep": "Keep them",
+      "failed": "Could not discard the changes. Try again."
+    },
+    "sync": { "draft": "Draft saved", "unapplied": "Not applied to the path yet", "same": "No changes yet", "saving": "Saving…", "ai": "AI is editing…" },
     "view": { "canvas": "Canvas", "list": "List" },
     "start": {
       "title": "Start your path",

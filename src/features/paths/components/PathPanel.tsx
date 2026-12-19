@@ -83,7 +83,7 @@ export function PathPanel({ paths, drafts, covers, selected, folded, loading, cu
               role="tab"
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
-              className={cn("h-[30px] min-w-6 flex-1 truncate whitespace-nowrap rounded-[9px] px-2.5 text-[11.5px] font-extrabold text-fg-muted", filter === f && "bg-surface text-fg shadow-[0_1px_3px_rgba(20,19,43,.1)]")}
+              className={cn("h-[30px] min-w-0 flex-auto whitespace-nowrap rounded-[9px] px-2 text-[11.5px] font-extrabold text-fg-muted", filter === f && "bg-surface text-fg shadow-[0_1px_3px_rgba(20,19,43,.1)]")}
             >
               {t(`panel.filters.${f}`)}
             </button>

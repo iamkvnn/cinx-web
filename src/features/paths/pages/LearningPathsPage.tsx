@@ -19,10 +19,11 @@ import type { AgentSessionSummary } from "@/shared/types";
 import { NextCard, PathDetail, SceneHeader } from "../components/PathDetail";
 import { splitTitle } from "../lib/split-title";
 import { PathPanel, type CreateWay } from "../components/PathPanel";
-import { PathTimeline } from "../components/PathTimeline";
+import { PathLessons } from "../components/PathLessons";
 import {
   relativeWhen,
   resolveSelection,
+  phasesOf,
   stagesOf,
   useCourseCovers,
   useFeaturedPaths,
@@ -36,7 +37,7 @@ import {
 } from "../lib/paths-data";
 import { useWeekPlan } from "@/features/my-learning/lib/my-learning-data";
 import { PathScene } from "../scene/PathScene";
-import { usePathDrafts, useSessionDraft } from "../workspace/assistant-draft";
+import { daysLeft, editsPath, useEditDrafts, usePathDrafts, useSessionDraft, type DraftAction } from "../workspace/assistant-draft";
 import { useCurricula } from "../workspace/workspace-data";
 
 const FOLD_KEY = "cinx.paths.panelFolded";
@@ -77,6 +78,7 @@ export function LearningPathsPage() {
 
   const paths = usePaths();
   const drafts = usePathDrafts();
+  const edits = useEditDrafts();
   const [folded, setFolded] = useState(storedFold);
   const [sheetOpen, setSheetOpen] = useState(false);
   const toggleFold = () =>
@@ -151,6 +153,17 @@ export function LearningPathsPage() {
     }
   };
 
+  const discardEdit = async (edit: DraftAction) => {
+    const ok = await confirm({ title: t("leftover.discardTitle"), message: t("leftover.discardText"), confirmText: t("leftover.discardConfirm"), cancelText: t("leftover.discardKeep"), type: "danger" });
+    if (!ok) return;
+    try {
+      await AssistantApi.reject(edit.id, edit.version);
+      await invalidate();
+    } catch {
+      addToast(t("leftover.discardFailed"), "error");
+    }
+  };
+
   const share = async () => {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/learning-paths?path=${pathQuery.data?.id ?? ""}`);
@@ -174,6 +187,9 @@ export function LearningPathsPage() {
     main = <ErrorScene onRetry={() => void pathQuery.refetch()} />;
   } else if (pathQuery.data) {
     const path = pathQuery.data;
+    const edit = path.id ? edits.data?.get(path.id) : undefined;
+    const unfinished = edit && editsPath(edit, path) ? edit : null;
+    const resume = () => navigate(`/learning-paths/workspace/${unfinished!.sessionId}`);
     main = (
       <PathDetail
         path={path}
@@ -181,6 +197,7 @@ export function LearningPathsPage() {
         avatarUrl={avatarUrl}
         onPlay={play}
         onEdit={() => navigate(`/learning-paths/new?start=edit&path=${path.id}`)}
+        leftover={unfinished ? { days: daysLeft(unfinished.expiresAt), onResume: resume, onDiscard: () => void discardEdit(unfinished) } : null}
         onRebuild={() => navigate(`/learning-paths/new?start=copy&path=${path.id}`)}
         onDrop={() => void drop()}
         onShare={() => void share()}
@@ -345,21 +362,21 @@ function DraftView({ sessionId, summary, onDeleted }: { sessionId: string; summa
   const items = draft?.payload.items ?? [];
   const covers = useCourseCovers(items.map((i) => i.courseId));
   const curricula = useCurricula(items.map((i) => i.courseId));
-  const stages = useMemo(
+  const pathItems = useMemo(
     () =>
-      stagesOf(
-        items.map((item, index) => ({
-          courseId: item.courseId,
-          lessonId: item.lessonId,
-          orderIndex: index,
-          courseTitle: covers.data?.get(item.courseId)?.title,
-          lessonTitle: curricula.get(item.courseId)?.find((l) => l.lessonId === item.lessonId)?.title,
-          entitled: true,
-        })),
-        t("timeline.untitled"),
-      ),
-    [items, covers.data, curricula, t],
+      items.map((item, index) => ({
+        courseId: item.courseId,
+        lessonId: item.lessonId,
+        orderIndex: index,
+        phase: item.phase ?? null,
+        courseTitle: covers.data?.get(item.courseId)?.title,
+        lessonTitle: curricula.get(item.courseId)?.find((l) => l.lessonId === item.lessonId)?.title,
+        entitled: true,
+      })),
+    [items, covers.data, curricula],
   );
+  const stages = useMemo(() => stagesOf(pathItems, t("timeline.untitled")), [pathItems, t]);
+  const phases = useMemo(() => phasesOf(pathItems), [pathItems]);
   const withCovers = stages.map((s) => ({ ...s, cover: covers.data?.get(s.courseId)?.cover ?? null }));
 
   if (draftQuery.isPending) return <LoadingScene />;
@@ -414,7 +431,7 @@ function DraftView({ sessionId, summary, onDeleted }: { sessionId: string; summa
         />
       </PathScene>
       <div className="grid items-start gap-5 px-8 pb-12 pt-6 max-sm:px-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <PathTimeline stages={withCovers} title={t("timeline.draftTitle")} count={t("timeline.draftCount", { lessons, courses })} hereLabel={null} />
+        <PathLessons stages={withCovers} phases={phases} title={t("timeline.draftTitle")} count={t("timeline.draftCount", { lessons, courses })} />
         <section className="rounded-[22px] bg-surface p-[18px] shadow-[0_1px_2px_rgba(20,19,43,.05),0_0_0_1px_var(--color-line)]">
           <h2 className="mb-3 flex items-center gap-2 text-[14.5px] font-extrabold leading-normal [&_svg]:size-4 [&_svg]:text-brand"><Sparkles />{t("side.lastAi")}</h2>
           <p className="text-[12.5px] font-semibold leading-relaxed text-fg-muted">
