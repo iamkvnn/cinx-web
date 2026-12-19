@@ -1,6 +1,6 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, RefreshCw } from "lucide-react";
+import { ExternalLink, Eye, FileText, RefreshCw } from "lucide-react";
 import { LessonAiEntry } from "../../lesson-ai/LessonAiEntry";
 import { useTranslation } from "react-i18next";
 import { ArticleLessonApi } from "@/shared/api/endpoints/course-api";
@@ -17,9 +17,9 @@ import { PrerequisitesSection } from "./PrerequisitesSection";
 import { KIND_TINT } from "../ui/kind-tint";
 import { useLessonMeta } from "./use-lesson-meta";
 
-const ACCEPT = ".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation";
+const ACCEPT = ".pdf,application/pdf";
 
-/** Bài đọc (ew-editor ?art): a PDF, Word or PowerPoint file the learner reads on the lesson page. */
+/** Bài đọc (ew-editor ?art): a PDF the learner reads on the lesson page (the server refuses any other type); the instructor can open it here. */
 export function ArticleEditor({ lesson }: { lesson: FlatLesson }) {
   const { t, i18n } = useTranslation("studio");
   const { courseId, locked, uploads, refreshReadiness } = useEditor();
@@ -33,6 +33,7 @@ export function ArticleEditor({ lesson }: { lesson: FlatLesson }) {
   });
   const job = useUploadJobs(uploads).find((j) => j.lessonId === lesson.id && j.kind === "article" && j.status !== "done");
   const replaceRef = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState(false);
   const data = article.data;
 
   function pick(file: File) {
@@ -64,7 +65,13 @@ export function ArticleEditor({ lesson }: { lesson: FlatLesson }) {
           action={t("editor.article.replace")}
           onAction={() => replaceRef.current?.click()}
           disabled={locked || Boolean(job)}
-        />
+        >
+          <button type="button" onClick={() => setPreview((open) => !open)} aria-expanded={preview} className={btn("ghost", "md", "h-9")}>
+            <Eye aria-hidden />{preview ? t("editor.article.hidePreview") : t("editor.article.preview")}
+          </button>
+          <a href={data.articleUrl} target="_blank" rel="noreferrer" className={btn("ghost", "md", "h-9")}><ExternalLink aria-hidden />{t("editor.article.open")}</a>
+        </FileCard>
+        {preview ? <iframe src={data.articleUrl} title={data.fileName ?? t("editor.group.article")} className="mt-3 block h-[70vh] min-h-[420px] w-full rounded-xl border-0 bg-white ring-1 ring-line" /> : null}
         <input ref={replaceRef} type="file" accept={ACCEPT} hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }} />
       </>
     );

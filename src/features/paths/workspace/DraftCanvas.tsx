@@ -20,7 +20,7 @@ interface DraftCanvasProps {
   aiFocus: string | null;
   onRemove: (lessonId: string) => void;
   /** a lesson dragged within the draft or from the library, dropped before the item at `index` (or at the end) */
-  onDropAt: (index: number, payload: { courseId: string; lessonId: string; fromDraft: boolean }) => void;
+  onDropAt: (index: number, payload: { courseId: string; lessonId: string; fromDraft: boolean }, phase: string | null) => void;
   onAddFromCourse: (courseId: string) => void;
   onAsk: (lessonTitle: string) => void;
 }
@@ -36,6 +36,11 @@ export function DraftCanvas({ stages, view, locked, covers, owned, prices, recen
     event.dataTransfer.setData(LESSON_MIME, JSON.stringify({ courseId, lessonId, fromDraft: true }));
     event.dataTransfer.effectAllowed = "move";
   };
+  // a row's lower half drops after it, so the last row of a list can be dropped below
+  const at = (event: DragEvent, index: number) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return index + (event.clientY > box.top + box.height / 2 ? 1 : 0);
+  };
   const over = (event: DragEvent, index: number) => {
     if (locked || !event.dataTransfer.types.includes(LESSON_MIME)) return;
     event.preventDefault();
@@ -47,7 +52,7 @@ export function DraftCanvas({ stages, view, locked, covers, owned, prices, recen
     const raw = event.dataTransfer.getData(LESSON_MIME);
     if (!raw || locked) return;
     try {
-      onDropAt(index, JSON.parse(raw));
+      onDropAt(index, JSON.parse(raw), null);
     } catch {
       // not a lesson
     }
@@ -62,9 +67,9 @@ export function DraftCanvas({ stages, view, locked, covers, owned, prices, recen
         key={item.lessonId}
         draggable={!locked}
         onDragStart={(e) => dragStart(e, stage.courseId, item.lessonId)}
-        onDragOver={(e) => over(e, position)}
+        onDragOver={(e) => over(e, at(e, position))}
         onDragLeave={() => setDropIndex(null)}
-        onDrop={(e) => drop(e, position)}
+        onDrop={(e) => drop(e, at(e, position))}
         className={cn(
           "group/row relative grid items-center gap-2.5 text-[13px] font-semibold leading-snug [&+&]:shadow-[inset_0_1px_0_var(--color-line)]",
           compact ? "grid-cols-[14px_16px_minmax(0,1fr)_auto] px-3 py-2" : "grid-cols-[18px_28px_minmax(0,1fr)_auto_auto] px-3 py-2.5",

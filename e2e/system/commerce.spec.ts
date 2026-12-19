@@ -25,6 +25,7 @@ test("E2E-COM-01 add to cart, see it in the cart, remove it", async ({ page, req
   await added;
   await page.goto("/cart");
   await expect(page.getByText(course.title).first()).toBeVisible();
+  await page.getByRole("checkbox", { name: /Chọn tất cả/ }).check();
   await expect(page.getByRole("link", { name: "Tiến hành thanh toán" })).toBeEnabled();
 
   await page.getByRole("button", { name: `Xoá ${course.title} khỏi giỏ` }).click();

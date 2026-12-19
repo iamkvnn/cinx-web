@@ -89,6 +89,37 @@ export function useCartSelection(lines: CartLine[]) {
   };
 }
 
+/** Ticks exactly these courses in the cart page (the store `useCartSelection` reads), so checkout opens on them. */
+export function selectInCart(courseIds: string[]) {
+  try {
+    sessionStorage.setItem(SELECTION_KEY, JSON.stringify(courseIds));
+  } catch {
+    // storage blocked: the cart opens with nothing ticked
+  }
+}
+
+/**
+ * Puts the courses a learner wants to pay for in the cart and ticks them: the ones already there are left alone, an owned one
+ * (409) is skipped, and a course that cannot be bought is reported in `failed`.
+ */
+export function useBuyCourses() {
+  const queryClient = useQueryClient();
+  return async (courseIds: string[], inCart: Set<string>): Promise<{ failed: string[] }> => {
+    const failed: string[] = [];
+    for (const id of courseIds) {
+      if (inCart.has(id)) continue;
+      try {
+        await CartApi.addToCart(id);
+      } catch (error) {
+        if (toApiError(error)?.status !== 409) failed.push(id);
+      }
+    }
+    selectInCart(courseIds.filter((id) => !failed.includes(id)));
+    await queryClient.invalidateQueries({ queryKey: ["cart"] });
+    return { failed };
+  };
+}
+
 /** The price a line is sold at, and the course's list price when it is higher. */
 export function priceOf(line: { price: number | null; course?: CourseResponse }) {
   const price = line.price ?? coursePricing(line.course).effective;

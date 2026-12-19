@@ -43,7 +43,6 @@ import { NextCertificateFrame } from "@/features/my-learning/components/certific
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { NextCard, SceneHeader } from "@/features/paths/components/PathDetail";
 import { PathCover } from "@/features/paths/components/PathCover";
-import { PathTimeline } from "@/features/paths/components/PathTimeline";
 import { CycleSwitch } from "@/features/plans/components/CycleSwitch";
 import { PlanBanner } from "@/features/plans/components/PlanBanner";
 import { PlanStrip } from "@/features/plans/components/PlanStrip";
@@ -500,8 +499,6 @@ const paths: GallerySection = {
   title: "Learn · Lộ trình",
   group: "Learner",
   specimens: [
-    s("PathTimeline · đang học", "src/features/paths/components/PathTimeline.tsx", () => <PathTimeline stages={M.STAGES} title="Toàn bộ bài học" count="7 bài · 3 khoá" hereLabel="BẠN Ở ĐÂY" priceOf={() => "499.000 ₫"} onPlay={noop} />, { note: "Chặng xong gập sẵn; chặng chưa mua có giá." }),
-    s("PathTimeline · bản nháp", "src/features/paths/components/PathTimeline.tsx", () => <PathTimeline stages={M.STAGES.slice(1)} title="Bản nháp" count="5 bài" hereLabel={null} />),
     s("PathCover · các biến thể", "src/features/paths/components/PathCover.tsx", () => (
       <div className="flex flex-wrap items-center gap-8 p-2">
         <PathCover covers={[M.cover(1), M.cover(2), M.cover(3)]} />

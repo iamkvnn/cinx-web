@@ -10,6 +10,14 @@ import type { DraftPhase } from "./workspace-data";
 import { LESSON_KIND_ICON } from "@/shared/lib/lesson-kinds";
 
 
+/** Where a dragged lesson would land: the insert position, the phase it joins, and which edge of the row (or header) shows it. */
+interface DropTarget {
+  index: number;
+  phase: string | null;
+  mark: string;
+  side: "before" | "after" | "head" | "end";
+}
+
 interface PhaseListProps {
   phases: DraftPhase[];
   locked: boolean;
@@ -19,7 +27,8 @@ interface PhaseListProps {
   /** While the agent builds: the phases still to come (named when it announced an outline); `idle` once it stopped. */
   pending?: { outline: string[] | null; idle?: boolean } | null;
   onRemove: (lessonId: string) => void;
-  onDropAt: (index: number, payload: { courseId: string; lessonId: string; fromDraft: boolean }) => void;
+  /** A lesson dropped before the lesson at `index` (or at the end), into the phase named `phase`. */
+  onDropAt: (index: number, payload: { courseId: string; lessonId: string; fromDraft: boolean }, phase: string | null) => void;
   onAsk: (lessonTitle: string) => void;
   onRename: (start: number, name: string) => void;
   /** Starts a new phase at the lesson with this index. */
@@ -33,23 +42,29 @@ interface PhaseListProps {
  */
 export function PhaseList({ phases, locked, recentAi, marked, pending, onRemove, onDropAt, onAsk, onRename, onSplit, onMergeUp }: PhaseListProps) {
   const { t } = useTranslation("paths");
-  const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const [target, setTarget] = useState<DropTarget | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [menu, setMenu] = useState<number | null>(null);
   const total = phases.reduce((n, p) => n + p.items.length, 0);
 
-  const over = (event: DragEvent, index: number) => {
+  // the upper half of a row drops before it and the lower half after it, in the row's own phase
+  const rowTarget = (event: DragEvent, lessonId: string, index: number, phase: string): DropTarget => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const after = event.clientY > box.top + box.height / 2;
+    return { index: index + (after ? 1 : 0), phase, mark: lessonId, side: after ? "after" : "before" };
+  };
+  const over = (event: DragEvent, next: DropTarget) => {
     if (locked || !event.dataTransfer.types.includes(LESSON_MIME)) return;
     event.preventDefault();
-    setDropIndex(index);
+    setTarget(next);
   };
-  const drop = (event: DragEvent, index: number) => {
+  const dropOn = (event: DragEvent, next: DropTarget) => {
     event.preventDefault();
-    setDropIndex(null);
+    setTarget(null);
     const raw = event.dataTransfer.getData(LESSON_MIME);
     if (!raw || locked) return;
     try {
-      onDropAt(index, JSON.parse(raw));
+      onDropAt(next.index, JSON.parse(raw), next.phase);
     } catch {
       // not a lesson
     }
@@ -72,7 +87,12 @@ export function PhaseList({ phases, locked, recentAi, marked, pending, onRemove,
 
   const filled = (phase: DraftPhase, p: number) => (
     <section key={`${phase.start}-${phase.name}`} className="rounded-lg bg-surface shadow-sm">
-      <div className="flex items-center gap-2.5 px-3 py-2.5">
+      <div
+        onDragOver={(e) => over(e, { index: phase.start, phase: phase.name, mark: `head-${phase.start}`, side: "head" })}
+        onDragLeave={() => setTarget(null)}
+        onDrop={(e) => dropOn(e, { index: phase.start, phase: phase.name, mark: `head-${phase.start}`, side: "head" })}
+        className={cn("flex items-center gap-2.5 rounded-t-lg px-3 py-2.5", target?.mark === `head-${phase.start}` && "bg-brand-subtle")}
+      >
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-xs font-extrabold text-white">{p + 1}</span>
         {editing === phase.start ? (
           <input
@@ -119,14 +139,15 @@ export function PhaseList({ phases, locked, recentAi, marked, pending, onRemove,
                 e.dataTransfer.setData(LESSON_MIME, JSON.stringify({ courseId: item.courseId, lessonId: item.lessonId, fromDraft: true }));
                 e.dataTransfer.effectAllowed = "move";
               }}
-              onDragOver={(e) => over(e, index)}
-              onDragLeave={() => setDropIndex(null)}
-              onDrop={(e) => drop(e, index)}
+              onDragOver={(e) => over(e, rowTarget(e, item.lessonId, index, phase.name))}
+              onDragLeave={() => setTarget(null)}
+              onDrop={(e) => dropOn(e, rowTarget(e, item.lessonId, index, phase.name))}
               className={cn(
                 "group/row grid grid-cols-[18px_28px_minmax(0,1fr)_auto_auto] items-center gap-2.5 border-t border-line px-3 py-2",
                 recentAi.has(item.lessonId) && "bg-brand-subtle/50",
                 agentMarkClass(marked?.has(item.lessonId) ?? false),
-                dropIndex === index && "border-t-2 border-t-brand",
+                target?.mark === item.lessonId && target.side === "before" && "border-t-2 border-t-brand",
+                target?.mark === item.lessonId && target.side === "after" && "border-b-2 border-b-brand",
                 !locked && "cursor-grab",
               )}
             >
@@ -166,10 +187,10 @@ export function PhaseList({ phases, locked, recentAi, marked, pending, onRemove,
       {pending && !outline ? <PendingPhase name={null} n={phases.length + 1} current /> : null}
       {pending && !pending.idle ? null : (
         <div
-          onDragOver={(e) => over(e, total)}
-          onDragLeave={() => setDropIndex(null)}
-          onDrop={(e) => drop(e, total)}
-          className={cn("grid h-14 place-items-center rounded-lg border-2 border-dashed border-line text-sm font-semibold text-fg-subtle", dropIndex === total && "border-brand text-brand")}
+          onDragOver={(e) => over(e, { index: total, phase: phases[phases.length - 1]?.name ?? null, mark: "end", side: "end" })}
+          onDragLeave={() => setTarget(null)}
+          onDrop={(e) => dropOn(e, { index: total, phase: phases[phases.length - 1]?.name ?? null, mark: "end", side: "end" })}
+          className={cn("grid h-14 place-items-center rounded-lg border-2 border-dashed border-line text-sm font-semibold text-fg-subtle", target?.mark === "end" && "border-brand text-brand")}
         >
           {t("phaseEdit.dropEnd")}
         </div>

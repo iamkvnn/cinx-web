@@ -42,8 +42,9 @@ export const AssistantAnswer = memo(function AssistantAnswer({ turn, variant, se
   const { body, check } = variant === "tutor" && turn.phase === "done" ? splitCheckQuestion(turn.text) : { body: turn.text, check: null };
   const inline = (text: string): ReactNode[] => withTimestamps(text, onSeek);
   const folded = turn.plan.length > 0 || turn.steps.length > 0;
-  // no text yet: the answer is being written and checked before it is shown
-  const waiting = turn.plan[0] ?? t(body ? `status.${variant}` : "agent.composing");
+  // while it works, the plan and every step show as they arrive; between two steps the line says the model is thinking
+  const live = streaming && folded;
+  const waiting = (live ? undefined : turn.plan[0]) ?? t(body ? `status.${variant}` : "agent.composing");
 
   return (
     <div aria-busy={streaming || undefined} className="flex flex-col gap-2 text-sm leading-relaxed text-fg">
@@ -60,15 +61,15 @@ export const AssistantAnswer = memo(function AssistantAnswer({ turn, variant, se
         </Button>
       ) : null}
 
-      {open ? (
+      {open || live ? (
         <ol className="m-0 ml-1.5 flex list-none flex-col gap-2 border-l border-line py-0.5 pl-4 text-xs">
           {turn.plan.map((step, i) => <li key={`p${i}`} className="text-fg-muted">{i + 1}. {step}</li>)}
           {turn.steps.map((step) => (
             <li key={step.callId} className="relative font-semibold text-fg">
               <span aria-hidden className={cn("absolute -left-6 top-0 grid size-4 place-items-center rounded-full", step.status === "error" ? "bg-bad-subtle text-bad" : "bg-ai-subtle text-ai")}>
-                {step.status === "error" ? <TriangleAlert className="size-2.5" /> : <Check className="size-2.5" />}
+                {step.status === "error" ? <TriangleAlert className="size-2.5" /> : step.status === "run" ? <Loader className="size-2.5 animate-spin motion-reduce:animate-none" /> : <Check className="size-2.5" />}
               </span>
-              {label(step, "done")}
+              {label(step, step.status === "run" ? "run" : "done")}
             </li>
           ))}
         </ol>

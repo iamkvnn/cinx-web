@@ -109,6 +109,22 @@
     "lessonMetaPhase": "{{phase}} · {{course}} · {{minutes}} phút",
     "lessonMeta": "Chặng {{n}} · {{course}} · {{minutes}} phút"
   },
+  "pay": {
+    "someUnavailable_one": "{{count}} khoá chưa thêm được vào giỏ vì đang không bán.",
+    "someUnavailable_other": "{{count}} khoá chưa thêm được vào giỏ vì đang không bán.",
+    "failed": "Chưa mở được giỏ hàng. Thử lại sau nhé."
+  },
+  "leftover": {
+    "label_other": "Có thay đổi chưa cập nhật · còn {{count}} ngày",
+    "label_one": "Có thay đổi chưa cập nhật · còn {{count}} ngày",
+    "resume": "Tiếp tục chỉnh",
+    "discard": "Bỏ",
+    "discardTitle": "Bỏ các thay đổi chưa cập nhật?",
+    "discardText": "Lộ trình giữ nguyên như hiện tại. Những chỗ bạn đã chỉnh dở sẽ mất.",
+    "discardConfirm": "Bỏ thay đổi",
+    "discardKeep": "Giữ lại",
+    "discardFailed": "Chưa bỏ được thay đổi. Thử lại sau nhé."
+  },
   "header": {
     "edit": "Chỉnh trong workspace",
     "editShort": "Chỉnh",
@@ -125,6 +141,7 @@
     "draftTitle": "Trong bản nháp",
     "draftCount": "{{lessons}} bài · {{courses}} khoá",
     "openAll": "Mở hết",
+    "closeAll": "Thu gọn hết",
     "done": "Xong",
     "show": "Xem {{count}} bài",
     "here": "BẠN Ở ĐÂY",
@@ -212,9 +229,17 @@
     "loadFailed": "Chưa mở được bản nháp",
     "creating": "Đang tạo bản nháp…",
     "createFailed": "Chưa tạo được bản nháp, thử lại",
-    "rail": { "templates": "Mẫu lộ trình", "mine": "Khoá của tôi", "search": "Tìm bài học", "undo": "Hoàn tác", "sessions": "Phiên cũ", "help": "Cách dùng" },
+    "rail": { "templates": "Mẫu lộ trình", "mine": "Khoá của tôi", "search": "Tìm bài học", "undo": "Hoàn tác", "help": "Cách dùng" },
     "kpis": { "lessons": "{{lessons}} bài · {{stages}} chặng", "hours": "~{{hours}} giờ", "weeks": "~{{weeks}} tuần", "buy": "{{count}} khoá cần mua" },
-    "sync": { "saved": "Đã lưu · phiên bản {{version}}", "saving": "Đang lưu…", "ai": "AI đang chỉnh…" },
+    "discard": {
+      "button": "Bỏ thay đổi",
+      "title": "Bỏ các thay đổi chưa cập nhật?",
+      "text": "Lộ trình giữ nguyên như hiện tại. Những chỗ bạn đã chỉnh dở sẽ mất.",
+      "confirm": "Bỏ thay đổi",
+      "keep": "Giữ lại",
+      "failed": "Chưa bỏ được thay đổi. Thử lại sau nhé."
+    },
+    "sync": { "draft": "Đã lưu nháp", "unapplied": "Chưa cập nhật vào lộ trình", "same": "Chưa có thay đổi", "saving": "Đang lưu…", "ai": "AI đang chỉnh…" },
     "view": { "canvas": "Canvas", "list": "Danh sách" },
     "start": {
       "title": "Bắt đầu lộ trình của bạn",
