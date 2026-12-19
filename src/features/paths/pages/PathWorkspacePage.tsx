@@ -175,8 +175,9 @@ export function PathWorkspacePage() {
   const phases = useMemo(() => draftPhases(proposal, curricula), [proposal, curricula]);
   const wide = useWide();
   const [copilotSheet, setCopilotSheet] = useState(false);
-  // the pinned commit bar lifts the assistant button above itself, as StickyActionBar does
-  const pinned = !wide && proposal.items.length > 0;
+  // the commit bar lifts the assistant button above itself, as StickyActionBar does: pinned on a narrow screen, and
+  // running to the right edge when the copilot column is folded
+  const pinned = (!wide || folded) && proposal.items.length > 0;
   // below md the assistant is the tab bar's "Trợ lý" (as on every page); it opens this page's copilot sheet
   useEffect(() => {
     if (wide) return;
