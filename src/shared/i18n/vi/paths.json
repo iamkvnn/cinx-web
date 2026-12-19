@@ -109,6 +109,17 @@
     "lessonMetaPhase": "{{phase}} · {{course}} · {{minutes}} phút",
     "lessonMeta": "Chặng {{n}} · {{course}} · {{minutes}} phút"
   },
+  "leftover": {
+    "label_other": "Có thay đổi chưa cập nhật · còn {{count}} ngày",
+    "label_one": "Có thay đổi chưa cập nhật · còn {{count}} ngày",
+    "resume": "Tiếp tục chỉnh",
+    "discard": "Bỏ",
+    "discardTitle": "Bỏ các thay đổi chưa cập nhật?",
+    "discardText": "Lộ trình giữ nguyên như hiện tại. Những chỗ bạn đã chỉnh dở sẽ mất.",
+    "discardConfirm": "Bỏ thay đổi",
+    "discardKeep": "Giữ lại",
+    "discardFailed": "Chưa bỏ được thay đổi. Thử lại sau nhé."
+  },
   "header": {
     "edit": "Chỉnh trong workspace",
     "editShort": "Chỉnh",
@@ -125,6 +136,7 @@
     "draftTitle": "Trong bản nháp",
     "draftCount": "{{lessons}} bài · {{courses}} khoá",
     "openAll": "Mở hết",
+    "closeAll": "Thu gọn hết",
     "done": "Xong",
     "show": "Xem {{count}} bài",
     "here": "BẠN Ở ĐÂY",

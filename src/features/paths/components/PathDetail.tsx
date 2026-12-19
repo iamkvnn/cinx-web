@@ -31,13 +31,15 @@ interface PathDetailProps {
   avatarUrl?: string | null;
   onPlay: (lesson: StageLesson) => void;
   onEdit: () => void;
+  /** An edit the learner left unfinished: days before it expires, and how to take it up or drop it. */
+  leftover?: { days: number; onResume: () => void; onDiscard: () => void } | null;
   onRebuild: () => void;
   onDrop: () => void;
   onShare: () => void;
 }
 
 /** One path: the road scene with its header, facts and next card, then every lesson and the side boxes. */
-export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, onRebuild, onDrop, onShare }: PathDetailProps) {
+export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, leftover, onRebuild, onDrop, onShare }: PathDetailProps) {
   const { t, i18n } = useTranslation("paths");
   const timeline = useRef<PathLessonsHandle>(null);
   const [menu, setMenu] = useState(false);
@@ -227,6 +229,14 @@ export function PathDetail({ path, justCreated, avatarUrl, onPlay, onEdit, onReb
         <SceneFacts facts={facts} />
         <div className="max-sm:hidden">{card}</div>
       </PathScene>
+      {leftover && open ? (
+        <div role="status" className="mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-warn-subtle px-4 py-2.5 text-sm font-bold text-warn-strong">
+          <Pencil className="size-4 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">{t("leftover.label", { count: leftover.days })}</span>
+          <button type="button" onClick={leftover.onResume} className="h-8 rounded-lg bg-surface px-3 text-xs font-extrabold text-fg shadow-sm hover:bg-soft">{t("leftover.resume")}</button>
+          <button type="button" onClick={leftover.onDiscard} className="h-8 rounded-lg px-3 text-xs font-extrabold hover:bg-black/5">{t("leftover.discard")}</button>
+        </div>
+      ) : null}
       {/* on a phone the next card sits below the scene, so the road stays visible */}
       {card ? <div className="px-4 pt-4 sm:hidden">{cloneElement(card, { inline: true })}</div> : null}
       <div className="grid grid-cols-3 gap-2 px-4 pt-4 lg:hidden">

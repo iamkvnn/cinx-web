@@ -109,6 +109,17 @@
     "lessonMetaPhase": "{{phase}} · {{course}} · {{minutes}} min",
     "lessonMeta": "Stage {{n}} · {{course}} · {{minutes}} min"
   },
+  "leftover": {
+    "label_one": "Unapplied changes · {{count}} day left",
+    "label_other": "Unapplied changes · {{count}} days left",
+    "resume": "Keep editing",
+    "discard": "Discard",
+    "discardTitle": "Discard the unapplied changes?",
+    "discardText": "The path stays as it is now. What you edited so far is lost.",
+    "discardConfirm": "Discard changes",
+    "discardKeep": "Keep them",
+    "discardFailed": "Could not discard the changes. Try again."
+  },
   "header": {
     "edit": "Edit in workspace",
     "editShort": "Edit",
@@ -125,6 +136,7 @@
     "draftTitle": "In this draft",
     "draftCount": "{{lessons}} lessons · {{courses}} courses",
     "openAll": "Expand all",
+    "closeAll": "Collapse all",
     "done": "Done",
     "show": "Show {{count}} lessons",
     "here": "YOU ARE HERE",

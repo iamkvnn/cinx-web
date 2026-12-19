@@ -24,6 +24,7 @@ export const draftKeys = {
 };
 
 const PATH_TYPES = new Set<string>(["learning_path.create", "learning_path.replace_items"]);
+const CREATE_TYPE = "learning_path.create";
 
 /** The session's newest path draft, whatever its state (PENDING to edit, EXPIRED to refresh, EXECUTED done). */
 export function useSessionDraft(sessionId: string | null) {
@@ -38,16 +39,45 @@ export function useSessionDraft(sessionId: string | null) {
   });
 }
 
-/** Pending path drafts in the shape the /learning-paths panel lists (it predates the assistant). */
+/** Pending drafts of paths not created yet, in the shape the /learning-paths panel lists; an edit of a running path is never listed. */
 export function usePathDrafts() {
   return useQuery({
     queryKey: draftKeys.list,
     queryFn: async ({ signal }): Promise<AgentSessionSummary[]> => {
       const { items } = await AssistantApi.pendingActions<LearningPathDraftPayload>({ status: "PENDING" }, { signal });
-      return items.filter((a) => PATH_TYPES.has(a.type) && a.sessionId).map(toSummary);
+      return items.filter((a) => a.type === CREATE_TYPE && a.sessionId).map(toSummary);
     },
     staleTime: 15_000,
   });
+}
+
+/** The pending edit of each running path, by path id: the work a learner left unfinished (hidden from the drafts list). */
+export function useEditDrafts() {
+  return useQuery({
+    queryKey: [...draftKeys.list, "edit"],
+    queryFn: async ({ signal }): Promise<Map<string, DraftAction>> => {
+      const { items } = await AssistantApi.pendingActions<LearningPathDraftPayload>({ status: "PENDING" }, { signal });
+      const byPath = new Map<string, DraftAction>();
+      for (const action of items) {
+        const pathId = action.payload.pathId;
+        if (action.type === "learning_path.replace_items" && action.sessionId && pathId && !byPath.has(pathId)) byPath.set(pathId, action);
+      }
+      return byPath;
+    },
+    staleTime: 15_000,
+  });
+}
+
+/** True when an edit draft differs from the path it edits: the lessons, their order or their phases. */
+export function editsPath(draft: DraftAction, path: { items?: { lessonId?: string; orderIndex?: number; phase?: string | null }[] | null }): boolean {
+  const saved = [...(path.items ?? [])].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+  if (saved.length !== draft.payload.items.length) return true;
+  return draft.payload.items.some((item, i) => item.lessonId !== saved[i].lessonId || (item.phase ?? null) !== (saved[i].phase ?? null));
+}
+
+/** Whole days an unfinished edit has left before the draft expires (at least 1). */
+export function daysLeft(expiresAt: string): number {
+  return Math.max(1, Math.ceil((Date.parse(expiresAt) - Date.now()) / 86_400_000));
 }
 
 function toSummary(action: DraftAction): AgentSessionSummary {

@@ -16,7 +16,7 @@ import { curriculumQuery } from "../workspace/workspace-data";
 
 /**
  * /learning-paths/new?start=ai|template|manual|edit|copy[&template=<featuredId>][&path=<pathId>]:
- * a template, an edit or a copy becomes an assistant draft right away; the other starts open an empty workspace,
+ * a template or a copy becomes an assistant draft right away, an edit resumes the path's own draft or starts one; the other starts open an empty workspace,
  * whose session begins with the first AI turn or manual change. Either way this entry is replaced (Back does not repeat it).
  */
 export function NewPathRoute() {
@@ -58,10 +58,22 @@ export function NewPathRoute() {
       return null;
     }
 
+    // a path with an edit left open resumes it: "Chỉnh" never adds a second draft
+    const resume = async (): Promise<string | null> => {
+      if (start !== "edit" || !path) return null;
+      const { items } = await AssistantApi.pendingActions<LearningPathDraftPayload>({ status: "PENDING" });
+      return items.find((a) => a.type === "learning_path.replace_items" && a.payload.pathId === path && a.sessionId)?.sessionId ?? null;
+    };
+
     // an empty template or manual start opens the library on the right tab
     const open = start === "template" && !template ? "?lib=templates" : start === "manual" ? "?lib=mine" : start === "ai" ? "?focus=ai" : "";
-    seed()
-      .then(async (payload) => {
+    resume()
+      .then(async (sessionId) => {
+        if (sessionId) {
+          void navigate(`/learning-paths/workspace/${sessionId}`, { replace: true });
+          return;
+        }
+        const payload = await seed();
         if (!payload) {
           void navigate(`/learning-paths/workspace/new${open}`, { replace: true });
           return;

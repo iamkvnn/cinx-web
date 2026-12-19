@@ -44,6 +44,8 @@ export const PathLessons = forwardRef<PathLessonsHandle, PathLessonsProps>(funct
   const here = groups.flatMap((g) => g.rows).find((r) => !r.done && !r.locked);
   const current = Math.max(0, groups.findIndex((g) => here !== undefined && g.rows.includes(here)));
   const [openItems, setOpenItems] = useState<string[]>([`p${current}`]);
+  const allIds = groups.map((_, i) => `p${i}`);
+  const allOpen = allIds.length > 0 && allIds.every((id) => openItems.includes(id));
   const touched = (g: { rows: Row[] }) => Boolean(mark) && g.rows.some((r) => mark!.keys.has(r.lessonId));
   // a phase the agent just changed opens, so the change is in view
   useEffect(() => {
@@ -87,9 +89,16 @@ export const PathLessons = forwardRef<PathLessonsHandle, PathLessonsProps>(funct
 
   return (
     <section aria-label={title} className="min-w-0 rounded-xl bg-surface px-4 pb-2 pt-4 shadow-sm">
-      <h2 className="m-0 flex items-baseline gap-2.5 px-2 text-lg font-extrabold">
-        {title}<small className="text-xs font-bold text-fg-subtle">{count}</small>
-      </h2>
+      <div className="flex items-baseline gap-2.5 px-2">
+        <h2 className="m-0 flex items-baseline gap-2.5 text-lg font-extrabold">
+          {title}<small className="text-xs font-bold text-fg-subtle">{count}</small>
+        </h2>
+        {groups.length > 1 ? (
+          <button type="button" onClick={() => setOpenItems(allOpen ? [] : allIds)} className="ml-auto text-xs font-bold text-brand hover:underline">
+            {allOpen ? t("timeline.closeAll") : t("timeline.openAll")}
+          </button>
+        ) : null}
+      </div>
       <Accordion type="multiple" value={openItems} onValueChange={setOpenItems}>
         {groups.map((g, i) => {
           const done = g.rows.filter((r) => r.done).length;
