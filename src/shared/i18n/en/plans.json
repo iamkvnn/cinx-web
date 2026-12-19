@@ -81,8 +81,10 @@
     "busy": "Working…"
   },
   "mine": {
-    "eyebrow": "MY PLAN",
-    "label": "My plan",
+    "eyebrowLearner": "MY LEARNER PLAN",
+    "eyebrowCreator": "MY INSTRUCTOR PLAN",
+    "labelLearner": "My learner plan",
+    "labelCreator": "My instructor plan",
     "tagCurrent": "Current",
     "tagPending": "Confirming",
     "tagEnding": "Ends {{date}}",

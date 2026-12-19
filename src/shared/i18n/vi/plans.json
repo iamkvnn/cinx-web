@@ -81,8 +81,10 @@
     "busy": "Đang xử lý…"
   },
   "mine": {
-    "eyebrow": "GÓI CỦA TÔI",
-    "label": "Gói của tôi",
+    "eyebrowLearner": "GÓI HỌC VIÊN CỦA TÔI",
+    "eyebrowCreator": "GÓI GIẢNG VIÊN CỦA TÔI",
+    "labelLearner": "Gói học viên của tôi",
+    "labelCreator": "Gói giảng viên của tôi",
     "tagCurrent": "Đang dùng",
     "tagPending": "Đang xác nhận",
     "tagEnding": "Sẽ kết thúc {{date}}",

@@ -8,6 +8,8 @@ import { formatPlanDate } from "../lib/format";
 import { isFree } from "../lib/plans";
 
 interface PlanStripProps {
+  /** Which of the account's two subscriptions the band shows: the learner line's or the instructor line's. */
+  line?: "learner" | "creator";
   status: "loading" | "error" | "ready";
   subscription: SubscriptionResponse | null;
   plan?: PublishedPlan;
@@ -21,14 +23,16 @@ interface PlanStripProps {
   onRetry: () => void;
 }
 
-/** "Gói của tôi" as one band above the plans: the plan and its state, this month's credits, then cancel or resume. */
-export function PlanStrip({ status, subscription, plan, usage, pending, busy, onCancel, onResume, onRetry, scheduledPlan, onUndoScheduled }: PlanStripProps) {
+/** One of "Gói của tôi" as a band above the plans: the plan and its state, this month's credits when given, then cancel or resume. */
+export function PlanStrip({ line = "learner", status, subscription, plan, usage, pending, busy, onCancel, onResume, onRetry, scheduledPlan, onUndoScheduled }: PlanStripProps) {
   const { t } = useTranslation("plans");
+  const eyebrow = t(line === "creator" ? "mine.eyebrowCreator" : "mine.eyebrowLearner");
+  const label = t(line === "creator" ? "mine.labelCreator" : "mine.labelLearner");
   const shell = "flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl bg-surface px-6 py-5 shadow-sm max-sm:px-4";
 
   if (status === "loading") {
     return (
-      <section aria-busy aria-label={t("mine.label")} className={shell}>
+      <section aria-busy aria-label={label} className={shell}>
         <Skeleton className="h-10 w-56" />
         <Skeleton className="h-3 min-w-48 flex-1" />
       </section>
@@ -36,7 +40,7 @@ export function PlanStrip({ status, subscription, plan, usage, pending, busy, on
   }
   if (status === "error") {
     return (
-      <section aria-label={t("mine.label")} className={shell}>
+      <section aria-label={label} className={shell}>
         <p role="alert" className="m-0 text-sm font-semibold text-bad-strong">{t("mine.loadError")}</p>
         <button type="button" onClick={onRetry} className="min-h-11 text-sm font-extrabold text-brand">{t("error.retry")}</button>
       </section>
@@ -44,9 +48,9 @@ export function PlanStrip({ status, subscription, plan, usage, pending, busy, on
   }
   if (!subscription) {
     return (
-      <section aria-label={t("mine.label")} className={shell}>
+      <section aria-label={label} className={shell}>
         <div className="grid gap-1">
-          <span className="text-xs font-extrabold uppercase tracking-wide text-fg-subtle">{t("mine.eyebrow")}</span>
+          <span className="text-xs font-extrabold uppercase tracking-wide text-fg-subtle">{eyebrow}</span>
           <b className="text-lg font-extrabold">{t("mine.noneTitle")}</b>
         </div>
         <p className="m-0 min-w-0 flex-1 text-sm text-fg-muted">{t("strip.noneText")}</p>
@@ -68,9 +72,9 @@ export function PlanStrip({ status, subscription, plan, usage, pending, busy, on
   const leftPct = usage?.limit && left !== null ? (left / usage.limit) * 100 : null;
 
   return (
-    <section aria-label={t("mine.label")} className={shell}>
+    <section aria-label={label} className={shell}>
       <div className="grid min-w-0 gap-1">
-        <span className="text-xs font-extrabold uppercase tracking-wide text-fg-subtle">{t("mine.eyebrow")}</span>
+        <span className="text-xs font-extrabold uppercase tracking-wide text-fg-subtle">{eyebrow}</span>
         <h2 className="m-0 flex flex-wrap items-center gap-2 text-xl font-extrabold leading-tight">
           {name}
           <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold", warn ? "bg-warn-subtle text-warn-strong" : "bg-brand-subtle text-brand")}>

@@ -102,6 +102,11 @@ function mine(): SubscriptionResponse | null {
   return sub("LEARNER_FREE");
 }
 
+/** The instructor line's subscription of an instructor: the free creator plan, or Pro with the "creator-pro" flag. */
+function creatorMine(): SubscriptionResponse {
+  return previewProposal("creator-pro") ? sub("INSTRUCTOR_PRO", { currentPeriodEnd: "2026-11-12T00:00:00+07:00" }) : sub("INSTRUCTOR_FREE");
+}
+
 /** Gói đăng ký: the published plans of both lines, the persona's subscription and, on a paid plan, its credits. */
 export function plansRoutes({ persona, state }: FixtureContext): FixtureRoute[] {
   const sale = !previewProposal("billing-off");
@@ -117,6 +122,7 @@ export function plansRoutes({ persona, state }: FixtureContext): FixtureRoute[] 
           : ok([...LEARNER, ...CREATOR].map((p) => ({ ...p, purchasable: p.offers[0].amount == null || sale }))),
     },
     { method: "GET", path: "/subscriptions/me", reply: () => ok(persona === "guest" ? null : held) },
+    { method: "GET", path: "/subscriptions/me/creator", reply: () => ok(persona === "instructor" ? creatorMine() : null) },
     // the free plan's meter stays with the assistant fixture ("aiquota" spends it)
     ...(paid ? [{ method: "GET", path: "/assistant/usage", reply: () => ({ body: usage }) }] : []),
   ];
