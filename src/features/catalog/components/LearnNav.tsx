@@ -142,7 +142,7 @@ export function LearnNav() {
                 <Tab to="/campus"><span className="inline-flex items-center gap-1.5">{t("campus:nav.tab")}<span className="campus-live-dot size-1.5 rounded-full bg-bad text-bad" /></span></Tab>
               </>
             ) : (
-              <NavLink to="/instructor" className={linkClass}>{t("nav.teach")}</NavLink>
+              <NavLink to="/teach" className={linkClass}>{t("nav.teach")}</NavLink>
             )}
           </nav>
           {collapsed ? (

@@ -69,7 +69,7 @@ export function LearnNavMenu({ signedIn, onSearch }: LearnNavMenuProps) {
       ]
     : [
         { to: "/courses", label: t("nav.explore"), end: true },
-        { to: "/instructor", label: t("nav.teach") },
+        { to: "/teach", label: t("nav.teach") },
       ];
 
   return (

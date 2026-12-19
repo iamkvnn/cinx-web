@@ -31,8 +31,8 @@ export function LearnFooter({ compact = false }: { compact?: boolean }) {
     );
   }
   const columns = [
-    { title: t("footer.explore"), links: [{ to: "/courses", label: t("footer.allCourses") }, { to: "/courses", label: t("footer.paths") }, { to: "/plans", label: t("footer.pricing") }] },
-    { title: t("footer.instructors"), links: [{ to: "/instructor", label: t("footer.teach") }] },
+    { title: t("footer.explore"), links: [{ to: "/courses", label: t("footer.allCourses") }, { to: "/learning-paths", label: t("footer.paths") }, { to: "/plans", label: t("footer.pricing") }] },
+    { title: t("footer.instructors"), links: [{ to: "/teach", label: t("footer.teach") }] },
     { title: t("footer.about"), links: [{ to: policyPath(policies.data, "TERMS"), label: t("footer.terms") }] },
     {
       title: t("footer.support"),

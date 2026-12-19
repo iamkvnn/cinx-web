@@ -1,6 +1,6 @@
 import { Image } from "@/shared/ui/Image";
 import { Link } from "react-router";
-import { BookOpen, LogOut, UserRound, Bell, Presentation, Sparkles } from "lucide-react";
+import { BookOpen, GraduationCap, LogOut, UserRound, Bell, Presentation, Sparkles } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { logout, selectRoles, useAuthStore } from "@/features/auth";
@@ -121,7 +121,12 @@ export function CoursesUserMenu({ user }: { user: UserDto }) {
               <Presentation aria-hidden className="size-4" />
               {t("studio:nav.channel")}
             </Link>
-          ) : null}
+          ) : (
+            <Link role="menuitem" to="/teach" onClick={() => setIsOpen(false)} className={item}>
+              <GraduationCap aria-hidden className="size-4" />
+              {t("nav.teach")}
+            </Link>
+          )}
           <button role="menuitem" type="button" onClick={handleLogout} className={`${base} hover:text-bad-strong focus-visible:text-bad-strong`}>
             <LogOut aria-hidden className="size-4" />
             {t("nav.logout")}
