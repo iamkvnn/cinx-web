@@ -56,6 +56,8 @@ export interface OrderResponse {
 /** POST /api/v1/orders — always covers the whole cart; requires an Idempotency-Key header. */
 export interface CheckoutRequest {
   voucherCode?: string;
+  /** The cart courses to buy; absent or empty buys the whole cart. */
+  courseIds?: string[];
 }
 
 /** GET /api/v1/vouchers/{code}/preview — computed against the caller's current cart. */

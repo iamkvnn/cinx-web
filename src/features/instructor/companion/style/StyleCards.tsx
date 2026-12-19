@@ -11,6 +11,7 @@ import { useDraftById, useLessonDraft, usePatchDraftLayout } from "../../lesson-
 import { isSpec, layoutsChanged, useFrameScenes, type ShownStyle } from "./frames";
 import { StyleFrame, StyleFramePair } from "./StyleFrames";
 import { canChangeStyle, useCourseStyle, useSaveCourseStyle } from "./queries";
+import { isUndone } from "../same";
 
 /** The lesson being edited: its draft's scenes when CozX holds one, and its title for the page frame. */
 function useEditedLesson(courseId: string) {
@@ -101,14 +102,13 @@ function CourseStyleChanged({ courseId, data, onAnswer }: { courseId: string; da
   const current = useCourseStyle(courseId).data;
   const { scenes, lessonTitle } = useEditedLesson(courseId);
   const save = useSaveCourseStyle(courseId);
-  const [undone, setUndone] = useState(false);
+  const undone = isUndone(current?.style, data.before, data.after);
   const [failure, fail, clear] = useFailure();
 
   const flip = async () => {
     clear();
     try {
       await save.mutateAsync({ source: "COZX", spec: undone ? data.after : data.before });
-      setUndone(!undone);
     } catch (error) {
       fail(error);
     }
@@ -148,25 +148,24 @@ function useDraftChange(courseId: string, draftId: string, data: { version: numb
   const style = useCourseStyle(courseId).data;
   const patch = usePatchDraftLayout();
   const { lessons, row } = useEditor();
-  const [undone, setUndone] = useState(false);
   const [failed, setFailed] = useState(false);
   const flip = async (to: Omit<DraftPatch, "version">) => {
     if (!draft) return;
     setFailed(false);
     try {
       await patch.mutateAsync({ draft: { ...draft, version: Math.max(draft.version, data.version) }, patch: to });
-      setUndone(!undone);
     } catch {
       setFailed(true);
     }
   };
   const lessonTitle = lessons.find((lesson) => lesson.id === draft?.lessonId)?.title ?? row.title;
-  return { t, draft, style, patch, undone, flip, lessonTitle, failure: failed ? t("lessonStyle.changed.draftFailed") : undefined };
+  return { t, draft, style, patch, flip, lessonTitle, failure: failed ? t("lessonStyle.changed.draftFailed") : undefined };
 }
 
 /** The lesson's own layout set: the first content scene of the draft in the set before and after; null is the course's set. */
 function LessonLayoutsChanged({ courseId, data }: { courseId: string; data: Extract<AssistantStyleChanged, { kind: "lessonLayouts" }> }) {
-  const { t, draft, style, patch, undone, flip, lessonTitle, failure } = useDraftChange(courseId, data.draftId, data);
+  const { t, draft, style, patch, flip, lessonTitle, failure } = useDraftChange(courseId, data.draftId, data);
+  const undone = isUndone(draft?.layoutSet ?? null, data.before, data.after);
   const scenes = useFrameScenes(draft?.scenes.length ? draft.scenes : undefined);
   const frame = (lessonSet: LayoutSet | null) => style ? (
     <StyleFrame scene={scenes.firstContent} style={style.style} lessonSet={lessonSet} assets={style.assets} label={t("lessonStyle.frames.content")} index={scenes.firstContentIndex} total={scenes.total} lessonTitle={lessonTitle} />
@@ -187,9 +186,10 @@ function LessonLayoutsChanged({ courseId, data }: { courseId: string; data: Extr
 
 /** One scene's own page: that scene drawn with the page before and after; null is the set's variant. */
 function ScenePageChanged({ courseId, data }: { courseId: string; data: Extract<AssistantStyleChanged, { kind: "scenePage" }> }) {
-  const { t, draft, style, patch, undone, flip, lessonTitle, failure } = useDraftChange(courseId, data.draftId, data);
+  const { t, draft, style, patch, flip, lessonTitle, failure } = useDraftChange(courseId, data.draftId, data);
   const at = draft?.scenes.findIndex((scene) => scene.id === data.sceneId) ?? -1;
   const scene = draft && at >= 0 ? draft.scenes[at] : undefined;
+  const undone = isUndone(scene?.page ?? null, data.before, data.after);
   const frame = (page: LayoutVariant | null) => style && scene ? (
     <StyleFrame scene={{ ...scene, page }} style={style.style} lessonSet={draft?.layoutSet} assets={style.assets} label={t("lessonStyle.frames.content")} index={at} total={draft?.scenes.length ?? 1} lessonTitle={lessonTitle} />
   ) : <div className="aspect-video animate-pulse rounded-md bg-soft motion-reduce:animate-none" />;

@@ -35,7 +35,7 @@ export const WishlistApi = {
 };
 
 export const OrderApi = {
-  /** Checks out the whole cart. Reuse the same key when retrying the same checkout. */
+  /** Checks out the whole cart, or only `body.courseIds` when named. Reuse the same key when retrying the same checkout. */
   checkout(body: CheckoutRequest, idempotencyKey: string): Promise<ApiResponse<OrderResponse>> {
     return apiClient.post("/api/v1/orders", body, { headers: idempotencyHeaders(idempotencyKey) });
   },
@@ -68,7 +68,9 @@ export const InstructorRevenueApi = {
 };
 
 export const VoucherApi = {
-  preview(code: string): Promise<ApiResponse<VoucherPreviewResponse>> {
-    return apiClient.get(`/api/v1/vouchers/${encodeURIComponent(code.trim())}/preview`);
+  /** Against the whole cart, or only `courseIds` when named. */
+  preview(code: string, courseIds?: string[]): Promise<ApiResponse<VoucherPreviewResponse>> {
+    const query = courseIds?.length ? `?courseIds=${courseIds.map(encodeURIComponent).join(",")}` : "";
+    return apiClient.get(`/api/v1/vouchers/${encodeURIComponent(code.trim())}/preview${query}`);
   },
 };

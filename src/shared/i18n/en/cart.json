@@ -8,10 +8,13 @@
     "stepOf": "{{n}}/3 · {{name}}",
     "secure": "Secure checkout"
   },
+  "selectAll": "Select all",
+  "selectedOf": "{{n}} of {{total}} selected",
   "count": "{{n}} courses",
   "saving": " · you save {{amount}}",
   "none": "No courses yet",
   "line": {
+    "selectLabel": "Select {{title}} to check out",
     "by": "Instructor {{name}}",
     "lessons": "{{n}} lessons",
     "hours": "{{n}} h",
@@ -29,6 +32,8 @@
     "untitled": "Course"
   },
   "summary": {
+    "selectedEyebrow": "{{n}} selected",
+    "pickOne": "Select at least one course to check out",
     "title": "Summary",
     "original": "Original price",
     "courseDiscount": "Course discounts",
@@ -49,6 +54,7 @@
     "clear": "Remove voucher",
     "applied": "{{amount}} off",
     "errors": {
+      "pickFirst": "Select at least one course to apply {{code}}.",
       "notFound": "Code {{code}} does not exist.",
       "VOUCHER_EXPIRED": "Code {{code}} has expired. Try another one.",
       "VOUCHER_NOT_ACTIVE": "Code {{code}} can't be used right now.",

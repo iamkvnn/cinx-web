@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Clapperboard, FileText, History, LoaderCircle, Pause, Play, Presentation, RefreshCw, Sparkles, TriangleAlert, Video, VolumeX, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAgentMark } from "@/features/assistant";
@@ -17,7 +17,7 @@ import { OverflowMark } from "../lesson-ai/OverflowMark";
 import { Provenance } from "../lesson-ai/parts";
 import { SceneView } from "../lesson-ai/SceneView";
 import type { LayoutSet, LessonStyle } from "../lesson-ai/style/spec";
-import { useAiBuilds, useCreateDraft, useDeleteDraft, useDraftEditor, useDraftRevision, useDraftRevisions, useLessonDraft, useRestoreRevision } from "../lesson-ai/queries";
+import { useAiBuilds, useDraftEditor, useDraftRevision, useDraftRevisions, useLessonDraft, useRestoreRevision, useRetryDraft } from "../lesson-ai/queries";
 import { DraftScript, Narration } from "./DraftScript";
 import { hhmm } from "./time";
 import { useCompanion } from "./store";
@@ -139,8 +139,13 @@ function useWritingTotal(draft: LessonDraft, shown: number) {
 function StripScene({ scene, index, active, changed, style, lessonSet, assets, onPick }: { scene: Scene; index: number; active: boolean; changed: boolean; style?: LessonStyle; lessonSet?: LayoutSet | null; assets?: Record<string, string>; onPick: () => void }) {
   const { t } = useTranslation("studio");
   const [overflowing, setOverflowing] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  // the strip scrolls sideways: bring the scene on the stage into view, as the player moves on
+  useEffect(() => {
+    if (active) button.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
   return (
-    <button type="button" onClick={onPick} aria-current={active || undefined} className={cn("relative block w-28 overflow-hidden rounded-md ring-1 ring-line transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50", active && "ring-2 ring-brand")}>
+    <button ref={button} type="button" onClick={onPick} aria-current={active || undefined} className={cn("relative block w-28 overflow-hidden rounded-md ring-1 ring-line transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50", active && "ring-2 ring-brand")}>
       <SceneView scene={scene} style={style} lessonSet={lessonSet} assets={assets} still onOverflowChange={setOverflowing} />
       <span className="flex items-center justify-between bg-surface px-1.5 py-0.5 text-xs font-semibold tabular-nums text-fg-muted">
         <span>{index + 1}</span>
@@ -346,10 +351,8 @@ function Loaded({ courseId, draft, title, width }: { courseId: string; draft: Le
   const set = useCompanion((s) => s.set);
   const editor = useDraftEditor(draft, () => blankContent(t("lessonAi.newScene"), t("lessonAi.newLine")));
   const restore = useRestoreRevision(draft);
-  const drop = useDeleteDraft(courseId, draft.lessonId);
-  const again = useCreateDraft(courseId, draft.lessonId);
-  // a failed draft is dropped and asked for again with the same brief, language and length
-  const retry = () => drop.mutateAsync(draft.id).then(() => again.mutate({ brief: draft.brief, language: draft.language, targetMinutes: draft.targetMinutes }));
+  // a failed draft is written again from its approved outline, not asked for from scratch
+  const retry = useRetryDraft(courseId, draft.lessonId);
   const changed = useChanged(draft);
   const viewing = version !== null && version !== draft.version ? version : null;
   const older = useDraftRevision(draft.id, viewing);
@@ -386,8 +389,8 @@ function Loaded({ courseId, draft, title, width }: { courseId: string; draft: Le
         {draft.status === "FAILED" ? (
           <div className="mx-auto max-w-xl">
             <p role="alert" className="m-0 mx-auto flex max-w-xl items-start gap-2 text-sm leading-relaxed text-fg-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-bad-strong"><TriangleAlert aria-hidden />{t(draft.error === "TIMEOUT" ? "lessonAi.draftTimeoutText" : "lessonAi.draftFailedText")}</p>
-            <button type="button" disabled={drop.isPending || again.isPending} onClick={() => void retry()} className={cn(btn("ghost", "sm"), "mt-3")}><RefreshCw aria-hidden />{t("lessonAi.retry")}</button>
-            {drop.isError || again.isError ? <p role="alert" className="m-0 mt-2 text-sm font-semibold text-bad-strong">{t("lessonAi.startFailed")}</p> : null}
+            <button type="button" disabled={retry.isPending} onClick={() => retry.mutate(draft.id)} className={cn(btn("ghost", "sm"), "mt-3")}><RefreshCw aria-hidden />{t("lessonAi.retry")}</button>
+            {retry.isError ? <p role="alert" className="m-0 mt-2 text-sm font-semibold text-bad-strong">{t(toApiError(retry.error)?.status === 429 ? "lessonAi.retryNoCredits" : "lessonAi.startFailed")}</p> : null}
           </div>
         ) : artTab === "preview" ? (
           <Preview draft={draft} title={title} scenes={scenes} readOnly={viewing !== null} changed={changed} onNarration={editor.ops.narration} wide={width > 900} />

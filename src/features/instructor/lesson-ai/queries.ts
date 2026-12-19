@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AiBuildApi, type AiBuildsView, type AttachAiBuild, type StartAiBuild } from "@/shared/api/endpoints/ai-build-api";
 import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
-import { LessonDraftApi, type DraftPatch, type DraftRevision, type DraftRevisionView, type LessonDraft, type LessonDraftSummary, type LessonDraftRequest, type Scene, type SceneChanges, type SceneContent, type SceneKind, type SceneOp } from "@/shared/api/endpoints/lesson-draft-api";
+import { LessonDraftApi, type DraftPatch, type DraftRevision, type DraftRevisionView, type LessonDraft, type LessonDraftSummary, type Scene, type SceneChanges, type SceneContent, type SceneKind, type SceneOp } from "@/shared/api/endpoints/lesson-draft-api";
 import { toApiError } from "@/shared/api/errors";
 import { applyOps, isActive, pushOp, textOf } from "./model";
 
@@ -121,19 +121,12 @@ export function usePatchDraftLayout() {
   });
 }
 
-export function useCreateDraft(courseId: string, lessonId: string) {
+/** Writes a failed first draft again from its approved outline; the answer is the draft, DRAFTING again. */
+export function useRetryDraft(courseId: string, lessonId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: Omit<LessonDraftRequest, "courseId" | "lessonId">) => LessonDraftApi.create({ courseId, lessonId, ...body }),
+    mutationFn: (draftId: string) => LessonDraftApi.retry(draftId),
     onSuccess: (draft) => queryClient.setQueryData(lessonAiKeys.draftOf(courseId, lessonId), draft),
-  });
-}
-
-export function useDeleteDraft(courseId: string, lessonId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (draftId: string) => LessonDraftApi.remove(draftId),
-    onSuccess: () => queryClient.setQueryData(lessonAiKeys.draftOf(courseId, lessonId), null),
   });
 }
 

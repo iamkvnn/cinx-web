@@ -274,7 +274,7 @@ export function AgentChat({
   useEffect(() => {
     const node = scroller.current;
     if (node) node.scrollTop = node.scrollHeight;
-  }, [turn.turns, history, turn.compaction]);
+  }, [turn.turns, history, turn.compaction, quota, blockedCode]);
   useEffect(() => { if (autoFocus) inputRef.current?.focus({ preventScroll: true }); }, [autoFocus]);
   useEffect(() => { if (prefill) inputRef.current?.focus({ preventScroll: true }); }, [prefill]);
   useEffect(() => { if (attach) inputRef.current?.focus({ preventScroll: true }); }, [attach]);

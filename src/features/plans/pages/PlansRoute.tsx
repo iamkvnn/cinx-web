@@ -15,7 +15,8 @@ import { useToastStore } from "@/shared/stores/toast-store";
 import type { PublishedPlan } from "@/shared/types";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
 import { StateCard } from "@/shared/ui/learn/StateCard";
-import { planKeys, useMySubscription, usePlans, useSubscriptionCommands, useUsage } from "../api/queries";
+import type { SubscriptionSlot } from "@/shared/api/endpoints/plans-api";
+import { planKeys, useMyCreatorSubscription, useMySubscription, usePlans, useSubscriptionCommands, useUsage } from "../api/queries";
 import { CycleSwitch } from "../components/CycleSwitch";
 import { PlanBanner } from "../components/PlanBanner";
 import { PlanCards } from "../components/PlanCards";
@@ -25,6 +26,7 @@ import { primaryButton } from "../components/plans-ui";
 import { formatPlanDate } from "../lib/format";
 import {
   clearCheckout,
+  creditsOf,
   hasYearly,
   holdsPlan,
   isFree,
@@ -45,8 +47,9 @@ import {
 const CONFIRM_TIMEOUT_MS = 10 * 60_000;
 
 /**
- * /plans, public. A signed-in user also gets "Gói của tôi" on the left; the table of plans is on the right
- * (ui-spec.md, layout PB). Line, cycle and the return from payment live in the URL.
+ * /plans, public. A signed-in user also gets "Gói của tôi" above the plans, one band per subscription: the learner
+ * plan and, for an instructor, the instructor plan. The table shows one line, chosen in the URL with the cycle and
+ * the return from payment. A command acts on the band's own slot, a change on the slot of the plan it targets.
  */
 export function PlansRoute() {
   const { t, i18n } = useTranslation("plans");
@@ -68,7 +71,8 @@ export function PlansRoute() {
   const memo = useMemo(() => (returning ? readCheckout() : null), [returning]);
   const [timedOut, setTimedOut] = useState(false);
   const polling = returning && Boolean(memo) && !timedOut;
-  const subscription = useMySubscription(signedIn, polling);
+  const learnerSub = useMySubscription(signedIn, polling);
+  const creatorSub = useMyCreatorSubscription(signedIn && isInstructor, polling);
   const commands = useSubscriptionCommands();
 
   const allPlans = useMemo(() => plans.data ?? [], [plans.data]);
@@ -77,10 +81,19 @@ export function PlansRoute() {
     () => allPlans.filter((plan) => plan.productLine === LINE_CODE[line]).sort((a, b) => (priceOf(a, "month") ?? 0) - (priceOf(b, "month") ?? 0)),
     [allPlans, line],
   );
-  const current = holdsPlan(subscription.data) ? subscription.data : null;
+  const learnerNow = holdsPlan(learnerSub.data) ? learnerSub.data : null;
+  const creatorNow = isInstructor && holdsPlan(creatorSub.data) ? creatorSub.data : null;
+  const current = line === "creator" ? creatorNow : learnerNow;
   const currentPlan = current ? allPlans.find((plan) => plan.code === current.planCode) : undefined;
-  const usage = useUsage(signedIn && Boolean(current));
-  const confirmed = Boolean(memo && subscription.data?.planCode === memo.target);
+  const usage = useUsage(signedIn && Boolean(learnerNow || creatorNow));
+  // the credit pool is one: with both plans the meter is their sum, so say what each adds
+  const creditShares = [learnerNow, creatorNow].flatMap((sub) => {
+    const held = sub ? allPlans.find((plan) => plan.code === sub.planCode) : undefined;
+    const credits = held ? creditsOf(held)?.quotaLimit : null;
+    return held && credits ? [{ name: held.name, credits }] : [];
+  });
+  const confirmed = Boolean(memo && (learnerSub.data?.planCode === memo.target || creatorSub.data?.planCode === memo.target));
+  const targetLine = memo ? allPlans.find((plan) => plan.code === memo.target)?.productLine : undefined;
   const waiting = polling && !confirmed;
   const billingOff = allPlans.some((plan) => !isFree(plan) && !plan.purchasable);
 
@@ -114,7 +127,13 @@ export function PlansRoute() {
     }, { replace: true, preventScrollReset: true });
 
   const failed = (error: unknown) => addToast(toApiError(error)?.code === "PLAN_OR_PRICE_UNAVAILABLE" ? t("error.billingClosed") : t("error.action"), "error");
-  const refreshMe = () => client.invalidateQueries({ queryKey: planKeys.me });
+  const refreshMe = () => Promise.all([client.invalidateQueries({ queryKey: planKeys.me }), client.invalidateQueries({ queryKey: planKeys.creator })]);
+  const slotOf = (value: PlanLine): SubscriptionSlot => (value === "creator" ? "CREATOR" : "BASE");
+  /** The subscription of a band and its plan; the commands below act on it, not on the line the table shows. */
+  const heldIn = (slot: SubscriptionSlot) => {
+    const sub = slot === "CREATOR" ? creatorNow : learnerNow;
+    return { sub, plan: sub ? allPlans.find((plan) => plan.code === sub.planCode) : undefined };
+  };
   const per = cycle === "year" ? t("cycle.perYear") : t("cycle.perMonth");
 
   /** Wait for the provider after a change that starts on payment: the same return state as a checkout. */
@@ -124,32 +143,34 @@ export function PlansRoute() {
     setParam("checkout", "return");
   }
 
-  async function askCancel() {
-    if (!current) return;
-    const name = currentPlan?.name ?? current.planCode;
-    const date = formatPlanDate(current.currentPeriodEnd);
+  async function askCancel(slot: SubscriptionSlot) {
+    const { sub, plan: held } = heldIn(slot);
+    if (!sub) return;
+    const name = held?.name ?? sub.planCode;
+    const date = formatPlanDate(sub.currentPeriodEnd);
     const ok = await confirm({ title: t("dialog.cancelTitle", { name }), message: t("dialog.cancelText", { date }), confirmText: t("dialog.cancelConfirm"), cancelText: t("dialog.cancelKeep"), type: "danger" });
     if (!ok) return;
     try {
-      await commands.cancel.mutateAsync();
+      await commands.cancel.mutateAsync(slot);
       addToast(t("toast.cancelled", { date }), "success");
     } catch (error) {
       failed(error);
     }
   }
 
-  async function undoScheduled() {
+  async function undoScheduled(slot: SubscriptionSlot) {
+    const { sub, plan: held } = heldIn(slot);
     try {
-      await commands.undoScheduled.mutateAsync();
-      addToast(t("toast.scheduledUndone", { name: currentPlan?.name ?? current?.planCode ?? "" }), "success");
+      await commands.undoScheduled.mutateAsync(slot);
+      addToast(t("toast.scheduledUndone", { name: held?.name ?? sub?.planCode ?? "" }), "success");
     } catch (error) {
       failed(error);
     }
   }
 
-  async function resume() {
+  async function resume(slot: SubscriptionSlot) {
     try {
-      await commands.resume.mutateAsync();
+      await commands.resume.mutateAsync(slot);
       addToast(t("toast.resumed"), "success");
     } catch (error) {
       failed(error);
@@ -184,7 +205,7 @@ export function PlansRoute() {
   async function onAction(plan: PublishedPlan, action: PlanAction) {
     if (action === "signin") return void login("/plans");
     if (action === "register") return void register("/plans");
-    if (action === "cancel") return void askCancel();
+    if (action === "cancel") return void askCancel(slotOf(line));
     const offer = offerFor(plan, cycle);
     if (!offer) return;
     const price = formatVnd(priceOf(plan, cycle) ?? 0);
@@ -283,7 +304,7 @@ export function PlansRoute() {
   if (billingOff) banners.push(<PlanBanner key="off" tone="info">{t("banner.billingOff")}</PlanBanner>);
   if (ending) {
     banners.push(
-      <PlanBanner key="ending" tone="warn" action={<button type="button" onClick={() => void resume()}>{t("action.resume")}</button>}>
+      <PlanBanner key="ending" tone="warn" action={<button type="button" onClick={() => void resume(slotOf(line))}>{t("action.resume")}</button>}>
         {t("banner.ending", { name: holdName, date: endDate })}
       </PlanBanner>,
     );
@@ -325,20 +346,30 @@ export function PlansRoute() {
       </header>
       {banners.length > 0 ? <div className="mb-5 grid gap-3">{banners}</div> : null}
       {signedIn ? (
-        <div className="mb-8">
-          <PlanStrip
-            status={subscription.isPending ? "loading" : subscription.isError ? "error" : "ready"}
-            subscription={current}
-            plan={currentPlan}
-            usage={usage.data}
-            pending={waiting}
-            busy={commands.busy}
-            onCancel={() => void askCancel()}
-            onResume={() => void resume()}
-            scheduledPlan={allPlans.find((plan) => plan.code === current?.scheduledChange?.planCode)}
-            onUndoScheduled={() => void undoScheduled()}
-            onRetry={() => void subscription.refetch()}
-          />
+        <div className="mb-8 grid gap-3">
+          {(["learner", ...(isInstructor ? ["creator"] : [])] as PlanLine[]).map((band) => {
+            const slot = slotOf(band);
+            const query = band === "creator" ? creatorSub : learnerSub;
+            const { sub, plan: held } = heldIn(slot);
+            return (
+              <PlanStrip
+                key={band}
+                line={band}
+                status={query.isPending ? "loading" : query.isError ? "error" : "ready"}
+                subscription={sub}
+                plan={held}
+                usage={band === "learner" ? usage.data : undefined}
+                shares={band === "learner" ? creditShares : undefined}
+                pending={waiting && targetLine === LINE_CODE[band]}
+                busy={commands.busy}
+                onCancel={() => void askCancel(slot)}
+                onResume={() => void resume(slot)}
+                scheduledPlan={allPlans.find((plan) => plan.code === sub?.scheduledChange?.planCode)}
+                onUndoScheduled={() => void undoScheduled(slot)}
+                onRetry={() => void query.refetch()}
+              />
+            );
+          })}
         </div>
       ) : null}
       {lineTabs}
