@@ -39,6 +39,8 @@ export function CourseCardActions({ children }: { children: ReactNode }) {
     const cartIds = new Set((cart.data ?? []).map((l) => l.courseId));
     return {
       canAdd: (course) => Boolean(course.id) && !owned.data?.has(course.id!) && !cartIds.has(course.id!),
+      owned: (course) => Boolean(course.id && owned.data?.has(course.id)),
+      inCart: (course) => Boolean(course.id && cartIds.has(course.id)),
       wished: (course) => Boolean(course.id && wishedIds.has(course.id)),
       async addToCart(course) {
         if (!signedIn) return toLogin();

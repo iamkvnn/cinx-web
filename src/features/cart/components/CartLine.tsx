@@ -18,6 +18,9 @@ const subscribeCoarse = (notify: () => void) => {
 interface CartLineProps {
   line: CartLineData;
   wished: boolean;
+  /** Ticked to buy now; a stopped or owned line cannot be ticked. */
+  selected: boolean;
+  onSelect: () => void;
   onToggleWish: () => void;
   /** Swipe right: saves the course to the wishlist and takes it out of the cart. */
   onMove?: () => void;
@@ -29,7 +32,7 @@ interface CartLineProps {
  * One course in the cart: cover, topic, title, instructor, facts, the wishlist toggle and remove; stopped/owned flagged.
  * On a phone it is a row: a small picture beside title and price, the actions on their own line below.
  */
-export function CartLine({ line, wished, onToggleWish, onMove, onRemove, busy = false }: CartLineProps) {
+export function CartLine({ line, wished, selected, onSelect, onToggleWish, onMove, onRemove, busy = false }: CartLineProps) {
   const { t } = useTranslation("cart");
   // swipe is for touch; a mouse already has the buttons in the row
   const touch = useSyncExternalStore(subscribeCoarse, () => window.matchMedia(COARSE).matches, () => false);
@@ -106,7 +109,19 @@ export function CartLine({ line, wished, onToggleWish, onMove, onRemove, busy = 
         tone,
       )}
     >
-      <span className="relative row-span-2 block aspect-video self-center overflow-hidden rounded-xl bg-soft max-sm:aspect-4/3 max-sm:self-start max-sm:rounded-lg">{picture}</span>
+      <span className="relative row-span-2 block aspect-video self-center overflow-hidden rounded-xl bg-soft max-sm:aspect-4/3 max-sm:self-start max-sm:rounded-lg">
+        {picture}
+        <label className="absolute left-2 top-2 grid size-7 cursor-pointer place-items-center rounded-lg bg-surface/95 shadow-sm">
+          <input
+            type="checkbox"
+            checked={selected}
+            disabled={Boolean(flag) || busy}
+            onChange={onSelect}
+            aria-label={t("line.selectLabel", { title })}
+            className="size-4 cursor-pointer rounded border-line-strong text-brand focus:ring-brand/30 disabled:cursor-not-allowed disabled:opacity-50"
+          />
+        </label>
+      </span>
       <span className="col-start-2 row-start-1 flex min-w-0 flex-col gap-1">
         {course?.category?.name ? <small className="text-xs font-extrabold text-brand max-sm:hidden">{course.category.name}</small> : null}
         <b className="line-clamp-2 text-base font-extrabold leading-snug text-fg max-sm:text-sm">{title}</b>

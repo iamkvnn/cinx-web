@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { Award, Check, Clock, ExternalLink, Heart, Share2, ShoppingCart, Star } from "lucide-react";
+import { Award, ExternalLink, Heart, Share2, ShoppingCart, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { CourseResponse } from "@/shared/types";
 import { formatNumber, formatRating, formatVnd } from "@/shared/i18n";
@@ -9,7 +9,6 @@ import { cn } from "@/shared/lib/utils";
 import { useToastStore } from "@/shared/stores/toast-store";
 import { Button } from "@/shared/ui/Button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/shared/ui/ContextMenu";
-import { Popover, PopoverAnchor, PopoverContent } from "@/shared/ui/Popover";
 import { coursePricing } from "@/shared/lib/course-pricing";
 
 /**
@@ -91,10 +90,12 @@ export function Thumb({ course, compact, hideCertificate, rich, row = rich }: { 
   );
 }
 
-/** What a card's right-click menu and hover preview can do with a course; a feature provides it (cart and wishlist live there). */
+/** What a card's buttons and right-click menu can do with a course; a feature provides it (cart, wishlist and ownership live there). */
 export interface CourseCardActions {
   /** Not owned and not in the cart yet. */
   canAdd: (course: CourseResponse) => boolean;
+  owned: (course: CourseResponse) => boolean;
+  inCart: (course: CourseResponse) => boolean;
   wished: (course: CourseResponse) => boolean;
   addToCart: (course: CourseResponse) => void;
   toggleWish: (course: CourseResponse) => void;
@@ -103,7 +104,7 @@ export interface CourseCardActions {
 const ActionsContext = createContext<CourseCardActions | null>(null);
 export const CourseCardActionsProvider = ActionsContext.Provider;
 
-// desktop only: a mouse on a screen wide enough for the preview to sit beside its card
+// a mouse on a screen wide enough for a right-click menu to be worth mounting
 const FINE = "(hover: hover) and (pointer: fine) and (min-width: 1024px)";
 const subscribeFine = (notify: () => void) => {
   const query = window.matchMedia(FINE);
@@ -112,29 +113,15 @@ const subscribeFine = (notify: () => void) => {
 };
 const useFinePointer = () => useSyncExternalStore(subscribeFine, () => window.matchMedia(FINE).matches, () => false);
 
-const PREVIEW_DELAY = 400;
-
-/**
- * A mouse's extras on a card: the right-click menu and, after a short hover, a raised preview. Mouse only: opened on
- * keyboard focus the preview covered the next card in the tab order. Not mounted on touch, where the card stays a plain link.
- */
+/** A mouse's extra on a card: the right-click menu. Not mounted on touch, where the card stays a plain link. */
 function CardExtras({ course, children }: { course: CourseResponse; children: ReactNode }) {
   const { t } = useTranslation("catalog");
   const navigate = useNavigate();
   const addToast = useToastStore((s) => s.addToast);
   const actions = useContext(ActionsContext);
-  const [preview, setPreview] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
   const wished = actions?.wished(course) ?? false;
   const canAdd = actions?.canAdd(course) ?? false;
   const href = course.id ? `/courses/${course.id}` : "/courses";
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const later = (open: boolean, delay: number) => {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setPreview(open), delay);
-  };
-  const hold = () => window.clearTimeout(timer.current);
 
   async function share() {
     const url = `${window.location.origin}${href}`;
@@ -150,32 +137,8 @@ function CardExtras({ course, children }: { course: CourseResponse; children: Re
   }
 
   return (
-    <ContextMenu onOpenChange={(open) => { if (open) { hold(); setPreview(false); } }}>
-      <Popover open={preview} onOpenChange={setPreview}>
-        <ContextMenuTrigger asChild>
-          <PopoverAnchor
-            asChild
-            onPointerEnter={(event: React.PointerEvent) => { if (event.pointerType === "mouse") later(true, PREVIEW_DELAY); }}
-            onPointerLeave={() => later(false, 120)}
-            onKeyDown={(event: React.KeyboardEvent) => { if (event.key === "Escape") { hold(); setPreview(false); } }}
-          >
-            {children}
-          </PopoverAnchor>
-        </ContextMenuTrigger>
-        <PopoverContent
-          side="right"
-          align="start"
-          sideOffset={12}
-          collisionPadding={16}
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => event.preventDefault()}
-          onPointerEnter={hold}
-          onPointerLeave={() => later(false, 120)}
-          className="w-80 overflow-hidden p-0 font-learn"
-        >
-          <CoursePreview course={course} wished={wished} canAdd={canAdd} onAdd={actions ? () => actions.addToCart(course) : undefined} onWish={actions ? () => actions.toggleWish(course) : undefined} />
-        </PopoverContent>
-      </Popover>
+    <ContextMenu>
+      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem onSelect={() => navigate(href, { viewTransition: true, state: courseLinkState(course) })}><ExternalLink aria-hidden />{t("cardMenu.open")}</ContextMenuItem>
         {actions ? <ContextMenuItem onSelect={() => actions.toggleWish(course)}><Heart aria-hidden className={cn(wished && "fill-current")} />{wished ? t("cardMenu.unwish") : t("cardMenu.wish")}</ContextMenuItem> : null}
@@ -187,46 +150,33 @@ function CardExtras({ course, children }: { course: CourseResponse; children: Re
   );
 }
 
-/** The raised preview: a larger cover, the description, a few facts and the two quick actions. */
-function CoursePreview({ course, wished, canAdd, onAdd, onWish }: { course: CourseResponse; wished: boolean; canAdd: boolean; onAdd?: () => void; onWish?: () => void }) {
-  const { t } = useTranslation("catalog");
-  const { t: tc } = useTranslation();
-  const image = course.images?.[0]?.imageUrl;
-  const h = hours(course);
-  const outcomes = (course.outcomes ?? []).slice(0, 3);
+/**
+ * The card's own buttons under the price, on every screen: "Thêm vào giỏ" or, once it is in the cart, "Xem giỏ hàng",
+ * and the heart; an owned course gets "Vào học" and no heart. It follows the stretched link in the DOM, so being positioned
+ * is enough to paint over it and keep a click from opening the course.
+ */
+function CardButtons({ course }: { course: CourseResponse }) {
+  const { t } = useTranslation();
+  const { t: tm } = useTranslation("catalog");
+  const actions = useContext(ActionsContext);
+  if (!actions || !course.id) return null;
+  const owned = actions.owned(course);
+  const wished = actions.wished(course);
   return (
-    <div>
-      <span className="relative block aspect-video bg-soft">{image ? <img src={image} alt="" className="size-full object-cover" /> : null}</span>
-      <div className="flex flex-col gap-3 p-4">
-        <div>
-          {course.category?.name ? <span className="text-xs font-bold text-brand">{course.category.name}</span> : null}
-          <p className="m-0 mt-0.5 line-clamp-2 text-base font-extrabold leading-snug text-fg">{course.title}</p>
-        </div>
-        {course.description ? <p className="m-0 line-clamp-3 text-sm leading-relaxed text-fg-muted">{course.description}</p> : null}
-        {outcomes.length ? (
-          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-fg">
-            {outcomes.map((line) => <li key={line} className="flex gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-ok-strong" /><span className="line-clamp-2">{line}</span></li>)}
-          </ul>
-        ) : null}
-        <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-fg-muted">
-          {h ? <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{tc("card.hours", { n: h })}</span> : null}
-          {typeof course.rating === "number" && course.rating > 0 ? <span className="inline-flex items-center gap-1"><Star aria-hidden className="size-3.5 fill-star text-star" />{formatRating(course.rating)}</span> : null}
-          {course.hasCertificate ? <span className="inline-flex items-center gap-1"><Award aria-hidden className="size-3.5" />{tc("card.certificate")}</span> : null}
-        </p>
-        <div className="flex items-center gap-2">
-          {canAdd && onAdd ? (
-            <Button size="sm" className="flex-1" onClick={onAdd}><ShoppingCart aria-hidden />{tc("card.addToCart")}</Button>
-          ) : (
-            <Button size="sm" variant="soft" className="flex-1" asChild><Link to={course.id ? `/courses/${course.id}` : "/courses"}>{t("cardMenu.open")}</Link></Button>
-          )}
-          {onWish ? (
-            <Button size="iconSm" variant="secondary" aria-pressed={wished} aria-label={wished ? t("cardMenu.unwish") : t("cardMenu.wish")} onClick={onWish} className={cn(wished && "text-bad")}>
-              <Heart aria-hidden className={cn(wished && "fill-current")} />
-            </Button>
-          ) : null}
-        </div>
-      </div>
-    </div>
+    <span className="relative mt-1.5 flex items-center gap-2">
+      {owned ? (
+        <Button size="sm" variant="soft" className="flex-1" asChild><Link to={`/learning/${course.id}`}>{t("card.goToCourse")}</Link></Button>
+      ) : actions.inCart(course) ? (
+        <Button size="sm" variant="soft" className="flex-1" asChild><Link to="/cart">{t("card.viewCart")}</Link></Button>
+      ) : (
+        <Button size="sm" className="flex-1" onClick={() => actions.addToCart(course)}><ShoppingCart aria-hidden />{t("card.addToCart")}</Button>
+      )}
+      {owned ? null : (
+        <Button size="iconSm" variant="secondary" aria-pressed={wished} aria-label={wished ? tm("cardMenu.unwish") : tm("cardMenu.wish")} onClick={() => actions.toggleWish(course)} className={cn(wished && "text-bad")}>
+          <Heart aria-hidden className={cn(wished && "fill-current")} />
+        </Button>
+      )}
+    </span>
   );
 }
 
@@ -305,6 +255,7 @@ export function CourseCard({ course, note, action, onOpen, rich, stacked }: Cour
           <Price course={course} />
           {action ? <span className="relative z-10 ml-auto self-center">{action}</span> : null}
         </span>
+        <CardButtons course={course} />
       </span>
     </article>
   );

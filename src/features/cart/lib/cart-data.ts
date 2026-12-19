@@ -42,14 +42,51 @@ export function cartSignature(lines: CartLine[]) {
   return lines.map((l) => l.courseId).sort((a, b) => a.localeCompare(b)).join(",");
 }
 
-/** The voucher preview, re-checked whenever the cart changes. */
-export function useVoucherPreview(code: string | null, signature: string) {
+/** The voucher preview, re-checked whenever the chosen courses change; `courseIds` left out means the whole cart. */
+export function useVoucherPreview(code: string | null, signature: string, courseIds?: string[]) {
   return useQuery({
     queryKey: cartKeys.voucher(code ?? "", signature),
-    queryFn: async () => (await VoucherApi.preview(code!)).data ?? null,
+    queryFn: async () => (await VoucherApi.preview(code!, courseIds)).data ?? null,
     enabled: Boolean(code) && signature.length > 0,
     retry: false,
   });
+}
+
+const SELECTION_KEY = "cinx.cart.selected";
+
+function readSelection(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(SELECTION_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The cart courses the learner ticked to buy. Nothing is ticked at first; only a line on sale and not yet owned can be.
+ * Kept in this tab, so a trip to checkout and back keeps the choice; a course that leaves the cart drops out of it.
+ */
+export function useCartSelection(lines: CartLine[]) {
+  const [stored, setStored] = useState<string[]>(readSelection);
+  const buyable = lines.filter((l) => l.sellable && !l.owned).map((l) => l.courseId);
+  const selected = new Set(buyable.filter((id) => stored.includes(id)));
+
+  function commit(next: string[]) {
+    setStored(next);
+    try {
+      sessionStorage.setItem(SELECTION_KEY, JSON.stringify(next));
+    } catch {
+      // storage blocked: the choice lasts as long as this page
+    }
+  }
+
+  return {
+    selected,
+    buyable,
+    toggle: (courseId: string) => commit(selected.has(courseId) ? [...selected].filter((id) => id !== courseId) : [...selected, courseId]),
+    setAll: (on: boolean) => commit(on ? buyable : []),
+  };
 }
 
 /** The price a line is sold at, and the course's list price when it is higher. */

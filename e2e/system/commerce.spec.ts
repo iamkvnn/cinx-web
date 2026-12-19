@@ -36,6 +36,7 @@ test("E2E-COM-02 an unknown voucher code is refused with a message", async ({ pa
   await api.post("/cart", { courseId: course.id });
 
   await page.goto("/cart");
+  await page.getByRole("checkbox", { name: /Chọn tất cả/ }).check();
   await page.getByPlaceholder("Nhập mã giảm giá").fill("NOPE-NOT-A-CODE");
   await page.getByRole("button", { name: "Áp dụng" }).click();
   await expect(page.getByText(/không tồn tại|không dùng được/)).toBeVisible();
@@ -49,6 +50,7 @@ test("E2E-COM-03 the checkout page shows the cart total; the same Idempotency-Ke
   await api.post("/cart", { courseId: course.id });
 
   await page.goto("/cart");
+  await page.getByRole("checkbox", { name: /Chọn tất cả/ }).check();
   await page.getByRole("link", { name: "Tiến hành thanh toán" }).click();
   await page.waitForURL(/\/checkout/);
   await expect(page.getByText(course.title).first()).toBeVisible();
