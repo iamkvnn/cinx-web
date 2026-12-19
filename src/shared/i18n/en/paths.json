@@ -229,7 +229,7 @@
     "loadFailed": "Could not open the draft",
     "creating": "Creating draft…",
     "createFailed": "Could not create the draft, try again",
-    "rail": { "templates": "Templates", "mine": "My courses", "search": "Find lessons", "undo": "Undo", "sessions": "Past sessions", "help": "How it works" },
+    "rail": { "templates": "Templates", "mine": "My courses", "search": "Find lessons", "undo": "Undo", "help": "How it works" },
     "kpis": { "lessons": "{{lessons}} lessons · {{stages}} stages", "hours": "~{{hours}} h", "weeks": "~{{weeks}} weeks", "buy": "{{count}} to buy" },
     "discard": {
       "button": "Discard changes",
@@ -239,7 +239,7 @@
       "keep": "Keep them",
       "failed": "Could not discard the changes. Try again."
     },
-    "sync": { "draft": "Draft saved", "unapplied": "Not applied to the path yet", "same": "No changes yet", "saved": "Saved · version {{version}}", "saving": "Saving…", "ai": "AI is editing…" },
+    "sync": { "draft": "Draft saved", "unapplied": "Not applied to the path yet", "same": "No changes yet", "saving": "Saving…", "ai": "AI is editing…" },
     "view": { "canvas": "Canvas", "list": "List" },
     "start": {
       "title": "Start your path",

@@ -229,7 +229,7 @@
     "loadFailed": "Chưa mở được bản nháp",
     "creating": "Đang tạo bản nháp…",
     "createFailed": "Chưa tạo được bản nháp, thử lại",
-    "rail": { "templates": "Mẫu lộ trình", "mine": "Khoá của tôi", "search": "Tìm bài học", "undo": "Hoàn tác", "sessions": "Phiên cũ", "help": "Cách dùng" },
+    "rail": { "templates": "Mẫu lộ trình", "mine": "Khoá của tôi", "search": "Tìm bài học", "undo": "Hoàn tác", "help": "Cách dùng" },
     "kpis": { "lessons": "{{lessons}} bài · {{stages}} chặng", "hours": "~{{hours}} giờ", "weeks": "~{{weeks}} tuần", "buy": "{{count}} khoá cần mua" },
     "discard": {
       "button": "Bỏ thay đổi",
@@ -239,7 +239,7 @@
       "keep": "Giữ lại",
       "failed": "Chưa bỏ được thay đổi. Thử lại sau nhé."
     },
-    "sync": { "draft": "Đã lưu nháp", "unapplied": "Chưa cập nhật vào lộ trình", "same": "Chưa có thay đổi", "saved": "Đã lưu · phiên bản {{version}}", "saving": "Đang lưu…", "ai": "AI đang chỉnh…" },
+    "sync": { "draft": "Đã lưu nháp", "unapplied": "Chưa cập nhật vào lộ trình", "same": "Chưa có thay đổi", "saving": "Đang lưu…", "ai": "AI đang chỉnh…" },
     "view": { "canvas": "Canvas", "list": "Danh sách" },
     "start": {
       "title": "Bắt đầu lộ trình của bạn",

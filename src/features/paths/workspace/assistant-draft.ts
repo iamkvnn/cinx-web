@@ -193,20 +193,10 @@ export function applyPhaseOperation(payload: LearningPathDraftPayload, op: Phase
   }
 }
 
-/** A lesson added or moved takes the phase of the lesson before it (the first one's, at the top). */
 /** A dropped lesson takes the phase of the place it was dropped on (a draft without phases stays without). */
 export function placeInPhase(payload: LearningPathDraftPayload, lessonId: string, phase: string | null): LearningPathDraftPayload {
   if (!phase || !payload.items.some((i) => i.phase)) return payload;
   return { ...payload, items: payload.items.map((i) => (i.lessonId === lessonId ? { ...i, phase } : i)) };
-}
-
-export function settlePhase(payload: LearningPathDraftPayload, lessonId: string): LearningPathDraftPayload {
-  if (!payload.items.some((i) => i.phase)) return payload;
-  const index = payload.items.findIndex((i) => i.lessonId === lessonId);
-  if (index < 0) return payload;
-  const neighbour = payload.items[index - 1] ?? payload.items[index + 1];
-  const items = payload.items.map((i, k) => (k === index ? { ...i, phase: neighbour?.phase ?? i.phase } : i));
-  return { ...payload, items };
 }
 
 /** A draft grouped by course gets phases: each run of one course's lessons becomes a phase named after the course. */
