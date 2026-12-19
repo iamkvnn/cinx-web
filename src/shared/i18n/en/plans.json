@@ -81,8 +81,10 @@
     "busy": "Working…"
   },
   "mine": {
-    "eyebrow": "MY PLAN",
-    "label": "My plan",
+    "eyebrowLearner": "MY LEARNER PLAN",
+    "eyebrowCreator": "MY INSTRUCTOR PLAN",
+    "labelLearner": "My learner plan",
+    "labelCreator": "My instructor plan",
     "tagCurrent": "Current",
     "tagPending": "Confirming",
     "tagEnding": "Ends {{date}}",
@@ -106,7 +108,9 @@
     "usage": "CozX credits",
     "left": "{{left}} left",
     "leftOf": "of {{limit}} CozX credits this month",
-    "resets": "Resets {{date}}"
+    "resets": "Resets {{date}}",
+    "pool": "Made of {{parts}}, shared by learning and authoring.",
+    "poolPart": "{{credits}} from {{name}}"
   },
   "banner": {
     "billingOff": "Plan payments are paused. You can still view the plans and manage your current one.",
