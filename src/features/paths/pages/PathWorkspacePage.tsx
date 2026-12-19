@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, CalendarDays, Check, CircleCheck, Clock, LayoutGrid, Layers, List, Loader, Pencil, RotateCcw, Search, ShoppingCart, Sparkles, Target, TriangleAlert, Undo2 } from "lucide-react";
+import { BookOpen, CalendarDays, Check, CircleCheck, Clock, LayoutGrid, Layers, List, Loader, Pencil, Search, ShoppingCart, Sparkles, Target, TriangleAlert, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AgentChat, AssistantFab, quickAsksFor, useAgentMark, useAssistantTurn } from "@/features/assistant";
 import { previewProposal } from "@/shared/config/preview";
@@ -23,7 +23,8 @@ import { StateCard } from "@/shared/ui/learn/StateCard";
 import type { LearningPathDraftPayload, LearningPathProposalResponse, ProposalOperation } from "@/shared/types";
 import type { FeaturedPath } from "@/shared/types/featured";
 import { useCourseCovers, useFeaturedPaths, useInvalidatePaths, usePath } from "../lib/paths-data";
-import { applyOperation, applyPhaseOperation, phasesFromCourses, coursesNeeded, draftKeys, draftTypeOf, fillPhases, lessonsOfCourses, placeInPhase, toProposal, useSessionDraft, type DraftAction } from "../workspace/assistant-draft";
+import { applyOperation, applyPhaseOperation, phasesFromCourses, coursesNeeded, draftKeys, draftTypeOf, fillPhases, editsPath, lessonsOfCourses, placeInPhase, toProposal, useSessionDraft, type DraftAction } from "../workspace/assistant-draft";
+import { QuietWriter } from "../workspace/quiet-writer";
 import { PhaseList } from "../workspace/PhaseList";
 import { DraftCanvas } from "../workspace/DraftCanvas";
 import { BottomSheet } from "@/shared/ui/learn/BottomSheet";
@@ -34,6 +35,9 @@ import { trackOnce } from "@/shared/analytics";
 import "../components/paths.css";
 import { coursePricing } from "@/shared/lib/course-pricing";
 import { useWide } from "@/shared/lib/use-wide";
+
+/** How long after the last edit the draft is written to the server. */
+const WRITE_DELAY_MS = 1500;
 
 const TINTS = ["#4338ca", "#0284c7", "#be185d", "#0d9488", "#b45309", "#7c3aed"];
 
@@ -63,13 +67,18 @@ export function PathWorkspacePage() {
   const plan = useWeekPlan().data;
 
   const [draft, setDraft] = useState<DraftAction | null>(null);
+  // keeps the newest draft, the edit waiting to be written and the write running (see `save`)
+  const [writer] = useState(() => new QuietWriter());
   const [undoStack, setUndoStack] = useState<LearningPathDraftPayload[]>([]);
   const [review, setReview] = useState<{ before: LearningPathDraftPayload; added: string[] } | null>(null);
   // render must stay pure: the clock is read at mount and again when a pending draft reaches its expiry
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (draftQuery.data !== undefined) setDraft(draftQuery.data);
-  }, [draftQuery.data]);
+    if (draftQuery.data !== undefined && !writer.busy()) setDraft(draftQuery.data);
+  }, [draftQuery.data, writer]);
+  useEffect(() => {
+    writer.keep(draft);
+  }, [draft, writer]);
   // another session (or a new one): its draft replaces this one's, and the undo history does not carry over
   useEffect(() => {
     setDraft((current) => (current && current.sessionId === routeSession ? current : null));
@@ -102,6 +111,9 @@ export function PathWorkspacePage() {
   });
   const [folded, setFolded] = useState(false);
   const [saving, setSaving] = useState(false);
+  // the first write of a new draft (it opens the session); later edits are written quietly, see `save`
+  const [creating, setCreating] = useState(false);
+  const [unwritten, setUnwritten] = useState(false);
   const [committing, setCommitting] = useState(false);
   const [commitError, setCommitError] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<{ id: number; text: string } | null>(null);
@@ -155,7 +167,9 @@ export function PathWorkspacePage() {
   const [runBase, setRunBase] = useState<Set<string> | null>(null);
   const send: typeof turn.send = async (text, mode, attachments, withPage) => {
     const shown = review;
-    beforeRun.current = draft?.payload ?? EMPTY_PAYLOAD;
+    // the assistant reads the draft on the server: write what is queued first
+    await flush();
+    beforeRun.current = writer.draft?.payload ?? EMPTY_PAYLOAD;
     setRunBase(new Set(proposal.items.map((i) => i.lessonId)));
     setReview(null);
     const ended = await turn.send(text, mode, attachments, withPage);
@@ -215,33 +229,93 @@ export function PathWorkspacePage() {
     return (courseId: string): CurriculumLesson[] | undefined => fetched.get(courseId) ?? curricula.get(courseId);
   };
 
-  /** Saves the whole payload: a PATCH of the pending draft, else a new draft in this session (opening one if needed). */
+  const live = (action: DraftAction | null) => action?.status === "PENDING" && serverTime(action.expiresAt) > Date.now();
+
+  /** Writes what is queued: one PATCH for a burst of edits, never two at once; the next edit's payload is kept as typed. */
+  const flush = useCallback(async (): Promise<void> => {
+    writer.cancelTimer();
+    while (writer.busy()) {
+      if (writer.writing) {
+        await writer.writing;
+        continue;
+      }
+      const payload = writer.take();
+      const target = writer.draft;
+      if (!payload || !target || !live(target)) break;
+      setSaving(true);
+      const run = AssistantApi.revise<LearningPathDraftPayload>(target.id, { version: target.version, payload })
+        .then((saved) => {
+          const merged = { ...saved, payload: writer.draft?.payload ?? saved.payload };
+          writer.keep(merged);
+          setDraft(merged);
+          if (saved.sessionId) queryClient.setQueryData(draftKeys.session(saved.sessionId), merged);
+        })
+        .catch(async (error: unknown) => {
+          writer.take();
+          const code = toApiError(error)?.code;
+          if (code === "CONFLICT" || code === "ACTION_NOT_PENDING" || code === "ACTION_EXPIRED") {
+            addToast(t("ws.conflictReload"), "warning");
+            await refetchDraft();
+          } else addToast(t("ws.editFailed"), "error");
+        })
+        .finally(() => {
+          writer.end();
+        });
+      writer.begin(run);
+      await run;
+    }
+    setSaving(false);
+    setUnwritten(false);
+  }, [queryClient, addToast, t, refetchDraft, writer]);
+  const flushRef = useRef(flush);
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
+
+  /**
+   * The screen takes an edit at once; the draft on the server is written once, about 1.5 s after the last edit, so a burst of
+   * drags is one write and the learner never sees a version. A first edit with no draft yet creates it straight away.
+   */
   const save = async (raw: LearningPathDraftPayload, remember: boolean): Promise<DraftAction | undefined> => {
     const next = fillPhases(raw);
-    setSaving(true);
+    const current = writer.draft;
+    if (current && live(current)) {
+      if (remember) setUndoStack((stack) => [...stack.slice(-19), current.payload]);
+      const updated = { ...current, payload: next };
+      writer.keep(updated);
+      setDraft(updated);
+      setUnwritten(true);
+      writer.queue(next, WRITE_DELAY_MS, () => void flush());
+      return updated;
+    }
+    setCreating(true);
     try {
-      const saved = pending
-        ? await AssistantApi.revise<LearningPathDraftPayload>(pending.id, { version: pending.version, payload: next })
-        : await AssistantApi.createDraft<LearningPathDraftPayload>({ type: draftTypeOf(next), payload: next, sessionId: routeSession ?? turn.sessionId });
+      const saved = await AssistantApi.createDraft<LearningPathDraftPayload>({ type: draftTypeOf(next), payload: next, sessionId: routeSession ?? turn.sessionId });
       if (remember && draft) setUndoStack((stack) => [...stack.slice(-19), draft.payload]);
+      writer.keep(saved);
       setDraft(saved);
       if (saved.sessionId) queryClient.setQueryData(draftKeys.session(saved.sessionId), saved);
       if (!routeSession && saved.sessionId) void navigate(`/learning-paths/workspace/${saved.sessionId}`, { replace: true });
       return saved;
-    } catch (error) {
-      const code = toApiError(error)?.code;
-      if (code === "CONFLICT" || code === "ACTION_NOT_PENDING" || code === "ACTION_EXPIRED") {
-        addToast(t("ws.conflictReload"), "warning");
-        await draftQuery.refetch();
-      } else addToast(t("ws.editFailed"), "error");
+    } catch {
+      addToast(t("ws.editFailed"), "error");
       return undefined;
     } finally {
-      setSaving(false);
+      setCreating(false);
     }
   };
 
+  // closing the page with an edit not written yet: ask first, and write on the way out when the app stays open
+  useEffect(() => {
+    if (!unwritten) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unwritten]);
+  useEffect(() => () => void flushRef.current(), []);
+
   const edit = async (op: ProposalOperation | ((version: number) => ProposalOperation), remember = true) => {
-    if (locked || saving) return;
+    if (locked || creating) return;
     const operation = typeof op === "function" ? op(draft?.version ?? 0) : op;
     const lessonsOf = await lessonsFor(coursesNeeded(operation));
     return save(applyOperation(draft?.payload ?? emptyPayload(t("ws.untitled")), operation, lessonsOf), remember);
@@ -266,7 +340,7 @@ export function PathWorkspacePage() {
   };
 
   const applyTemplate = async (path: FeaturedPath) => {
-    if (locked || saving) return;
+    if (locked || creating) return;
     const ids = path.courses.map((c) => c.id);
     const lessonsOf = await lessonsFor(ids);
     const base = draft?.payload ?? emptyPayload(path.name);
@@ -277,7 +351,7 @@ export function PathWorkspacePage() {
 
   /** Back to the draft before the last change: this page's own stack, else the newest earlier revision on the server. */
   const undo = async () => {
-    if (locked || saving || !draft) return;
+    if (locked || creating || !draft) return;
     let target: LearningPathDraftPayload | undefined = review?.before ?? undoStack[undoStack.length - 1];
     if (!target) {
       const revisions = await AssistantApi.revisions<LearningPathDraftPayload>(draft.id).catch(() => null);
@@ -291,8 +365,30 @@ export function PathWorkspacePage() {
     }
   };
 
+  /** Edit mode only: drops the unfinished edit (the path stays as it is) and goes back to the path. */
+  const discardChanges = async (): Promise<void> => {
+    const target = writer.draft;
+    if (!target?.payload.pathId || committing) return;
+    const ok = await confirm({ title: t("ws.discard.title"), message: t("ws.discard.text"), confirmText: t("ws.discard.confirm"), cancelText: t("ws.discard.keep"), type: "danger" });
+    if (!ok) return;
+    writer.take();
+    writer.cancelTimer();
+    await writer.writing;
+    try {
+      const latest = writer.draft ?? target;
+      if (live(latest)) await AssistantApi.reject<LearningPathDraftPayload>(latest.id, latest.version, "discarded by the learner");
+      setUnwritten(false);
+      await invalidate();
+      void navigate(`/learning-paths?path=${target.payload.pathId}`);
+    } catch {
+      addToast(t("ws.discard.failed"), "error");
+    }
+  };
+
   // ---------------------------------------------------------------- commit
   const editMode = Boolean(draft?.payload.pathId);
+  // the draft is kept quietly; what matters to the learner is whether the path itself has changed
+  const syncLabel = !editMode ? t("ws.sync.draft") : draft && editedPath.data && !editsPath(draft, editedPath.data) ? t("ws.sync.same") : t("ws.sync.unapplied");
   /** The commit bar is the approval (decision 13); a finished or expired draft is drafted again from the canvas first. */
   const commit = async (): Promise<void> => {
     if (!draft || committing || locked) return;
@@ -307,7 +403,9 @@ export function PathWorkspacePage() {
     }
     setCommitting(true);
     try {
-      const target = pending ?? (await AssistantApi.createDraft<LearningPathDraftPayload>({ type: draftTypeOf(draft.payload), payload: draft.payload, sessionId: draft.sessionId }));
+      await flush();
+      const written = writer.draft;
+      const target = (live(written) ? written : null) ?? (await AssistantApi.createDraft<LearningPathDraftPayload>({ type: draftTypeOf(draft.payload), payload: draft.payload, sessionId: draft.sessionId }));
       const done = await AssistantApi.approve<LearningPathDraftPayload>(target.id, target.version);
       setDraft(done);
       if (done.status === "EXECUTED") {
@@ -407,7 +505,6 @@ export function PathWorkspacePage() {
           ))}
           <i className="my-2 h-px w-8 bg-line" />
           <RailButton label={t("ws.rail.undo")} disabled={locked || (!review && !undoStack.length)} onClick={() => void undo()}><Undo2 /></RailButton>
-          <RailButton label={t("ws.rail.sessions")} onClick={() => setFolded(false)}><RotateCcw /></RailButton>
         </nav>
 
         <LibraryDrawer
@@ -459,7 +556,7 @@ export function PathWorkspacePage() {
                       {toBuy.length ? <span><ShoppingCart />{t("ws.kpis.buy", { count: toBuy.length })}</span> : null}
                       <em className={cn("inline-flex items-center gap-1.5 text-xs font-bold not-italic [&_svg]:size-3.5", locked ? "text-brand [&_svg]:animate-spin" : "text-[#15803d] [&_svg]:!text-[#15803d]")}>
                         {locked ? <Loader /> : saving ? <Loader /> : <CircleCheck />}
-                        {locked ? t("ws.sync.ai") : saving ? t("ws.sync.saving") : t("ws.sync.saved", { version: proposal.version })}
+                        {locked ? t("ws.sync.ai") : saving ? t("ws.sync.saving") : syncLabel}
                       </em>
                     </div>
                   ) : null}
@@ -499,7 +596,7 @@ export function PathWorkspacePage() {
                 {(total && phases) || buildPending ? (
                   <PhaseList
                     phases={phases ?? []}
-                    locked={locked || saving}
+                    locked={locked || creating}
                     recentAi={recentAi}
                     marked={draftMark?.keys ?? null}
                     pending={buildPending}
@@ -515,7 +612,7 @@ export function PathWorkspacePage() {
                     <div className="mb-3 flex items-center gap-3 rounded-lg bg-surface px-4 py-3 shadow-sm">
                       <Layers aria-hidden className="size-4 shrink-0 text-brand" />
                       <span className="min-w-0 flex-1 text-sm font-semibold text-fg-muted">{t("phaseEdit.groupHint")}</span>
-                      <Button variant="soft" size="sm" disabled={locked || saving || !draft} onClick={() => draft && void save(phasesFromCourses(draft.payload, (id) => courseTitles.get(id) ?? ""), true)}>
+                      <Button variant="soft" size="sm" disabled={locked || creating || !draft} onClick={() => draft && void save(phasesFromCourses(draft.payload, (id) => courseTitles.get(id) ?? ""), true)}>
                         {t("phaseEdit.group")}
                       </Button>
                     </div>
@@ -560,7 +657,10 @@ export function PathWorkspacePage() {
                   <b className="block text-[15px] font-extrabold text-white max-sm:hidden">{editMode ? t("ws.commit.update") : t("ws.commit.create")}</b>
                   {emptyPhases.length ? t("ws.commit.unfinished", { count: emptyPhases.length }) : editMode ? t("ws.commit.updateMeta") : toBuy.length ? t("ws.commit.createMeta", { count: toBuy.length, amount: formatVnd(amount) }) : t("ws.commit.createOwned")}
                 </span>
-                <button type="button" onClick={() => void commit()} disabled={committing || locked || saving || expired || emptyPhases.length > 0} className="tactile inline-flex h-11 items-center gap-2 rounded-md bg-pop px-4 text-base font-extrabold text-on-pop disabled:opacity-60 [--depth:var(--color-pop-depth)] [&_svg]:size-4">
+                {editMode ? (
+                  <button type="button" onClick={() => void discardChanges()} disabled={committing} className="h-9 rounded-md px-3 text-sm font-extrabold text-white/80 hover:bg-white/10 disabled:opacity-50">{t("ws.discard.button")}</button>
+                ) : null}
+                <button type="button" onClick={() => void commit()} disabled={committing || locked || creating || expired || emptyPhases.length > 0} className="tactile inline-flex h-11 items-center gap-2 rounded-md bg-pop px-4 text-base font-extrabold text-on-pop disabled:opacity-60 [--depth:var(--color-pop-depth)] [&_svg]:size-4">
                   {committing ? <Loader className="animate-spin" /> : <Check />}
                   {committing ? t("ws.commit.saving") : editMode ? t("ws.commit.update") : t("ws.commit.create")}
                 </button>
