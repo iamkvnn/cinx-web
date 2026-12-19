@@ -118,11 +118,11 @@ export function PlanStrip({ line = "learner", status, subscription, plan, usage,
 
       {paid ? (
         ending ? (
-          <button type="button" aria-disabled={busy} onClick={onResume} className="tactile inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-extrabold text-on-brand hover:bg-brand-hover aria-disabled:opacity-60">
+          <button type="button" aria-disabled={busy} onClick={onResume} className="tactile inline-flex min-h-11 items-center rounded-lg bg-brand px-5 sm:ml-auto text-sm font-extrabold text-on-brand hover:bg-brand-hover aria-disabled:opacity-60">
             {busy ? t("action.busy") : t("action.resume")}
           </button>
         ) : (
-          <button type="button" aria-disabled={busy || pending} onClick={onCancel} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-fg-muted hover:bg-soft hover:text-fg aria-disabled:opacity-50">
+          <button type="button" aria-disabled={busy || pending} onClick={onCancel} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-fg-muted sm:ml-auto hover:bg-soft hover:text-fg aria-disabled:opacity-50">
             {t("action.cancelPlan")}
           </button>
         )
