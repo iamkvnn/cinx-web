@@ -20,7 +20,9 @@ test("E2E-COM-01 add to cart, see it in the cart, remove it", async ({ page, req
   const course = await unownedCourse(api);
 
   await page.goto(`/courses/${course.id}`);
+  const added = page.waitForResponse((r) => r.request().method() === "POST" && /\/cart/.test(r.url()));
   await page.getByRole("button", { name: /Thêm vào giỏ/ }).first().click();
+  await added;
   await page.goto("/cart");
   await expect(page.getByText(course.title).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Tiến hành thanh toán" })).toBeEnabled();
