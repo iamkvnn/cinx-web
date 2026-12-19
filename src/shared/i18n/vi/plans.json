@@ -108,7 +108,9 @@
     "usage": "credit CozX",
     "left": "Còn {{left}}",
     "leftOf": "trên {{limit}} credit CozX tháng này",
-    "resets": "Làm mới {{date}}"
+    "resets": "Làm mới {{date}}",
+    "pool": "Gồm {{parts}}, dùng chung cho học và soạn bài.",
+    "poolPart": "{{credits}} từ {{name}}"
   },
   "banner": {
     "billingOff": "Thanh toán gói đang tạm đóng. Bạn vẫn xem được các gói và quản lý gói hiện tại.",

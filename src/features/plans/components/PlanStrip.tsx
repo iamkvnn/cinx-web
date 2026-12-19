@@ -14,6 +14,8 @@ interface PlanStripProps {
   subscription: SubscriptionResponse | null;
   plan?: PublishedPlan;
   usage?: AssistantUsage;
+  /** When the account holds both plans: what each one adds to the shared credit pool. The meter then reads as a total. */
+  shares?: { name: string; credits: number }[];
   pending: boolean;
   busy: boolean;
   onCancel: () => void;
@@ -24,7 +26,7 @@ interface PlanStripProps {
 }
 
 /** One of "Gói của tôi" as a band above the plans: the plan and its state, this month's credits when given, then cancel or resume. */
-export function PlanStrip({ line = "learner", status, subscription, plan, usage, pending, busy, onCancel, onResume, onRetry, scheduledPlan, onUndoScheduled }: PlanStripProps) {
+export function PlanStrip({ line = "learner", status, subscription, plan, usage, shares, pending, busy, onCancel, onResume, onRetry, scheduledPlan, onUndoScheduled }: PlanStripProps) {
   const { t } = useTranslation("plans");
   const eyebrow = t(line === "creator" ? "mine.eyebrowCreator" : "mine.eyebrowLearner");
   const label = t(line === "creator" ? "mine.labelCreator" : "mine.labelLearner");
@@ -103,6 +105,11 @@ export function PlanStrip({ line = "learner", status, subscription, plan, usage,
             {t("mine.leftOf", { limit: formatNumber(usage.limit ?? 0) })}
             <small className="ml-auto text-xs font-semibold text-fg-subtle">{t("mine.resets", { date: formatPlanDate(usage.resetsAt) })}</small>
           </div>
+          {shares && shares.length > 1 ? (
+            <p className="m-0 text-xs font-semibold text-fg-subtle">
+              {t("mine.pool", { parts: shares.map((share) => t("mine.poolPart", { credits: formatNumber(share.credits), name: share.name })).join(" · ") })}
+            </p>
+          ) : null}
           <div role="progressbar" aria-valuemin={0} aria-valuemax={usage.limit ?? 0} aria-valuenow={left} aria-label={t("mine.usage")} className="h-2 overflow-hidden rounded-full bg-soft">
             <i className={cn("block h-full rounded-full", leftPct <= 10 ? "bg-warn" : "bg-brand")} style={{ width: `${leftPct}%` }} />
           </div>

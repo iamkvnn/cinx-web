@@ -26,6 +26,7 @@ import { primaryButton } from "../components/plans-ui";
 import { formatPlanDate } from "../lib/format";
 import {
   clearCheckout,
+  creditsOf,
   hasYearly,
   holdsPlan,
   isFree,
@@ -85,6 +86,12 @@ export function PlansRoute() {
   const current = line === "creator" ? creatorNow : learnerNow;
   const currentPlan = current ? allPlans.find((plan) => plan.code === current.planCode) : undefined;
   const usage = useUsage(signedIn && Boolean(learnerNow || creatorNow));
+  // the credit pool is one: with both plans the meter is their sum, so say what each adds
+  const creditShares = [learnerNow, creatorNow].flatMap((sub) => {
+    const held = sub ? allPlans.find((plan) => plan.code === sub.planCode) : undefined;
+    const credits = held ? creditsOf(held)?.quotaLimit : null;
+    return held && credits ? [{ name: held.name, credits }] : [];
+  });
   const confirmed = Boolean(memo && (learnerSub.data?.planCode === memo.target || creatorSub.data?.planCode === memo.target));
   const targetLine = memo ? allPlans.find((plan) => plan.code === memo.target)?.productLine : undefined;
   const waiting = polling && !confirmed;
@@ -352,6 +359,7 @@ export function PlansRoute() {
                 subscription={sub}
                 plan={held}
                 usage={band === "learner" ? usage.data : undefined}
+                shares={band === "learner" ? creditShares : undefined}
                 pending={waiting && targetLine === LINE_CODE[band]}
                 busy={commands.busy}
                 onCancel={() => void askCancel(slot)}

@@ -75,11 +75,11 @@ const CREATOR: PublishedPlan[] = [
     quota("assistant.instructor.credits", 300, "CREDIT"), quota("learning.instructor.subtitle.minutes", 50, "MINUTE"), limit("learning.instructor.subtitle.max-video-minutes", 15),
     quota("assistant.qna-drafts", 10, "REQUEST"), quota("assistant.grading-suggestions", 0, "REQUEST"), quota("assistant.course-checks", 0, "REQUEST"),
     off("learning.instructor.ai-slides"), limit("learning.instructor.ai-video.max-minutes", 0), off("learning.instructor.bulk-tools"), off("learning.instructor.analytics.advanced")]),
-  plan("INSTRUCTOR_PRO", "CREATOR", "Giảng viên Pro", "Analytics, công cụ hàng loạt, phụ đề AI và trợ lý soạn bài nâng cao.", 299000, [on(ADVANCED), credits(CREDITS, 4000),
-    quota("assistant.instructor.credits", 4000, "CREDIT"), quota("learning.instructor.subtitle.minutes", 300, "MINUTE"), limit("learning.instructor.subtitle.max-video-minutes", 60),
+  plan("INSTRUCTOR_PRO", "CREATOR", "Giảng viên Pro", "Analytics, công cụ hàng loạt, phụ đề AI và trợ lý soạn bài nâng cao.", 299000, [on(ADVANCED), credits(CREDITS, 3000),
+    quota("assistant.instructor.credits", 3000, "CREDIT"), quota("learning.instructor.subtitle.minutes", 300, "MINUTE"), limit("learning.instructor.subtitle.max-video-minutes", 60),
     quota("assistant.qna-drafts", 200, "REQUEST"), quota("assistant.grading-suggestions", 200, "REQUEST"), quota("assistant.course-checks", 30, "REQUEST"),
     off("learning.instructor.ai-slides"), on("learning.instructor.bulk-tools"), on("learning.instructor.analytics.advanced")]),
-  plan("INSTRUCTOR_STUDIO", "CREATOR", "Giảng viên Studio", "Bộ công cụ creator đầy đủ với catalog và hạn mức AI lớn.", 599000, [on(CATALOG), on(ADVANCED), credits(CREDITS, 12000),
+  plan("INSTRUCTOR_STUDIO", "CREATOR", "Giảng viên Studio", "Bộ công cụ creator đầy đủ với catalog và hạn mức AI lớn.", 599000, [on(CATALOG), on(ADVANCED), credits(CREDITS, 6000),
     quota("assistant.instructor.credits", 12000, "CREDIT"), quota("learning.instructor.subtitle.minutes", 1000, "MINUTE"), limit("learning.instructor.subtitle.max-video-minutes", 120),
     quota("assistant.qna-drafts", 1000, "REQUEST"), quota("assistant.grading-suggestions", 1000, "REQUEST"), quota("assistant.course-checks", 200, "REQUEST"),
     quota("learning.instructor.ai-video.minutes", 120, "MINUTE"), limit("learning.instructor.ai-video.max-minutes", 20), on("learning.instructor.ai-slides"),
@@ -112,7 +112,9 @@ export function plansRoutes({ persona, state }: FixtureContext): FixtureRoute[] 
   const sale = !previewProposal("billing-off");
   const held = mine();
   const paid = held && held.planCode !== "LEARNER_FREE";
-  const usage: AssistantUsage = { limit: paid ? 2000 : 300, used: paid ? 1240 : 212, unlimited: false, unit: "CREDIT", resetsAt: "2026-11-01T00:00:00+07:00" };
+  // one pool: an instructor with the paid creator plan adds its 3000 to the learner plan's credits
+  const pool = (paid ? 2000 : 300) + (persona === "instructor" && previewProposal("creator-pro") ? 3000 : 0);
+  const usage: AssistantUsage = { limit: pool, used: paid ? 1240 : 212, unlimited: false, unit: "CREDIT", resetsAt: "2026-11-01T00:00:00+07:00" };
   return [
     {
       method: "GET",
