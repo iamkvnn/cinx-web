@@ -52,7 +52,7 @@ export function NewPathRoute() {
         if (!existing) throw new Error("path not found");
         const items = [...(existing.items ?? [])]
           .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
-          .flatMap((i) => (i.courseId && i.lessonId ? [{ courseId: i.courseId, lessonId: i.lessonId }] : []));
+          .flatMap((i) => (i.courseId && i.lessonId ? [{ courseId: i.courseId, lessonId: i.lessonId, ...(i.phase ? { phase: i.phase } : {}) }] : []));
         return { title: existing.title ?? "", description: existing.description ?? null, items, ...(start === "edit" ? { pathId: path } : {}) };
       }
       return null;

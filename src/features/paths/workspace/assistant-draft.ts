@@ -69,8 +69,8 @@ export function useEditDrafts() {
 }
 
 /** True when an edit draft differs from the path it edits: the lessons, their order or their phases. */
-export function editsPath(draft: DraftAction, path: { items?: { lessonId?: string; orderIndex?: number; phase?: string | null }[] | null }): boolean {
-  const saved = [...(path.items ?? [])].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+export function editsPath(draft: DraftAction, path: { items?: { courseId?: string; lessonId?: string; orderIndex?: number; phase?: string | null }[] | null }): boolean {
+  const saved = [...(path.items ?? [])].filter((i) => i.courseId && i.lessonId).sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
   if (saved.length !== draft.payload.items.length) return true;
   return draft.payload.items.some((item, i) => item.lessonId !== saved[i].lessonId || (item.phase ?? null) !== (saved[i].phase ?? null));
 }

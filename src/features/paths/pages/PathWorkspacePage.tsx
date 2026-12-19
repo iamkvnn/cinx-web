@@ -558,6 +558,9 @@ export function PathWorkspacePage() {
                         {locked ? <Loader /> : saving ? <Loader /> : <CircleCheck />}
                         {locked ? t("ws.sync.ai") : saving ? t("ws.sync.saving") : syncLabel}
                       </em>
+                      {editMode ? (
+                        <button type="button" onClick={() => void discardChanges()} disabled={committing || locked} className="h-8 rounded-lg px-2 text-xs font-bold text-fg-muted underline-offset-2 hover:text-fg hover:underline disabled:opacity-50">{t("ws.discard.button")}</button>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
@@ -639,11 +642,11 @@ export function PathWorkspacePage() {
           </div>
 
           {total ? (
-            <div data-pinned-bar className="flex items-center gap-4 bg-surface px-7 py-3 shadow-[inset_0_1px_0_var(--color-line)] max-lg:sticky max-lg:bottom-(--bottom-offset) max-lg:z-sticky max-lg:flex-wrap max-sm:px-4">
+            <div data-pinned-bar className="flex flex-wrap items-center gap-x-4 gap-y-2.5 bg-surface px-7 py-3 shadow-[inset_0_1px_0_var(--color-line)] max-lg:sticky max-lg:bottom-(--bottom-offset) max-lg:z-sticky max-lg:flex-wrap max-sm:px-4">
               <span className="flex shrink-0 items-center gap-2 text-[12.5px] font-extrabold max-sm:hidden [&_svg]:size-4 [&_svg]:text-brand">
                 <CalendarDays />{t("ws.weeksTitle")}<small className="font-bold text-fg-subtle">{t("ws.weeksHint", { hours: Math.round(weeklyMinutes / 60) })}</small>
               </span>
-              <div className="flex min-w-0 flex-1 gap-2 overflow-hidden max-lg:basis-full max-lg:overflow-x-auto max-lg:[scrollbar-width:none] max-sm:hidden">
+              <div className="flex min-w-64 flex-1 gap-2 overflow-hidden max-lg:basis-full max-lg:overflow-x-auto max-lg:[scrollbar-width:none] max-sm:hidden">
                 {weeks.slice(0, 6).map((w, i) => (
                   <div key={i} className="min-w-0 flex-1 rounded-xl bg-canvas px-2.5 py-2 max-lg:min-w-28">
                     <b className="block text-[11.5px] font-extrabold">{t("ws.week", { n: i + 1 })}</b>
@@ -652,14 +655,11 @@ export function PathWorkspacePage() {
                   </div>
                 ))}
               </div>
-              <div className="flex shrink-0 items-center gap-3.5 rounded-[20px] bg-ink py-2.5 pl-4 pr-2.5 text-white max-lg:w-full max-lg:justify-between">
+              <div className="ml-auto flex shrink-0 items-center gap-3.5 rounded-[20px] bg-ink py-2.5 pl-4 pr-2.5 text-white max-lg:w-full max-lg:justify-between">
                 <span className="text-xs font-semibold text-white/75">
                   <b className="block text-[15px] font-extrabold text-white max-sm:hidden">{editMode ? t("ws.commit.update") : t("ws.commit.create")}</b>
                   {emptyPhases.length ? t("ws.commit.unfinished", { count: emptyPhases.length }) : editMode ? t("ws.commit.updateMeta") : toBuy.length ? t("ws.commit.createMeta", { count: toBuy.length, amount: formatVnd(amount) }) : t("ws.commit.createOwned")}
                 </span>
-                {editMode ? (
-                  <button type="button" onClick={() => void discardChanges()} disabled={committing} className="h-9 rounded-md px-3 text-sm font-extrabold text-white/80 hover:bg-white/10 disabled:opacity-50">{t("ws.discard.button")}</button>
-                ) : null}
                 <button type="button" onClick={() => void commit()} disabled={committing || locked || creating || expired || emptyPhases.length > 0} className="tactile inline-flex h-11 items-center gap-2 rounded-md bg-pop px-4 text-base font-extrabold text-on-pop disabled:opacity-60 [--depth:var(--color-pop-depth)] [&_svg]:size-4">
                   {committing ? <Loader className="animate-spin" /> : <Check />}
                   {committing ? t("ws.commit.saving") : editMode ? t("ws.commit.update") : t("ws.commit.create")}
