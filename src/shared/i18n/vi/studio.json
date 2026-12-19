@@ -1855,10 +1855,13 @@
       "loadFailed": "Chưa tải được phụ đề"
     },
     "article": {
-      "drop": "Tải tệp PDF, Word hoặc PowerPoint",
+      "drop": "Tải tệp PDF",
       "choose": "Chọn tệp",
       "replace": "Thay tệp",
-      "hint": "PDF, Word hoặc PowerPoint. Học viên đọc ngay trong trang học."
+      "hint": "Chỉ nhận tệp PDF. Học viên đọc ngay trong trang học.",
+      "preview": "Xem trước",
+      "hidePreview": "Ẩn xem trước",
+      "open": "Mở trong tab mới"
     },
     "quiz": {
       "settings": "Cài đặt",
