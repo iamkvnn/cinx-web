@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { BookOpen, FileText, Layers, ListChecks, Plus, Send, Settings, Video } from "lucide-react";
-import type { CertificateConditionsRequest, InboxKind } from "@/shared/types";
+import type { InboxKind } from "@/shared/types";
 import { studioKeys } from "@/features/instructor/lib/studio-keys";
 import { CHIP_CODES } from "@/features/instructor/lib/kinds";
 import { Avatar, KindTile, Kbd, ProgressBar } from "@/features/instructor/ui/StudioBits";
@@ -488,7 +488,6 @@ const workspaceSpecimens: Specimen[] = [
             courseId="c-db"
             courseTitle={m.courseLive.title}
             value={m.certConditions}
-            impact={(v: CertificateConditionsRequest) => ({ pending: 4, eligible: v.minCompletionPercent <= 90 ? 3 : 2 })}
             onSave={() => new Promise((r) => setTimeout(r, 800))}
             onClose={close}
           />

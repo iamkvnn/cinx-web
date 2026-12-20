@@ -15,7 +15,7 @@ import { StateCard } from "@/shared/ui/learn/StateCard";
 import { PAGE_SIZES } from "../courses/courses-data";
 import { CertificateConditionsDialog } from "../inbox/tools/CertificateConditionsDialog";
 import { useCertificateConditions } from "../inbox/inbox-data";
-import { isEligible, looksLowercase } from "../inbox/tools/certificate-rules";
+import { looksLowercase } from "../inbox/tools/certificate-rules";
 import { studioKeys, useInbox, useStudioRefresh } from "../lib/studio-keys";
 import { useNow } from "../lib/use-now";
 import { btn } from "../ui/classes";
@@ -357,7 +357,6 @@ export function CertificatesPage() {
         <ConditionsEditor
           courseId={state.course}
           courseTitle={chosenCourse.title}
-          rows={rows}
           onClose={() => setEditingConditions(false)}
           onSaved={async (autoApproved) => {
             setPicked(null);
@@ -373,24 +372,27 @@ export function CertificatesPage() {
 interface ConditionsEditorProps {
   courseId: string;
   courseTitle: string;
-  rows: CertRowView[];
   onClose: () => void;
   onSaved: (autoApproved: number) => Promise<void>;
 }
 
-/** Loads the course's conditions, then shows the dialog the course settings use. The impact line counts the rows on this page. */
-function ConditionsEditor({ courseId, courseTitle, rows, onClose, onSaved }: ConditionsEditorProps) {
+/** Loads the course's conditions and previews the proposed rules against all pending requests. */
+function ConditionsEditor({ courseId, courseTitle, onClose, onSaved }: ConditionsEditorProps) {
   const queryClient = useQueryClient();
   const conditions = useCertificateConditions(courseId);
   const value = conditions.data ?? { courseId, ...DEFAULT_CONDITIONS, updatedAt: null };
+  const preview = useCallback(async (request: CertificateConditionsRequest) => {
+    const result = (await CertificateApi.previewConditions(courseId, request)).data;
+    if (!result) throw new Error("Certificate condition preview was empty");
+    return result;
+  }, [courseId]);
   if (conditions.isPending) return null;
-  const mine = rows.filter((r) => r.checks && r.request.courseId === courseId);
   return (
     <CertificateConditionsDialog
       courseId={courseId}
       courseTitle={courseTitle}
       value={value}
-      impact={(v) => ({ pending: mine.length, eligible: mine.filter((r) => isEligible(r.checks, v)).length })}
+      onPreview={preview}
       onSave={async (v) => {
         const res = (await CertificateApi.saveConditions(courseId, v)).data;
         if (res) queryClient.setQueryData(studioKeys.certConditions(courseId), res.conditions);
