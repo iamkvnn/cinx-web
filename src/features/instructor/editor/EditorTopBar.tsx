@@ -90,7 +90,7 @@ export function EditorTopBar({ title, subtitle, tracker, onFocus, onKeys, onDele
       <span className="flex-1" />
       <AutosaveIndicator tracker={tracker} />
       {check ? (
-        <button type="button" onClick={check.onOpen} className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-soft px-2.5 text-[13px] font-semibold text-fg hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 max-ed:h-11 [&_svg]:size-4">
+        <button type="button" onClick={check.onOpen} className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-soft px-2.5 text-sm font-semibold text-fg hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 max-ed:h-11 [&_svg]:size-4">
           <ListChecks aria-hidden />{t("editor.top.check")}<span className="tabular-nums text-fg-subtle">{check.done}/{check.total}</span>
         </button>
       ) : null}
