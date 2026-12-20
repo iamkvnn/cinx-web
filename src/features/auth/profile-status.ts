@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { UserApi } from "@/shared/api/endpoints/user-api";
 import { toApiError } from "@/shared/api/errors";
 import type { UserDto } from "@/shared/types";
@@ -17,7 +18,8 @@ export async function fetchCurrentProfile(): Promise<UserDto | null> {
   }
 }
 
-export const currentProfileQuery = { queryKey: currentProfileKey, queryFn: fetchCurrentProfile, staleTime: 5 * 60_000 };
+// No retry: a failed lookup counts as done at once (see useOnboardingStatus), so retrying only keeps the guard waiting.
+export const currentProfileQuery = { queryKey: currentProfileKey, queryFn: fetchCurrentProfile, staleTime: 5 * 60_000, retry: false };
 
 export type OnboardingStatus = "loading" | "anonymous" | "required" | "done";
 
@@ -28,8 +30,13 @@ export type OnboardingStatus = "loading" | "anonymous" | "required" | "done";
 export function useOnboardingStatus(): OnboardingStatus {
   const status = useAuthStore((s) => s.status);
   const profile = useQuery({ ...currentProfileQuery, enabled: status === "authenticated" });
+  // Only the first lookup is waited for: a failed query goes back to pending on every refetch, and a guard that
+  // unmounts its page each time would refetch forever.
+  const [settled, setSettled] = useState(false);
+  if (status === "authenticated" && !profile.isPending && !settled) setSettled(true);
+  if (status !== "authenticated" && settled) setSettled(false);
   if (status === "loading") return "loading";
   if (status === "anonymous") return "anonymous";
-  if (profile.isPending) return "loading";
+  if (profile.isPending && !settled) return "loading";
   return profile.data === null ? "required" : "done";
 }

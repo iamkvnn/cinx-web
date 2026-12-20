@@ -28,6 +28,7 @@ import { PanelIntro } from "./panels/PanelIntro";
 import { PanelPrice } from "./panels/PanelPrice";
 import { buildRail, pageStatuses } from "./rail/rail-model";
 import { ReadinessRail, type JumpTarget } from "./rail/ReadinessRail";
+import { StudioDialog } from "../ui/StudioDialog";
 import { SubmitConfirmDialog } from "./rail/SubmitConfirmDialog";
 import { CommandPalette } from "./tree/CommandPalette";
 import { EditorTree, type EditorTreeHandle } from "./tree/EditorTree";
@@ -48,13 +49,13 @@ import "./editor-styles.css";
 import { NextIsland } from "./lessons/NextIsland";
 import { IconButton } from "./ui/Tip";
 import { useSearchParams } from "react-router";
+import { useAgentStore } from "@/features/assistant";
 import { AiStatusProvider, useAiStatusMap } from "../companion/ai-status";
 import { useCompanionAvailable } from "../companion/available";
-import { CompanionColumn } from "../companion/CompanionColumn";
 import { DraftBanner } from "../companion/DraftScript";
-import { useCompanion, useCompanionWidth } from "../companion/store";
+import { useCompanion } from "../companion/store";
 
-type Dialog = "palette" | "keys" | "submit" | "changes" | null;
+type Dialog = "palette" | "keys" | "submit" | "changes" | "check" | null;
 
 interface EditorShellProps {
   readinessLoading: boolean;
@@ -69,11 +70,10 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
   const ctx = useEditor();
   // CozX as the editor's right column, for an instructor whose plan has it; the readiness rail otherwise
   const column = useCompanionAvailable();
-  const companionWidth = useCompanionWidth();
   // beside a 312px tree the lesson keeps ~620px only from 1440px: from 1280px the open column folds the tree to its strip,
   // under 1280px it floats over the lesson
   const roomy = useMediaQuery("(min-width: 1440px)");
-  const companionOpen = useCompanion((s) => s.open);
+  const companionOpen = useAgentStore((s) => s.open);
   const { courseId, row, course, published, curriculum, lessons, locked, canSubmit, readiness, notes, tracker, uploads, toasts, selection, openPage, openLesson, clearSelection } = ctx;
   const qc = useQueryClient();
   const treeRef = useRef<EditorTreeHandle>(null);
@@ -111,10 +111,7 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
   const wantsDraft = searchParams.get("ai") === "open";
   useEffect(() => {
     if (!wantsDraft) return;
-    if (column) {
-      useCompanion.getState().set({ open: true, tab: "chat" });
-      useCompanion.getState().openDraft();
-    }
+    if (column) useCompanion.getState().openDraft();
     setSearchParams((p) => {
       const next = new URLSearchParams(p);
       next.delete("ai");
@@ -262,6 +259,12 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
   // the floating assistant button stands above the phone's bottom bars instead of on them (globals.css --fab-bottom)
   const phoneEditor = narrow;
   const treeShown = narrow || (rails.tree && !(column && companionOpen && wide && !roomy));
+  // the draft panel opens between the lesson tree and the dock
+  const artLeft = 84 + (treeShown ? 312 : 56) + 12;
+  useEffect(() => {
+    useCompanion.getState().set({ artLeft });
+    return () => useCompanion.getState().set({ artLeft: 0 });
+  }, [artLeft]);
   const railShown = narrow || (wide ? rails.rail : railPeek);
   // [ and ] fold the tree and the rail, outside text fields and without modifiers
   useEffect(() => {
@@ -362,11 +365,11 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
   const onTreeMoveSection = useStableCallback((args: Parameters<typeof actions.moveSection>[0]) => void actions.moveSection(args));
   const onTreeDelete = useStableCallback((l: Parameters<typeof actions.deleteLesson>[0]) => {
     if (lesson?.id === l.id) clearSelection();
-    actions.deleteLesson(l);
+    void actions.deleteLesson(l);
   });
-  const onTreeDeleteChapter = useStableCallback((id: string, chapterTitle: string) => {
+  const onTreeDeleteChapter = useStableCallback((id: string) => {
     if (lesson?.sectionId === id) clearSelection();
-    actions.deleteChapter(id, chapterTitle);
+    void actions.deleteChapter(id);
   });
   const onTreeFiles = useStableCallback((sectionId: string, files: File[]) => void actions.addFromFiles(sectionId, files));
 
@@ -398,15 +401,17 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
     />
   );
 
-  // one rail for its three places (beside the lesson, inside CozX's column, inside CozX's sheet); only one is mounted
+  // one rail for its two places (beside the lesson, inside the check dialog); only one is mounted
   const railErrors = useStableValue(form.errors);
   const goals = filledOutcomes(form.form).length;
   const hasIntroVideo = Boolean(course.promoVideoUrl);
   const railNice = useMemo(() => ({ goals, hasIntroVideo }), [goals, hasIntroVideo]);
   const retryReadiness = useStableCallback(onRetryReadiness);
   const openSubmit = useStableCallback(() => setDialog("submit"));
+  // opened from the top bar, a jump or a send leaves the dialog first
   const rail = (
-    <ReadinessRail readiness={readiness} loading={readinessLoading} failed={ctx.readinessError} onRetry={retryReadiness} errors={railErrors} nice={railNice} role={row.myRole} lifecycle={row.lifecycle} notes={notes} reason={reason} onJump={jump} onSubmit={openSubmit} onQueue={startQueue} />
+    <ReadinessRail readiness={readiness} loading={readinessLoading} failed={ctx.readinessError} onRetry={retryReadiness} errors={railErrors} nice={railNice} role={row.myRole} lifecycle={row.lifecycle} notes={notes} reason={reason}
+      onJump={(target) => { if (dialog === "check") setDialog(null); jump(target); }} onSubmit={openSubmit} onQueue={() => { if (dialog === "check") setDialog(null); startQueue(); }} />
   );
 
   return (
@@ -470,14 +475,14 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
         {/* block flow below 1100px: stacked min-h-0 grid rows let the centre spill over the rail */}
         <div
           className={cn("grid min-h-0 min-w-0", column ? "max-ed:block max-ed:overflow-y-auto scrollbar-thin" : "max-[1099px]:block max-[1099px]:overflow-y-auto", focus ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_300px] ed:gap-3 ed:pl-3", phoneList && "max-ed:hidden", lesson && "max-ed:scroll-pt-28 max-ed:scroll-pb-40", "transition-[grid-template-columns] duration-base ease-standard motion-reduce:transition-none")}
-          style={!narrow && !focus ? { gridTemplateColumns: `minmax(0,1fr) ${column ? `${wide ? companionWidth : 72}px` : railShown ? "300px" : "64px"}` } : undefined}
+          style={!narrow && !focus ? { gridTemplateColumns: `minmax(0,1fr) ${column ? "" : railShown ? "300px" : "64px"}` } : undefined}
         >
           {/* focus scrolls clear of the sticky top bar and the floating "next" island */}
           <main data-ed-centre className={cn("flex min-h-0 min-w-0 flex-col overflow-y-auto bg-surface scrollbar-thin max-[1099px]:overflow-visible ed:scroll-pb-24 ed:scroll-pt-16", !focus && "ed:my-3 ed:rounded-md ed:shadow-xs ed:ring-1 ed:ring-line")}>
             {focus ? (
               <FocusBar title={title} subtitle={subtitle} tracker={tracker} onExit={() => setFocus(false)} onPrev={lessons[order - 1] ? () => step(-1) : undefined} onNext={lessons[order + 1] ? () => step(1) : undefined} />
             ) : (
-              <EditorTopBar title={title} subtitle={subtitle} tracker={tracker} onFocus={() => setFocus(true)} onKeys={() => setDialog("keys")} onDelete={lesson && !locked ? () => treeRef.current?.requestDelete() : undefined} onTree={() => setTreeOpen(true)} onMap={selection ? clearSelection : undefined} backIcon={narrow ? "arrow" : "bench"} pages={<CoursePagesSheet courseId={courseId} title={row.title} />} hideTreeButton />
+              <EditorTopBar title={title} subtitle={subtitle} tracker={tracker} onFocus={() => setFocus(true)} onKeys={() => setDialog("keys")} onDelete={lesson && !locked ? () => treeRef.current?.requestDelete() : undefined} onTree={() => setTreeOpen(true)} onMap={selection ? clearSelection : undefined} backIcon={narrow ? "arrow" : "bench"} pages={<CoursePagesSheet courseId={courseId} title={row.title} />} hideTreeButton check={column ? { done: railDone, total: railItems.length, onOpen: () => setDialog("check") } : undefined} />
             )}
             <LifecycleBanners row={row} tracker={tracker} onWithdraw={life.withdraw} onUnarchive={life.unarchive} onChanges={() => setDialog("changes")} />
             <div className={cn("mx-auto w-full flex-1 px-9 pb-[60px] pt-6 max-sm:px-4", bench ? "max-w-7xl" : !(treeShown && railShown) ? "max-w-none" : "max-w-5xl", lesson && "flex flex-col pb-0 max-ed:pb-28")}>
@@ -499,19 +504,6 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
               ) : null}
             </div>
           </main>
-          {focus || !column || narrow ? null : (
-            <CompanionColumn
-              courseId={courseId}
-              lessonId={lesson?.id}
-              lessonTitle={lesson?.title}
-              courseTitle={row.title}
-              ready={{ done: railDone, total: railItems.length }}
-              narrow={false}
-              overlay={!wide}
-              artLeft={84 + (treeShown ? 312 : 56) + 12}
-              check={rail}
-            />
-          )}
           {focus || column ? null : (
             <div className="relative min-h-0 overflow-y-auto scrollbar-thin max-[1099px]:overflow-visible max-ed:hidden">
               {!narrow && !railShown ? (
@@ -538,11 +530,13 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
         </div>
       </div>
 
-      {column && narrow ? (
-        <CompanionColumn courseId={courseId} lessonId={lesson?.id} lessonTitle={lesson?.title} courseTitle={row.title} ready={{ done: railDone, total: railItems.length }} narrow check={rail} />
-      ) : null}
       <UploadTray uploads={jobs} onCancel={uploads.cancel} onRetry={uploads.retry} onClear={uploads.clearDone} />
 
+      {dialog === "check" ? (
+        <StudioDialog title={t("editor.top.check")} closeLabel={t("common.close")} onClose={() => setDialog(null)} className="max-w-md">
+          {rail}
+        </StudioDialog>
+      ) : null}
       {dialog === "palette" ? (
         <CommandPalette
           onClose={() => setDialog(null)}

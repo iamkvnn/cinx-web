@@ -1,4 +1,4 @@
-import { CirclePlay, CodeXml, FileText, ListChecks, SquareCode, type LucideIcon } from "lucide-react";
+import { CirclePlay, ClipboardList, FileText, ListChecks, SquareCode, type LucideIcon } from "lucide-react";
 
 export type LessonKind = "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
 
@@ -9,6 +9,6 @@ export const LESSON_KIND_ICON: Record<LessonKind, LucideIcon> = {
   VIDEO: CirclePlay,
   ARTICLE: FileText,
   QUIZ: ListChecks,
-  ASSIGNMENT: CodeXml,
+  ASSIGNMENT: ClipboardList,
   LAB: SquareCode,
 };

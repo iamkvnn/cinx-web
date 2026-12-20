@@ -68,8 +68,13 @@ export function OnboardingPage() {
     }
   }
 
+  // set at the click itself: `isPending` only turns true after a render, so a quick second click would send again
+  const sending = useRef(false);
   const mutation = useMutation({
     mutationFn: (body: ReturnType<typeof buildRequest>) => onboardProfile(body, keyFor(body)),
+    onSettled: () => {
+      sending.current = false;
+    },
     onSuccess: async (response) => {
       await completeOnboarding(queryClient, response.data);
       enter();
@@ -101,6 +106,8 @@ export function OnboardingPage() {
   }
 
   function finish(withTopics: boolean) {
+    if (sending.current) return;
+    sending.current = true;
     const policyIds = agreement.required ? agreement.ids : [];
     mutation.mutate(buildRequest(draft, withTopics ? topicIds : [], policyIds, goalSkipped ? {} : answers));
   }

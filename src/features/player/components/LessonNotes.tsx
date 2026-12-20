@@ -1,10 +1,9 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Loader2, NotebookPen, Pencil, Play, Trash } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { clock } from "@/features/catalog/components/course/course-model";
 import { LessonNoteApi } from "@/shared/api/endpoints/learning-api";
-import { useUndoable } from "@/shared/lib/undo";
 import { useToastStore } from "@/shared/stores/toast-store";
 import type { LessonNote } from "@/shared/types";
 import { Segmented } from "@/shared/ui/Tabs";
@@ -33,9 +32,6 @@ export function LessonNotes({ courseId, lessonId, isVideo, position, onSeek, tex
   const { t, i18n } = useTranslation("player");
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
-  const undoable = useUndoable();
-  // notes deleted and still on offer to undo: hidden at once, removed for real when the toast ends
-  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   const [scope, setScope] = useState<"lesson" | "course">("lesson");
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
@@ -51,9 +47,8 @@ export function LessonNotes({ courseId, lessonId, isVideo, position, onSeek, tex
     queryFn: async ({ signal }) => (await LessonNoteApi.listByCourse(courseId, { signal })).data ?? [],
   });
   const refresh = () => queryClient.invalidateQueries({ queryKey: playerKeys.notes(courseId) });
-  const visible = (list?: LessonNote[]) => (list ?? []).filter((n) => !pending.has(n.id));
-  const lessonList = useMemo(() => visible(lessonNotes.data), [lessonNotes.data, pending]); // eslint-disable-line react-hooks/exhaustive-deps
-  const courseList = useMemo(() => visible(courseNotes.data), [courseNotes.data, pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lessonList = lessonNotes.data ?? [];
+  const courseList = courseNotes.data ?? [];
   const notes = scope === "lesson" ? lessonList : courseList;
   const query = scope === "lesson" ? lessonNotes : courseNotes;
   const date = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(localeOf(i18n.language)) : "");
@@ -84,24 +79,14 @@ export function LessonNotes({ courseId, lessonId, isVideo, position, onSeek, tex
     }
   }
 
-  const setHidden = (id: string, hidden: boolean) => setPending((current) => {
-    const next = new Set(current);
-    if (hidden) next.add(id); else next.delete(id);
-    return next;
-  });
-
-  function remove(note: LessonNote) {
-    void undoable({
-      message: t("notes.deleted"),
-      apply: () => setHidden(note.id, true),
-      revert: () => setHidden(note.id, false),
-      commit: async () => {
-        await LessonNoteApi.remove(note.id);
-        await refresh();
-        setHidden(note.id, false);
-      },
-      errorMessage: t("common:ux.undoFailed"),
-    });
+  async function remove(note: LessonNote) {
+    try {
+      await LessonNoteApi.remove(note.id);
+      await refresh();
+      addToast(t("notes.deleted"), "info");
+    } catch {
+      addToast(t("notes.failed"), "error");
+    }
   }
 
   return (

@@ -12,7 +12,6 @@
     "on": "Trên trang {{page}}",
     "close": "Đóng CozX",
     "tabs": "Phần của CozX",
-    "tab": { "chat": "Trò chuyện", "materials": "Tài liệu", "practice": "Câu hỏi luyện tập" },
     "chatHint": "Mọi thay đổi chờ bạn duyệt"
   },
   "disclosure": {
@@ -211,14 +210,11 @@
     "correct": "Đáp án đúng",
     "possibleDuplicate": "Có thể trùng với: «{{text}}»",
     "materials": {
-      "title": "Tài liệu",
-      "hint": "PDF, DOCX hoặc PPTX đến 25 MB. CozX chỉ viết từ những tài liệu này và ghi nguồn từng đoạn.",
-      "upload": "Tải tài liệu lên",
+      "upload": "Tải tệp lên (PDF, DOCX, PPTX)",
+      "added": "Đã nhận “{{name}}”. CozX đọc xong sẽ dùng khi viết.",
       "uploading": "Đang tải lên…",
       "tooLarge": "Tệp lớn hơn 25 MB",
       "unsupported": "Chỉ đọc được PDF, DOCX và PPTX",
-      "empty": "Chưa có tài liệu nào cho khoá này",
-      "loadFailed": "Chưa tải được danh sách tài liệu",
       "ready_one": "Đã đọc {{count}} trang/slide",
       "ready_other": "Đã đọc {{count}} trang/slide",
       "reading": "Đang đọc…",
@@ -333,7 +329,9 @@
     "new": "Cuộc trò chuyện mới",
     "empty": "Chưa có cuộc trò chuyện nào",
     "error": "Chưa tải được lịch sử",
-    "untitled": "Cuộc trò chuyện"
+    "untitled": "Cuộc trò chuyện",
+    "persona": {"learner": "Học viên", "instructor": "Giảng viên", "admin": "Quản trị"},
+    "foreign": "Cuộc trò chuyện của {{persona}}: chỉ xem được ở đây. Muốn tiếp tục, mở lại ở trang của họ."
   },
   "errors": {
     "failed": {
@@ -368,11 +366,14 @@
     "gone": "Cần chọn lại",
     "platform": "Model của Cinx",
     "own": "Key của bạn",
+    "ownOf": "Key {{provider}} của bạn",
     "weight": "×{{n}} credit đầu ra",
     "noCredit": "không trừ credit",
     "useOwn": "Dùng key của bạn",
     "ownFooter": "Key của bạn · không trừ credit",
     "fellBack": "Model đã chọn không còn dùng được, lượt này chạy Tự động.",
+    "provider": {"anthropic": "Anthropic · Claude", "openai": "OpenAI", "google": "Google · Gemini", "openai_compatible": "Máy chủ tuỳ chỉnh"},
+    "effort": {"title": "Mức suy luận", "low": "Thấp", "medium": "Vừa", "high": "Cao"},
     "invalid": { "title": "Key của bạn không còn dùng được", "fix": "Thay key" },
     "limit": { "title": "Key của bạn đang bị giới hạn", "next": "Chọn model khác hoặc thử lại sau." }
   },
@@ -383,6 +384,8 @@
     "context": "Trang này: {{place}}",
     "contextRemove": "Bỏ ngữ cảnh trang này",
     "attach": "Thêm ngữ cảnh",
+    "attachLessons": "Bài trong khoá",
+    "attachEmpty": "Chưa có gì để gắn vào câu hỏi.",
     "stepsDone": "Đã xong {{count}} bước",
     "approve": "Duyệt",
     "dismiss": "Bỏ qua",
@@ -446,7 +449,7 @@
     "reattachHint": "Lời giảng đã sửa nên có dòng chưa gắn với câu nào, dòng đó hiện từ đầu cảnh. Nhờ CozX gắn lại.",
     "frames": { "title": "Trang mở đầu", "content": "Trang nội dung", "template": "Bố cục từ mẫu PowerPoint của bạn" },
     "sample": { "lesson": "Giới thiệu bài học", "subtitle": "Chương 1 · Mở đầu", "heading": "Ba ý chính", "line1": "Điều bài học nói tới", "line2": "Ví dụ đi kèm", "line3": "Việc nên làm tiếp", "codeHeading": "Lọc đơn đã thanh toán", "codeNotice": "Chỉ lấy đơn đã thanh toán" },
-    "options": { "title": "Chọn giao diện cho bài giảng của khoá", "pick": "Chọn", "skip": "Bỏ qua", "skipped": "Bỏ qua, dùng mặc định", "pickedMessage": "Mình chọn giao diện “{{label}}”.", "skipMessage": "Bỏ qua, dùng giao diện mặc định." },
+    "options": { "title": "Chọn giao diện cho bài giảng của khoá", "pick": "Chọn", "skip": "Bỏ qua", "skipped": "Bỏ qua, dùng mặc định", "pickedMessage": "Mình chọn giao diện “{{label}}”, đã áp dụng cho khoá.", "skipMessage": "Bỏ qua, dùng giao diện mặc định." },
     "changed": { "title": "Đã đổi giao diện", "undone": "Đã hoàn tác giao diện", "before": "Trước", "after": "Sau", "lessonTitle": "Đã đổi bố cục của bài", "lessonUndone": "Đã hoàn tác bố cục của bài", "pageTitle": "Đã đổi trang của cảnh", "pageUndone": "Đã hoàn tác trang của cảnh", "artTitle": "Đã đổi ý tưởng thiết kế", "artUndone": "Đã hoàn tác ý tưởng thiết kế", "retry": "Thử ý khác", "retryMessage": "Thử ý khác cho thiết kế của khoá", "draftFailed": "Chưa hoàn tác được. Bản nháp vừa đổi, mở lại bài rồi thử lần nữa.", "componentsTitle": "Đã đổi kiểu từng phần", "componentsUndone": "Đã hoàn tác kiểu từng phần" },
     "settings": {
       "title": "Giao diện bài giảng",
@@ -461,6 +464,6 @@
       "error": "Không tải được giao diện bài giảng. Có thể mạng đang chập chờn.",
       "retry": "Thử lại"
     },
-    "parts": {"title": "Kiểu từng phần", "needIdea": "Kiểu từng phần đi cùng ý tưởng thiết kế của khoá. Nhờ CozX lập ý tưởng trước.", "ask": "Nhờ CozX", "askIdea": "Thiết kế riêng cho khoá này giúp tôi", "saved": "Đã đổi {{part}}", "undo": "Hoàn tác", "undone": "Đã hoàn tác", "names": {"frame": "Khung trang", "background": "Nền trang", "code": "Khối code", "card": "Thẻ", "list": "Dòng", "heading": "Tiêu đề"}, "styles": {"frame": {"classic": "Cổ điển", "ledger": "Báo cáo", "margin": "Lề", "tab": "Thẻ treo", "minimal": "Tối giản"}, "background": {"none": "Trơn", "glow": "Ánh sáng", "dots": "Chấm", "grid": "Lưới", "paper": "Giấy"}, "code": {"card": "Thẻ tối", "terminal": "Terminal", "numbered": "Có số dòng", "paper": "Giấy in", "slab": "Khối vuông"}, "card": {"soft": "Mềm", "flat": "Phẳng", "outline": "Viền", "offset": "Bóng lệch", "tab": "Có dải"}, "list": {"plain": "Thường", "numerals": "Số lớn", "dash": "Gạch", "check": "Ô tick", "rows": "Hàng kẻ"}, "heading": {"plain": "Thường", "underline": "Gạch dưới", "bar": "Thanh dọc", "kicker": "Nhãn trên", "number": "Số cảnh"}}}
+    "parts": {"title": "Kiểu từng phần", "needIdea": "Kiểu từng phần đi cùng ý tưởng thiết kế của khoá. Bấm “Đổi giao diện” để CozX lập ý tưởng trước.", "saved": "Đã đổi {{part}}", "undo": "Hoàn tác", "undone": "Đã hoàn tác", "names": {"frame": "Khung trang", "background": "Nền trang", "code": "Khối code", "card": "Thẻ", "list": "Dòng", "heading": "Tiêu đề"}, "styles": {"frame": {"classic": "Cổ điển", "ledger": "Báo cáo", "margin": "Lề", "tab": "Thẻ treo", "minimal": "Tối giản"}, "background": {"none": "Trơn", "glow": "Ánh sáng", "dots": "Chấm", "grid": "Lưới", "paper": "Giấy"}, "code": {"card": "Thẻ tối", "terminal": "Terminal", "numbered": "Có số dòng", "paper": "Giấy in", "slab": "Khối vuông"}, "card": {"soft": "Mềm", "flat": "Phẳng", "outline": "Viền", "offset": "Bóng lệch", "tab": "Có dải"}, "list": {"plain": "Thường", "numerals": "Số lớn", "dash": "Gạch", "check": "Ô tick", "rows": "Hàng kẻ"}, "heading": {"plain": "Thường", "underline": "Gạch dưới", "bar": "Thanh dọc", "kicker": "Nhãn trên", "number": "Số cảnh"}}}
   }
 }

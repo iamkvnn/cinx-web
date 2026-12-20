@@ -110,6 +110,7 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
     try {
       const res = await AssignmentApi.gradeSubmission(current.id, toGradeRequest(draft, criteria, current.version));
       if (res.data) replaceSubmission(res.data);
+      void queryClient.invalidateQueries({ queryKey: studioKeys.editorCriteria(group.courseId, group.targetId) });
       const used = applied[current.id];
       if (used) {
         backgroundOutcome.mutate({ id: used.id, outcome: keptAsIs(draft, used.payload) ? "ACCEPTED" : "EDITED" });
@@ -283,7 +284,7 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
           error={error}
           notice={notice}
           nextLabel={next ? t("grade.next", { name: next.learnerName, when: agoLabel(next.submissionTime, now, t) }) : undefined}
-          onEditCriteria={() => setEditingCriteria(true)}
+          onEditCriteria={graded.length ? undefined : () => setEditingCriteria(true)}
           criteriaEditor={
             editingCriteria ? (
               <CriteriaEditor
@@ -292,6 +293,7 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
                 onCancel={() => setEditingCriteria(false)}
                 onSaved={(list) => {
                   patchCache((d) => ({ ...d, criteria: list }));
+                  void queryClient.invalidateQueries({ queryKey: studioKeys.editorCriteria(group.courseId, group.targetId) });
                   // only this assignment's drafts follow the old criteria
                   setDrafts((all) => Object.fromEntries(Object.entries(all).filter(([id]) => !subs.some((s) => s.id === id))));
                   setEditingCriteria(false);

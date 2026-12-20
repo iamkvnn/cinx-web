@@ -21,8 +21,7 @@ import { useOwlCues, type OwlCueKind } from "@/shared/ui/learn/owl-bus";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
 import type { ProposedAction } from "@/shared/types";
 import { AssistantAnswer } from "../components/AssistantAnswer";
-import { MaterialsPanel } from "../instructor/MaterialsPanel";
-import { PracticePanel } from "../instructor/PracticePanel";
+import { MaterialsMenu } from "../instructor/MaterialsMenu";
 import { shortDate } from "../lib";
 import { useAcceptAiPolicy, useAssistantCapabilities, useAssistantModels, useAssistantPolicy, useAssistantSessions, useAssistantUsage } from "../queries";
 import { BLOCKING_CODES, type TurnView, type useAssistantTurn } from "../useAssistantTurn";
@@ -136,18 +135,12 @@ function Notice({ tone, icon: Icon, title, text, action }: { tone: "warn" | "bad
   );
 }
 
-type Tab = "chat" | "materials" | "practice";
-
 /**
  * What the course editor's column swaps into the chat (`features/instructor/companion`): its own status line, tab strip,
  * empty state and cards. Policy, quota, history, failures and the composer stay this panel's.
  */
 export interface AgentChatCompanion {
   status?: { text: string; tone: "work" | "wait" | "idle" };
-  /** under the header, in place of the tab strip */
-  tabs?: ReactNode;
-  /** a tab's body, in place of the thread and the composer */
-  pane?: ReactNode;
   /** the thread's empty state, in place of the greeting and its quick asks */
   empty?: ReactNode;
   /** the cards a turn drew, after its words */
@@ -201,13 +194,14 @@ export function AgentChat({
   const { t } = useTranslation("assistant");
   const addToast = useToastStore((s) => s.addToast);
   const variant = variantFor(placement);
+  // an instructor in a course can also give CozX files of their own through "@"
+  const instructorFiles = placement === "instructor_course" && Boolean(courseId);
   const capabilities = useAssistantCapabilities(placement);
   const policy = useAssistantPolicy();
   const acceptPolicy = useAcceptAiPolicy();
   const usage = useAssistantUsage(true, placement);
   const [history, setHistory] = useState(false);
   const sessions = useAssistantSessions(history);
-  const [tab, setTab] = useState<Tab>("chat");
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<TutorMode | null>(null);
   const [pageOn, setPageOn] = useState(true);
@@ -215,6 +209,10 @@ export function AgentChat({
   const [summaryOpen, setSummaryOpen] = useState(false);
   // the model the learner picked and has not sent yet; a turn's `session` event takes over from it
   const [picked, setPicked] = useState<string | null>(null);
+  // the persona of a past conversation opened from another panel (learner and instructor have their own agents)
+  const [foreign, setForeign] = useState<string | null>(null);
+  // the reasoning level picked for the next message, on the model picked; a new model starts from its own level
+  const [effort, setEffort] = useState<string | null>(null);
   const [modelSeen, setModelSeen] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -245,7 +243,7 @@ export function AgentChat({
   // a turn on the learner's own key spends no credits, so an empty pool does not stop it
   const blockedCode = ownKey && blockedRaw === "QUOTA_EXCEEDED" ? null : blockedRaw;
   const quota = !ownKey && (blockedRaw === "QUOTA_EXCEEDED" || Boolean(usage.data && usage.data.limit !== null && usage.data.used >= usage.data.limit));
-  const composerOff = Boolean(blockedCode) || quota || needsPolicy;
+  const composerOff = Boolean(blockedCode) || quota || needsPolicy || Boolean(foreign);
   const failed = last?.phase === "failed" && last.problem && !BLOCKING_CODES.has(last.problem.code) ? last : null;
   // the empty state's big owl plays cues; the header owl does when it is the only one
   const greets = !history && !needsPolicy && turn.turns.length === 0 && !blockedCode && !quota;
@@ -313,7 +311,7 @@ export function AgentChat({
     if (composerOff || turn.running || !text.trim()) return;
     setInput("");
     // the model goes along only when it changed since the last turn; the server keeps its own default otherwise
-    void turn.send(text, withMode, attached, pageOn, undefined, picked && picked !== serverModel ? picked : undefined);
+    void turn.send(text, withMode, attached, pageOn, undefined, picked && picked !== serverModel ? picked : undefined, effort ?? undefined);
     // an excerpt goes with one question; the next starts clean
     if (attached.some((a) => a.kind === "lab_excerpt")) setAttached(attached.filter((a) => a.kind !== "lab_excerpt"));
   }
@@ -343,17 +341,20 @@ export function AgentChat({
 
   function startNew() {
     setHistory(false);
+    setForeign(null);
     if (onNewSession) onNewSession();
     else turn.newSession();
   }
 
   async function pick(id: string) {
     setHistory(false);
+    const mine = variant === "instructor" ? "instructor" : "learner";
+    const persona = sessions.data?.items.find((s) => s.id === id)?.persona.toLowerCase();
+    setForeign(persona && persona !== mine ? persona : null);
     if (onPickSession) onPickSession(id);
     else await turn.openSession(id);
   }
 
-  const tabs: Tab[] = placement === "instructor_course" && courseId ? ["chat", "materials", "practice"] : ["chat"];
   const title = variant === "instructor" ? t("drawer.titleInstructor") : t("agent.title");
 
   return (
@@ -375,25 +376,7 @@ export function AgentChat({
         <IconAction label={dismiss === "collapse" ? t("agent.collapse") : t("panel.close")} onClick={onClose}>{dismiss === "collapse" ? <ChevronsRight /> : <X />}</IconAction>
       </header>
 
-      {companion?.tabs && !history ? companion.tabs : null}
-      {!companion?.tabs && tabs.length > 1 && !history ? (
-        <div role="tablist" aria-label={t("drawer.tabs")} className="flex shrink-0 gap-1 px-3 pb-2">
-          {tabs.map((key) => (
-            <Button key={key} type="button" role="tab" aria-selected={tab === key} size="sm" variant={tab === key ? "soft" : "ghost"} onClick={() => setTab(key)} className="h-7 px-2.5 text-xs">
-              {t(`drawer.tab.${key}`)}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-
-      {companion?.pane && !history ? (
-        companion.pane
-      ) : tab === "materials" && courseId && !history ? (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4"><MaterialsPanel courseId={courseId} /></div>
-      ) : tab === "practice" && courseId && !history ? (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4"><PracticePanel courseId={courseId} /></div>
-      ) : (
-        <>
+      <>
           <div ref={scroller} aria-live="polite" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 pt-2">
             {history ? (
               <div className="flex flex-col gap-0.5">
@@ -411,6 +394,7 @@ export function AgentChat({
                     <Button key={s.id} type="button" variant="ghost" aria-current={s.id === turn.sessionId || undefined} onClick={() => void pick(s.id)}
                       className={cn("h-auto w-full justify-start gap-3 px-3 py-2.5 text-left font-medium text-fg", s.id === turn.sessionId && "bg-soft")}>
                       <span className="min-w-0 flex-1 truncate text-sm">{s.title || t("history.untitled")}</span>
+                      {s.persona.toLowerCase() !== (variant === "instructor" ? "instructor" : "learner") ? <span className="shrink-0 rounded-full bg-soft px-2 py-0.5 text-xs text-fg-muted">{t(`history.persona.${s.persona.toLowerCase()}`, { defaultValue: s.persona })}</span> : null}
                       <span className="shrink-0 text-xs text-fg-subtle">{shortDate(serverDate(s.updatedAt).toISOString())}</span>
                     </Button>
                   ))
@@ -510,6 +494,12 @@ export function AgentChat({
 
           {history ? null : (
             <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="shrink-0 px-3 pb-3">
+              {foreign ? (
+                <p role="status" className="m-0 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-soft px-3 py-2 text-xs text-fg-muted">
+                  {t("history.foreign", { persona: t(`history.persona.${foreign}`, { defaultValue: foreign }) })}
+                  <button type="button" onClick={startNew} className="font-semibold text-brand hover:underline">{t("agent.newChat")}</button>
+                </p>
+              ) : null}
               {companion?.aboveComposer}
               {usageNow && pct >= NEAR_FULL && !composerOff ? (
                 <div className="mb-2 flex h-8 items-center gap-2 rounded-lg bg-warn-subtle pl-3 pr-1 text-xs font-semibold text-warn-strong">
@@ -518,7 +508,7 @@ export function AgentChat({
                 </div>
               ) : null}
               {!turn.running && !composerOff && (turn.turns.length > 0 || excerpt) && asks.length ? (
-                <div className={cn("mb-2 flex gap-1.5", placement === "lab_player" ? "flex-wrap" : "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}>
+                <div className="mb-2 flex flex-wrap gap-1.5">
                   {asks.map((q) => (
                     <Chip key={q.key} type="button" size="sm" pressed={q.mode ? mode === q.mode : undefined} onClick={() => sendAsk(q)}>
                       <Sparkles aria-hidden className="size-3.5 text-ai" />{t(`asks.${q.key}.chip`)}
@@ -542,16 +532,21 @@ export function AgentChat({
                 <div className="flex min-w-0 items-center gap-1">
                   <DropdownMenu>
                     <Tooltip content={full ? t("agent.contextLimit") : t("agent.contextHelp")}>
-                      <DropdownMenuTrigger asChild disabled={full || composerOff || attachable.length === 0}>
+                      <DropdownMenuTrigger asChild disabled={full || composerOff}>
                         <Button ref={attachTrigger} type="button" variant="ghost" size="iconSm" aria-label={t("agent.attach")} className="size-7 shrink-0"><AtSign /></Button>
                       </DropdownMenuTrigger>
                     </Tooltip>
                     <DropdownMenuContent align="start" side="top" className={MENU} onCloseAutoFocus={(e) => { returnFocus(e, attachPicked.current ? inputRef.current : attachTrigger.current); attachPicked.current = false; }}>
                       <p className="m-0 px-2 pb-1 pt-1.5 text-xs text-fg-subtle">{t("agent.attachLeft", { count: MAX_CONTEXT - used })}</p>
-                      {attachable.filter((a) => !attached.some((x) => x.kind === a.kind && x.id === a.id)).map((a) => {
-                        const Icon = ATTACH_ICON[a.kind];
-                        return <DropdownMenuItem key={`${a.kind}:${a.id}`} className={MENU_ITEM} onSelect={() => { attachPicked.current = true; setAttached([...attached, a]); }}><Icon aria-hidden /><span className="truncate">{a.label}</span></DropdownMenuItem>;
-                      })}
+                      {attachable.length === 0 ? <p className="m-0 px-2 pb-1 text-sm text-fg-muted">{t("agent.attachEmpty")}</p> : null}
+                      {instructorFiles && attachable.length ? <p className="m-0 px-2 pb-1 text-xs font-semibold text-fg-subtle">{t("agent.attachLessons")}</p> : null}
+                      <div className="max-h-52 overflow-y-auto scrollbar-thin">
+                        {attachable.filter((a) => !attached.some((x) => x.kind === a.kind && x.id === a.id)).map((a) => {
+                          const Icon = ATTACH_ICON[a.kind];
+                          return <DropdownMenuItem key={`${a.kind}:${a.id}`} className={MENU_ITEM} onSelect={() => { attachPicked.current = true; setAttached([...attached, a]); }}><Icon aria-hidden /><span className="truncate">{a.label}</span></DropdownMenuItem>;
+                        })}
+                      </div>
+                      {instructorFiles && courseId ? <MaterialsMenu courseId={courseId} /> : null}
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
@@ -563,7 +558,7 @@ export function AgentChat({
                       <Chip type="button" size="sm" onRemove={() => setMode(null)} aria-label={t("mode.clear")} className="h-6 text-xs">{t(`mode.${mode}`)}</Chip>
                     ) : null}
                   </div>
-                  {showPicker && models ? <ModelPicker models={models} value={modelRef} onChange={setPicked} composer={inputRef} /> : null}
+                  {showPicker && models ? <ModelPicker models={models} value={modelRef} onChange={(ref) => { setPicked(ref); setEffort(null); }} composer={inputRef} effort={effort} onEffort={setEffort} /> : null}
                   {usageNow ? <ContextMeter tokens={usageNow.tokens} limit={usageNow.limit} composer={inputRef} onCompact={() => void compact()} onNew={startNew} /> : null}
                   {turn.running ? (
                     <Tooltip content={t("stop")}>
@@ -580,8 +575,7 @@ export function AgentChat({
               </p>
             </form>
           )}
-        </>
-      )}
+      </>
     </section>
   );
 }

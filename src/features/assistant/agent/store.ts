@@ -3,6 +3,9 @@ import { isPreviewFrame, previewProposal } from "@/shared/config/preview";
 import type { AssistantContextRef, AssistantPageContext, AssistantPlacement } from "@/shared/types";
 
 /** What the page under the assistant tells it: who answers, what it is looking at, what "@" may attach. */
+/** Where the conversation in progress is kept for this tab, kept by the dock. */
+export const AGENT_SESSION_KEY = "cinx.assistant.session";
+
 export interface AgentPageInfo {
   placement: AssistantPlacement;
   pageName: string;

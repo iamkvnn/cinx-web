@@ -1,4 +1,5 @@
-import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
+import { pendingPage } from "./pending-page";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { CourseLearnerApi, type LearnerSummary } from "@/shared/api/endpoints/course-api";
 import { CertificateApi } from "@/shared/api/endpoints/learning-api";
 import type { CertificateConditions, CertificateRequestResponse } from "@/shared/types";
@@ -66,16 +67,28 @@ export const certKeys = {
   count: (status: CertStatus, course: string) => ["studio", "certificates", "count", status, course] as const,
 };
 
-/** One page of requests: of every course the caller manages, or of one course when a course is chosen. */
 export function useCertificateList(state: CertState) {
+  const pending = state.status === "PENDING";
   return useQuery({
-    queryKey: certKeys.list(state),
-    queryFn: async () => {
-      const params = { status: state.status, page: state.page, size: state.size, sort: sortJson(state.status, state.dir) };
-      const res = state.course ? await CertificateApi.getRequestsByCourse(state.course, params) : await CertificateApi.getAllRequests(params);
-      return { rows: res.data ?? [], total: res.meta?.totalElements ?? 0, pages: res.meta?.totalPages ?? 1 };
+    // Share the same pending snapshot across views and page changes.
+    queryKey: certKeys.list(pending ? { ...state, page: 1, size: 100 } : state),
+    queryFn: async ({ signal }) => {
+      const load = (page: number) => {
+        const params = { status: state.status, page, size: pending ? 100 : state.size, sort: sortJson(state.status, state.dir) };
+        return state.course ? CertificateApi.getRequestsByCourse(state.course, params) : CertificateApi.getAllRequests(params);
+      };
+      const res = await load(pending ? 1 : state.page);
+      const pages = res.meta?.totalPages ?? 1;
+      const rows = [...(res.data ?? [])];
+      if (pending && pages > 1) {
+        for (let page = 2; page <= pages; page++) {
+          signal.throwIfAborted();
+          rows.push(...((await load(page)).data ?? []));
+        }
+      }
+      return { rows, total: res.meta?.totalElements ?? rows.length, pages };
     },
-    placeholderData: keepPreviousData,
+    select: (data) => pending ? pendingPage(data.rows, state) : { ...data, allCount: data.total, eligibleCount: 0 },
     staleTime: 15_000,
   });
 }

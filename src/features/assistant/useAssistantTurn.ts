@@ -294,7 +294,7 @@ export function useAssistantTurn({ placement, context, onDone, surface, origin =
   );
 
   const send = useCallback(
-    (message: string, mode?: TutorMode | null, attachments?: AssistantContextRef[], withPage = true, card?: AssistantCardReply, model?: string) => {
+    (message: string, mode?: TutorMode | null, attachments?: AssistantContextRef[], withPage = true, card?: AssistantCardReply, model?: string, effort?: string) => {
       const text = message.trim();
       if (!text || abort.current) return Promise.resolve<TurnView | undefined>(undefined);
       const idempotencyKey = newIdempotencyKey();
@@ -315,6 +315,7 @@ export function useAssistantTurn({ placement, context, onDone, surface, origin =
           attachments,
           card,
           model,
+          effort,
           idempotencyKey,
           signal,
           onEvent,
@@ -332,9 +333,11 @@ export function useAssistantTurn({ placement, context, onDone, surface, origin =
   }, []);
 
   /** Open an earlier conversation; new turns continue it, and a turn still running there is followed again. */
-  const openSession = useCallback(async (id: string) => {
+  const openSession = useCallback(async (id: string, persona?: string) => {
     abort.current?.abort(LEAVE);
     const { session, turns: past } = await AssistantApi.sessionTurns(id);
+    // a reload on the other side of the app must not show the other assistant's conversation
+    if (persona && session.persona !== persona) throw new Error("session of another persona");
     const last = past.at(-1);
     const runningTurn = last?.status === "RUNNING" ? last : null;
     setSessionId(id);

@@ -153,7 +153,8 @@ export type CheckKind = "error" | "saving" | "checking" | "issues" | "passed" | 
 export function checkOf(s: LabStudioSession, pending: boolean, issues: Issue[], t: T): { kind: CheckKind; text: string } {
   const c = s.content;
   if (s.saveState === "error" || s.saveState === "conflict") return { kind: "error", text: t("editor.lab.check.error") };
-  if (pending || s.saveState === "saving") return { kind: "saving", text: t("editor.lab.check.saving") };
+  if (s.saveState === "saving") return { kind: "saving", text: t("editor.lab.check.saving") };
+  if (pending) return { kind: "unsaved", text: t("editor.lab.check.dirty") };
   if (s.checkState === "checking") return { kind: "checking", text: t("editor.lab.check.checking") };
   if (issues.length) return { kind: "issues", text: issues.some((i) => i.tone === "bad") ? t("editor.lab.check.errors", { count: issues.length }) : t("editor.lab.check.tasks", { count: issues.length }) };
   if (s.checkState === "passed" && c) return { kind: "passed", text: t("editor.lab.check.passed", { languages: t("editor.lab.count.languages", { count: c.languages.length }), cases: t("editor.lab.count.tests", { count: c.cases.length }) }) };

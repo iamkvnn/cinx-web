@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useScheduleEvent } from "@/features/campus/entry";
-import type { CampusEventKind } from "@/shared/types";
+import { useScheduleEvent, useUpdateEvent } from "@/features/campus/entry";
+import type { CampusEvent, CampusEventKind } from "@/shared/types";
 import { Button } from "@/shared/ui/Button";
 import { Dialog, DialogContent } from "@/shared/ui/Dialog";
 import { Field, Input, Select, SelectItem } from "@/shared/ui/Field";
@@ -20,24 +20,30 @@ function localDate(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** Schedule an event in the instructor's zone; spends one of the month's `campus.events.scheduled`. */
-export function ScheduleDialog({ open, onClose, left, day }: { open: boolean; onClose: () => void; left: number | null; day?: Date }) {
+const timeOf = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+/** Schedule an event in the instructor's zone (spends one of the month's `campus.events.scheduled`), or edit one not yet started. */
+export function ScheduleDialog({ open, onClose, left, day, event }: { open: boolean; onClose: () => void; left: number | null; day?: Date; event?: CampusEvent }) {
   const { t } = useTranslation("campus");
   const { t: ts } = useTranslation("studio");
-  const schedule = useScheduleEvent();
+  const create = useScheduleEvent();
+  const update = useUpdateEvent();
+  const editing = Boolean(event);
+  const schedule = editing ? update : create;
   const addToast = useToastStore((s) => s.addToast);
-  const [title, setTitle] = useState("");
-  const [kind, setKind] = useState<CampusEventKind>("quiz");
-  const [date, setDate] = useState(() => localDate(day ?? new Date()));
+  const [title, setTitle] = useState(event?.title ?? "");
+  const [kind, setKind] = useState<CampusEventKind>(event?.kind ?? "quiz");
+  const [date, setDate] = useState(() => localDate(event ? new Date(event.startsAt) : (day ?? new Date())));
   // 20:00 by default; later than that today, the next full hour
   const [time, setTime] = useState(() => {
+    if (event) return timeOf(new Date(event.startsAt));
     const now = new Date();
     if ((day && localDate(day) !== localDate(now)) || now.getHours() < 20) return "20:00";
     return `${String(Math.min(23, now.getHours() + 1)).padStart(2, "0")}:00`;
   });
-  const [duration, setDuration] = useState("45");
+  const [duration, setDuration] = useState(() => (event ? String(Math.round((new Date(event.endsAt).getTime() - new Date(event.startsAt).getTime()) / 60_000)) : "45"));
   const [audience, setAudience] = useState(ALL);
-  const out = left !== null && left <= 0;
+  const out = !editing && left !== null && left <= 0;
   const today = new Date();
   const start = new Date(`${date}T${time}`);
   const end = new Date(start.getTime() + Number(duration) * 60_000);
@@ -48,28 +54,28 @@ export function ScheduleDialog({ open, onClose, left, day }: { open: boolean; on
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || out || !valid) return;
-    schedule.mutate(
-      { title: title.trim(), kind, startsAt: start.toISOString(), durationMinutes: Number(duration), ...(audience === ALL ? {} : { courseId: audience }) },
-      {
-        onSuccess: () => {
-          addToast(title.trim(), "success", t("studio.scheduleTitle"));
-          setTitle("");
-          onClose();
-        },
+    const done = {
+      onSuccess: () => {
+        addToast(title.trim(), "success", t(editing ? "studio.editTitle" : "studio.scheduleTitle"));
+        setTitle("");
+        onClose();
       },
-    );
+    };
+    const body = { title: title.trim(), kind, startsAt: start.toISOString(), durationMinutes: Number(duration) };
+    if (event) update.mutate({ id: event.id, ...body }, done);
+    else create.mutate({ ...body, ...(audience === ALL ? {} : { courseId: audience }) }, done);
   };
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        title={t("studio.scheduleTitle")}
+        title={t(editing ? "studio.editTitle" : "studio.scheduleTitle")}
         description={t("studio.scheduleHint")}
         footer={
           <>
-            <span className="mr-auto text-xs text-fg-muted max-sm:w-full">{out ? t("studio.quotaOut") : left === null ? null : t("studio.quotaNote", { n: left })}</span>
+            <span className="mr-auto text-xs text-fg-muted max-sm:w-full">{editing ? null : out ? t("studio.quotaOut") : left === null ? null : t("studio.quotaNote", { n: left })}</span>
             <Button variant="secondary" onClick={onClose}>{ts("common.cancel")}</Button>
-            <Button type="submit" form="campus-schedule" loading={schedule.isPending} disabled={out || !title.trim() || !valid}>{t("studio.submit")}</Button>
+            <Button type="submit" form="campus-schedule" loading={schedule.isPending} disabled={out || !title.trim() || !valid}>{t(editing ? "studio.saveEvent" : "studio.submit")}</Button>
           </>
         }
       >
@@ -77,7 +83,7 @@ export function ScheduleDialog({ open, onClose, left, day }: { open: boolean; on
           <Field label={t("studio.fieldTitle")} required>
             <Input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={ts("campusPlaceholder.eventTitle")} />
           </Field>
-          <AudienceField value={audience} onChange={setAudience} />
+          {editing ? null : <AudienceField value={audience} onChange={setAudience} />}
           <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
             <Field label={t("studio.fieldKind")}>
               <Select value={kind} onValueChange={(v) => setKind(v as CampusEventKind)}>

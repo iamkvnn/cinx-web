@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("E2E-CAT-01 the catalog lists the seeded published courses to a guest", async ({ page }) => {
+test("TC-COM-01-02.3 E2E-CAT-01 the catalog lists the seeded published courses to a guest", async ({ page }) => {
   await page.goto("/courses");
   await expect(page.getByRole("link", { name: /Python/i }).first()).toBeVisible();
 });
 
-test("E2E-CAT-02 search narrows the catalog and the course page shows its price and curriculum", async ({ page, request }) => {
+test("TC-COM-01-02.1 E2E-CAT-02 search narrows the catalog and the course page shows its price and curriculum", async ({ page, request }) => {
   await page.goto("/courses?query=Python");
   const first = page.locator('a[href^="/courses/"]').filter({ hasText: /Python/i }).first();
   await expect(first).toBeVisible();
@@ -18,7 +18,7 @@ test("E2E-CAT-02 search narrows the catalog and the course page shows its price 
   void request;
 });
 
-test("E2E-CAT-03 a guest who adds to cart is asked to sign in", async ({ page }) => {
+test("TC-COM-02-01.2 E2E-CAT-03 a guest who adds to cart is asked to sign in", async ({ page }) => {
   await page.goto("/courses?query=Python");
   await page.locator('a[href^="/courses/"]').filter({ hasText: /Python/i }).first().click();
   await page.getByRole("button", { name: /Thêm vào giỏ|Mua ngay/ }).first().click();

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { AiLessonBuild } from "@/shared/api/endpoints/ai-build-api";
 import { LessonApi } from "@/shared/api/endpoints/course-api";
 import type { LessonDraft } from "@/shared/api/endpoints/lesson-draft-api";
-import { useEditor } from "../editor/editor-context";
+import { useCompanionCourse } from "./use-course";
 import { studioKeys } from "../lib/studio-keys";
 import { DEFAULT_VOICE, knownVoice, planOf, type Scene } from "../lesson-ai/model";
 import { ExportDialog, type Destination, type ExportPhase } from "../lesson-ai/ExportDialog";
@@ -19,7 +19,7 @@ import { useCourseStyle } from "./style/queries";
  */
 export function useFileExport({ courseId, lessonId, lessonTitle, draft, scenes, flush }: { courseId: string; lessonId: string; lessonTitle: string; draft: LessonDraft; scenes: Scene[]; flush: () => Promise<void> }) {
   const { t } = useTranslation("studio");
-  const { toasts, lessons, refreshCurriculum, refreshReadiness } = useEditor();
+  const { toast, lessons, refreshCurriculum, refreshReadiness } = useCompanionCourse(courseId);
   const queryClient = useQueryClient();
   const buildsQuery = useAiBuilds(courseId, lessonId);
   const courseStyle = useCourseStyle(courseId).data;
@@ -77,7 +77,7 @@ export function useFileExport({ courseId, lessonId, lessonTitle, draft, scenes, 
       const attached = await actions.attach.mutateAsync({ buildId: build.id, ...(targetLessonId ? { targetLessonId } : {}), ...(current.destination.mode === "this" ? { replace: true } : {}) });
       await refreshEditor();
       if (current.format === "pdf") {
-        toasts.push({ text: t("lessonAi.attachedPdf"), tone: "info" });
+        toast(t("lessonAi.attachedPdf"), "info");
         close();
       } else setAttach({ pptxUrl: attached?.files.pptxUrl ?? build.files.pptxUrl });
     } catch {

@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { INSTRUCTOR, signIn, unique } from "./support";
 
-test("E2E-STU-01 an instructor sees their course list and sees Create course", async ({ page }) => {
+test("TC-STU-01-01.1 E2E-STU-01 an instructor sees their course list and sees Create course", async ({ page }) => {
   await signIn(page, INSTRUCTOR, "/instructor/courses");
   await expect(page).toHaveURL(/\/instructor\/courses/);
   await expect(page.getByRole("link", { name: "Tạo khoá học" }).first()).toBeVisible();
 });
 
-test("E2E-STU-02 the create dialog names what is missing and a course with a price above 0 is created", async ({ page }) => {
+test("TC-STU-01-02.1 E2E-STU-02 the create dialog names what is missing and a course with a price above 0 is created", async ({ page }) => {
   await signIn(page, INSTRUCTOR, "/instructor/courses");
   await page.getByRole("link", { name: "Tạo khoá học" }).first().click();
   const submit = page.getByRole("button", { name: "Tạo và bắt đầu soạn" });

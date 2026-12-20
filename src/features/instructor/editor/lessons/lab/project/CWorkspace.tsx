@@ -133,12 +133,12 @@ export function CWorkspace(props: Props) {
 
   const remove = (path: string, dir: boolean) => {
     const paths = dir ? c.files.filter((f) => f.path.startsWith(`${path}/`)).map((f) => f.path) : [path];
-    const gone = ops.remove(paths);
+    ops.remove(paths);
     if (dir) setEmptyDirs((d) => d.filter((x) => x !== path && !x.startsWith(`${path}/`)));
     const left = tabs.filter((p) => !paths.includes(p));
     setTabs(left);
     if (active && paths.includes(active)) setActive(left[left.length - 1] ?? null);
-    s.toasts.push({ text: t("editor.labProject.tree.deleted", { name: baseOf(path) }), tone: "info", action: { label: t("editor.lab.common.undo"), onClick: () => { ops.restore(gone); if (gone[0]) open(gone[0].path); } } });
+    s.toasts.push({ text: t("editor.labProject.tree.deleted", { name: baseOf(path) }), tone: "info" });
   };
 
   const actions: TreeActions = {

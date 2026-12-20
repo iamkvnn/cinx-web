@@ -12,7 +12,6 @@
     "on": "On {{page}}",
     "close": "Close CozX",
     "tabs": "CozX sections",
-    "tab": { "chat": "Chat", "materials": "Materials", "practice": "Practice questions" },
     "chatHint": "Every change waits for your approval"
   },
   "disclosure": {
@@ -212,14 +211,11 @@
     "correct": "Correct answer",
     "possibleDuplicate": "May repeat: “{{text}}”",
     "materials": {
-      "title": "Materials",
-      "hint": "PDF, DOCX or PPTX up to 25 MB. CozX writes only from these and cites each passage.",
-      "upload": "Upload a file",
+      "upload": "Upload a file (PDF, DOCX, PPTX)",
+      "added": "Got “{{name}}”. CozX will use it once it has read it.",
       "uploading": "Uploading…",
       "tooLarge": "The file is larger than 25 MB",
       "unsupported": "Only PDF, DOCX and PPTX can be read",
-      "empty": "No materials for this course yet",
-      "loadFailed": "Could not load the materials",
       "ready_one": "Read {{count}} page/slide",
       "ready_other": "Read {{count}} pages/slides",
       "reading": "Reading…",
@@ -334,7 +330,9 @@
     "new": "New chat",
     "empty": "No chats yet",
     "error": "Couldn't load your history",
-    "untitled": "Chat"
+    "untitled": "Chat",
+    "persona": {"learner": "Learner", "instructor": "Instructor", "admin": "Admin"},
+    "foreign": "This is a {{persona}} conversation: view only here. Continue it from that side."
   },
   "errors": {
     "failed": {
@@ -369,11 +367,14 @@
     "gone": "Pick again",
     "platform": "Cinx models",
     "own": "Your keys",
+    "ownOf": "Your {{provider}} key",
     "weight": "×{{n}} credits for output",
     "noCredit": "no credits spent",
     "useOwn": "Use your own key",
     "ownFooter": "Your key · no credits spent",
     "fellBack": "The model you picked is no longer available, so this turn ran on Automatic.",
+    "provider": {"anthropic": "Anthropic · Claude", "openai": "OpenAI", "google": "Google · Gemini", "openai_compatible": "Custom server"},
+    "effort": {"title": "Reasoning effort", "low": "Low", "medium": "Medium", "high": "High"},
     "invalid": { "title": "Your key no longer works", "fix": "Replace key" },
     "limit": { "title": "Your key is being limited", "next": "Pick another model or try again later." }
   },
@@ -384,6 +385,8 @@
     "context": "This page: {{place}}",
     "contextRemove": "Drop this page's context",
     "attach": "Add context",
+    "attachLessons": "Lessons in this course",
+    "attachEmpty": "Nothing to attach to your question yet.",
     "stepsDone": "{{count}} steps done",
     "approve": "Approve",
     "dismiss": "Dismiss",
@@ -463,6 +466,6 @@
       "error": "Could not load the lesson look. The connection may be unstable.",
       "retry": "Retry"
     },
-    "parts": {"title": "Page parts", "needIdea": "Page parts come with the course's design idea. Ask CozX for an idea first.", "ask": "Ask CozX", "askIdea": "Design a look of its own for this course", "saved": "{{part}} changed", "undo": "Undo", "undone": "Undone", "names": {"frame": "Page frame", "background": "Background", "code": "Code block", "card": "Cards", "list": "Lists", "heading": "Headings"}, "styles": {"frame": {"classic": "Classic", "ledger": "Report", "margin": "Margin", "tab": "Tab", "minimal": "Minimal"}, "background": {"none": "Plain", "glow": "Glow", "dots": "Dots", "grid": "Grid", "paper": "Paper"}, "code": {"card": "Dark card", "terminal": "Terminal", "numbered": "Line numbers", "paper": "Printed", "slab": "Slab"}, "card": {"soft": "Soft", "flat": "Flat", "outline": "Outline", "offset": "Offset", "tab": "Strip"}, "list": {"plain": "Plain", "numerals": "Big numerals", "dash": "Dash", "check": "Check box", "rows": "Rows"}, "heading": {"plain": "Plain", "underline": "Underline", "bar": "Bar", "kicker": "Kicker", "number": "Scene number"}}}
+    "parts": {"title": "Page parts", "needIdea": "Page parts come with the course's design idea. Press “Change look” and CozX will draft an idea first.", "saved": "{{part}} changed", "undo": "Undo", "undone": "Undone", "names": {"frame": "Page frame", "background": "Background", "code": "Code block", "card": "Cards", "list": "Lists", "heading": "Headings"}, "styles": {"frame": {"classic": "Classic", "ledger": "Report", "margin": "Margin", "tab": "Tab", "minimal": "Minimal"}, "background": {"none": "Plain", "glow": "Glow", "dots": "Dots", "grid": "Grid", "paper": "Paper"}, "code": {"card": "Dark card", "terminal": "Terminal", "numbered": "Line numbers", "paper": "Printed", "slab": "Slab"}, "card": {"soft": "Soft", "flat": "Flat", "outline": "Outline", "offset": "Offset", "tab": "Strip"}, "list": {"plain": "Plain", "numerals": "Big numerals", "dash": "Dash", "check": "Check box", "rows": "Rows"}, "heading": {"plain": "Plain", "underline": "Underline", "bar": "Bar", "kicker": "Kicker", "number": "Scene number"}}}
   }
 }

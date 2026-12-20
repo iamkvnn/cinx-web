@@ -69,7 +69,10 @@ export function ReviewTool({ group, now, onFinished }: ToolProps) {
       queryClient.setQueryData<ReviewResponse[]>(studioKeys.reviews(group.courseId), (old) => old?.filter((r) => r.id !== id));
       void refresh();
       setOpenId(left[0]?.id ?? null);
-      if (!left.length) onFinished();
+      if (!left.length) {
+        const next = await reviews.refetch();
+        if (next.isSuccess && !next.data.length) onFinished();
+      }
     } catch (e) {
       if (toApiError(e)?.status === 409) {
         addToast(t("reviews.alreadyReplied"), "info");

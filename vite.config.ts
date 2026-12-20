@@ -36,6 +36,8 @@ export default defineConfig({
   server: {
     port: 5174,
     strictPort: true,
+    // Playwright writes trace pages here while the tests run; watching them reloads the page under test
+    watch: { ignored: ['**/e2e/.out/**'] },
   },
   preview: {
     port: 5174,

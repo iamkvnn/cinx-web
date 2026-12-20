@@ -59,7 +59,7 @@ export function StudioOverviewPage() {
   async function exportCsv() {
     setExporting(true);
     try {
-      await downloadOverviewCsv(range);
+      await downloadOverviewCsv(range, courseId);
     } catch {
       addToast(t("overview.csvFailed"), "error");
     } finally {

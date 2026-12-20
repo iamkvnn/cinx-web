@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CircleCheck, MonitorSmartphone } from "lucide-react";
+import { CircleCheck, Loader, MonitorSmartphone, Play, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNow } from "@/features/instructor/lib/use-now";
 import type { LabAiDraft, LabRuntimeId } from "@/shared/types/lab";
@@ -167,6 +167,14 @@ export function Workspace({ s, lessonTitle, wide, saved, check, issues, ready, b
           <CheckChip check={check} issues={issues} next={next} onJump={wide ? jump : undefined} onRetry={() => void s.flush()} />
           <LiveLine s={s} className="max-sm:hidden" />
           <span className="ml-auto flex items-center gap-x-3">
+            {s.locked ? null : (
+              <>
+                <button type="button" disabled={s.saveState === "saving" || s.checking} onClick={() => void s.flush()} className={btn("ghost", "md")}><Save aria-hidden />{t("editor.lab.workspace.save")}</button>
+                <button type="button" disabled={s.saveState === "saving" || s.checking || s.checkState === "checking"} onClick={() => void s.runCheck()} className={btn("ghost", "md")}>
+                  {s.checking || s.checkState === "checking" ? <Loader aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Play aria-hidden />}{t("editor.lab.workspace.runCheck")}
+                </button>
+              </>
+            )}
             <Versions s={s} now={now} />
             <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} />
           </span>

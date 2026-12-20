@@ -41,6 +41,14 @@ export function useScheduleEvent() {
   });
 }
 
+export function useUpdateEvent() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string } & Omit<ScheduleCampusEvent, "courseId">) => CampusApi.updateEvent(id, body),
+    onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
 export function useCancelEvent() {
   const client = useQueryClient();
   return useMutation({

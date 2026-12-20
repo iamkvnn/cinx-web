@@ -24,6 +24,10 @@ export const CampusApi = {
   schedule(body: ScheduleCampusEvent): Promise<ApiResponse<CampusEvent>> {
     return apiClient.post("/api/v1/campus/events", body);
   },
+  /** 409 once the event has started. */
+  updateEvent(eventId: string, body: Omit<ScheduleCampusEvent, "courseId">): Promise<ApiResponse<CampusEvent>> {
+    return apiClient.put(`/api/v1/campus/events/${encodeURIComponent(eventId)}`, body);
+  },
   cancel(eventId: string): Promise<ApiResponse<null>> {
     return apiClient.delete(`/api/v1/campus/events/${encodeURIComponent(eventId)}`);
   },

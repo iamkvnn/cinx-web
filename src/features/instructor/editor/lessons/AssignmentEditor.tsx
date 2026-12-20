@@ -77,7 +77,7 @@ function AssignmentBody({ lesson, data, basics }: { lesson: FlatLesson; data: As
         kind: "attachment",
         lessonId: lesson.id,
         lessonTitle: lesson.title,
-        link: (fileKey) => writeAssignment(deps, lesson.id, { description: description.trim(), addAttachment: { fileKey, fileName: file.name, fileType: file.type || "application/octet-stream", fileSize: file.size } }),
+        link: (fileKey) => writeAssignment(deps, lesson.id, { initialDescription: description.trim(), addAttachment: { fileKey, fileName: file.name, fileType: file.type || "application/octet-stream", fileSize: file.size } }),
       });
     }
   }

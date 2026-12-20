@@ -94,9 +94,10 @@ export function CertificatesPage() {
   const shown = state.view === "eligible" ? eligibleRows : state.view === "review" ? rows.filter((r) => !r.eligible) : rows;
 
   // ticked rows: the eligible ones until the instructor picks otherwise; any change of the list starts over
-  const [picked, setPicked] = useState<Set<string> | null>(null);
-  const listKey = writeCertState({ ...state, view: "all" });
-  useEffect(() => setPicked(null), [listKey]);
+  const listKey = writeCertState(state);
+  const [selection, setSelection] = useState<{ key: string; ids: Set<string> } | null>(null);
+  const picked = selection?.key === listKey ? selection.ids : null;
+  const setPicked = (ids: Set<string> | null) => setSelection(ids ? { key: listKey, ids } : null);
   const selected = pending ? (picked ?? new Set(eligibleRows.map((r) => r.id))) : new Set<string>();
   const selectedIds = shown.filter((r) => selected.has(r.id)).map((r) => r.id);
 
@@ -121,7 +122,11 @@ export function CertificatesPage() {
   };
 
   const afterDecision = useCallback(async () => {
-    await Promise.all([queryClient.invalidateQueries({ queryKey: certKeys.all }), refreshStudio()]);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: certKeys.all }),
+      queryClient.invalidateQueries({ queryKey: ["studio", "cert-requests"] }),
+      refreshStudio(),
+    ]);
   }, [queryClient, refreshStudio]);
 
   const nameOf = (id: string) => rows.find((r) => r.id === id)?.name ?? "";
@@ -194,6 +199,11 @@ export function CertificatesPage() {
   const from = total ? (state.page - 1) * state.size + 1 : 0;
   const to = Math.min(total, state.page * state.size);
   const pages = Math.max(1, list.data?.pages ?? 1);
+  useEffect(() => {
+    if (list.data && state.page > pages) {
+      setParams(new URLSearchParams(writeCertState({ ...state, page: pages })), { replace: true, preventScrollReset: true });
+    }
+  }, [list.data, pages, state, setParams]);
   const noCertificates = counts.PENDING === 0 && counts.APPROVED === 0 && counts.REJECTED === 0 && !state.course;
   const chosenCourse = courseOptions.find((c) => c.courseId === state.course);
 
@@ -231,7 +241,7 @@ export function CertificatesPage() {
         actions={<Link to="/instructor/courses" className={btn("primary")}>{t("studio:certPage.empty.none.action")}</Link>}
       />
     );
-  } else if (!requests.length) {
+  } else if (!requests.length && state.view === "all") {
     body = pending ? (
       <StateCard
         className="mx-auto my-[70px] max-w-[480px]"
@@ -314,9 +324,9 @@ export function CertificatesPage() {
         <CourseFilterMenu courses={courseOptions} value={state.course} onChange={(course) => update({ course })} />
         {pending ? (
           <span role="group" aria-label={t("studio:cert.filter")} className="inline-flex gap-0.5 rounded-[11px] bg-soft p-[3px]">
-            {viewTab("all", t("studio:cert.all", { n: rows.length }))}
-            {viewTab("eligible", t("studio:cert.eligible", { n: eligibleRows.length }))}
-            {viewTab("review", t("studio:cert.review", { n: rows.length - eligibleRows.length }))}
+            {viewTab("all", t("studio:cert.all", { n: list.data?.allCount ?? 0 }))}
+            {viewTab("eligible", t("studio:cert.eligible", { n: list.data?.eligibleCount ?? 0 }))}
+            {viewTab("review", t("studio:cert.review", { n: (list.data?.allCount ?? 0) - (list.data?.eligibleCount ?? 0) }))}
           </span>
         ) : null}
         <span className="flex-1" />

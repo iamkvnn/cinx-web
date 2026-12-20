@@ -19,13 +19,16 @@ interface ModelPickerProps {
   onChange: (ref: string) => void;
   /** Where focus goes after a pick: the next step is typing. */
   composer: RefObject<HTMLTextAreaElement | null>;
+  /** The reasoning level picked for the next message; null keeps the model's own. */
+  effort: string | null;
+  onEffort: (level: string) => void;
 }
 
 /**
  * The model of the next message, beside "@" in the composer row: Tự động, Cinx's models (with what they cost in
  * credits) and the learner's own-key models (no credits). The trigger truncates so a narrow column never wraps the row.
  */
-export function ModelPicker({ models, value, onChange, composer }: ModelPickerProps) {
+export function ModelPicker({ models, value, onChange, composer, effort, onEffort }: ModelPickerProps) {
   const { t, i18n } = useTranslation("assistant");
   const trigger = useRef<HTMLButtonElement>(null);
   const picked = useRef(false);
@@ -35,9 +38,12 @@ export function ModelPicker({ models, value, onChange, composer }: ModelPickerPr
   const auto = models.items.find((m) => m.ref === "auto") ?? models.items[0];
   const platform = models.items.filter((m) => m.ref.startsWith("platform:"));
   const own = models.items.filter((m) => m.source === "own_key");
+  // the user's own models, under the provider whose key runs them
+  const ownByProvider = [...new Set(own.map((m) => m.provider ?? "openai_compatible"))].map((p) => ({ provider: p, items: own.filter((m) => (m.provider ?? "openai_compatible") === p) }));
   // a conversation still set to a model that is gone (key refused or removed): shown as such until the learner picks
   const current = models.items.find((m) => m.ref === value) ?? (value === "auto" ? auto : undefined);
-  const name = current ? nameOf(current) : t("models.gone");
+  const level = current?.efforts?.length ? (effort && current.efforts.includes(effort) ? effort : current.effort) : undefined;
+  const name = current ? nameOf(current) + (level && effort ? ` · ${t(`models.effort.${level}`)}` : "") : t("models.gone");
 
   const item = (m: AssistantModel, hint?: string) => (
     <DropdownMenuRadioItem key={m.ref} value={m.ref} className="py-1.5 pr-2">
@@ -76,17 +82,28 @@ export function ModelPicker({ models, value, onChange, composer }: ModelPickerPr
             <DropdownMenuGroup aria-label={t("models.platform")}>
               <DropdownMenuSeparator />
               <p aria-hidden className={GROUP}>{t("models.platform")}</p>
-              {platform.map((m) => item(m, m.weights ? t("models.weight", { n: number.format(m.weights.output) }) : undefined))}
+              {platform.map((m) => item(m, [m.provider ? t(`models.provider.${m.provider}`) : null, m.weights ? t("models.weight", { n: number.format(m.weights.output) }) : null].filter(Boolean).join(" · ") || undefined))}
             </DropdownMenuGroup>
           ) : null}
-          {own.length ? (
-            <DropdownMenuGroup aria-label={t("models.own")}>
+          {ownByProvider.map((g) => (
+            <DropdownMenuGroup key={g.provider} aria-label={t("models.ownOf", { provider: t(`models.provider.${g.provider}`) })}>
               <DropdownMenuSeparator />
-              <p aria-hidden className={GROUP}>{t("models.own")}</p>
-              {own.map((m) => item(m, t("models.noCredit")))}
+              <p aria-hidden className={GROUP}>{t("models.ownOf", { provider: t(`models.provider.${g.provider}`) })}</p>
+              {g.items.map((m) => item(m, t("models.noCredit")))}
             </DropdownMenuGroup>
-          ) : null}
+          ))}
         </DropdownMenuRadioGroup>
+        {current?.efforts?.length ? (
+          <>
+            <DropdownMenuSeparator />
+            <p aria-hidden className={GROUP}>{t("models.effort.title")}</p>
+            <DropdownMenuRadioGroup value={level ?? ""} onValueChange={onEffort}>
+              {current.efforts.map((e) => (
+                <DropdownMenuRadioItem key={e} value={e} className="py-1.5 pr-2"><span className="text-xs font-semibold">{t(`models.effort.${e}`)}</span></DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </>
+        ) : null}
         {own.length === 0 && models.keysAvailable ? (
           <>
             <DropdownMenuSeparator />

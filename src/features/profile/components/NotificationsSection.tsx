@@ -3,13 +3,13 @@ import { CheckCheck, RefreshCw, WifiOff } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { NotificationApi } from "@/shared/api/endpoints/notification-api";
-import { useUndoable } from "@/shared/lib/undo";
 import type { UserNotificationResponse } from "@/shared/types";
 import { Button } from "@/shared/ui/Button";
 import { Chip } from "@/shared/ui/Chip";
 import { Kbd } from "@/shared/ui/Kbd";
 import { OwlAvatar } from "@/shared/ui/learn/OwlAvatar";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
+import { useToastStore } from "@/shared/stores/toast-store";
 import { StateCard } from "@/shared/ui/learn/StateCard";
 import { NotificationRow } from "@/features/notifications/components/NotificationRow";
 import { dayGroupOf, KIND_ORDER, kindOf, type DayGroup, type NoteKind } from "@/features/notifications/lib/notify";
@@ -30,7 +30,7 @@ export function NotificationsSection({ headingRef }: { headingRef?: Ref<HTMLHead
   const [now] = useState(() => new Date());
   const list = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
-  const undoable = useUndoable();
+  const addToast = useToastStore((s) => s.addToast);
   const { items } = notes;
   const count = notes.unread.data ?? 0;
 
@@ -47,47 +47,26 @@ export function NotificationsSection({ headingRef }: { headingRef?: Ref<HTMLHead
     queryClient.setQueryData(profileDataKeys.unread, (old: number | undefined) => (old === undefined ? old : Math.max(0, old + unreadDelta)));
   }
 
-  function snapshot() {
-    return { list: queryClient.getQueryData(profileDataKeys.notifications), unread: queryClient.getQueryData(profileDataKeys.unread) };
+  async function removeNotification(n: UserNotificationResponse) {
+    try {
+      await NotificationApi.deleteNotification(n.id!);
+      editCache((x) => (x.id === n.id ? null : x), n.isRead ? 0 : -1);
+      announceNotifications({ action: "delete", id: n.id! });
+      addToast(t("common:notifications.deleted"), "info");
+    } catch {
+      addToast(t("common:ux.actionFailed"), "error");
+    }
   }
 
-  function restore(before: ReturnType<typeof snapshot>) {
-    queryClient.setQueryData(profileDataKeys.notifications, before.list);
-    queryClient.setQueryData(profileDataKeys.unread, before.unread);
-  }
-
-  function removeUndoable(n: UserNotificationResponse) {
-    const before = snapshot();
-    void undoable({
-      message: t("common:notifications.deleted"),
-      errorMessage: t("common:ux.undoFailed"),
-      apply: async () => {
-        await queryClient.cancelQueries({ queryKey: profileDataKeys.notifications });
-        editCache((x) => (x.id === n.id ? null : x), n.isRead ? 0 : -1);
-      },
-      revert: () => restore(before),
-      commit: async () => {
-        await NotificationApi.deleteNotification(n.id!);
-        announceNotifications({ action: "delete", id: n.id! });
-      },
-    });
-  }
-
-  function readAllUndoable() {
-    const before = snapshot();
-    void undoable({
-      message: t("common:notifications.allReadDone"),
-      errorMessage: t("common:ux.undoFailed"),
-      apply: async () => {
-        await queryClient.cancelQueries({ queryKey: profileDataKeys.notifications });
-        editCache((x) => ({ ...x, isRead: true }), -(count));
-      },
-      revert: () => restore(before),
-      commit: async () => {
-        await NotificationApi.markAllAsRead();
-        announceNotifications({ action: "mark-all-read" });
-      },
-    });
+  async function readAll() {
+    try {
+      await NotificationApi.markAllAsRead();
+      editCache((x) => ({ ...x, isRead: true }), -count);
+      announceNotifications({ action: "mark-all-read" });
+      addToast(t("common:notifications.allReadDone"), "info");
+    } catch {
+      addToast(t("common:ux.actionFailed"), "error");
+    }
   }
 
   function keys(event: KeyboardEvent<HTMLDivElement>) {
@@ -121,7 +100,7 @@ export function NotificationsSection({ headingRef }: { headingRef?: Ref<HTMLHead
           <section key={g.d} aria-label={t(`v2.notes.day.${g.d}`)}>
             <h3 className="m-0 px-5 pb-1 pt-4 text-xs font-bold uppercase tracking-wider text-fg-subtle">{t(`v2.notes.day.${g.d}`)} <span className="tabular-nums">· {g.rows.length}</span></h3>
             <ul className="m-0 flex list-none flex-col gap-0.5 px-2 py-0">
-              {g.rows.map((n) => <NotificationRow key={n.id} n={n} now={now} showKind busy={notes.busy === n.id} onOpen={(x) => void notes.open(x)} onToggle={(x) => void notes.toggle(x)} onDelete={removeUndoable} />)}
+              {g.rows.map((n) => <NotificationRow key={n.id} n={n} now={now} showKind busy={notes.busy === n.id} onOpen={(x) => void notes.open(x)} onToggle={(x) => void notes.toggle(x)} onDelete={removeNotification} />)}
             </ul>
           </section>
         ))}
@@ -132,7 +111,7 @@ export function NotificationsSection({ headingRef }: { headingRef?: Ref<HTMLHead
   return (
     <>
       <SectionHead title={t("notifications.title")} meta={count ? t("notifications.meta", { n: count }) : t("notifications.metaNone")} headingRef={headingRef}>
-        {count ? <Button variant="secondary" disabled={notes.busy === "all"} onClick={readAllUndoable}><CheckCheck aria-hidden />{t("notifications.readAll")}</Button> : null}
+        {count ? <Button variant="secondary" disabled={notes.busy === "all"} onClick={readAll}><CheckCheck aria-hidden />{t("notifications.readAll")}</Button> : null}
       </SectionHead>
       {items.length ? (
         <div role="toolbar" aria-label={t("v2.notes.filter")} className="pf-fade-x -mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">

@@ -1,3 +1,4 @@
+import { selectedVisibleIds } from "../../certificates/pending-page";
 import { Fragment, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Award, Check, CircleCheck, ListChecks, LoaderCircle, RotateCcw, TriangleAlert, X } from "lucide-react";
@@ -53,14 +54,18 @@ export function CertificateTool({ group, now, onFinished }: ToolProps) {
   const review = list.filter((r) => !r.checks?.eligible);
   const shown = segment === "eligible" ? eligible : segment === "review" ? review : list;
   const selected = picked ?? new Set(eligible.map((r) => r.id!));
-  const selectedIds = list.filter((r) => selected.has(r.id!)).map((r) => r.id!);
+  const selectedIds = selectedVisibleIds(shown, selected);
   const nameOf = (r: CertificateRequestResponse) => names.data?.get(r.userId ?? "")?.name || t("reviews.learner");
 
-  const drop = (ids: Set<string>) => {
+  const drop = async (ids: Set<string>) => {
     queryClient.setQueryData<CertificateRequestResponse[]>(studioKeys.certRequests(courseId), (old) => old?.filter((r) => !ids.has(r.id!)));
     setPicked((prev) => (prev ? new Set([...prev].filter((id) => !ids.has(id))) : prev));
     void refresh();
-    if (list.every((r) => ids.has(r.id!))) onFinished();
+    void queryClient.invalidateQueries({ queryKey: ["studio", "certificates"] });
+    if (list.every((r) => ids.has(r.id!))) {
+      const next = await requests.refetch();
+      if (next.isSuccess && !next.data.length) onFinished();
+    }
   };
 
   async function approve(ids: string[]) {
@@ -71,13 +76,13 @@ export function CertificateTool({ group, now, onFinished }: ToolProps) {
       if (ids.length === 1) {
         await CertificateApi.approveCertificate(ids[0]);
         setSummary(null);
-        drop(new Set(ids));
+        await drop(new Set(ids));
       } else {
         const res = (await CertificateApi.approveBatch(ids)).data?.results ?? [];
         const ok = new Set(res.filter((r) => r.ok).map((r) => r.requestId));
         setResults(Object.fromEntries(res.filter((r) => !r.ok).map((r) => [r.requestId, r.error || t("cert.approveFailed")])));
         setSummary({ ok: ok.size, n: ids.length });
-        if (ok.size) drop(ok);
+        if (ok.size) await drop(ok);
       }
     } catch {
       setResults(Object.fromEntries(ids.map((id) => [id, t("cert.approveFailed")])));
@@ -90,7 +95,7 @@ export function CertificateTool({ group, now, onFinished }: ToolProps) {
   async function reject(id: string, reason: string) {
     await CertificateApi.rejectCertificate(id, reason);
     setRejecting(null);
-    drop(new Set([id]));
+    await drop(new Set([id]));
   }
 
   async function saveConditions(v: CertificateConditionsRequest) {
@@ -99,7 +104,10 @@ export function CertificateTool({ group, now, onFinished }: ToolProps) {
     setEditing(false);
     setPicked(null);
     if (res?.autoApproved) addToast(t("cond.autoApproved", { n: res.autoApproved }), "success");
-    await queryClient.invalidateQueries({ queryKey: studioKeys.certRequests(courseId) });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: studioKeys.certRequests(courseId) }),
+      queryClient.invalidateQueries({ queryKey: ["studio", "certificates"] }),
+    ]);
     void refresh();
   }
 
@@ -123,7 +131,7 @@ export function CertificateTool({ group, now, onFinished }: ToolProps) {
           type="button"
           role="radio"
           aria-checked={segment === key}
-          onClick={() => setSegment(key)}
+          onClick={() => { setSegment(key); setPicked(null); }}
           className={cn("h-[30px] rounded-lg px-3 text-[12.5px] font-bold", segment === key ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-fg-muted")}
         >
           {text}

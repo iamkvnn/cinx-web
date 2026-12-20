@@ -63,6 +63,8 @@ export async function streamAssistantTurn(params: {
   card?: AssistantCardReply;
   /** The model ref the learner picked; sent only when it changed since the last turn, so the server keeps its own default otherwise. */
   model?: string;
+  /** How much a reasoning model thinks for this message (assistant `ChatRequest.effort`); omitted runs it at its own level. */
+  effort?: string;
   idempotencyKey: string;
   signal?: AbortSignal;
   /** `seq` is the event's place in the turn's log, to resume after. */
@@ -86,6 +88,7 @@ export async function streamAssistantTurn(params: {
       ...(params.card?.answer ? { answer: params.card.answer } : {}),
       ...(params.card?.approve ? { approve: params.card.approve } : {}),
       ...(params.model ? { model: params.model } : {}),
+      ...(params.effort ? { effort: params.effort } : {}),
     }),
   });
   await readTurn(res, params.onEvent);
@@ -169,8 +172,8 @@ export const AssistantApi = {
     return apiClient.post(`${BASE}/instructor/courses/${courseId}/practice-jobs`, body);
   },
   /** With a placement, only the conversations that panel can continue (its persona; the learner's tutor or drawer). */
-  sessions(options?: { signal?: AbortSignal; placement?: AssistantPlacement }): Promise<{ items: AssistantSessionSummary[] }> {
-    return apiClient.get(`${BASE}/sessions`, { params: options?.placement ? { placement: options.placement } : undefined, signal: options?.signal });
+  sessions(options?: { signal?: AbortSignal; placement?: AssistantPlacement; courseId?: string; limit?: number }): Promise<{ items: AssistantSessionSummary[] }> {
+    return apiClient.get(`${BASE}/sessions`, { params: { ...(options?.placement ? { placement: options.placement } : {}), ...(options?.courseId ? { courseId: options.courseId } : {}), ...(options?.limit ? { limit: options.limit } : {}) }, signal: options?.signal });
   },
   sessionTurns(sessionId: string, options?: { signal?: AbortSignal }): Promise<{ session: AssistantSessionDetail; turns: AssistantTurn[] }> {
     return apiClient.get(`${BASE}/sessions/${sessionId}/messages`, { signal: options?.signal });
