@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, ClipboardCheck, Minus, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,8 @@ interface Row {
   description: string;
   points: number;
 }
+
+const criteriaDrafts = new Map<string, Row[]>();
 
 const STEP = 0.5;
 const TOTAL = 10;
@@ -57,7 +59,7 @@ export function CriteriaSection({ lessonId }: { lessonId: string }) {
       </Section>
     );
   }
-  return <CriteriaSheet lessonId={lessonId} initial={criteria.data.rows} graded={criteria.data.graded} />;
+  return <CriteriaSheet key={`${lessonId}:${criteria.data.graded ? "graded" : "open"}`} lessonId={lessonId} initial={criteria.data.rows} graded={criteria.data.graded} />;
 }
 
 function CriteriaSheet({ lessonId, initial, graded }: { lessonId: string; initial: AssignmentCriterion[]; graded: boolean }) {
@@ -65,7 +67,24 @@ function CriteriaSheet({ lessonId, initial, graded }: { lessonId: string; initia
   const { locked: readOnly, tracker, courseId } = useEditor();
   const locked = readOnly || graded;
   const qc = useQueryClient();
-  const [rows, setRows] = useState<Row[]>(() => initial.map((c) => ({ key: c.id, id: c.id, title: c.title, description: c.description ?? "", points: c.maxPoints })));
+  const draftKey = `${courseId}:${lessonId}`;
+  const [rows, setRowsState] = useState<Row[]>(() => {
+    const draft = graded ? undefined : criteriaDrafts.get(draftKey);
+    return draft ?? initial.map((c) => ({ key: c.id, id: c.id, title: c.title, description: c.description ?? "", points: c.maxPoints }));
+  });
+  const setRows: typeof setRowsState = (next) => setRowsState((current) => {
+    const value = typeof next === "function" ? next(current) : next;
+    const total = value.reduce((sum, row) => sum + row.points, 0);
+    const complete = value.every((row) => row.title.trim() !== "");
+    const valid = (value.length === 0 || Math.abs(total - TOTAL) < 1e-9) && complete;
+    if (graded || valid) criteriaDrafts.delete(draftKey);
+    else criteriaDrafts.set(draftKey, value);
+    return value;
+  });
+  useEffect(() => {
+    if (!graded) return;
+    criteriaDrafts.delete(draftKey);
+  }, [draftKey, graded]);
   const total = rows.reduce((sum, r) => sum + r.points, 0);
   const complete = rows.every((r) => r.title.trim() !== "");
   const sumOk = rows.length === 0 || Math.abs(total - TOTAL) < 1e-9;
@@ -84,6 +103,7 @@ function CriteriaSheet({ lessonId, initial, graded }: { lessonId: string; initia
       // keep the server's ids so the next save updates the same criteria
       const ids = new Map(rows.map((row, index) => [row.key, saved[index]?.id]));
       setRows((cur) => cur.map((row) => ({ ...row, id: ids.get(row.key) ?? row.id })));
+      criteriaDrafts.delete(draftKey);
     },
   });
 

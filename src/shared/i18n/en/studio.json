@@ -795,6 +795,8 @@
     "impact": "Applies to new requests and the {{n}} waiting: with these conditions {{e}} are eligible, {{f}} are not.",
     "impactAuto": "Applies to new requests and the {{n}} waiting: with these conditions {{e}} are eligible (approved automatically), {{f}} are not.",
     "impactNone": "Applies to new requests and the waiting ones.",
+    "impactLoading": "Checking all pending requests…",
+    "impactFailed": "Could not calculate eligibility. Try again later.",
     "invalid": "Completion 1–100%, scores 0–10.",
     "save": "Save conditions",
     "failed": "Conditions not saved · try again",

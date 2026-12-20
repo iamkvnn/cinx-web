@@ -48,6 +48,13 @@ export function NotificationsPage() {
   const refresh = useNotificationRefresh();
   const rows = list.data?.rows ?? [];
 
+  useEffect(() => {
+    if (!list.isSuccess || list.isPlaceholderData || !list.data) return;
+    const lastPage = Math.max(1, list.data.pages ?? 1);
+    if (state.page <= lastPage) return;
+    setParams(new URLSearchParams(writeNotifState({ ...state, page: lastPage })), { replace: true, preventScrollReset: true });
+  }, [list.data?.pages, list.isSuccess, list.isPlaceholderData, setParams, state]);
+
   // ticked rows belong to one page of one filter: any change of the list starts over
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const listKey = writeNotifState(state);

@@ -61,6 +61,7 @@ export function OptionList({ mode, options, onChange, min = 2, labelPrefix, disa
           )}
           <input
             value={o.text}
+            maxLength={2000}
             disabled={disabled}
             onChange={(e) => patch(o.key, { text: e.target.value })}
             placeholder={`${labelPrefix} ${index + 1}`}
@@ -68,7 +69,7 @@ export function OptionList({ mode, options, onChange, min = 2, labelPrefix, disa
             className={inputClass(false, "min-h-[38px]")}
           />
           {mode === "matching" ? (
-            <input value={o.match} disabled={disabled} onChange={(e) => patch(o.key, { match: e.target.value })} placeholder={t("editor.quiz.q.matchWith", { n: index + 1 })} aria-label={t("editor.quiz.q.matchWith", { n: index + 1 })} className={inputClass(false, "min-h-[38px]")} />
+            <input value={o.match} maxLength={2000} disabled={disabled} onChange={(e) => patch(o.key, { match: e.target.value })} placeholder={t("editor.quiz.q.matchWith", { n: index + 1 })} aria-label={t("editor.quiz.q.matchWith", { n: index + 1 })} className={inputClass(false, "min-h-[38px]")} />
           ) : null}
           <span className="flex">
             {mode === "ordering" ? (

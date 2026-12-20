@@ -1,10 +1,10 @@
 import { selectedVisibleIds } from "../../certificates/pending-page";
-import { Fragment, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Award, Check, CircleCheck, ListChecks, LoaderCircle, RotateCcw, TriangleAlert, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CertificateApi } from "@/shared/api/endpoints/learning-api";
-import type { CertificateConditionsRequest, CertificateRequestResponse } from "@/shared/types";
+import type { CertificateConditionsImpact, CertificateConditionsRequest, CertificateRequestResponse } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
 import { useToastStore } from "@/shared/stores/toast-store";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
@@ -15,7 +15,7 @@ import { btn, checkHit } from "../../ui/classes";
 import { Avatar, Kbd } from "../../ui/StudioBits";
 import { useCertificateConditions, useLearnerNames, usePendingCertificates } from "../inbox-data";
 import { CertificateConditionsDialog } from "./CertificateConditionsDialog";
-import { isEligible, looksLowercase, passes } from "./certificate-rules";
+import { looksLowercase, passes } from "./certificate-rules";
 import { RejectReasonPicker } from "./RejectReasonPicker";
 import { ToolHeader } from "./ToolHeader";
 import type { ToolProps } from "./tool-props";
@@ -110,6 +110,12 @@ export function CertificateTool({ group, now, onFinished }: ToolProps) {
     ]);
     void refresh();
   }
+
+  const previewConditions = useCallback(async (v: CertificateConditionsRequest): Promise<CertificateConditionsImpact> => {
+    const result = (await CertificateApi.previewConditions(courseId, v)).data;
+    if (!result) throw new Error("Certificate condition preview was empty");
+    return result;
+  }, [courseId]);
 
   // A approves the selection when focus is not in a field and no dialog is open
   useHotkey("a", () => void approve(selectedIds), true, {
@@ -344,7 +350,7 @@ export function CertificateTool({ group, now, onFinished }: ToolProps) {
           courseId={courseId}
           courseTitle={group.courseTitle}
           value={conditions.data}
-          impact={(v) => ({ pending: list.length, eligible: list.filter((r) => isEligible(r.checks, v)).length })}
+          onPreview={previewConditions}
           onSave={saveConditions}
           onClose={() => setEditing(false)}
         />

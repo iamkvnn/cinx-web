@@ -130,7 +130,7 @@ export function InVideoQuestionDialog({ lessonId, question, initialSecond, playe
           </div>
         </Field>
         <Field id="vq-text" label={t("editor.vq.text")} error={tried && problems.text ? t("editor.vq.textError") : undefined}>
-          <textarea id="vq-text" rows={3} value={text} onChange={(e) => setText(e.target.value)} aria-describedby="vq-text-d" aria-invalid={(tried && problems.text) || undefined} className={inputClass(tried && problems.text, "min-h-[84px] resize-y")} />
+          <textarea id="vq-text" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} aria-describedby="vq-text-d" aria-invalid={(tried && problems.text) || undefined} className={inputClass(tried && problems.text, "min-h-[84px] resize-y")} />
         </Field>
         <Field id="vq-options" label={t("editor.vq.answers")} note={t("editor.vq.answersNote")} error={tried && (problems.options || problems.correct) ? t(problems.options ? "editor.vq.optionsError" : "editor.vq.correctError") : undefined}>
           <OptionList mode={multi ? "multi" : "single"} options={options} onChange={setOptions} labelPrefix={t("editor.vq.answerLabel")} />

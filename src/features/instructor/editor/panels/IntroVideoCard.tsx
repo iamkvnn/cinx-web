@@ -82,7 +82,7 @@ export function IntroVideoCard() {
                 <>
                   <span className="mt-1 block text-[12.5px] text-fg-subtle">{t("editor.upload.progress", { loaded: formatMb(job.loaded, i18n.language), total: formatMb(job.total, i18n.language), p: percentOf(job) })}</span>
                   <span role="progressbar" aria-label={job.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentOf(job)} className="mt-2 block h-[5px] overflow-hidden rounded-full bg-soft"><i className="block h-full bg-brand" style={{ width: `${percentOf(job)}%` }} /></span>
-                  <button type="button" onClick={() => uploads.cancel(job.id)} className={btn("plain", "sm", "mt-2")}><X aria-hidden />{t("editor.upload.cancel")}</button>
+                  <button type="button" disabled={job.status === "linking"} title={job.status === "linking" ? t("editor.tray.linking") : undefined} onClick={() => uploads.cancel(job.id)} className={btn("plain", "sm", "mt-2 disabled:cursor-not-allowed disabled:opacity-50")}><X aria-hidden />{t("editor.upload.cancel")}</button>
                 </>
               )}
             </>

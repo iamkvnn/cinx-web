@@ -92,7 +92,7 @@ export function UploadTray({ uploads, onCancel, onRetry, onClear }: UploadTrayPr
                     <button type="button" onClick={() => onCancel(job.id)} aria-label={`${t("common.cancel")} ${job.name}`} className="grid size-8 place-items-center rounded-lg text-fg-subtle hover:bg-soft [&_svg]:size-4"><X aria-hidden /></button>
                   </span>
                 ) : (
-                  <button type="button" onClick={() => onCancel(job.id)} aria-label={`${t("common.cancel")} ${job.name}`} className="grid size-8 place-items-center rounded-lg text-fg-subtle hover:bg-soft [&_svg]:size-4"><X aria-hidden /></button>
+                  <button type="button" disabled={job.status === "linking"} title={job.status === "linking" ? t("editor.tray.linking") : undefined} onClick={() => onCancel(job.id)} aria-label={`${t("common.cancel")} ${job.name}`} className="grid size-8 place-items-center rounded-lg text-fg-subtle hover:bg-soft disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4"><X aria-hidden /></button>
                 )}
               </li>
             );

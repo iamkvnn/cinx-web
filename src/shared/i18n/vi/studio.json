@@ -787,6 +787,8 @@
     "impact": "Áp dụng cho yêu cầu mới và {{n}} yêu cầu đang chờ: theo điều kiện này {{e}} đủ, {{f}} chưa đủ.",
     "impactAuto": "Áp dụng cho yêu cầu mới và {{n}} yêu cầu đang chờ: theo điều kiện này {{e}} đủ (sẽ tự duyệt), {{f}} chưa đủ.",
     "impactNone": "Áp dụng cho yêu cầu mới và các yêu cầu đang chờ.",
+    "impactLoading": "Đang tính trên toàn bộ yêu cầu đang chờ…",
+    "impactFailed": "Chưa tính được số yêu cầu đủ điều kiện. Thử lại sau.",
     "invalid": "Hoàn thành từ 1 đến 100%, điểm từ 0 đến 10.",
     "save": "Lưu điều kiện",
     "failed": "Chưa lưu được điều kiện · Thử lại",

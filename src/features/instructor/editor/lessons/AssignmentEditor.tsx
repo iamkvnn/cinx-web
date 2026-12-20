@@ -133,7 +133,7 @@ function AssignmentBody({ lesson, data, basics }: { lesson: FlatLesson; data: As
               ) : (
                 <span role="progressbar" aria-label={job.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentOf(job)} className="block h-1 w-20 shrink-0 overflow-hidden rounded-full bg-soft"><i className="block h-full bg-brand" style={{ width: `${percentOf(job)}%` }} /></span>
               )}
-              <IconButton label={`${t("common.cancel")} ${job.name}`} icon={X} onClick={() => uploads.cancel(job.id)} className="size-7" />
+              <IconButton label={`${t("common.cancel")} ${job.name}`} icon={X} onClick={() => uploads.cancel(job.id)} disabled={job.status === "linking"} className="size-7" />
             </div>
           ))}
           {locked ? null : (

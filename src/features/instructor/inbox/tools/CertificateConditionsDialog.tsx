@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check, Info, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { CertificateConditions, CertificateConditionsRequest } from "@/shared/types";
+import type { CertificateConditions, CertificateConditionsImpact, CertificateConditionsRequest } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
 import { clamp, parseDecimal, roundHalf } from "../../lib/studio-format";
 import { btn } from "../../ui/classes";
@@ -11,8 +11,8 @@ interface CertificateConditionsDialogProps {
   courseId: string;
   courseTitle: string;
   value: CertificateConditions;
-  /** the pending requests counted against a set of conditions (the impact line follows every change) */
-  impact?: (v: CertificateConditionsRequest) => { pending: number; eligible: number };
+  /** server-side count across every pending request; the impact line follows every change */
+  onPreview?: (v: CertificateConditionsRequest) => Promise<CertificateConditionsImpact>;
   onSave: (v: CertificateConditionsRequest) => Promise<void>;
   onClose: () => void;
 }
@@ -20,7 +20,7 @@ interface CertificateConditionsDialogProps {
 type Field = "minCompletionPercent" | "minQuizScore" | "minAssignmentScore" | "minLabScore";
 
 /** "Sửa điều kiện" (sg-studio ?cond): four thresholds, auto-approve, and what they mean for the waiting requests. */
-export function CertificateConditionsDialog({ courseTitle, value, impact, onSave, onClose }: CertificateConditionsDialogProps) {
+export function CertificateConditionsDialog({ courseTitle, value, onPreview, onSave, onClose }: CertificateConditionsDialogProps) {
   const { t } = useTranslation("studio");
   const [text, setText] = useState<Record<Field, string>>({
     minCompletionPercent: String(value.minCompletionPercent),
@@ -43,7 +43,7 @@ export function CertificateConditionsDialog({ courseTitle, value, impact, onSave
     parsed.minQuizScore !== null && parsed.minQuizScore >= 0 && parsed.minQuizScore <= 10 &&
     parsed.minAssignmentScore !== null && parsed.minAssignmentScore >= 0 && parsed.minAssignmentScore <= 10 &&
     parsed.minLabScore !== null && parsed.minLabScore >= 0 && parsed.minLabScore <= 10;
-  const request: CertificateConditionsRequest | null = valid
+  const request = useMemo<CertificateConditionsRequest | null>(() => valid
     ? {
         minCompletionPercent: parsed.minCompletionPercent!,
         minQuizScore: clamp(roundHalf(parsed.minQuizScore!), 0, 10),
@@ -51,8 +51,27 @@ export function CertificateConditionsDialog({ courseTitle, value, impact, onSave
         minLabScore: clamp(roundHalf(parsed.minLabScore!), 0, 10),
         autoApprove,
       }
-    : null;
-  const effect = request && impact ? impact(request) : null;
+    : null, [valid, parsed.minCompletionPercent, parsed.minQuizScore, parsed.minAssignmentScore, parsed.minLabScore, autoApprove]);
+  const previewKey = request ? JSON.stringify(request) : null;
+  const [previewState, setPreviewState] = useState<{ key: string; impact?: CertificateConditionsImpact; failed?: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!request || !onPreview || !previewKey) return;
+    let current = true;
+    const timer = window.setTimeout(() => {
+      void onPreview(request).then(
+        (impact) => { if (current) setPreviewState({ key: previewKey, impact }); },
+        () => { if (current) setPreviewState({ key: previewKey, failed: true }); },
+      );
+    }, 250);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [request, onPreview, previewKey]);
+
+  const currentPreview = previewKey && previewState?.key === previewKey ? previewState : null;
+  const effect = currentPreview?.impact ?? null;
 
   async function save() {
     if (!request || saving) return;
@@ -126,9 +145,13 @@ export function CertificateConditionsDialog({ courseTitle, value, impact, onSave
           <Info aria-hidden />
           {!request
             ? t("cond.invalid")
-            : effect
-              ? t(autoApprove ? "cond.impactAuto" : "cond.impact", { n: effect.pending, e: effect.eligible, f: effect.pending - effect.eligible })
-              : t("cond.impactNone")}
+            : !onPreview
+              ? t("cond.impactNone")
+              : currentPreview?.failed
+                ? t("cond.impactFailed")
+                : effect
+                  ? t(autoApprove ? "cond.impactAuto" : "cond.impact", { n: effect.pending, e: effect.eligible, f: effect.pending - effect.eligible })
+                  : t("cond.impactLoading")}
         </p>
         {error ? <p role="alert" className="m-0 text-xs font-bold text-bad">{error}</p> : null}
       </div>

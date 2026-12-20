@@ -4,7 +4,7 @@ import { LabProjectAuthoringApi, type LabProjectContent } from "@/shared/api/end
 import type { LabRelease } from "@/shared/types/lab";
 import type { LabProjectAuthoring } from "@/shared/types/lab-project";
 import { useEditor } from "../../../editor-context";
-import { useAutosave } from "../../../lib/use-autosave";
+import { useManualSave } from "../../../lib/use-manual-save";
 import { checkDone, settledCheck, useLabRelease } from "../lab-release";
 
 const asJson = (c: LabProjectContent) => JSON.stringify(c);
@@ -32,13 +32,14 @@ export const labProjectKeys = {
   check: (courseId: string, lessonId: string) => ["studio", "editor", courseId, "lab-project", lessonId, "validation"] as const,
 };
 
-/** Where the automatic check stands for what is on screen. */
+/** Where the check stands for what is on screen: `unsaved` is a check of older content (an edit since). */
 export type ProjectCheckState = "unsaved" | "checking" | "passed" | "failed" | "none";
 
 /**
- * A PROJECT lab in the Studio: the author edits the statement, the files and their roles; every save (1 s after the last
- * edit) has the server derive the starters and run the check (the solution must pass every test, the starter must fail
- * one). The check is polled while it runs; release is one call on a passed check. Preview-grade, like `useLabStudio`.
+ * A PROJECT lab in the Studio: the author edits the statement, the files and their roles. A save (Save, ⌘S, a release)
+ * has the server derive the starters and never runs the check; "Chạy kiểm tra" saves, then has the server run it (the
+ * solution must pass every test, the starter must fail one). The check is polled while it runs; release is one call on a
+ * passed check. Preview-grade, like `useLabStudio`.
  */
 export function useLabProjectStudio(lessonId: string) {
   const { courseId, locked, tracker, toasts } = useEditor();
@@ -76,10 +77,10 @@ export function useLabProjectStudio(lessonId: string) {
 
   const edit = useCallback((fn: (d: LabProjectContent) => LabProjectContent) => setLocal((cur) => (cur ? fn(cur) : cur)), []);
 
-  const saveNow = useCallback(async (sent: LabProjectContent) => {
+  const saveNow = useCallback(async (sent: LabProjectContent, check = false) => {
     let res: LabProjectAuthoring | undefined;
     try {
-      res = (await LabProjectAuthoringApi.save(courseId, lessonId, sent, true, held.current?.hash)).data;
+      res = (await LabProjectAuthoringApi.save(courseId, lessonId, sent, check, held.current?.hash)).data;
     } catch (error) {
       saveFailed.current = true;
       throw error;
@@ -96,10 +97,9 @@ export function useLabProjectStudio(lessonId: string) {
     return { baseline: saved };
   }, [courseId, lessonId, qc, key, checkKey]);
 
-  const autosave = useAutosave<LabProjectContent | null>({
+  const manual = useManualSave<LabProjectContent | null>({
     id: `lab-project-${lessonId}`,
     value: local,
-    delayMs: 1000,
     tracker,
     ready: Boolean(local),
     enabled: Boolean(local) && !locked,
@@ -116,7 +116,25 @@ export function useLabProjectStudio(lessonId: string) {
   });
   const validation = check.data ?? null;
 
-  const saving = autosave.state === "saving";
+  // the author asks for the check: save what is on screen, then have the server run it
+  const localRef = useRef(local);
+  useEffect(() => { localRef.current = local; });
+  const [starting, setStarting] = useState(false);
+  const runCheck = useCallback(async () => {
+    setStarting(true);
+    try {
+      await manual.flush();
+      if (saveFailed.current || !localRef.current) return;
+      const { baseline } = await saveNow(localRef.current, true);
+      manual.rebase(baseline);
+    } catch {
+      // the save state already says what failed
+    } finally {
+      setStarting(false);
+    }
+  }, [manual, saveNow]);
+
+  const saving = manual.state === "saving" || starting;
   const checkState: ProjectCheckState = !validation
     ? "none"
     : saving || !checkDone(validation.status)
@@ -126,7 +144,7 @@ export function useLabProjectStudio(lessonId: string) {
         : validation.status === "FAILED" ? "failed" : "passed";
 
   const release = useLabRelease<NonNullable<LabProjectAuthoring["validation"]>>({
-    flush: autosave.flush,
+    flush: manual.flush,
     saveFailed,
     readCheck: () => settledCheck(async () => (await LabProjectAuthoringApi.validation(courseId, lessonId)).data ?? null),
     onCheck: (v) => qc.setQueryData(checkKey, v),
@@ -142,7 +160,7 @@ export function useLabProjectStudio(lessonId: string) {
 
   return {
     data, locked, toasts, stacks: catalog, stack,
-    content: local, edit, contentHash, saveState: autosave.state, flush: autosave.flush,
+    content: local, edit, contentHash, saveState: manual.state, flush: manual.flush, runCheck, checking: starting,
     pending: local !== null && baseJson !== null && asJson(local) !== baseJson,
     validation, checkState,
     releases, live, release: () => release.mutate(), releasing: release.isPending,

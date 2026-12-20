@@ -150,7 +150,7 @@ export interface LinkEvents {
   /** The viewer is in a new room (`roomId`); voice joins that room's channel. */
   joined: (roomId: string) => void;
   /** The room's answer to `voice:join`: where and how to join its voice channel. */
-  voiceToken: (t: { url: string; token: string }) => void;
+  voiceToken: (t: { url: string; token: string; earshot: number | null }) => void;
   /** The room has no voice (not configured, or the voice server failed). */
   voiceUnavailable: () => void;
   /** The room's public sessions, on entry and on every change. */
@@ -289,7 +289,8 @@ export function createLink(o: Options): CampusLink {
       const p = v as Record<string, unknown>;
       return { id: str(p.sessionId), userId: str(p.userId), name: str(p.name), color: str(p.color), seat: str(p.seat), hand: !!p.hand, handAt: typeof p.handAt === "number" ? p.handAt : null, host: !!p.host, mic: micOf(p.mic) };
     })));
-    r.onMessage("voice:token", (m: { url?: unknown; token?: unknown }) => emit("voiceToken", { url: str(m?.url), token: str(m?.token) }));
+    r.onMessage("voice:token", (m: { url?: unknown; token?: unknown; earshot?: unknown }) =>
+      emit("voiceToken", { url: str(m?.url), token: str(m?.token), earshot: typeof m?.earshot === "number" && m.earshot > 0 ? m.earshot : null }));
     r.onMessage("voice:unavailable", () => emit("voiceUnavailable"));
     r.onMessage("session:list", (m: { sessions?: unknown }) => {
       const rows = arr(m?.sessions).map((v) => {
