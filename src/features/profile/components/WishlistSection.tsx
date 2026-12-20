@@ -58,7 +58,7 @@ export function WishlistSection({ headingRef }: { headingRef?: Ref<HTMLHeadingEl
                 </>
               )}
               <Tooltip content={t("wishlist.unwish")}>
-                <Button variant="ghost" size="icon" aria-label={`${t("wishlist.unwish")}: ${title}`} disabled={actions.busy === `wish:${item.courseId}`} onClick={() => void actions.unwishUndoable(item)} className="text-bad-strong">
+                <Button variant="ghost" size="icon" aria-label={`${t("wishlist.unwish")}: ${title}`} disabled={actions.busy === `wish:${item.courseId}`} onClick={() => void actions.unwish(item)} className="text-bad-strong">
                   <Heart aria-hidden className="fill-current" />
                 </Button>
               </Tooltip>

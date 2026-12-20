@@ -7,8 +7,8 @@ import { Client } from "@stomp/stompjs";
 import { getAccessToken } from "@/shared/api/http";
 import { NotificationApi } from "@/shared/api/endpoints/notification-api";
 import { env } from "@/shared/config/env";
-import { useUndoable } from "@/shared/lib/undo";
 import { cn } from "@/shared/lib/utils";
+import { useToastStore } from "@/shared/stores/toast-store";
 import type { UserNotificationResponse } from "@/shared/types";
 import { mapNotificationUrl, getNotificationHelper } from "../lib/notifications";
 import { useBellData } from "../lib/bell-data";
@@ -43,7 +43,7 @@ export function NotificationBell({
   const { items: notifications, unread: unreadCount, failed, setItems: setNotifications, setUnread: setUnreadCount, reload } = useBellData();
   const navigate = useNavigate();
   const { t } = useTranslation("common");
-  const undoable = useUndoable();
+  const addToast = useToastStore((s) => s.addToast);
   const panelId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -156,54 +156,37 @@ export function NotificationBell({
       }
     } catch (err) {
       console.error("Failed to toggle read state:", err);
+      addToast(t("ux.actionFailed"), "error");
     }
   };
 
   const announce = (detail: { action: "delete"; id: string } | { action: "mark-all-read" }) =>
     window.dispatchEvent(new CustomEvent("cinx:notifications-changed", { detail }));
 
-  // optimistic: the row goes at once, the server call runs when the undo toast ends
-  const handleDelete = (id: string) => {
-    const index = notifications.findIndex((n) => n.id === id);
-    const target = notifications[index];
+  const handleDelete = async (id: string) => {
+    const target = notifications.find((n) => n.id === id);
     if (!target) return;
-    void undoable({
-      message: t("notifications.deleted"),
-      errorMessage: t("ux.undoFailed"),
-      apply: () => {
-        setNotifications((prev) => prev.filter((n) => n.id !== id));
-        if (!target.isRead) setUnreadCount((c) => Math.max(0, c - 1));
-      },
-      revert: () => {
-        setNotifications((prev) => (prev.some((n) => n.id === id) ? prev : [...prev.slice(0, index), target, ...prev.slice(index)]));
-        if (!target.isRead) setUnreadCount((c) => c + 1);
-      },
-      commit: async () => {
-        await NotificationApi.deleteNotification(id);
-        announce({ action: "delete", id });
-      },
-    });
+    try {
+      await NotificationApi.deleteNotification(id);
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
+      if (!target.isRead) setUnreadCount((c) => Math.max(0, c - 1));
+      announce({ action: "delete", id });
+      addToast(t("notifications.deleted"), "info");
+    } catch {
+      addToast(t("ux.actionFailed"), "error");
+    }
   };
 
-  const handleMarkAllAsRead = () => {
-    const before = notifications;
-    const count = unreadCount;
-    void undoable({
-      message: t("notifications.allReadDone"),
-      errorMessage: t("ux.undoFailed"),
-      apply: () => {
-        setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-        setUnreadCount(() => 0);
-      },
-      revert: () => {
-        setNotifications(() => before);
-        setUnreadCount(() => count);
-      },
-      commit: async () => {
-        await NotificationApi.markAllAsRead();
-        announce({ action: "mark-all-read" });
-      },
-    });
+  const handleMarkAllAsRead = async () => {
+    try {
+      await NotificationApi.markAllAsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setUnreadCount(() => 0);
+      announce({ action: "mark-all-read" });
+      addToast(t("notifications.allReadDone"), "info");
+    } catch {
+      addToast(t("ux.actionFailed"), "error");
+    }
   };
 
   const handleMarkAllAsUnread = async () => {
