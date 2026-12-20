@@ -28,7 +28,7 @@ export function BottomPanel({ s, issues, state, onState, onJump }: Props) {
   const { t } = useTranslation("studio");
   const tests = testsOf(s);
   const tally = tallyOf(tests);
-  const checking = s.checkState === "checking" || s.pending;
+  const checking = s.checkState === "checking" || s.checking;
   const failed = s.checkState === "failed";
   const secs = s.validation?.durationMs ? Math.round(s.validation.durationMs / 1000) : null;
   const failing = tests.filter((x) => x.solution !== null && x.solution !== "PASSED");

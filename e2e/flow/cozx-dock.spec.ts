@@ -158,7 +158,8 @@ test("TC-AI-01-02.2 after a failed answer, retrying sends the message again and 
   await expect(page.getByText("Chào bạn, mình giúp gì?")).toBeVisible();
   const sent = api.to("POST", "/assistant/chat");
   expect(sent).toHaveLength(2);
-  expect(sent[1].headers["idempotency-key"]).toBeTruthy();
+  expect(sent[0].headers["idempotency-key"]).toBeTruthy();
+  expect(sent[1].headers["idempotency-key"]).toBe(sent[0].headers["idempotency-key"]);
   api.done();
 });
 

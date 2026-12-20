@@ -83,8 +83,9 @@ export class UploadStore {
     return id;
   };
 
-  /** Aborts a transfer or drops a queued one. */
+  /** Aborts a queued or transferring upload. Linking has started and cannot be cancelled. */
   cancel = (id: string) => {
+    if (this.snapshot.find((job) => job.id === id)?.status === "linking") return;
     const runtime = this.runtime.get(id);
     runtime?.controller?.abort();
     this.runtime.delete(id);
@@ -133,6 +134,7 @@ export class UploadStore {
         this.patch(id, { status: "uploading", loaded: 0, startedAt: Date.now() });
         const contentType = request.file.type || "application/octet-stream";
         const signed = await CoursePresignedUrlApi.getPresignedUrl({ fileName: request.file.name, contentType });
+        if (!this.runtime.has(id) || controller.signal.aborted) return;
         const url = signed.data?.presignedUrl;
         const key = signed.data?.fileKey;
         if (!url || !key) throw new Error(signed.message || "Could not prepare file upload.");
@@ -140,8 +142,10 @@ export class UploadStore {
           signal: controller.signal,
           onProgress: (loaded, total) => this.patch(id, { loaded, total }, true),
         });
+        if (!this.runtime.has(id) || controller.signal.aborted) return;
         runtime.fileKey = key;
       }
+      if (!this.runtime.has(id)) return;
       this.patch(id, { status: "linking", loaded: request.file.size, total: request.file.size });
       await request.link(runtime.fileKey);
       if (this.runtime.has(id)) this.patch(id, { status: "done" });

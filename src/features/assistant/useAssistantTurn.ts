@@ -123,10 +123,10 @@ export function useAssistantTurn({ placement, context, onDone, surface, origin =
   const abort = useRef<AbortController | null>(null);
   // the server's id of the turn this view follows, for "Dừng"
   const following = useRef<string | null>(null);
-  const latest = useRef({ context, onDone, sessionId, surface, isVisible });
+  const latest = useRef({ context, onDone, sessionId, surface, isVisible, turns });
   useEffect(() => {
-    latest.current = { context, onDone, sessionId, surface, isVisible };
-  }, [context, onDone, sessionId, surface, isVisible]);
+    latest.current = { context, onDone, sessionId, surface, isVisible, turns };
+  }, [context, onDone, sessionId, surface, isVisible, turns]);
 
   useEffect(() => () => abort.current?.abort(LEAVE), []);
 
@@ -297,7 +297,9 @@ export function useAssistantTurn({ placement, context, onDone, surface, origin =
     (message: string, mode?: TutorMode | null, attachments?: AssistantContextRef[], withPage = true, card?: AssistantCardReply, model?: string, effort?: string) => {
       const text = message.trim();
       if (!text || abort.current) return Promise.resolve<TurnView | undefined>(undefined);
-      const idempotencyKey = newIdempotencyKey();
+      // retrying a failed question reuses its key: a turn the server already finished replays, one still running answers busy
+      const failedBefore = latest.current.turns.find((turn) => turn.phase === "failed" && turn.message === text);
+      const idempotencyKey = failedBefore ? failedBefore.key : newIdempotencyKey();
       // the learner can drop the page's context for one question (the ✕ on its chip)
       const pageContext = withPage ? latest.current.context?.() : undefined;
       const initial: TurnView = { key: idempotencyKey, message: text, text: "", plan: [], steps: [], actions: [], cards: [], createdAt: new Date().toISOString(), lesson: null, links: [], phase: "streaming", problem: null, positionMs: pageContext?.positionMs, excerpts: attachments?.filter((a) => a.kind === "lab_excerpt") };

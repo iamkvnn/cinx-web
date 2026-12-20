@@ -31,9 +31,10 @@ const idle = { available: false, mic: false, hostMuted: false, pending: false, m
 /** Voice as the HUD and the world read it; `attachVoice` drives it for the current room. */
 export const useVoice = create<VoiceState>()(() => ({ ...idle, toggleMic: () => undefined, startAudio: () => undefined }));
 
-/** Full volume within this many metres, fading to `FAR_VOLUME` at earshot (8 m, the server's radius). */
+/** Full volume within this many metres, fading to `FAR_VOLUME` at earshot, the server's radius (it sends it with the voice token). */
 const NEAR = 2;
-const EARSHOT = 8;
+const DEFAULT_EARSHOT = 16;
+let earshot = DEFAULT_EARSHOT;
 const FAR_VOLUME = 0.15;
 /** Activities whose players hear their whole group at full volume (`hearing.ts` on the server). */
 const GROUPED = new Set(["quiz", "lecture"]);
@@ -41,7 +42,7 @@ const GROUPED = new Set(["quiz", "lecture"]);
 /** Volume for a speaker `d` metres away; a group, or someone out of sight (the server only routes group members there), is full. */
 export function volumeAt(d: number | null, grouped: boolean) {
   if (grouped || d === null || d <= NEAR) return 1;
-  return Math.max(FAR_VOLUME, 1 - ((d - NEAR) / (EARSHOT - NEAR)) * (1 - FAR_VOLUME));
+  return Math.max(FAR_VOLUME, 1 - ((d - NEAR) / (earshot - NEAR)) * (1 - FAR_VOLUME));
 }
 
 /**
@@ -157,7 +158,8 @@ export function attachVoice(link: CampusLink): () => void {
       leave();
       link.send("voice:join");
     },
-    voiceToken: ({ url, token }) => {
+    voiceToken: ({ url, token, earshot: radius }) => {
+      earshot = radius !== null && radius > NEAR ? radius : DEFAULT_EARSHOT;
       if (url && token) void join(url, token);
     },
     voiceUnavailable: () => {

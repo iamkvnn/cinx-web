@@ -164,7 +164,8 @@ export function checkOf(s: LabProjectSession, issues: Issue[], t: T): { kind: Ch
   const c = s.content;
   if (c && !c.files.length) return { kind: "none", text: t("editor.labProject.check.blank") };
   if (s.saveState === "error" || s.saveState === "conflict") return { kind: "error", text: t("editor.labProject.check.error") };
-  if (s.pending || s.saveState === "saving") return { kind: "saving", text: t("editor.labProject.check.saving") };
+  if (s.saveState === "saving") return { kind: "saving", text: t("editor.labProject.check.saving") };
+  if (s.pending) return { kind: "unsaved", text: t("editor.lab.check.dirty") };
   if (s.checkState === "checking") return { kind: "checking", text: t("editor.labProject.check.checking") };
   if (issues.length) return { kind: "issues", text: issues.some((i) => i.tone === "bad") ? t("editor.labProject.check.errors", { count: issues.length }) : t("editor.labProject.check.tasks", { count: issues.length }) };
   if (s.checkState === "passed") {
@@ -180,6 +181,7 @@ export function releaseBlock(s: LabProjectSession, kind: CheckKind, issues: Issu
   if (s.live && !s.changedSinceRelease) return t("editor.lab.release.block.same", { version: s.live.version });
   if (kind === "saving" || kind === "checking") return t("editor.lab.release.block.waiting");
   if (kind === "error") return t("editor.lab.release.block.unsaved");
+  if (kind === "unsaved") return t("editor.lab.release.block.notChecked");
   if (issues.length) return t(issues.some((i) => i.tone === "bad") ? "editor.lab.release.block.fixErrors" : "editor.lab.release.block.fixTasks", { count: issues.length });
   if (!s.canRelease) return t("editor.lab.release.block.notChecked");
   return null;

@@ -106,8 +106,15 @@ export async function getQuizSessionsAction(lessonId: string) {
 
 export async function getQuizSessionQuestionsAction(quizSessionId: string) {
   try {
-    const res = await QuizSessionApi.getQuizSessionQuestions(quizSessionId, { page: 1, size: 100 });
-    return { success: true, data: res.data || [] };
+    const pageSize = 100;
+    const first = await QuizSessionApi.getQuizSessionQuestions(quizSessionId, { page: 1, size: pageSize });
+    const totalPages = Math.max(1, first.meta?.totalPages ?? 1);
+    const remaining = await Promise.all(
+      Array.from({ length: totalPages - 1 }, (_, index) =>
+        QuizSessionApi.getQuizSessionQuestions(quizSessionId, { page: index + 2, size: pageSize }),
+      ),
+    );
+    return { success: true, data: [...(first.data ?? []), ...remaining.flatMap((page) => page.data ?? [])] };
   } catch (error: any) {
     return { success: false, error: error?.message || "Failed to load quiz questions" };
   }

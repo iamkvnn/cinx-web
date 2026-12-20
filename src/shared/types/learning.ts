@@ -91,6 +91,11 @@ export interface CertificateConditions {
 
 export type CertificateConditionsRequest = Omit<CertificateConditions, "courseId" | "updatedAt">;
 
+export interface CertificateConditionsImpact {
+  pending: number;
+  eligible: number;
+}
+
 export interface CertificateConditionsSaveResponse {
   conditions: CertificateConditions;
   /** Pending requests approved by this save (auto-approve on). */

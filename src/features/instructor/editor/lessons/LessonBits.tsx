@@ -94,7 +94,7 @@ export function UploadCard({ job, store }: { job: UploadJob; store: UploadStore 
         <b className="min-w-0 flex-1 truncate font-medium">{job.name}</b>
         <span className="text-fg-subtle">{job.status === "queued" ? t("editor.tray.queued") : `${formatMb(job.loaded, i18n.language)}/${formatMb(job.total, i18n.language)} MB`}</span>
         <span className="font-medium tabular-nums">{percent}%</span>
-        <button type="button" onClick={() => store.cancel(job.id)} className={btn("ghost", "sm")}>{t("editor.upload.cancel")}</button>
+        <button type="button" disabled={job.status === "linking"} title={job.status === "linking" ? t("editor.tray.linking") : undefined} onClick={() => store.cancel(job.id)} className={btn("ghost", "sm", "disabled:cursor-not-allowed disabled:opacity-50")}>{t("editor.upload.cancel")}</button>
       </div>
       <span role="progressbar" aria-label={job.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="mt-2 block h-[5px] overflow-hidden rounded-full bg-soft"><i className="block h-full bg-brand" style={{ width: `${percent}%` }} /></span>
     </div>

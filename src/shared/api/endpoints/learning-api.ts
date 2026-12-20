@@ -3,6 +3,7 @@ import { idempotencyHeaders, newIdempotencyKey } from "@/shared/api/idempotency"
 import type { MyCourse } from "@/shared/types/my-learning";
 import type {
   ApiResponse,
+  CertificateConditionsImpact,
   LearningPathItemsUpdateRequest,
   PaginatedApiResponse,
   AssignmentSubmissionResponse,
@@ -123,6 +124,10 @@ export const CertificateApi = {
   /** Owner or manager; re-evaluates the pending requests and, with auto-approve on, approves the eligible ones. */
   async saveConditions(courseId: string, body: CertificateConditionsRequest): Promise<ApiResponse<CertificateConditionsSaveResponse>> {
     return apiClient.put(`/api/v1/courses/${courseId}/certificate-conditions`, body);
+  },
+
+  async previewConditions(courseId: string, body: CertificateConditionsRequest): Promise<ApiResponse<CertificateConditionsImpact>> {
+    return apiClient.post(`/api/v1/courses/${courseId}/certificate-conditions/preview`, body);
   },
 
   async applyForCertificate(courseId: string): Promise<ApiResponse<CertificateRequestResponse>> {
