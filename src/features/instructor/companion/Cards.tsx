@@ -5,7 +5,7 @@ import { ChangeCard, CardAction, PermissionCard, PlanCard, QuestionCard, ResultC
 import { toApiError } from "@/shared/api/errors";
 import { serverTime } from "@/shared/lib/server-date";
 import type { AssistantCardReply, AssistantDraftChange, AssistantOutline, AssistantPermission, AssistantQuestion, AssistantTodo } from "@/shared/types";
-import { useEditor } from "../editor/editor-context";
+import { useCompanionCourse } from "./use-course";
 import { StudioDialog } from "../ui/StudioDialog";
 import { clock, DEFAULT_VOICE, knownVoice, planOf, videoBuildView } from "../lesson-ai/model";
 import { KIND_ICON } from "../lesson-ai/parts";
@@ -56,7 +56,7 @@ function Card({ card, courseId, turn, later, all, onAnswer, onStop }: { card: Tu
     case "outline": return <Outline data={card.data} later={later} busy={turn.phase === "streaming"} onAnswer={onAnswer} />;
     case "todo": return <Todo data={card.data} onStop={onStop} />;
     case "artifact": return <><Writing courseId={courseId} lessonId={card.data.lessonId} /><ArtifactCard courseId={courseId} data={card.data} /></>;
-    case "draft_change": return <Change data={card.data} all={all} />;
+    case "draft_change": return <Change courseId={courseId} data={card.data} all={all} />;
     case "permission": return <BuildFlow courseId={courseId} permission={card.data} since={turn.createdAt} />;
     case "style_options": return <StyleOptions courseId={courseId} data={card.data} later={later} busy={turn.phase === "streaming"} onAnswer={onAnswer} />;
     case "style_changed": return <StyleChanged courseId={courseId} data={card.data} onAnswer={onAnswer} />;
@@ -120,9 +120,9 @@ function Todo({ data, onStop }: { data: AssistantTodo; onStop?: () => void }) {
   return <TodoCard title={data.title} percent={data.percent} items={data.items} onStop={onStop} />;
 }
 
-function Change({ data, all }: { data: AssistantDraftChange; all: TurnView[] }) {
+function Change({ courseId, data, all }: { courseId: string; data: AssistantDraftChange; all: TurnView[] }) {
   const { t } = useTranslation("studio");
-  const { openLesson } = useEditor();
+  const { openLesson } = useCompanionCourse(courseId);
   const restore = useRestoreDraft();
   const [undone, setUndone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -192,7 +192,7 @@ function VoiceFact({ value, onChange }: { value: string; onChange: (id: string) 
  */
 export function BuildFlow({ courseId, permission, since, local }: { courseId: string; permission: Pick<AssistantPermission, "draftId" | "lessonId" | "seconds" | "voice">; since?: string; local?: boolean }) {
   const { t, i18n } = useTranslation("studio");
-  const { openLesson, row } = useEditor();
+  const { openLesson, row } = useCompanionCourse(courseId);
   const builds = useAiBuilds(courseId, permission.lessonId);
   const actions = useBuildActions(courseId, permission.lessonId);
   const draft = useLessonDraft(courseId, permission.lessonId).data;
@@ -229,7 +229,7 @@ export function BuildFlow({ courseId, permission, since, local }: { courseId: st
   };
   const note = failure ? <span role="alert" className="font-semibold text-bad-strong">{t(`companion.permit.${failure}`)}</span>
     : limit ? <span role="alert" className="font-semibold text-warn-strong">{t(`companion.permit.limit.${limit}`, { left: plan.minutesLeft, need, cap: plan.maxVideoMinutes })}</span>
-    : row.lifecycle === "LIVE" ? t("companion.permitNoteLive") : t("companion.permitNote");
+    : row?.lifecycle === "LIVE" ? t("companion.permitNoteLive") : t("companion.permitNote");
 
   if (folded && !allowedAt) return <p className="m-0 rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-fg-muted">{t("companion.permitLater")}</p>;
   const length = clock(build?.durationSeconds ?? build?.estimatedSeconds ?? permission.seconds);

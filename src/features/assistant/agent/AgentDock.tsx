@@ -4,6 +4,7 @@ import { useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { selectCanUseAssistant, selectCanUseInstructorAssistant, useAuthStore } from "@/features/auth";
 import { isPreviewFrame, previewProposal } from "@/shared/config/preview";
+import { CourseScope, type CourseExtras } from "@/features/instructor/companion/CourseScope";
 import { cn } from "@/shared/lib/utils";
 import type { AssistantPlacement } from "@/shared/types";
 import { AssistantFab } from "../components/AssistantFab";
@@ -12,7 +13,7 @@ import { useAssistantTurn } from "../useAssistantTurn";
 import { AgentChat } from "../lazy";
 import { quickAsksFor } from "./asks";
 import { useAttachable } from "./attachable";
-import { useAgentStore, type AgentPageInfo } from "./store";
+import { AGENT_SESSION_KEY, useAgentStore, type AgentPageInfo } from "./store";
 import { useTurnWatcher } from "./watch";
 
 // pages with no assistant: checkout and sign-in stay focused, the workspace carries its own chat, the campus world
@@ -21,7 +22,7 @@ const NONE = ["/checkout", "/cart", "/login", "/register", "/auth", "/onboarding
 const MIN_W = 340;
 const MAX_W = 560;
 const WIDTH_KEY = "cinx.assistant.width";
-const SESSION_KEY = "cinx.assistant.session";
+const SESSION_KEY = AGENT_SESSION_KEY;
 
 function read(key: string): string | null {
   try {
@@ -159,8 +160,8 @@ function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) 
   useEffect(() => {
     const id = preview ? (previewProposal("assistant-thread") ? "s-agent" : null) : storedSession();
     // gone or someone else's (another sign-in in this tab): forget it
-    if (id) openSession(id).catch(() => { if (!preview) forgetSession(); });
-  }, [preview, openSession]);
+    if (id) openSession(id, preview ? undefined : persona).catch(() => { if (!preview) forgetSession(); });
+  }, [preview, openSession, persona]);
   // a finished turn's toast asked to show its conversation
   const pendingSession = useAgentStore((s) => s.pendingSession);
   useEffect(() => {
@@ -221,87 +222,102 @@ function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) 
   };
 
   const courseId = placement === "instructor_course" ? page.context().courseId : undefined;
+  const lessonId = placement === "instructor_course" ? page.context().lessonId : undefined;
   const attachable = useAttachable(page, open && !placement.startsWith("instructor_"));
-  const chat = (dismiss: "collapse" | "close") => (
+  const chat = (extras: CourseExtras | null, dismiss: "collapse" | "close") => (
     <AgentChat
       turn={turn}
       placement={placement}
-      pageName={page.pageName}
-      quickAsks={quickAsksFor(placement)}
-      attachable={attachable}
+      pageName={extras?.pageName ?? page.pageName}
+      quickAsks={extras ? [] : quickAsksFor(placement)}
+      attachable={extras?.attachable ?? attachable}
       dismiss={dismiss}
       onClose={() => setOpenSaved(false)}
       onSeek={page.onSeek}
       onOpenQnA={page.onOpenQnA}
-      ask={pendingAsk}
+      ask={extras?.ask ?? pendingAsk}
       attach={pendingAttach}
+      prefill={extras?.prefill}
+      companion={extras?.companion}
       courseId={courseId}
       autoFocus={open}
     />
   );
 
-  // a page that hosts the panel (the lab's CozX tab) gets it in place, with no column and no button; the page's own
-  // wrapper stays as it is, or the page would remount and hand over a new host
-  const hosted = wide && host ? createPortal(chat("close"), host) : null;
+  // a page that hosts the panel (the lab's CozX tab, the studio's right frame) gets it in place, with no column and no
+  // button; the page's own wrapper stays as it is, or the page would remount and hand over a new host
+  const hosted = wide && host;
+  // where the draft panel must stop: the panel's own left edge
+  const columnRight = !open ? 12 : hosted ? 424 : floats ? width + 16 : width;
 
-  if (wide && floats) {
+  const render = (extras: CourseExtras | null) => {
+    const placed = hosted ? createPortal(chat(extras, "close"), host) : null;
+
+    if (wide && floats) {
+      return (
+        <>
+          {children}
+          {placed ?? (open ? (
+            <div data-audit-overlay className="fixed bottom-2 right-2 top-2 z-overlay overflow-hidden rounded-xl shadow-lg ring-1 ring-line animate-drawer-in" style={{ width }}>
+              {chat(extras, "close")}
+            </div>
+          ) : (
+            <AssistantFab open={false} onClick={() => setOpenSaved(true)} />
+          ))}
+        </>
+      );
+    }
+
+    if (!wide) {
+      // full screen: the page behind is hidden and out of the tab order until the panel closes
+      return (
+        <>
+          <div inert={open} className={cn(open && "invisible")}>{children}</div>
+          {open ? <div className="fixed inset-0 z-overlay pb-safe animate-sheet-up">{chat(extras, "close")}</div> : null}
+          {!open && !bottomNav ? <AssistantFab open={false} onClick={() => setOpenSaved(true)} /> : null}
+        </>
+      );
+    }
+
     return (
       <>
-        {children}
-        {hosted ?? (open ? (
-          <div data-audit-overlay className="fixed bottom-2 right-2 top-2 z-overlay overflow-hidden rounded-xl shadow-lg ring-1 ring-line animate-drawer-in" style={{ width }}>
-            {chat("close")}
-          </div>
-        ) : (
-          <AssistantFab open={false} onClick={() => setOpenSaved(true)} />
-        ))}
+        <div className="flex min-h-dvh">
+          <div className="min-w-0 flex-1">{children}</div>
+          {placed ?? <aside
+            inert={!open}
+            aria-hidden={!open || undefined}
+            style={{ width: open ? width : 0 }}
+            className={cn("sticky top-0 h-dvh shrink-0 overflow-hidden", !dragging && "transition-[width] duration-slow ease-standard motion-reduce:transition-none")}
+          >
+            <div className="relative h-full py-2 pl-3 pr-2" style={{ width }}>
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={t("agent.resize")}
+                aria-valuenow={width}
+                aria-valuemin={MIN_W}
+                aria-valuemax={MAX_W}
+                tabIndex={open ? 0 : -1}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onKeyDown={onKeyDown}
+                className="group absolute inset-y-0 left-0 flex w-3 cursor-col-resize items-center justify-center outline-none"
+              >
+                <span className={cn("h-12 w-1 rounded-full bg-line-strong opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100", dragging && "opacity-100")} />
+              </div>
+              <div className="h-full overflow-hidden rounded-xl shadow-md ring-1 ring-line">{shown ? chat(extras, "collapse") : null}</div>
+            </div>
+          </aside>}
+        </div>
+        {open || placed ? null : <AssistantFab open={false} onClick={() => setOpenSaved(true)} />}
       </>
     );
-  }
-
-  if (!wide) {
-    // full screen: the page behind is hidden and out of the tab order until the panel closes
-    return (
-      <>
-        <div inert={open} className={cn(open && "invisible")}>{children}</div>
-        {open ? <div className="fixed inset-0 z-overlay pb-safe animate-sheet-up">{chat("close")}</div> : null}
-        {!open && !bottomNav ? <AssistantFab open={false} onClick={() => setOpenSaved(true)} /> : null}
-      </>
-    );
-  }
+  };
 
   return (
-    <>
-      <div className="flex min-h-dvh">
-        <div className="min-w-0 flex-1">{children}</div>
-        {hosted ?? <aside
-          inert={!open}
-          aria-hidden={!open || undefined}
-          style={{ width: open ? width : 0 }}
-          className={cn("sticky top-0 h-dvh shrink-0 overflow-hidden", !dragging && "transition-[width] duration-slow ease-standard motion-reduce:transition-none")}
-        >
-          <div className="relative h-full py-2 pl-3 pr-2" style={{ width }}>
-            <div
-              role="separator"
-              aria-orientation="vertical"
-              aria-label={t("agent.resize")}
-              aria-valuenow={width}
-              aria-valuemin={MIN_W}
-              aria-valuemax={MAX_W}
-              tabIndex={open ? 0 : -1}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onKeyDown={onKeyDown}
-              className="group absolute inset-y-0 left-0 flex w-3 cursor-col-resize items-center justify-center outline-none"
-            >
-              <span className={cn("h-12 w-1 rounded-full bg-line-strong opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100", dragging && "opacity-100")} />
-            </div>
-            <div className="h-full overflow-hidden rounded-xl shadow-md ring-1 ring-line">{shown ? chat("collapse") : null}</div>
-          </div>
-        </aside>}
-      </div>
-      {open || hosted ? null : <AssistantFab open={false} onClick={() => setOpenSaved(true)} />}
-    </>
+    <CourseScope turn={turn} courseId={courseId} lessonId={lessonId} pendingAsk={pendingAsk} phone={!wide} columnRight={columnRight}>
+      {render}
+    </CourseScope>
   );
 }

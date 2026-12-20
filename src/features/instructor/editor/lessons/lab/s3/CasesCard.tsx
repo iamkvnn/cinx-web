@@ -59,10 +59,9 @@ export function CasesCard({ s, savedInput, fill, expanded, onExpand, onAdd, clas
   const setCase = (id: string, patch: Partial<LabDraftCase>) => s.edit((d) => ({ ...d, cases: d.cases.map((k) => (k.id === id ? { ...k, ...patch } : k)) }));
   const remove = (id: string) => {
     const at = c.cases.findIndex((k) => k.id === id);
-    const gone = c.cases[at];
     if (expanded === id) onExpand(null);
     s.edit((d) => ({ ...d, cases: d.cases.filter((k) => k.id !== id) }));
-    toasts.push({ text: t("editor.lab.cases.removed", { n: at + 1 }), tone: "info", action: { label: t("editor.lab.common.undo"), onClick: () => s.edit((d) => ({ ...d, cases: [...d.cases.slice(0, at), gone, ...d.cases.slice(at)] })) } });
+    toasts.push({ text: t("editor.lab.cases.removed", { n: at + 1 }), tone: "info" });
   };
 
   const inputOf = (k: LabDraftCase): ReactNode => {

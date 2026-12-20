@@ -34,7 +34,7 @@ export function InboxPage() {
   const now = useNow();
   const inbox = useInbox("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const [finished, setFinished] = useState<Set<string>>(new Set());
+  const [finishedAt, setFinishedAt] = useState<{ key: string; data: typeof inbox.data } | null>(null);
   const [drawer, setDrawer] = useState(false);
   const warnedRef = useRef<string | null>(null);
 
@@ -45,7 +45,8 @@ export function InboxPage() {
   const groupParam = params.get("group");
   const searching = query.trim().length > 0;
 
-  const live = (data?.groups ?? []).filter((g) => !finished.has(g.key));
+  const finished = finishedAt && finishedAt.data === data ? finishedAt.key : null;
+  const live = (data?.groups ?? []).filter((g) => g.key !== finished);
   const liveInbox = data ? { ...data, groups: live } : data;
   const filtered = filterGroups(liveInbox, { course: searching ? "all" : course, kind });
   const needle = fold(query.trim());
@@ -78,7 +79,7 @@ export function InboxPage() {
 
   // a ?group that no longer exists (done elsewhere, or not yours): say so once and fall back to the queue
   useEffect(() => {
-    if (!groupParam || !data || isFetching || finished.has(groupParam)) return;
+    if (!groupParam || !data || isFetching || finished === groupParam) return;
     if (data.groups.some((g) => g.key === groupParam) || warnedRef.current === groupParam) return;
     warnedRef.current = groupParam;
     addToast(t("inbox.states.gone"), "info");
@@ -100,7 +101,8 @@ export function InboxPage() {
   function onFinished() {
     if (!selected) return;
     const done = selected.key;
-    setFinished((prev) => new Set(prev).add(done));
+    setFinishedAt({ key: done, data });
+    void refetch();
     const at = visible.findIndex((g) => g.key === done);
     const next = visible.slice(at + 1)[0] ?? visible.slice(0, Math.max(0, at)).find((g) => g.key !== done);
     update({ group: next?.key ?? null, course: params.get("course") ?? course });

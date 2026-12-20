@@ -89,6 +89,7 @@ export function CourseQuizzesPage() {
       <div className={blank}>
         <ListChecks aria-hidden strokeWidth={1.5} />
         <b className="text-[17px] font-semibold">{t("course.quiz.empty")}</b>
+        {course.lifecycle === "LIVE" ? null : <p className="m-0 max-w-md text-sm text-fg-muted">{t("course.quiz.emptyDraft")}</p>}
         <Link to={`/instructor/courses/edit/${course.id}`} className={btn("ghost", "md", "mt-1.5")}><Pencil aria-hidden />{t("course.quiz.emptyText")}</Link>
       </div>
     );

@@ -4,11 +4,13 @@ import { LabAuthoringApi, type LabContent } from "@/shared/api/endpoints/lab-api
 import { toApiError } from "@/shared/api/errors";
 import type { LabAiDraft, LabAuthoring, LabDraft, LabRelease, LabRuntimeId, LabValidation } from "@/shared/types/lab";
 import { useEditor } from "../../editor-context";
-import { useAutosave } from "../../lib/use-autosave";
+import { useManualSave } from "../../lib/use-manual-save";
+import { DEFAULT_SIGNATURE } from "./s3/model";
 import { labAuthoringKeys, newCaseId, problemsOf } from "./lab-model";
 import { checkDone, settledCheck, useLabRelease } from "./lab-release";
 
-const contentOf = ({ contentHash: _h, updatedAt: _u, ...rest }: LabDraft): LabContent => rest;
+// a FUNCTION lab saved without a signature is refused, and the editor shows the default one: make it real
+const contentOf = ({ contentHash: _h, updatedAt: _u, ...rest }: LabDraft): LabContent => ({ ...rest, signature: rest.mode === "FUNCTION" ? (rest.signature ?? DEFAULT_SIGNATURE) : rest.signature });
 const asJson = (c: LabContent) => JSON.stringify(c);
 
 // ---------- case ids ----------
@@ -79,7 +81,7 @@ export interface LabAiProblem { code: string; reason: string | null }
 
 /**
  * A LAB lesson in the Studio, solution first: the author edits the statement, the solutions and the cases' inputs;
- * every save (1 s after the last edit) has the server fill the expected outputs from the reference solution, derive
+ * every save (the author asks for it) has the server fill the expected outputs from the reference solution, derive
  * starters and check the whole lab. The check is polled while it runs, and the draft is read again once the server has
  * filled the expected outputs (that changes its hash). Release is one call on a passed check. CozX can propose a whole
  * lab from a description; nothing changes until it is applied.
@@ -140,12 +142,12 @@ export function useLabStudio(lessonId: string) {
   }, []);
 
   // ---------- saving ----------
-  const saveNow = useCallback(async (sent: LabContent) => {
+  const saveNow = useCallback(async (sent: LabContent, check = false) => {
     const before = held.current?.ids ?? NO_IDS;
     const wire = withIds(sent, (id) => before.toServer[id] ?? id);
     let res: LabAuthoring | undefined;
     try {
-      res = (await LabAuthoringApi.save(courseId, lessonId, wire)).data;
+      res = (await LabAuthoringApi.save(courseId, lessonId, wire, check)).data;
     } catch (error) {
       saveFailed.current = true;
       setFieldErrors(fieldErrorsOf(error, sent));
@@ -165,10 +167,9 @@ export function useLabStudio(lessonId: string) {
     return { baseline: saved };
   }, [courseId, lessonId, commit, qc, key, checkKey]);
 
-  const autosave = useAutosave<LabContent | null>({
+  const manual = useManualSave<LabContent | null>({
     id: `lab-${lessonId}`,
     value: local,
-    delayMs: 1000,
     tracker,
     ready: Boolean(local),
     enabled: Boolean(local) && !locked,
@@ -200,7 +201,7 @@ export function useLabStudio(lessonId: string) {
   }, [check.data, ids]);
 
   // the server re-hashes the draft once the reference solution has filled the expected outputs: read it again then
-  const { rebase } = autosave;
+  const { rebase } = manual;
   const [syncing, setSyncing] = useState(false);
   const watched = useRef(new Set<string>());
   const resync = useCallback(async () => {
@@ -227,7 +228,25 @@ export function useLabStudio(lessonId: string) {
     if (watched.current.has(checkData.id) && checkData.contentHash !== held.current?.hash) void resync();
   }, [checkData, resync]);
 
-  const saving = autosave.state === "saving";
+  // the author asks for the check: save what is on screen, then have the server run it
+  const localRef = useRef(local);
+  useEffect(() => { localRef.current = local; });
+  const [starting, setStarting] = useState(false);
+  const runCheck = useCallback(async () => {
+    setStarting(true);
+    try {
+      await manual.flush();
+      if (saveFailed.current || !localRef.current) return;
+      const { baseline } = await saveNow(localRef.current, true);
+      manual.rebase(baseline);
+    } catch {
+      // the field errors and the save state already say what failed
+    } finally {
+      setStarting(false);
+    }
+  }, [manual, saveNow]);
+
+  const saving = manual.state === "saving" || starting;
   const checkState: LabCheckState = !validation
     ? "none"
     : saving || syncing || !checkDone(validation.status)
@@ -293,7 +312,7 @@ export function useLabStudio(lessonId: string) {
   // ---------- release ----------
   // Flush what is waiting, wait for the check that save started, then release the content that check passed.
   const release = useLabRelease<LabValidation>({
-    flush: autosave.flush,
+    flush: manual.flush,
     saveFailed,
     readCheck: () => settledCheck(async () => (await LabAuthoringApi.validation(courseId, lessonId)).data ?? null),
     onCheck: (v) => qc.setQueryData(checkKey, v),
@@ -308,7 +327,7 @@ export function useLabStudio(lessonId: string) {
 
   return {
     data, runtimes: runtimes.data ?? [], locked,
-    content: local, edit, contentHash, saveState: autosave.state, flush: autosave.flush,
+    content: local, edit, contentHash, saveState: manual.state, flush: manual.flush, runCheck, checking: starting,
     validation, checkState, fieldErrors,
     askAi, aiWorking: aiStarting || (Boolean(aiId) && !checkDone(ai.data?.status) && !ai.isError),
     proposal, aiProblem, applyProposal, dismissProposal,

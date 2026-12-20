@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AiLessonBuild } from "@/shared/api/endpoints/ai-build-api";
-import { useEditor } from "../editor/editor-context";
+import { useCompanionCourse } from "./use-course";
 import { studioKeys } from "../lib/studio-keys";
 import { useBuildActions } from "../lesson-ai/queries";
 
@@ -10,7 +10,7 @@ import { useBuildActions } from "../lesson-ai/queries";
  * replaces whatever the lesson held; the editor's media, curriculum and readiness are read again afterwards.
  */
 export function useAttachBuild(courseId: string, lessonId: string) {
-  const { refreshCurriculum, refreshReadiness } = useEditor();
+  const { refreshCurriculum, refreshReadiness } = useCompanionCourse(courseId);
   const queryClient = useQueryClient();
   const actions = useBuildActions(courseId, lessonId);
   const [state, setState] = useState<"idle" | "running" | "failed">("idle");

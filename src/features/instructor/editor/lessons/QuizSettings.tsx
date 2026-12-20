@@ -60,7 +60,7 @@ export function QuizSettings({ lessonId, quiz, questionCount, questionsSettled }
       await questionsSettled();
       await QuizLessonApi.updateQuizSettings(courseId, lessonId, {
         numberOfQuestionPerQuizSession: v.session,
-        ...(v.attempts !== "" ? { maxAttempt: Number(v.attempts) } : {}),
+        maxAttempt: v.attempts === "" ? 0 : Number(v.attempts),
         duration: v.minutes === "" ? 0 : Number(v.minutes),
         isReviewAllowed: v.review,
         isShowAnswersOnReview: v.showAnswers,

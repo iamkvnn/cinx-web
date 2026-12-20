@@ -30,7 +30,7 @@ export function CampusStudioPage() {
   const { t } = useTranslation("campus");
   const mine = useMyCampusZone();
   const lobby = useCampusLobby();
-  const [scheduling, setScheduling] = useState<{ open: boolean; day?: Date }>({ open: false });
+  const [scheduling, setScheduling] = useState<{ open: boolean; day?: Date; event?: CampusEvent }>({ open: false });
   const m = mine.data;
   const events = (lobby.events.data ?? []).filter((e) => m?.zone && e.zoneId === m.zone.id);
   const left = m ? remaining(m.plan.eventsScheduled, m.usage.eventsScheduled) : null;
@@ -67,13 +67,13 @@ export function CampusStudioPage() {
   if (mine.isPending) body = <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]"><Skeleton className="h-80 rounded-lg" /><Skeleton className="h-80 rounded-lg" /></div>;
   else if (mine.isError || !m) body = <StateCard framed tone="error" icon={<WifiOff aria-hidden />} title={t("studio.errorTitle")} text={t("lobby.errorText")} actions={<Button onClick={() => void mine.refetch()}>{t("lobby.retry")}</Button>} />;
   else if (!m.zone) body = <NoZone mine={m} />;
-  else body = <Schedule mine={m} events={events} left={left} onSchedule={(day) => setScheduling({ open: true, day })} />;
+  else body = <Schedule mine={m} events={events} left={left} onSchedule={(day) => setScheduling({ open: true, day })} onEdit={(event) => setScheduling({ open: true, event })} />;
 
   return (
     <div className="px-7 pb-14 pt-5 max-md:px-4">
       {head}
       {body}
-      <ScheduleDialog key={scheduling.day?.toISOString() ?? "now"} open={scheduling.open} day={scheduling.day} left={left} onClose={() => setScheduling({ open: false })} />
+      <ScheduleDialog key={scheduling.event?.id ?? scheduling.day?.toISOString() ?? "now"} open={scheduling.open} day={scheduling.day} event={scheduling.event} left={left} onClose={() => setScheduling({ open: false })} />
     </div>
   );
 }
@@ -82,7 +82,7 @@ function remaining(limit: number | null, used: number) {
   return limit === null ? null : Math.max(0, limit - used);
 }
 
-function Schedule({ mine, events, left, onSchedule }: { mine: MyCampusZone; events: CampusEvent[]; left: number | null; onSchedule: (day: Date) => void }) {
+function Schedule({ mine, events, left, onSchedule, onEdit }: { mine: MyCampusZone; events: CampusEvent[]; left: number | null; onSchedule: (day: Date) => void; onEdit: (event: CampusEvent) => void }) {
   const { t } = useTranslation("campus");
   const today = new Date();
   const days = Array.from({ length: 7 }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + i));
@@ -105,7 +105,7 @@ function Schedule({ mine, events, left, onSchedule }: { mine: MyCampusZone; even
                     <b className={cn("text-xs uppercase", i === 0 ? "text-brand" : "text-fg-muted")}>{d.toLocaleDateString(localeOf(), { weekday: "short" })}</b>
                     <b className={cn("text-lg tabular-nums", i === 0 && "text-brand")}>{d.getDate()}</b>
                   </span>
-                  {list.map((e) => <EventBlock key={e.id} event={e} />)}
+                  {list.map((e) => <EventBlock key={e.id} event={e} onEdit={onEdit} />)}
                   <Tooltip content={t("studio.schedule")}>
                     <button type="button" onClick={() => onSchedule(d)} aria-label={`${t("studio.schedule")} ${d.toLocaleDateString(localeOf())}`} disabled={left !== null && left <= 0} className="mt-auto grid h-8 place-items-center rounded-sm text-fg-muted transition-colors duration-fast hover:bg-surface hover:text-brand disabled:opacity-40">
                       <Plus aria-hidden className="size-4" />
@@ -117,7 +117,7 @@ function Schedule({ mine, events, left, onSchedule }: { mine: MyCampusZone; even
           </div>
           {later.length === 0 && <p className="m-0 mt-3 text-sm text-fg-muted">{t("studio.laterNone")}</p>}
         </section>
-        {later.length > 0 && <Agenda events={later} title={t("studio.later")} />}
+        {later.length > 0 && <Agenda events={later} title={t("studio.later")} onEdit={onEdit} />}
       </div>
       <aside className="grid gap-4">
         <ZoneCard mine={mine} />
@@ -139,16 +139,31 @@ function Schedule({ mine, events, left, onSchedule }: { mine: MyCampusZone; even
   );
 }
 
-function EventBlock({ event: e }: { event: CampusEvent }) {
+function EventBlock({ event: e, onEdit }: { event: CampusEvent; onEdit: (event: CampusEvent) => void }) {
   const { t } = useTranslation("campus");
   const Icon = KIND_ICON[e.kind];
+  const cancel = useCancelEvent();
+  const confirm = useConfirmStore((s) => s.confirm);
+  const ask = async () => {
+    const ok = await confirm({ title: t("studio.cancelConfirm", { title: e.title }), message: t("studio.cancelText"), confirmText: t("studio.cancelEvent"), cancelText: t("studio.keep"), type: "danger" });
+    if (ok) cancel.mutate(e.id);
+  };
   return (
-    <div className={cn("rounded-sm border-l-4 p-2 text-xs shadow-xs", e.live ? "border-pop bg-ink text-white" : cn("bg-surface", KIND_EDGE[e.kind]))}>
+    <div className={cn("group relative rounded-sm border-l-4 p-2 text-xs shadow-xs", e.live ? "border-pop bg-ink text-white" : cn("bg-surface", KIND_EDGE[e.kind]))}>
       <span className={cn("flex items-center gap-1 font-bold", !e.live && "text-fg-muted")}>
         {e.live ? <span className="campus-live-dot size-1.5 rounded-full bg-pop text-pop" /> : <Icon aria-hidden className="size-3" />}{clock(e.startsAt)}
       </span>
       <span className="mt-0.5 line-clamp-3 block break-words font-semibold leading-snug">{e.title}</span>
       {e.live && <span className="mt-1 block text-white/70">{untilLabel(t, e.startsAt, e.endsAt)}</span>}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="iconSm" aria-label={t("studio.cancelEvent")} className={cn("absolute right-0.5 top-0.5 size-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100", e.live && "text-white hover:bg-white/10")}><MoreHorizontal aria-hidden className="size-3.5" /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {e.live ? null : <DropdownMenuItem onSelect={() => onEdit(e)}>{t("studio.editEvent")}</DropdownMenuItem>}
+          <DropdownMenuItem onSelect={() => void ask()} className="text-bad-strong">{t("studio.cancelEvent")}</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
@@ -220,7 +235,7 @@ function Upgrade({ mine, left }: { mine: MyCampusZone; left: number | null }) {
   );
 }
 
-function Agenda({ events, title }: { events: CampusEvent[]; title: string }) {
+function Agenda({ events, title, onEdit }: { events: CampusEvent[]; title: string; onEdit: (event: CampusEvent) => void }) {
   const { t } = useTranslation("campus");
   const cancel = useCancelEvent();
   const confirm = useConfirmStore((s) => s.confirm);
@@ -255,6 +270,7 @@ function Agenda({ events, title }: { events: CampusEvent[]; title: string }) {
                         <Button variant="ghost" size="iconSm" aria-label={t("studio.cancelEvent")} className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"><MoreHorizontal aria-hidden /></Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => onEdit(e)}>{t("studio.editEvent")}</DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => void ask(e)} className="text-bad-strong">{t("studio.cancelEvent")}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

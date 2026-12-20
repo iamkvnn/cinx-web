@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { CourseApi, LessonApi, SectionApi } from "@/shared/api/endpoints/course-api";
@@ -28,9 +28,6 @@ export interface MoveSectionArgs {
   nextSectionId?: string;
 }
 
-/** A delete waits this long, so "Hoàn tác" can cancel it; closing the tab inside the window deletes nothing. */
-export const UNDO_MS = 8000;
-
 /** Tree edits against the draft; every failure is a toast with retry and the row goes back. */
 export function useTreeActions() {
   const { t } = useTranslation("studio");
@@ -39,7 +36,6 @@ export function useTreeActions() {
   const qc = useQueryClient();
   const [adding, setAdding] = useState<PendingAdd[]>([]);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const waiting = useRef(new Map<string, { timer: number; run: () => Promise<void> }>());
   const curriculumKey = studioKeys.editorCurriculum(courseId, published);
 
   const fail = useCallback(
@@ -158,60 +154,29 @@ export function useTreeActions() {
     [courseId, refreshCurriculum, fail],
   );
 
-  /** Deletes after the undo window; `id` is the lesson's or chapter's stable id. */
-  const scheduleDelete = useCallback(
-    function schedule(id: string, label: string, kind: "lesson" | "chapter", remove: () => Promise<unknown>) {
+  /** Deletes now; the row hides while the call runs and comes back with a retry toast if it fails. */
+  const removeNow = useCallback(
+    async function run(id: string, remove: () => Promise<unknown>) {
       setHidden((set) => new Set(set).add(id));
-      const unhide = () =>
+      try {
+        await remove();
+        await refreshCurriculum();
+        refreshReadiness();
+      } catch (error) {
+        fail(error, () => void run(id, remove));
+      } finally {
         setHidden((set) => {
           const next = new Set(set);
           next.delete(id);
           return next;
         });
-      const run = async () => {
-        waiting.current.delete(id);
-        try {
-          await remove();
-          await refreshCurriculum();
-          refreshReadiness();
-        } catch (error) {
-          fail(error, () => schedule(id, label, kind, remove));
-        } finally {
-          unhide();
-        }
-      };
-      const timer = window.setTimeout(() => void run(), UNDO_MS);
-      waiting.current.set(id, { timer, run });
-      toasts.push({
-        tone: "info",
-        text: t(kind === "lesson" ? "editor.undo.deleted" : "editor.undo.deletedChapter", { title: label }),
-        action: {
-          label: t("editor.undo.undo"),
-          onClick: () => {
-            window.clearTimeout(timer);
-            waiting.current.delete(id);
-            unhide();
-          },
-        },
-        duration: UNDO_MS,
-      });
+      }
     },
-    [toasts, t, refreshCurriculum, refreshReadiness, fail],
+    [refreshCurriculum, refreshReadiness, fail],
   );
 
-  const deleteLesson = useCallback((lesson: FlatLesson) => scheduleDelete(lesson.id, lesson.title, "lesson", () => LessonApi.deleteLesson(courseId, lesson.sectionId, lesson.id)), [courseId, scheduleDelete]);
-  const deleteChapter = useCallback((sectionId: string, title: string) => scheduleDelete(sectionId, title, "chapter", () => SectionApi.deleteSection(courseId, sectionId)), [courseId, scheduleDelete]);
-
-  // leaving the editor inside the window deletes now; closing the tab never gets here, so it deletes nothing
-  useEffect(() => {
-    const pending = waiting.current;
-    return () => {
-      pending.forEach(({ timer, run }) => {
-        window.clearTimeout(timer);
-        void run();
-      });
-    };
-  }, []);
+  const deleteLesson = useCallback((lesson: FlatLesson) => removeNow(lesson.id, () => LessonApi.deleteLesson(courseId, lesson.sectionId, lesson.id)), [courseId, removeNow]);
+  const deleteChapter = useCallback((sectionId: string) => removeNow(sectionId, () => SectionApi.deleteSection(courseId, sectionId)), [courseId, removeNow]);
 
   /** Dropped video files: one VIDEO lesson per file, named from the file, uploaded in the background. */
   const addFromFiles = useCallback(

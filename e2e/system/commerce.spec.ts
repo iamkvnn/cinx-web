@@ -13,7 +13,7 @@ async function unownedCourse(c: ReturnType<typeof client>) {
 
 test.describe.configure({ mode: "serial" });
 
-test("E2E-COM-01 add to cart, see it in the cart, remove it", async ({ page, request }) => {
+test("TC-COM-02-01.3 E2E-COM-01 add to cart, see it in the cart, remove it", async ({ page, request }) => {
   const tokens = await signIn(page, LEARNER, "/cart");
   const api = client(request, tokens.accessToken);
   for (const i of ((await (await api.get("/cart")).json()) as { data: { courseId: string }[] }).data ?? []) await api.delete(`/cart/${i.courseId}`);
@@ -32,7 +32,7 @@ test("E2E-COM-01 add to cart, see it in the cart, remove it", async ({ page, req
   await expect(page.getByText("Chưa có khoá nào")).toBeVisible();
 });
 
-test("E2E-COM-02 an unknown voucher code is refused with a message", async ({ page, request }) => {
+test("TC-COM-03-02.1 E2E-COM-02 an unknown voucher code is refused with a message", async ({ page, request }) => {
   const tokens = await signIn(page, LEARNER, "/cart");
   const api = client(request, tokens.accessToken);
   const course = await unownedCourse(api);
@@ -46,7 +46,7 @@ test("E2E-COM-02 an unknown voucher code is refused with a message", async ({ pa
   await api.delete(`/cart/${course.id}`);
 });
 
-test("E2E-COM-03 the checkout page shows the cart total; the same Idempotency-Key makes one pending order", async ({ page, request }) => {
+test("TC-COM-04-02.1 E2E-COM-03 the checkout page shows the cart total; the same Idempotency-Key makes one pending order", async ({ page, request }) => {
   const tokens = await signIn(page, LEARNER, "/cart");
   const api = client(request, tokens.accessToken);
   const course = await unownedCourse(api);

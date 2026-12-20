@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ListChecks, LoaderCircle, RefreshCw, Settings2, SquarePen, TriangleAlert } from "lucide-react";
+import { ListChecks, LoaderCircle, RefreshCw, Settings2, Sparkles, SquarePen, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { PracticePanel } from "@/features/assistant";
 import { QuizLessonApi, QuizQuestionApi } from "@/shared/api/endpoints/course-api";
 import type { QuizLessonResponse, QuizQuestionResponse } from "@/shared/types";
 import { btn } from "../../ui/classes";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { studioKeys } from "../../lib/studio-keys";
+import { useCompanionAvailable } from "../../companion/available";
 import { useEditor } from "../editor-context";
 import { orNull404 } from "../editor-data";
 import type { FlatLesson } from "../editor-model";
@@ -38,6 +40,7 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
   const { courseId, locked, tracker, toasts, refreshReadiness } = useEditor();
   const qc = useQueryClient();
   const meta = useLessonMeta(lesson);
+  const cozx = useCompanionAvailable();
   const key = studioKeys.editorQuiz(courseId, lesson.id);
   const data = useQuery({
     queryKey: key,
@@ -64,11 +67,13 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
   const [studio, setStudio] = useState<QuizPane | null>(null);
   const [cleanSnap, setCleanSnap] = useState("");
   const clean = useRef("");
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const pending = useRef<Promise<boolean> | null>(null);
+  const revision = useRef(0);
+  const createdQuiz = useRef<{ key: string; snapshot: string } | null>(null);
 
   const quiz = data.data?.quiz ?? null;
   const questions = (data.data?.questions ?? []).map(toDraft);
-  const settled = () => queue.current.catch(() => undefined);
+  const settled = () => pending.current ?? Promise.resolve();
 
   // a write answers with the stored question: put it in the cache instead of reading the whole quiz again
   const writeCache = (change: (old: QuizData) => QuizData) => qc.setQueryData<QuizData>(key, (old) => old && change(old));
@@ -79,6 +84,7 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
     }));
 
   function open(draft: QuestionDraft) {
+    revision.current++;
     clean.current = snapshot(draft);
     setCleanSnap(clean.current);
     setTried(false);
@@ -87,11 +93,14 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
 
   /** Writes one question; false when it is incomplete (and says so when asked to) or the server refused. */
   function save(draft: QuestionDraft, explicit: boolean): Promise<boolean> {
+    // A simultaneous Save and Next must share the same POST. Newer edits stay open.
+    if (pending.current) return pending.current;
     if (hasProblems(draftProblems(draft))) {
       if (explicit) setTried(true);
       return Promise.resolve(false);
     }
     if (draft.id && snapshot(draft) === clean.current) return Promise.resolve(true);
+    const sentRevision = revision.current;
     const run = async () => {
       setSavingKey(draft.key);
       try {
@@ -102,34 +111,47 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
             else await qc.invalidateQueries({ queryKey: key });
             return draft.id;
           }
-          if (!qc.getQueryData<QuizData>(key)?.quiz) {
-            await QuizLessonApi.createQuizLesson(courseId, lesson.id, { ...FIRST_SETTINGS, questions: [toCreate(draft)] });
+          if (createdQuiz.current?.key === draft.key || !qc.getQueryData<QuizData>(key)?.quiz) {
+            if (createdQuiz.current?.key !== draft.key) {
+              await QuizLessonApi.createQuizLesson(courseId, lesson.id, { ...FIRST_SETTINGS, questions: [toCreate(draft)] });
+              createdQuiz.current = { key: draft.key, snapshot: snapshot(draft) };
+            }
             // the create call answers with nothing: the new question is the last one of the fresh list
-            const fresh = (await data.refetch()).data;
-            return fresh?.questions[fresh.questions.length - 1]?.id;
+            const fresh = (await data.refetch({ throwOnError: true })).data;
+            const firstId = fresh?.questions[fresh.questions.length - 1]?.id;
+            if (!firstId) throw new Error("Missing first question after quiz creation");
+            if (createdQuiz.current.snapshot !== snapshot(draft)) {
+              const updated = await QuizQuestionApi.updateQuestion(courseId, lesson.id, firstId, toUpdate(draft));
+              if (updated.data) upsert(updated.data, true);
+              else await qc.invalidateQueries({ queryKey: key });
+            }
+            createdQuiz.current = null;
+            return firstId;
           }
           const added = (await QuizQuestionApi.addQuestion(courseId, lesson.id, toCreate(draft))).data;
           if (added) upsert(added);
           else await qc.invalidateQueries({ queryKey: key });
           return added?.id;
         });
+        if (!id) throw new Error("No saved question id");
         const saved = { ...draft, id };
         clean.current = snapshot(saved);
         setCleanSnap(clean.current);
         setEditing((cur) => (cur && cur.key === draft.key ? { ...cur, id } : cur));
         setFailedKey(null);
         refreshReadiness();
-        return true;
+        return revision.current === sentRevision;
       } catch {
         setFailedKey(draft.key);
         setTried(true);
         return false;
       } finally {
+        pending.current = null;
         setSavingKey(null);
       }
     };
-    const next = queue.current.catch(() => undefined).then(run);
-    queue.current = next;
+    const next = Promise.resolve().then(run);
+    pending.current = next;
     return next;
   }
 
@@ -148,8 +170,8 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
     }
   }
 
-  // the workspace: leaving a question saves it in the background, unless it is incomplete
-  function leave(): boolean {
+  async function leave(): Promise<boolean> {
+    if (pending.current) return pending.current;
     if (!editing) return true;
     if (!editing.id && !editing.text.trim()) {
       setEditing(null);
@@ -159,34 +181,33 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
       setTried(true);
       return false;
     }
-    void save(editing, false);
-    return true;
+    return save(editing, false);
   }
   const latest = () => (qc.getQueryData<QuizData>(key)?.questions ?? []).map(toDraft);
   const studioActions = {
-    select: (q: QuestionDraft) => {
+    select: async (q: QuestionDraft) => {
       if (editing && (editing.key === q.key || (editing.id && editing.id === q.id)) && studio === "question") return;
-      if (!leave()) return;
+      if (!(await leave())) return;
       open(q);
       setStudio("question");
     },
-    add: (type: QuestionType) => {
-      if (!leave()) return;
+    add: async (type: QuestionType) => {
+      if (!(await leave())) return;
       open(blankDraft(type));
       setStudio("question");
     },
-    settings: () => {
-      if (!leave()) return;
+    settings: async () => {
+      if (!(await leave())) return;
       setEditing(null);
       setStudio("settings");
     },
-    close: () => {
+    close: async () => {
       const unfinished = editing !== null && hasProblems(draftProblems(editing));
       if (unfinished && snapshot(editing) !== clean.current) {
         setDiscard("close");
         return;
       }
-      if (!unfinished) leave();
+      if (!unfinished && !(await leave())) return;
       setEditing(null);
       setStudio(null);
     },
@@ -194,7 +215,7 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
       if (editing) void save(editing, true);
     },
     duplicate: async () => {
-      if (!editing?.id || !leave()) return;
+      if (!editing?.id || !(await leave())) return;
       if (await duplicate(editing)) {
         const list = latest();
         if (list.length) open(list[list.length - 1]);
@@ -271,6 +292,11 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
             <TitleField value={meta.title} onChange={meta.setTitle} invalid={!meta.valid} />
             <QuizOverview quiz={quiz} questions={questions} locked={locked} onOpen={studioActions.select} onAdd={() => studioActions.add("SINGLE_CHOICE")} onSettings={() => setStudio("settings")} />
           </Section>
+          {quiz && cozx && !locked ? (
+            <Section icon={Sparkles} title={t("editor.quiz.cozx.title")} note={t("editor.quiz.cozx.note")} defaultOpen={false}>
+              <PracticePanel courseId={courseId} quizLessonId={lesson.id} />
+            </Section>
+          ) : null}
           {studio ? (
             <QuizStudio
               lessonTitle={meta.title}
@@ -281,13 +307,14 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
               status={status}
               showProblems={tried}
               locked={locked}
-              onChange={setEditing}
+              onChange={(next) => { revision.current++; setEditing(next); }}
               onSelect={studioActions.select}
               onAdd={studioActions.add}
               onSettings={studioActions.settings}
               onSave={studioActions.save}
               onDuplicate={() => void studioActions.duplicate()}
               onRemove={() => {
+                if (pending.current) return;
                 const i = questions.findIndex((q) => q.id === editing?.id);
                 if (editing?.id) setRemoving({ n: i + 1, id: editing.id });
                 else if (editing && snapshot(editing) !== clean.current) setDiscard("draft");

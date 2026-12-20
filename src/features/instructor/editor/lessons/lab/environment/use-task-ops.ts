@@ -47,7 +47,7 @@ export function useTaskOps(s: LabEnvSession, onSelect: (id: string | null) => vo
     const gone = steps[at];
     edit((d) => ({ ...d, steps: d.steps.filter((x) => x.id !== id) }));
     onSelect(steps[at + 1]?.id ?? steps[at - 1]?.id ?? null);
-    toasts.push({ text: t("editor.labEnv.task.deleted", { title: gone.title }), tone: "info", action: { label: t("editor.lab.common.undo"), onClick: () => { edit((d) => ({ ...d, steps: [...d.steps.slice(0, at), gone, ...d.steps.slice(at)] })); onSelect(gone.id); } } });
+    toasts.push({ text: t("editor.labEnv.task.deleted", { title: gone.title }), tone: "info" });
   }, [edit, locked, steps, onSelect, toasts, t]);
 
   return { add, update, duplicate, move, remove };

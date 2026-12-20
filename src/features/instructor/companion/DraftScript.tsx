@@ -123,7 +123,7 @@ export function DraftBanner({ lessonId }: { lessonId: string }) {
     <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-ai-subtle/60 px-4 py-3 ring-1 ring-ai/20">
       <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface text-ai shadow-xs [&_svg]:size-4">{busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Sparkles />}</span>
       <span className="min-w-0 flex-1 basis-48 text-sm font-semibold text-fg">{label}</span>
-      <button type="button" className={btn("ghost", "sm")} onClick={() => { useCompanion.getState().set({ open: true, tab: "chat" }); useCompanion.getState().openDraft(); }}>{t(status.kind === "attached" ? "companion.attached.openScript" : "companion.banner.open")}<ArrowRight aria-hidden /></button>
+      <button type="button" className={btn("ghost", "sm")} onClick={() => useCompanion.getState().openDraft()}>{t(status.kind === "attached" ? "companion.attached.openScript" : "companion.banner.open")}<ArrowRight aria-hidden /></button>
     </div>
   );
 }

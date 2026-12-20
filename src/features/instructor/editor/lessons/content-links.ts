@@ -1,3 +1,4 @@
+import { assignmentUpdate, type AssignmentPatch } from "./assignment-patch";
 import type { QueryClient } from "@tanstack/react-query";
 import { ArticleLessonApi, AssignmentLessonApi, VideoLessonApi } from "@/shared/api/endpoints/course-api";
 import type { AssignmentLessonResponse, AttachmentDto } from "@/shared/types";
@@ -33,16 +34,10 @@ export async function linkArticle({ courseId, qc, refreshReadiness }: LinkDeps, 
 
 // ── assignments ──────────────────────────────────────────────────────────────
 
-export interface AssignmentPatch {
-  description?: string;
-  addAttachment?: AttachmentDto;
-  removeAttachmentId?: string;
-}
-
-/** PUT replaces the attachment list, and the read does not return file keys: they come back from the CDN URL. */
+/** Older servers only return the CDN URL. */
 function attachmentsOf(data: AssignmentLessonResponse | null): AttachmentDto[] {
   return (data?.attachments ?? []).map((a) => ({
-    fileKey: a.attachmentUrl ? keyFromUrl(a.attachmentUrl) : "",
+    fileKey: a.fileKey ?? (a.attachmentUrl ? keyFromUrl(a.attachmentUrl) : ""),
     fileName: a.fileName ?? "",
     fileType: a.fileType ?? "application/octet-stream",
     fileSize: a.fileSize ?? 0,
@@ -61,13 +56,19 @@ export function writeAssignment({ courseId, qc, refreshReadiness }: LinkDeps, le
       attachments = attachments.filter((_, i) => keep[i]);
     }
     if (patch.addAttachment) attachments = [...attachments, patch.addAttachment];
-    const body = { description: patch.description ?? current?.description ?? "", attachments };
-    if (current) await AssignmentLessonApi.updateAssignmentLesson(courseId, lessonId, body);
-    else await AssignmentLessonApi.createAssignmentLesson(courseId, lessonId, body);
+    if (current) {
+      await AssignmentLessonApi.updateAssignmentLesson(courseId, lessonId, assignmentUpdate(patch, attachments));
+    } else {
+      if (patch.removeAttachmentId) throw new Error("Assignment no longer exists");
+      const description = patch.description ?? patch.initialDescription ?? "";
+      await AssignmentLessonApi.createAssignmentLesson(courseId, lessonId, { description, attachments });
+    }
     await qc.invalidateQueries({ queryKey: studioKeys.editorAssignment(courseId, lessonId) });
     refreshReadiness();
   };
   const next = (queues.get(lessonId) ?? Promise.resolve()).catch(() => undefined).then(run);
   queues.set(lessonId, next);
-  return next;
+  return next.finally(() => {
+    if (queues.get(lessonId) === next) queues.delete(lessonId);
+  });
 }

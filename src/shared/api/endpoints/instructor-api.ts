@@ -34,7 +34,7 @@ export const InstructorOverviewApi = {
   },
 
   /** text/csv, one row per course; fetched with the session token, so the browser cannot follow a plain link. */
-  async downloadCsv(params: { from: string; to: string }): Promise<Blob> {
+  async downloadCsv(params: { from: string; to: string; courseId?: string }): Promise<Blob> {
     const response = await http.get<Blob>("/api/v1/learning/instructor/overview.csv", {
       params,
       responseType: "blob",

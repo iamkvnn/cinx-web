@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EditorLessonType } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
-import { Kbd } from "../ui/Kbd";
+import { btn } from "../../ui/classes";
 import { LESSON_KINDS } from "@/shared/lib/lesson-kinds";
 import { TYPE_ICON } from "../editor-model";
 
@@ -77,10 +77,12 @@ export function LessonComposer({ sectionId, onCreate, onPasteList, onClose }: Le
           );
         })}
       </div>
-      <div className="flex items-center gap-2 text-xs font-medium text-fg-subtle">
-        <span className="inline-flex items-center gap-1"><Kbd>↵</Kbd>{busy ? t("editor.composer.adding") : t("editor.composer.add")}</span>
-        <span className="inline-flex items-center gap-1"><Kbd>Esc</Kbd>{t("editor.composer.close")}</span>
-        <button type="button" onClick={onPasteList} className="ml-auto rounded font-semibold text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={!title.trim() || busy} onClick={() => void submit()} className={btn("primary", "sm")}>
+          {busy ? t("editor.composer.adding") : t("editor.composer.add")}
+        </button>
+        <button type="button" onClick={onClose} className={btn("ghost", "sm")}>{t("editor.composer.close")}</button>
+        <button type="button" onClick={onPasteList} className="ml-auto rounded text-xs font-semibold text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30">
           {t("editor.composer.paste")}
         </button>
       </div>
