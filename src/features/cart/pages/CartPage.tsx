@@ -30,7 +30,7 @@ export function CartPage() {
   const [appliedOnce, setAppliedOnce] = useState<string | null>(null);
 
   const lines = cart.data ?? [];
-  const selection = useCartSelection(lines);
+  const selection = useCartSelection(lines, cart.isSuccess);
   // everything below (totals, voucher, the way to checkout) follows the ticked courses, not the whole cart
   const picked = lines.filter((l) => selection.selected.has(l.courseId));
   const pickedIds = picked.map((l) => l.courseId);
@@ -109,7 +109,7 @@ export function CartPage() {
         items={strip}
         busy={actions.busy}
         onAdd={(courseId) => void actions.add(courseId)}
-        onUnwish={(item) => void actions.unwishUndoable(item)}
+        onUnwish={(item) => void actions.unwish(item)}
       />
     );
     body = lines.length === 0 ? (
@@ -160,8 +160,8 @@ export function CartPage() {
                   onSelect={() => selection.toggle(line.courseId)}
                   busy={actions.busy === `remove:${line.courseId}` || actions.busy === `wish:${line.courseId}`}
                   onToggleWish={() => void actions.toggleWish(line.courseId, wished.has(line.courseId))}
-                  onMove={() => void actions.removeUndoable(line, true)}
-                  onRemove={() => void actions.removeUndoable(line)}
+                  onMove={() => void actions.removeLine(line, true)}
+                  onRemove={() => void actions.removeLine(line)}
                 />
               </Reveal>
             ))}

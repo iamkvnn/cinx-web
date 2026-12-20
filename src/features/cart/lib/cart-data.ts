@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -6,10 +6,10 @@ import { CartApi, VoucherApi, WishlistApi } from "@/shared/api/endpoints/commerc
 import { fetchCoursesById } from "@/shared/api/endpoints/enrollment-api";
 import { toApiError } from "@/shared/api/errors";
 import { newIdempotencyKey } from "@/shared/api/idempotency";
-import { useUndoable } from "@/shared/lib/undo";
 import { useToastStore } from "@/shared/stores/toast-store";
 import type { CartLine, CourseResponse, WishlistItemResponse } from "@/shared/types";
 import { coursePricing } from "@/shared/lib/course-pricing";
+import { useCurrentUser } from "@/features/profile/api/queries";
 
 // ["cart", …] also covers the plain items the nav badge and the course cards read (["cart", "items"]); the wishlist
 // lines have their own key because those readers keep plain wishlist items under ["wishlist", "items"]
@@ -52,11 +52,12 @@ export function useVoucherPreview(code: string | null, signature: string, course
   });
 }
 
-const SELECTION_KEY = "cinx.cart.selected";
+/** One stored choice per account, so another sign-in in the same tab never inherits it. */
+const selectionKey = (userId?: string) => `cinx.cart.selected.${userId ?? "anon"}`;
 
-function readSelection(): string[] {
+function readSelection(key: string): string[] {
   try {
-    const parsed: unknown = JSON.parse(sessionStorage.getItem(SELECTION_KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(key) ?? "[]");
     return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
   } catch {
     return [];
@@ -65,21 +66,32 @@ function readSelection(): string[] {
 
 /**
  * The cart courses the learner ticked to buy. Nothing is ticked at first; only a line on sale and not yet owned can be.
- * Kept in this tab, so a trip to checkout and back keeps the choice; a course that leaves the cart drops out of it.
+ * Kept in this tab per account, so a trip to checkout and back keeps the choice; once the cart has loaded, a course that
+ * left it is forgotten, so adding it again later does not tick it on its own.
  */
-export function useCartSelection(lines: CartLine[]) {
-  const [stored, setStored] = useState<string[]>(readSelection);
+export function useCartSelection(lines: CartLine[], loaded = true) {
+  const userId = useCurrentUser().data?.userId;
+  const key = selectionKey(userId);
+  const [state, setState] = useState(() => ({ key, ids: readSelection(key) }));
+  const stored = state.key === key ? state.ids : readSelection(key);
   const buyable = lines.filter((l) => l.sellable && !l.owned).map((l) => l.courseId);
   const selected = new Set(buyable.filter((id) => stored.includes(id)));
 
   function commit(next: string[]) {
-    setStored(next);
+    setState({ key, ids: next });
     try {
-      sessionStorage.setItem(SELECTION_KEY, JSON.stringify(next));
+      sessionStorage.setItem(key, JSON.stringify(next));
     } catch {
       // storage blocked: the choice lasts as long as this page
     }
   }
+
+  useEffect(() => {
+    if (!loaded) return;
+    const inCart = new Set(lines.map((l) => l.courseId));
+    if (stored.some((id) => !inCart.has(id))) commit(stored.filter((id) => inCart.has(id)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, lines]);
 
   return {
     selected,
@@ -90,9 +102,9 @@ export function useCartSelection(lines: CartLine[]) {
 }
 
 /** Ticks exactly these courses in the cart page (the store `useCartSelection` reads), so checkout opens on them. */
-export function selectInCart(courseIds: string[]) {
+export function selectInCart(courseIds: string[], userId?: string) {
   try {
-    sessionStorage.setItem(SELECTION_KEY, JSON.stringify(courseIds));
+    sessionStorage.setItem(selectionKey(userId), JSON.stringify(courseIds));
   } catch {
     // storage blocked: the cart opens with nothing ticked
   }
@@ -104,6 +116,7 @@ export function selectInCart(courseIds: string[]) {
  */
 export function useBuyCourses() {
   const queryClient = useQueryClient();
+  const userId = useCurrentUser().data?.userId;
   return async (courseIds: string[], inCart: Set<string>): Promise<{ failed: string[] }> => {
     const failed: string[] = [];
     for (const id of courseIds) {
@@ -114,7 +127,7 @@ export function useBuyCourses() {
         if (toApiError(error)?.status !== 409) failed.push(id);
       }
     }
-    selectInCart(courseIds.filter((id) => !failed.includes(id)));
+    selectInCart(courseIds.filter((id) => !failed.includes(id)), userId);
     await queryClient.invalidateQueries({ queryKey: ["cart"] });
     return { failed };
   };
@@ -173,8 +186,6 @@ export function useCartActions() {
   const { t } = useTranslation("cart");
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
-  const undoable = useUndoable();
-  const { t: tc } = useTranslation("common");
   const [busy, setBusy] = useState<string | null>(null);
 
   async function refresh() {
@@ -220,50 +231,19 @@ export function useCartActions() {
     }
   }
 
-  /** Takes `item` out of the list cached under `key` now, and puts it back at its place on undo. */
-  function lift<T extends { courseId: string }>(key: readonly unknown[], item: T) {
-    const index = (queryClient.getQueryData<T[]>(key) ?? []).findIndex((x) => x.courseId === item.courseId);
-    return {
-      apply: async () => {
-        await queryClient.cancelQueries({ queryKey: key });
-        queryClient.setQueryData<T[]>(key, (old) => old?.filter((x) => x.courseId !== item.courseId));
-      },
-      revert: () => {
-        queryClient.setQueryData<T[]>(key, (old) => (old && !old.some((x) => x.courseId === item.courseId) ? [...old.slice(0, Math.max(index, 0)), item, ...old.slice(Math.max(index, 0))] : old));
-      },
-    };
-  }
-
-  /** Removes a cart line behind an undo toast; `toWishlist` saves the course to the wishlist first (the swipe's "move"). */
-  function removeUndoable(line: CartLine, toWishlist = false) {
-    return undoable({
-      message: toWishlist ? t("toast.wishedMove") : t("toast.removed"),
-      errorMessage: tc("ux.undoFailed"),
-      ...lift(cartKeys.lines, line),
-      commit: async () => {
-        try {
-          if (toWishlist) await WishlistApi.addToWishlist(line.courseId).catch((error) => { if (toApiError(error)?.status !== 409) throw error; });
-          await CartApi.removeFromCart(line.courseId);
-        } finally {
-          await refresh();
-        }
-      },
+  /** Removes a cart line; `toWishlist` saves the course to the wishlist first (the swipe's "move"). */
+  function removeLine(line: CartLine, toWishlist = false) {
+    return run(`remove:${line.courseId}`, async () => {
+      if (toWishlist) await WishlistApi.addToWishlist(line.courseId).catch((error) => { if (toApiError(error)?.status !== 409) throw error; });
+      await CartApi.removeFromCart(line.courseId);
+      addToast(toWishlist ? t("toast.wishedMove") : t("toast.removed"), "info");
     });
   }
 
-  /** Takes a course off the wishlist behind an undo toast. */
-  function unwishUndoable(item: WishLine) {
-    return undoable({
-      message: t("toast.unwished"),
-      errorMessage: tc("ux.undoFailed"),
-      ...lift(cartKeys.wishlist, item),
-      commit: async () => {
-        try {
-          await WishlistApi.removeFromWishlist(item.courseId);
-        } finally {
-          await refresh();
-        }
-      },
+  function unwish(item: WishLine) {
+    return run(`wish:${item.courseId}`, async () => {
+      await WishlistApi.removeFromWishlist(item.courseId);
+      addToast(t("toast.unwished"), "info");
     });
   }
 
@@ -271,8 +251,8 @@ export function useCartActions() {
     busy,
     refresh,
     add,
-    removeUndoable,
-    unwishUndoable,
+    removeLine,
+    unwish,
     remove: (courseId: string) => run(`remove:${courseId}`, () => CartApi.removeFromCart(courseId)),
     toggleWish: (courseId: string, wished: boolean) =>
       run(`wish:${courseId}`, () => (wished ? WishlistApi.removeFromWishlist(courseId) : WishlistApi.addToWishlist(courseId))),

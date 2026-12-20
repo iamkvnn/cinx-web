@@ -51,6 +51,8 @@ export function CheckoutPage() {
   const courseIds = asked.length ? lines.map((l) => l.courseId) : undefined;
   const signature = cartSignature(lines);
   const preview = useVoucherPreview(code, signature, courseIds);
+  // a retry keeps its key only for the same account, courses, scope (list or whole cart) and voucher actually sent
+  const keyScope = [user?.userId ?? "", courseIds ? "list" : "all", signature, code && preview.isSuccess ? code : ""].join("|");
   const [method, setMethod] = useState<PaymentMethod>("vnpay");
   const [placing, setPlacing] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -60,8 +62,8 @@ export function CheckoutPage() {
     setPlacing(true);
     setError(null);
     try {
-      const order = (await OrderApi.checkout({ ...(code && preview.isSuccess ? { voucherCode: code } : {}), ...(courseIds ? { courseIds } : {}) }, checkoutKey(signature))).data;
-      clearCheckoutKey(signature);
+      const order = (await OrderApi.checkout({ ...(code && preview.isSuccess ? { voucherCode: code } : {}), ...(courseIds ? { courseIds } : {}) }, checkoutKey(keyScope))).data;
+      clearCheckoutKey(keyScope);
       // a view transition swaps the route only after its snapshot, so the emptied cart can render here first
       if (order) {
         setLeaving(true);
@@ -74,10 +76,10 @@ export function CheckoutPage() {
         // network: keep the key, so pressing again replays the same checkout instead of creating a second order
         setError(t("checkout.errors.other"));
       } else if (apiError.code === "COURSE_UNAVAILABLE_FOR_PURCHASE" || apiError.code === "COURSE_ALREADY_OWNED") {
-        clearCheckoutKey(signature);
+        clearCheckoutKey(keyScope);
         setError(t(`checkout.errors.${apiError.code}`));
       } else if (isVoucherError(failure) || apiError.status === 404) {
-        clearCheckoutKey(signature);
+        clearCheckoutKey(keyScope);
         setError(t("checkout.errors.voucher", { message: voucherMessage(failure, code ?? "", t) }));
       } else {
         setError(t("checkout.errors.other"));
