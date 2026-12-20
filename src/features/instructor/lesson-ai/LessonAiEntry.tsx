@@ -36,10 +36,8 @@ export function LessonAiEntry({ courseId, lessonId, lessonTitle, lessonType, has
   const showButton = available && draft.isSuccess && (attached ? reopen : !hasMedia);
   const open = () => {
     const store = useCompanion.getState();
-    if (reopen) {
-      store.set({ open: true, tab: "chat" });
-      store.openDraft();
-    } else store.ask(t(lessonType === "VIDEO" ? "companion.ask.video" : "companion.ask.reading", { title: lessonTitle }));
+    if (reopen) store.openDraft();
+    else store.ask(t(lessonType === "VIDEO" ? "companion.ask.video" : "companion.ask.reading", { title: lessonTitle }));
   };
   return (
     <>

@@ -86,8 +86,8 @@ export function chartPoints(range: PeriodRange, overview: InstructorOverview | n
 }
 
 /** The CSV of the period as a download (the endpoint needs the session token). */
-export async function downloadOverviewCsv(range: PeriodRange) {
-  const blob = await InstructorOverviewApi.downloadCsv({ from: range.from, to: range.to });
+export async function downloadOverviewCsv(range: PeriodRange, courseId?: string) {
+  const blob = await InstructorOverviewApi.downloadCsv({ from: range.from, to: range.to, courseId: courseId || undefined });
   downloadBlob(blob, `cinx-studio-${range.from}_${range.to}.csv`);
 }
 

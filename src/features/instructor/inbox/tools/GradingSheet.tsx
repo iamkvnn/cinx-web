@@ -26,7 +26,7 @@ interface GradingSheetProps {
   /** "Tiếp theo: Phan Quốc Bảo · nộp 1 ngày trước" */
   nextLabel?: string;
   /** "Thêm tiêu chí cho đề" */
-  onEditCriteria: () => void;
+  onEditCriteria?: () => void;
   /** the inline criteria editor, when open */
   criteriaEditor?: ReactNode;
   /** "Đề này: 1 bài đã chấm · TB 8,5" */
@@ -148,7 +148,7 @@ export function GradingSheet(props: GradingSheetProps) {
             <p className="m-0 flex flex-wrap items-center gap-1.5 text-xs font-medium text-fg-subtle [&>svg]:size-3.5">
               <ListChecks aria-hidden />
               {t("grade.noCriteria")} ·
-              <button type="button" onClick={onEditCriteria} className="inline-flex min-h-6 items-center font-bold text-brand hover:underline">{t("grade.addCriteria")}</button>
+              <button type="button" disabled={!onEditCriteria} title={onEditCriteria ? undefined : t("editor.assignment.criteriaLocked")} onClick={onEditCriteria} className="inline-flex min-h-6 items-center font-bold text-brand hover:underline">{t("grade.addCriteria")}</button>
             </p>
           ) : null}
         </div>
@@ -206,7 +206,7 @@ export function GradingSheet(props: GradingSheetProps) {
               {t("grade.adjust")}
             </button>
             {criteriaEditor ? null : (
-              <button type="button" onClick={onEditCriteria}>
+              <button type="button" disabled={!onEditCriteria} title={onEditCriteria ? undefined : t("editor.assignment.criteriaLocked")} onClick={onEditCriteria}>
                 <ListPlus aria-hidden />
                 {t("grade.addCriteria")}
               </button>

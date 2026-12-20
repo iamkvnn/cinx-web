@@ -23,7 +23,7 @@ export interface EditorDraft {
 }
 
 /** The draft course; only a live course with no draft yet (404) falls back to the published copy, for reading. */
-export function useEditorDraft(courseId: string, row: InstructorCourseRow) {
+export function useEditorDraft(courseId: string, row: InstructorCourseRow | undefined) {
   return useQuery({
     queryKey: studioKeys.editorDraft(courseId),
     queryFn: async (): Promise<EditorDraft> => {
@@ -32,7 +32,7 @@ export function useEditorDraft(courseId: string, row: InstructorCourseRow) {
         if (!res.data) throw new Error("Empty draft response");
         return { course: res.data, published: false };
       } catch (error) {
-        if (toApiError(error)?.status === 404 && row.lifecycle === "LIVE") {
+        if (toApiError(error)?.status === 404 && row?.lifecycle === "LIVE") {
           const res = await CourseApi.getReadableCourseById(courseId);
           if (res.data) return { course: res.data, published: true };
         }
@@ -41,6 +41,7 @@ export function useEditorDraft(courseId: string, row: InstructorCourseRow) {
     },
     staleTime: 30_000,
     retry: false,
+    enabled: Boolean(row),
   });
 }
 
@@ -64,6 +65,7 @@ export function useReadiness(courseId: string) {
     queryFn: async ({ signal }) => (await CourseEditorApi.readiness(courseId, { signal })).data ?? null,
     staleTime: 10_000,
     retry: false,
+    enabled: Boolean(courseId),
   });
 }
 

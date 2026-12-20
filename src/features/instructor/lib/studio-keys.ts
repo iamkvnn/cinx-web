@@ -86,6 +86,7 @@ export function useStudioRefresh() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: studioKeys.inboxAll }),
         queryClient.invalidateQueries({ queryKey: studioKeys.activityAll }),
+        queryClient.invalidateQueries({ queryKey: ["studio", "overview"] }),
         queryClient.invalidateQueries({ queryKey: ["instructor"] }),
       ]),
     [queryClient],

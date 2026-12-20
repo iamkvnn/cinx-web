@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { LessonStyle, StyleComponents } from "@/shared/types/lesson-style";
 import { useToastStore } from "@/shared/stores/toast-store";
@@ -10,8 +9,6 @@ import library from "../../../lesson-ai/composed/data/components.json";
 import { partsOf } from "../../../lesson-ai/style/components";
 import type { useFrameScenes } from "../../../companion/style/frames";
 import { useSaveCourseStyle } from "../../../companion/style/queries";
-import { btn } from "../../../ui/classes";
-import { coursePath } from "../../course-context";
 
 type Part = "frame" | "background" | "code" | "card" | "list" | "heading";
 const PARTS: Part[] = ["frame", "background", "code", "card", "list", "heading"];
@@ -38,7 +35,6 @@ export function PartsPicker({ courseId, style, assets, scenes, lessonTitle, may 
   may: boolean;
 }) {
   const { t } = useTranslation("assistant");
-  const navigate = useNavigate();
   const addToast = useToastStore((s) => s.addToast);
   const save = useSaveCourseStyle(courseId);
   const [open, setOpen] = useState<Part | null>(null);
@@ -48,13 +44,6 @@ export function PartsPicker({ courseId, style, assets, scenes, lessonTitle, may 
       <div className="grid max-w-xl gap-2">
         <h3 className="m-0 text-sm font-semibold text-fg">{t("lessonStyle.parts.title")}</h3>
         <p className="m-0 text-sm leading-relaxed text-fg-muted">{t("lessonStyle.parts.needIdea")}</p>
-        {may ? (
-          <div>
-            <button type="button" onClick={() => navigate(coursePath(courseId, "edit"), { state: { ask: t("lessonStyle.parts.askIdea") } })} className={btn("ghost", "sm")}>
-              <Sparkles aria-hidden />{t("lessonStyle.parts.ask")}
-            </button>
-          </div>
-        ) : null}
       </div>
     );
   }

@@ -120,9 +120,7 @@ export const EditorTree = memo(function EditorTree(props: EditorTreeProps) {
 
   function requestDelete(lesson: FlatLesson) {
     if (locked) return;
-    // a lesson with content asks first; one without goes straight to the 8-second undo
-    if (readiness && missing.has(lesson.id)) props.onDelete(lesson);
-    else setConfirm({ lesson });
+    setConfirm({ lesson });
   }
 
   function moveByKey(lesson: FlatLesson, dir: -1 | 1) {

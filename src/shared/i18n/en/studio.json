@@ -1229,6 +1229,7 @@
       "rowError": "Couldn't load the per-question results",
       "empty": "This course has no quiz",
       "emptyText": "Add quizzes in the editor",
+      "emptyDraft": "This course is not published yet, so there are no figures. This tab only shows learners' quiz attempts and essays waiting for grading.",
       "error": "Couldn't load the quiz numbers"
     },
     "team": {
@@ -1427,9 +1428,9 @@
       "label": "Add a new lesson",
       "placeholder": "New lesson title",
       "type": "Lesson type",
-      "add": "add",
+      "add": "Add",
       "adding": "Adding…",
-      "close": "close",
+      "close": "Close",
       "paste": "Paste a list of lessons"
     },
     "bulk": {
@@ -1481,11 +1482,6 @@
         "LAB_other": "{{count}} coding labs"
       }
     },
-    "undo": {
-      "deleted": "Deleted the lesson “{{title}}”",
-      "deletedChapter": "Deleted the chapter “{{title}}”",
-      "undo": "Undo"
-    },
     "save": {
       "saved": "Saved {{time}}",
       "saving": "Saving…",
@@ -1494,6 +1490,7 @@
       "conflict": "Version conflict"
     },
     "top": {
+      "check": "Submit for review",
       "focus": "Focus mode (F)",
       "keys": "Shortcuts (?)",
       "delete": "Delete lesson (⌫)"
@@ -1919,6 +1916,7 @@
       "open": "Open in a new tab"
     },
     "quiz": {
+      "cozx": { "title": "Generate questions with CozX", "note": "from your files and the course" },
       "settings": "Settings",
       "session": "Questions per attempt",
       "attempts": "Maximum attempts",
@@ -2169,6 +2167,7 @@
         "tasks": "{{count}} to fix",
         "passed": "Checked · {{languages}}, {{cases}}",
         "unsaved": "This version isn't checked",
+        "dirty": "Unsaved changes",
         "none": "Not checked"
       },
       "release": {
@@ -2237,7 +2236,9 @@
         "addTest": "add test",
         "release": "release",
         "closePopups": "close popups",
-        "autosave": "Saves 1 second after each edit",
+        "autosave": "Press Save to save, Run check to try it out",
+        "save": "Save",
+        "runCheck": "Run check",
         "narrow": "Writing the statement, solutions and test cases needs a wider screen. Here you can see the status and release.",
         "status": "Status",
         "ready": "Checked, ready to release v{{version}}"
@@ -2676,6 +2677,8 @@
       "needBrief": "Write the brief before adding files.",
       "removeFile": "Delete the file {{name}}",
       "criteria": "Grading criteria",
+      "criteriaRole": "Only course owners and managers can set grading criteria.",
+      "criteriaLocked": "Criteria are locked after the first grade.",
       "criteriaNote": "points must add up to 10 · leave empty for a single overall score",
       "addCriterion": "Add a criterion",
       "criterionTitle": "Criterion {{n}}",
@@ -3720,15 +3723,10 @@
   },
   "companion": {
     "writingTitle": "Writing the narration",
-    "title": "CozX · Teaching assistant",
-    "expand": "Open CozX",
-    "resize": "Drag to resize the CozX column",
-    "railWait": "Needs you",
     "composerWorking": "Add a note while CozX works…",
     "tabs": {
       "chat": "CozX",
-      "files": "Materials",
-      "check": "Before sending"
+      "check": "Submit for review"
     },
     "status": {
       "ready": "Ready to help",

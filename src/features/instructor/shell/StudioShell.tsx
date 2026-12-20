@@ -55,10 +55,8 @@ function StudioAssistant() {
   const [params] = useSearchParams();
   const lesson = params.get("lesson");
   const lessonId = inEditor && lesson && lesson !== "first" ? lesson : undefined;
-  // the editor draws CozX as its own column for an instructor whose plan has it: the dock, and its button, stay away
-  const column = useCompanionAvailable();
   return onCourse ? (
-    <AgentPage placement="instructor_course" context={{ courseId, lessonId }} pageName={course.data?.title ?? t("nav.courses")} off={inEditor && column} />
+    <AgentPage placement="instructor_course" context={{ courseId, lessonId }} pageName={course.data?.title ?? t("nav.courses")} />
   ) : (
     <AgentPage placement="instructor_studio" pageName={t("nav.role")} />
   );
@@ -88,10 +86,10 @@ export function StudioShell({ active, counts = {}, children }: StudioShellProps)
   ];
 
   const inEditor = Boolean(useMatch("/instructor/courses/:courseId/edit"));
-  // from 1280px the bar spans the window and CozX sits in a column under it, where the editor draws its own column
+  // from 1280px the bar spans the window and CozX sits in a column under it, on every page including the editor
   const canAssist = useCompanionAvailable();
   const wideEnough = useMediaQuery("(min-width: 1280px)");
-  const hostOn = canAssist && wideEnough && !inEditor;
+  const hostOn = canAssist && wideEnough;
   const agentOpen = useAgentStore((s) => s.open);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => {

@@ -12,7 +12,7 @@ interface DeleteConfirmsProps {
   onClose: () => void;
 }
 
-/** Confirm before deleting a lesson with content or a chapter; the server is only called after the undo window. */
+/** Confirm before deleting a lesson or a chapter; there is no undo. */
 export function DeleteConfirms({ target, onDelete, onDeleteChapter, onClose }: DeleteConfirmsProps) {
   const { t } = useTranslation("studio");
   if (!target) return null;

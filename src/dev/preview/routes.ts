@@ -115,7 +115,7 @@ export const PREVIEW_ROUTES: PreviewRoute[] = [
   { id: "studio-editor-subtitles", path: "/instructor/courses/c-db/edit?lesson=l-1-1", persona: "instructor", states: ["default"], flags: "open-sub" },
   { id: "studio-editor-review", path: "/instructor/courses/c-db/edit?lesson=l-1-1", persona: "instructor", states: ["default"], flags: "review" },
   // CozX beside the course editor (flow 2026-11-24-ai-lesson-authoring, phase 5): `co-<state>` picks the conversation and the draft the fixtures answer
-  // with (`dev/fixtures/assistant-companion.ts`, `lesson-ai.ts`), `co-art-*` the panel, `co-rail` / `co-sheet` / `co-check` the column; the `la-` flags
+  // with (`dev/fixtures/assistant-companion.ts`, `lesson-ai.ts`), `co-art-*` the panel, `co-rail` / `co-sheet` the column; the `la-` flags
   // pick the draft and the player's label
   { id: "ai-co-d-writing", path: "/instructor/courses/c-db/edit?lesson=l-5-3", persona: "instructor", states: ["default"], flags: "co-writing" },
   { id: "ai-co-d-writing-side", path: "/instructor/courses/c-db/edit?lesson=l-5-3", persona: "instructor", states: ["default"], flags: "co-writing+co-art-side" },
@@ -194,7 +194,6 @@ export const PREVIEW_ROUTES: PreviewRoute[] = [
   { id: "ai-co-done", path: "/instructor/courses/c-db/edit?lesson=l-5-3", persona: "instructor", states: ["default"], flags: "co-done" },
   { id: "ai-co-rail", path: "/instructor/courses/c-db/edit?lesson=l-5-3", persona: "instructor", states: ["default"], flags: "co-writing+co-rail" },
   { id: "ai-co-sheet", path: "/instructor/courses/c-db/edit?lesson=l-5-3", persona: "instructor", states: ["default"], flags: "co-permit+co-sheet" },
-  { id: "ai-co-check", path: "/instructor/courses/c-db/edit?lesson=l-5-3", persona: "instructor", states: ["default"], flags: "co-check" },
   { id: "ai-lesson-entry", path: "/instructor/courses/c-db/edit?lesson=l-5-3", persona: "instructor", states: ["default"], flags: "la-none" },
   { id: "ai-lesson-player", path: "/learning/c-react?lessonId=l5", persona: "learner", states: ["default"], flags: "la-label" },
   { id: "ai-lesson-attached", path: "/instructor/courses/c-db/edit?lesson=l-1-1", persona: "instructor", states: ["default"], flags: "la-attached" },

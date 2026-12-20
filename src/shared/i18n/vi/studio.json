@@ -1201,6 +1201,7 @@
       "rowError": "Chưa tải được tỉ lệ đúng theo câu",
       "empty": "Khoá chưa có quiz nào",
       "emptyText": "Thêm quiz trong trình soạn",
+      "emptyDraft": "Khoá chưa phát hành nên chưa có số liệu. Tab này chỉ thống kê lượt làm quiz và các bài tự luận chờ chấm của học viên.",
       "error": "Chưa tải được số liệu quiz"
     },
     "team": {
@@ -1395,9 +1396,9 @@
       "label": "Thêm bài mới",
       "placeholder": "Tên bài mới",
       "type": "Kiểu bài",
-      "add": "thêm",
+      "add": "Thêm",
       "adding": "Đang thêm…",
-      "close": "đóng",
+      "close": "Đóng",
       "paste": "Dán danh sách bài"
     },
     "bulk": {
@@ -1439,11 +1440,6 @@
         "LAB": "{{count}} lab"
       }
     },
-    "undo": {
-      "deleted": "Đã xoá bài “{{title}}”",
-      "deletedChapter": "Đã xoá chương “{{title}}”",
-      "undo": "Hoàn tác"
-    },
     "save": {
       "saved": "Đã lưu {{time}}",
       "saving": "Đang lưu…",
@@ -1452,6 +1448,7 @@
       "conflict": "Xung đột phiên bản"
     },
     "top": {
+      "check": "Gửi duyệt",
       "focus": "Chế độ tập trung (F)",
       "keys": "Phím tắt (?)",
       "delete": "Xoá bài (⌫)"
@@ -1864,6 +1861,7 @@
       "open": "Mở trong tab mới"
     },
     "quiz": {
+      "cozx": { "title": "Sinh câu hỏi bằng CozX", "note": "từ tài liệu và nội dung khoá" },
       "settings": "Cài đặt",
       "session": "Số câu mỗi lượt",
       "attempts": "Số lần làm tối đa",
@@ -2105,6 +2103,7 @@
         "tasks": "{{count}} việc",
         "passed": "Đã kiểm · {{languages}}, {{cases}}",
         "unsaved": "Chưa kiểm bản này",
+        "dirty": "Có thay đổi chưa lưu",
         "none": "Chưa kiểm"
       },
       "release": {
@@ -2166,7 +2165,9 @@
         "addTest": "thêm test",
         "release": "phát hành",
         "closePopups": "đóng bảng nổi",
-        "autosave": "Tự lưu 1 giây sau mỗi lần sửa",
+        "autosave": "Bấm Lưu để lưu, Chạy kiểm tra để chấm thử",
+        "save": "Lưu",
+        "runCheck": "Chạy kiểm tra",
         "narrow": "Viết đề, lời giải và test case cần màn hình rộng hơn. Ở đây bạn xem tình trạng và phát hành.",
         "status": "Tình trạng",
         "ready": "Đã kiểm, sẵn sàng phát hành v{{version}}"
@@ -2596,6 +2597,8 @@
       "needBrief": "Nhập đề bài trước khi thêm tệp.",
       "removeFile": "Xoá tệp {{name}}",
       "criteria": "Tiêu chí chấm",
+      "criteriaRole": "Chỉ chủ khóa học và người quản lý được thiết lập tiêu chí chấm điểm.",
+      "criteriaLocked": "Tiêu chí đã khóa vì đã có bài được chấm.",
       "criteriaNote": "tổng điểm phải bằng 10 · bỏ trống thì chấm một điểm duy nhất",
       "addCriterion": "Thêm tiêu chí",
       "criterionTitle": "Tiêu chí {{n}}",
@@ -3616,15 +3619,10 @@
   },
   "companion": {
     "writingTitle": "Đang viết lời giảng",
-    "title": "CozX · Trợ lý giảng dạy",
-    "expand": "Mở CozX",
-    "resize": "Kéo để đổi độ rộng cột CozX",
-    "railWait": "Chờ bạn",
     "composerWorking": "Nhắn thêm trong lúc CozX làm…",
     "tabs": {
       "chat": "CozX",
-      "files": "Tài liệu",
-      "check": "Trước khi gửi"
+      "check": "Gửi duyệt"
     },
     "status": {
       "ready": "Sẵn sàng giúp bạn",

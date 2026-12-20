@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, ClipboardCheck, Minus, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AssignmentApi } from "@/shared/api/endpoints/learning-api";
@@ -28,15 +28,22 @@ let seq = 0;
 /** Tiêu chí chấm (ew-editor ?asg): 0,5 steppers, a live total, saved only when the sheet adds up to 10 (or is empty). */
 export function CriteriaSection({ lessonId }: { lessonId: string }) {
   const { t } = useTranslation("studio");
-  const { courseId } = useEditor();
-  // the criteria ride on the grading read (there is no separate GET); an EDITOR may be refused it
+  const { courseId, row } = useEditor();
+  const canGrade = row.myRole === "OWNER" || row.myRole === "MANAGER";
   const criteria = useQuery({
     queryKey: studioKeys.editorCriteria(courseId, lessonId),
-    queryFn: async () => (await AssignmentApi.getGrading(lessonId)).data?.criteria ?? [],
+    enabled: canGrade,
+    queryFn: async () => {
+      const data = (await AssignmentApi.getGrading(lessonId)).data;
+      return { rows: data?.criteria ?? [], graded: data?.submissions.some((sub) => sub.score != null) ?? false };
+    },
     staleTime: 60_000,
     retry: false,
   });
 
+  if (!canGrade) {
+    return <Section icon={ClipboardCheck} title={t("editor.assignment.criteria")}>{t("editor.assignment.criteriaRole")}</Section>;
+  }
   if (criteria.isPending) {
     return <Section icon={ClipboardCheck} title={t("editor.assignment.criteria")}><span aria-busy className="skeleton block h-24 rounded-xl" /></Section>;
   }
@@ -50,12 +57,14 @@ export function CriteriaSection({ lessonId }: { lessonId: string }) {
       </Section>
     );
   }
-  return <CriteriaSheet lessonId={lessonId} initial={criteria.data} />;
+  return <CriteriaSheet lessonId={lessonId} initial={criteria.data.rows} graded={criteria.data.graded} />;
 }
 
-function CriteriaSheet({ lessonId, initial }: { lessonId: string; initial: AssignmentCriterion[] }) {
+function CriteriaSheet({ lessonId, initial, graded }: { lessonId: string; initial: AssignmentCriterion[]; graded: boolean }) {
   const { t, i18n } = useTranslation("studio");
-  const { locked, tracker } = useEditor();
+  const { locked: readOnly, tracker, courseId } = useEditor();
+  const locked = readOnly || graded;
+  const qc = useQueryClient();
   const [rows, setRows] = useState<Row[]>(() => initial.map((c) => ({ key: c.id, id: c.id, title: c.title, description: c.description ?? "", points: c.maxPoints })));
   const total = rows.reduce((sum, r) => sum + r.points, 0);
   const complete = rows.every((r) => r.title.trim() !== "");
@@ -70,8 +79,11 @@ function CriteriaSheet({ lessonId, initial }: { lessonId: string; initial: Assig
     save: async () => {
       const res = await AssignmentApi.saveCriteria(lessonId, { criteria: rows.map((r) => ({ id: r.id, title: r.title.trim(), description: r.description.trim() || undefined, maxPoints: r.points })) });
       const saved = res.data ?? [];
+      qc.setQueryData(studioKeys.editorCriteria(courseId, lessonId), { rows: saved, graded });
+      void qc.invalidateQueries({ queryKey: studioKeys.grading(lessonId) });
       // keep the server's ids so the next save updates the same criteria
-      setRows((cur) => (saved.length === cur.length ? cur.map((r, i) => ({ ...r, id: saved[i].id })) : cur));
+      const ids = new Map(rows.map((row, index) => [row.key, saved[index]?.id]));
+      setRows((cur) => cur.map((row) => ({ ...row, id: ids.get(row.key) ?? row.id })));
     },
   });
 
@@ -85,6 +97,7 @@ function CriteriaSheet({ lessonId, initial }: { lessonId: string; initial: Assig
       info={t("editor.assignment.criteriaNote")}
       actions={locked ? null : <button type="button" onClick={() => setRows((cur) => [...cur, { key: `n${++seq}`, title: "", description: "", points: 1 }])} className={btn("ghost", "sm")}><Plus aria-hidden />{t("editor.assignment.addCriterion")}</button>}
     >
+      {graded ? <p className="text-sm text-fg-muted">{t("editor.assignment.criteriaLocked")}</p> : null}
       <ul className="m-0 list-none p-0">
         {rows.map((r, i) => (
           <li key={r.key} className={cn("grid min-h-[52px] grid-cols-[minmax(0,1fr)_150px_32px] items-center gap-3 border-t border-line py-1.5 max-sm:grid-cols-[minmax(0,1fr)_auto]", "@max-md:grid-cols-[minmax(0,1fr)_auto] @max-md:[&>span:first-child]:col-span-2")}>

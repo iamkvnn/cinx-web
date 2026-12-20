@@ -27,13 +27,7 @@ export function useFileOps(s: LabProjectSession) {
       s.edit((d) => ({ ...d, files: [...d.files, { ...src, path: to }] }));
       return to;
     },
-    /** Removes the files and hands them back, so the toast can put them where they were. */
-    remove: (paths: string[]): LabDraftFile[] => {
-      const gone = files().filter((f) => paths.includes(f.path));
-      s.edit((d) => ({ ...d, files: d.files.filter((f) => !paths.includes(f.path)) }));
-      return gone;
-    },
-    restore: (gone: LabDraftFile[]) => s.edit((d) => ({ ...d, files: [...d.files, ...gone.filter((g) => !d.files.some((f) => f.path === g.path))] })),
+    remove: (paths: string[]) => s.edit((d) => ({ ...d, files: d.files.filter((f) => !paths.includes(f.path)) })),
   };
 }
 export type FileOps = ReturnType<typeof useFileOps>;

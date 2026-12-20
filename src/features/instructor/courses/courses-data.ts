@@ -168,7 +168,10 @@ export function useCoursesRefresh() {
         queryClient.invalidateQueries({ queryKey: studioKeys.coursesAll }),
         courseId ? queryClient.invalidateQueries({ queryKey: studioKeys.course(courseId) }) : Promise.resolve(),
         queryClient.invalidateQueries({ queryKey: studioKeys.invitations }),
-        queryClient.invalidateQueries({ queryKey: studioKeys.summary }),
+        queryClient.invalidateQueries({ queryKey: studioKeys.inboxAll }),
+        queryClient.invalidateQueries({ queryKey: ["studio", "overview"] }),
+        queryClient.invalidateQueries({ queryKey: ["studio", "revenue"] }),
+        queryClient.invalidateQueries({ queryKey: ["studio", "certificates"] }),
       ]),
     [queryClient],
   );

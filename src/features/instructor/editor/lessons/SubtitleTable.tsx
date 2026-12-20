@@ -45,10 +45,10 @@ export function SubtitleTable({ tracks, failedJobs, orphanJobs, locked, stateOf,
   const th = "h-9 px-3 text-left text-xs font-medium text-fg-subtle first:pl-0";
   const td = "h-14 border-t border-line px-3 align-middle first:pl-0";
   const status = (state: State, label: string, extra?: string) => (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm">
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm leading-tight">
       {state === "wait" ? <LoaderCircle aria-hidden className="size-3.5 animate-spin text-brand motion-reduce:animate-none" /> : <span aria-hidden className={cn("size-2 rounded-full", DOT[state])} />}
       {label}
-      {extra ? <span className="text-warn-strong">· {extra}</span> : null}
+      {extra ? <span className="min-w-0 text-warn-strong">· {extra}</span> : null}
     </span>
   );
   return (

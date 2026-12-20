@@ -6,7 +6,7 @@ import type { SaveLessonStyle } from "@/shared/api/endpoints/lesson-style-api";
 import type { AssistantStyleChanged, AssistantStyleOptions } from "@/shared/types";
 import type { DraftPatch } from "@/shared/api/endpoints/lesson-draft-api";
 import type { LayoutSet, LayoutVariant, LessonStyle } from "../../lesson-ai/style/spec";
-import { useEditor } from "../../editor/editor-context";
+import { useCompanionCourse } from "../use-course";
 import { useDraftById, useLessonDraft, usePatchDraftLayout } from "../../lesson-ai/queries";
 import { isSpec, layoutsChanged, useFrameScenes, type ShownStyle } from "./frames";
 import { StyleFrame, StyleFramePair } from "./StyleFrames";
@@ -15,11 +15,11 @@ import { isUndone } from "../same";
 
 /** The lesson being edited: its draft's scenes when CozX holds one, and its title for the page frame. */
 function useEditedLesson(courseId: string) {
-  const { selection, lessons, row } = useEditor();
+  const { selection, lessons, row } = useCompanionCourse(courseId);
   const lessonId = selection?.kind === "lesson" ? selection.lessonId : undefined;
   const draft = useLessonDraft(courseId, lessonId ?? "", Boolean(lessonId)).data;
   const scenes = draft && draft.scenes.length ? draft.scenes : undefined;
-  return { scenes: useFrameScenes(scenes), lessonTitle: lessons.find((lesson) => lesson.id === lessonId)?.title ?? row.title };
+  return { scenes: useFrameScenes(scenes), lessonTitle: lessons.find((lesson) => lesson.id === lessonId)?.title ?? row?.title ?? "" };
 }
 
 const bodyOf = (style: ShownStyle): SaveLessonStyle => (isSpec(style) ? { source: "COZX", spec: style } : { source: "TEMPLATE", templateId: style.templateId });
@@ -37,14 +37,14 @@ function useFailure() {
  */
 export function StyleOptions({ courseId, data, later, busy, onAnswer }: { courseId: string; data: AssistantStyleOptions; later: { message: string }[]; busy: boolean; onAnswer: (text: string) => void }) {
   const { t } = useTranslation("assistant");
-  const { row } = useEditor();
+  const { row } = useCompanionCourse(courseId);
   const current = useCourseStyle(courseId).data;
   const { scenes, lessonTitle } = useEditedLesson(courseId);
   const save = useSaveCourseStyle(courseId);
   const [pending, setPending] = useState<number | "skip" | null>(null);
   const [chosen, setChosen] = useState<string>();
   const [failure, fail, clear] = useFailure();
-  const allowed = canChangeStyle(row.myRole);
+  const allowed = canChangeStyle(row?.myRole);
 
   const skipMessage = t("lessonStyle.options.skipMessage");
   const next = later[0]?.message;
@@ -98,7 +98,7 @@ export function StyleChanged({ courseId, data, onAnswer }: { courseId: string; d
  */
 function CourseStyleChanged({ courseId, data, onAnswer }: { courseId: string; data: Extract<AssistantStyleChanged, { before: LessonStyle }>; onAnswer: (text: string) => void }) {
   const { t } = useTranslation("assistant");
-  const { row } = useEditor();
+  const { row } = useCompanionCourse(courseId);
   const current = useCourseStyle(courseId).data;
   const { scenes, lessonTitle } = useEditedLesson(courseId);
   const save = useSaveCourseStyle(courseId);
@@ -131,7 +131,7 @@ function CourseStyleChanged({ courseId, data, onAnswer }: { courseId: string; da
       after={frame(data.after)}
       undone={undone}
       busy={save.isPending}
-      locked={canChangeStyle(row.myRole) ? undefined : t("lessonStyle.locked")}
+      locked={canChangeStyle(row?.myRole) ? undefined : t("lessonStyle.locked")}
       failure={failure}
       onUndo={() => void flip()}
     />
@@ -147,7 +147,7 @@ function useDraftChange(courseId: string, draftId: string, data: { version: numb
   const draft = useDraftById(draftId).data;
   const style = useCourseStyle(courseId).data;
   const patch = usePatchDraftLayout();
-  const { lessons, row } = useEditor();
+  const { lessons, row } = useCompanionCourse(courseId);
   const [failed, setFailed] = useState(false);
   const flip = async (to: Omit<DraftPatch, "version">) => {
     if (!draft) return;
@@ -158,7 +158,7 @@ function useDraftChange(courseId: string, draftId: string, data: { version: numb
       setFailed(true);
     }
   };
-  const lessonTitle = lessons.find((lesson) => lesson.id === draft?.lessonId)?.title ?? row.title;
+  const lessonTitle = lessons.find((lesson) => lesson.id === draft?.lessonId)?.title ?? row?.title ?? "";
   return { t, draft, style, patch, flip, lessonTitle, failure: failed ? t("lessonStyle.changed.draftFailed") : undefined };
 }
 

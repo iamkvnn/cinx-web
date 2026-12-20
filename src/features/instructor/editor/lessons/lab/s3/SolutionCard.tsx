@@ -273,7 +273,7 @@ export function SolutionCard({ s, active, view, epoch, onTab, onView, onJumpCase
             <DropdownMenuTrigger asChild>
               <button type="button" className="mb-1 inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-sm font-semibold text-brand transition-colors duration-fast hover:bg-brand-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&_svg]:size-3.5"><Plus aria-hidden />{t("editor.lab.solution.addLanguage")}</button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
+            <DropdownMenuContent align="start" className="z-float">
               {unused.map((id) => <DropdownMenuItem key={id} onSelect={() => add(id)}>{runtimeOf(s.runtimes, id).label}</DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>

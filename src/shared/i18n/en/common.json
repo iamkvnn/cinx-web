@@ -217,7 +217,6 @@
     }
   },
   "ux": {
-    "undo": "Undo",
     "heatmap": {
       "less": "Less",
       "more": "More",
@@ -238,6 +237,6 @@
     "swipe": {
       "more": "More"
     },
-    "undoFailed": "Couldn't save. Change undone."
+    "actionFailed": "That didn't go through. Please try again."
   }
 }

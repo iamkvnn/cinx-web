@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Keyboard, LayoutDashboard, ListTree, Maximize2, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Keyboard, LayoutDashboard, ListChecks, ListTree, Maximize2, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Kbd } from "./ui/Kbd";
 import { AutosaveIndicator } from "./lib/AutosaveIndicator";
@@ -23,6 +23,8 @@ interface EditorTopBarProps {
   pages?: ReactNode;
   /** phone shape D: the peek bar and the list replace the drawer button */
   hideTreeButton?: boolean;
+  /** CozX holds the right column, so the readiness checklist and the send button open from here */
+  check?: { done: number; total: number; onOpen: () => void };
 }
 
 const iconButton = "grid size-8 shrink-0 place-items-center rounded-lg text-fg-muted hover:bg-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 [&_svg]:size-4";
@@ -59,7 +61,7 @@ export function FocusBar({ title, subtitle, tracker, onExit, onPrev, onNext }: F
 }
 
 /** The strip above the centre: what is open, the save status, and focus mode, shortcuts and delete. */
-export function EditorTopBar({ title, subtitle, tracker, onFocus, onKeys, onDelete, onTree, onMap, backIcon = "bench", pages, hideTreeButton }: EditorTopBarProps) {
+export function EditorTopBar({ title, subtitle, tracker, onFocus, onKeys, onDelete, onTree, onMap, backIcon = "bench", pages, hideTreeButton, check }: EditorTopBarProps) {
   const { t } = useTranslation("studio");
   // 44px targets on a phone, and the way back says where it goes
   const icon = `${iconButton} max-ed:size-11`;
@@ -87,6 +89,11 @@ export function EditorTopBar({ title, subtitle, tracker, onFocus, onKeys, onDele
       {subtitle ? <span className="hidden min-w-0 shrink truncate text-[12.5px] text-fg-subtle sm:block">{subtitle}</span> : null}
       <span className="flex-1" />
       <AutosaveIndicator tracker={tracker} />
+      {check ? (
+        <button type="button" onClick={check.onOpen} className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-soft px-2.5 text-[13px] font-semibold text-fg hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 max-ed:h-11 [&_svg]:size-4">
+          <ListChecks aria-hidden />{t("editor.top.check")}<span className="tabular-nums text-fg-subtle">{check.done}/{check.total}</span>
+        </button>
+      ) : null}
       <button type="button" onClick={onFocus} aria-label={t("editor.top.focus")} title={t("editor.top.focus")} className={`${icon} max-ed:hidden`}><Maximize2 aria-hidden /></button>
       <button type="button" onClick={onKeys} aria-label={t("editor.top.keys")} title={t("editor.top.keys")} className={`${icon} max-sm:hidden`}><Keyboard aria-hidden /></button>
       {onDelete ? <button type="button" onClick={onDelete} aria-label={t("editor.top.delete")} title={t("editor.top.delete")} className={icon}><Trash2 aria-hidden /></button> : null}

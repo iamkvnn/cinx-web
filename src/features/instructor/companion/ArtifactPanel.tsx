@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/DropdownMenu";
 import { btn } from "../ui/classes";
 import { IconButton, InfoTip } from "../editor/ui/Tip";
-import { useEditor } from "../editor/editor-context";
+import { useCompanionCourse } from "./use-course";
 import { LESSON_DRAFT_ENTITY } from "../lesson-ai/agent";
 import { DraftConflict } from "../lesson-ai/Conflict";
 import { blankContent, clock, DEFAULT_VOICE, knownVoice, planOf, totalSeconds, videoBuildView, type Scene } from "../lesson-ai/model";
@@ -38,7 +38,7 @@ const KindIcon = ({ draft }: { draft: Pick<LessonDraft, "lessonType"> }) => (dra
 /** The artifact as a card in the chat: what it is, how far it got, and the way to open it. */
 export function ArtifactCard({ courseId, data }: { courseId: string; data: AssistantArtifact }) {
   const { t } = useTranslation("studio");
-  const { selection, openLesson } = useEditor();
+  const { selection, openLesson } = useCompanionCourse(courseId);
   const art = useCompanion((s) => s.art);
   const writingNow = useCompanion((s) => s.writing);
   const draft = useLessonDraft(courseId, data.lessonId).data;
@@ -408,7 +408,7 @@ function Loaded({ courseId, draft, title, width }: { courseId: string; draft: Le
 
 function PanelBody({ courseId, lessonId, width }: { courseId: string; lessonId: string; width: number }) {
   const { t } = useTranslation("studio");
-  const { lessons } = useEditor();
+  const { lessons } = useCompanionCourse(courseId);
   const query = useLessonDraft(courseId, lessonId);
   const draft = query.data;
   const title = lessons.find((lesson) => lesson.id === lessonId)?.title ?? draft?.brief ?? "";

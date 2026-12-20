@@ -352,6 +352,10 @@ export interface AssistantModel {
   source: "credits" | "own_key";
   /** What the model costs against `auto`; only on `platform:` models. */
   weights?: { input: number; output: number };
+  /** The reasoning levels the user may pick per message; only on a model that reasons (assistant `ModelCatalog._efforts`). */
+  efforts?: string[];
+  /** The level the model runs at when none is picked. */
+  effort?: string;
 }
 
 /** GET /models: the first item is always `auto`; `selected` is the user's last pick. */
@@ -404,6 +408,8 @@ export interface AssistantSessionSummary {
   persona: string;
   placement: string;
   title: string | null;
+  /** The course an instructor conversation is about. */
+  courseId?: string | null;
   updatedAt: string;
 }
 
