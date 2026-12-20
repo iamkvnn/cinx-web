@@ -28,7 +28,7 @@ test.describe.serial("E2E-X-01 a course waiting for approval goes live after the
     await guest.close();
   });
 
-  test("the admin signs in with the second step and approves it in the admin app", async ({ page }) => {
+  test("TC-ADM-01-01.4 the admin signs in with the second step and approves it in the admin app", async ({ page }) => {
     await page.goto(`${ADMIN_WEB}/login`);
     await page.locator('input[type="email"]').fill(ADMIN);
     await page.locator('input[type="password"]').fill(PASSWORD);
