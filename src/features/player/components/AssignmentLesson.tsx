@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock, ExternalLink, FileText, Loader2, UploadCloud, X } from "lucide-react";
+import { Clock, Download, Eye, EyeOff, FileText, Loader2, UploadCloud, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getAssignmentSubmissionAction, submitAssignmentAction } from "@/features/learning/api/learning";
 import { LearningPresignedUrlApi } from "@/shared/api/endpoints/learning-api";
@@ -23,6 +23,29 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const card = "flex flex-col gap-2 rounded-[18px] bg-surface p-[18px] shadow-[0_0_0_1px_var(--color-line)]";
 const size = (bytes?: number) => (!bytes ? "" : bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
 
+type PreviewKind = "image" | "pdf" | "video" | "text";
+type AssignmentAttachment = { id?: string; fileName?: string; fileType?: string; fileSize?: number; attachmentUrl?: string };
+
+function previewKind(fileType?: string, fileName?: string): PreviewKind | null {
+  const type = (fileType ?? "").toLowerCase();
+  const name = (fileName ?? "").toLowerCase();
+  if (type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(name)) return "image";
+  if (type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+  if (["video/mp4", "video/webm", "video/quicktime"].includes(type) || /\.(mp4|webm|mov)$/.test(name)) return "video";
+  if (["text/plain", "text/csv"].includes(type) || /\.(txt|csv)$/.test(name)) return "text";
+  return null;
+}
+
+function attachmentId(attachment: AssignmentAttachment, index: number) {
+  return attachment.id ?? `${attachment.fileName ?? "attachment"}-${index}`;
+}
+
+function firstPreviewId(attachments?: AssignmentAttachment[], scope = "submission") {
+  const index = (attachments ?? []).findIndex((attachment) => Boolean(attachment.attachmentUrl) && Boolean(previewKind(attachment.fileType, attachment.fileName)));
+  const attachment = index < 0 ? undefined : attachments?.[index];
+  return attachment ? `${scope}-${attachmentId(attachment, index)}` : null;
+}
+
 /** PUT to the presigned URL with progress, so the chip can show "đang tải n%". */
 function upload(file: File, onProgress: (p: number) => void) {
   return new Promise<{ fileKey: string; fileName: string; fileType: string; fileSize: number }>((resolve, reject) => {
@@ -43,7 +66,7 @@ function upload(file: File, onProgress: (p: number) => void) {
   });
 }
 
-/** Brief on the left; the one submission (text + PDF/images) on the right, then waiting / graded (ported from LearningAssignmentLesson). */
+/** Brief on the left; the one submission with previews or downloads on the right, then waiting / graded. */
 export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted }: AssignmentLessonProps) {
   const { t, i18n } = useTranslation("player");
   const addToast = useToastStore((s) => s.addToast);
@@ -54,13 +77,51 @@ export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
+  const [previewId, setPreviewId] = useState<string | null>(() => firstPreviewId(submission?.attachments) ?? firstPreviewId(assignment?.attachments, "resource"));
   const when = (iso?: string) => (iso ? new Date(iso).toLocaleString(localeOf(i18n.language), { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "");
+
+  function renderAttachment(attachment: AssignmentAttachment, index: number, scope: "resource" | "submission") {
+    const fileName = attachment.fileName ?? t("assignment.attachment");
+    const url = attachment.attachmentUrl;
+    const kind = previewKind(attachment.fileType, fileName);
+    const id = `${scope}-${attachmentId(attachment, index)}`;
+    const isOpen = previewId === id;
+    return (
+      <div key={id} className="overflow-hidden rounded-[10px] bg-canvas">
+        <div className="flex min-h-[42px] items-center gap-2 px-3 py-1.5 text-[13px] font-bold">
+          <FileText aria-hidden className="size-[15px] shrink-0 text-fg-subtle" />
+          <span className="min-w-0 flex-1 truncate">{fileName}</span>
+          <em className="text-xs font-semibold not-italic text-fg-subtle">{size(attachment.fileSize)}</em>
+          {url && kind ? (
+            <button type="button" onClick={() => setPreviewId(isOpen ? null : id)} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-bold text-brand hover:bg-soft">
+              {isOpen ? <EyeOff aria-hidden className="size-3.5" /> : <Eye aria-hidden className="size-3.5" />}
+              {isOpen ? t("assignment.hidePreview") : t("assignment.preview")}
+            </button>
+          ) : null}
+          {url ? (
+            <a href={url} download={fileName} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-bold text-brand hover:bg-soft">
+              <Download aria-hidden className="size-3.5" />{t("assignment.download")}
+            </a>
+          ) : null}
+        </div>
+        {url && kind && isOpen ? kind === "image" ? (
+          <img src={url} alt={fileName} loading="lazy" className="max-h-[560px] w-full bg-ink object-contain" />
+        ) : kind === "video" ? (
+          <video src={url} controls preload="metadata" className="max-h-[560px] w-full bg-ink" />
+        ) : kind === "pdf" ? (
+          <iframe src={url} title={fileName} className="block h-[min(70vh,760px)] min-h-[360px] w-full border-0 bg-white" />
+        ) : (
+          <iframe src={url} title={fileName} sandbox="" className="block h-[min(70vh,760px)] min-h-[360px] w-full border-0 bg-white" />
+        ) : null}
+      </div>
+    );
+  }
 
   function pick(list: FileList | null) {
     const next = Array.from(list ?? []);
     const allowed = next.filter((f) => hasAllowedFileType(f.type, LEARNER_ASSIGNMENT_ATTACHMENT_TYPES));
     const fits = allowed.filter((f) => f.size <= MAX_BYTES);
-    setMessage(allowed.length !== next.length ? t("assignment.onlyPdfImages") : fits.length !== allowed.length ? t("assignment.tooBig") : undefined);
+    setMessage(allowed.length !== next.length ? t("assignment.unsupportedType") : fits.length !== allowed.length ? t("assignment.tooBig") : undefined);
     setFiles((current) => [...current, ...fits]);
   }
 
@@ -74,7 +135,9 @@ export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted
       const res = await submitAssignmentAction(lessonId, { content: content.trim(), attachments });
       if (!res.success) throw new Error(res.error);
       const fresh = await getAssignmentSubmissionAction(lessonId);
-      setWork(fresh.success && fresh.data ? fresh.data : { assignmentId: lessonId, content: content.trim(), submissionTime: new Date().toISOString(), attachments });
+      const submitted = fresh.success && fresh.data ? fresh.data : { assignmentId: lessonId, content: content.trim(), submissionTime: new Date().toISOString(), attachments };
+      setWork(submitted);
+      setPreviewId(firstPreviewId(submitted.attachments) ?? firstPreviewId(assignment?.attachments, "resource"));
       setFiles([]);
       addToast(t("assignment.sent"), "success");
       onSubmitted();
@@ -96,11 +159,7 @@ export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted
         {assignment?.attachments?.length ? (
           <div className="mt-1 flex flex-col gap-1.5">
             <b className="text-xs font-extrabold text-fg-subtle">{t("assignment.resources")}</b>
-            {assignment.attachments.map((a) => (
-              <a key={a.id || a.attachmentUrl} href={a.attachmentUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-[10px] bg-canvas px-3 py-2 text-[13px] font-bold hover:bg-soft">
-                <FileText aria-hidden className="size-[15px] text-brand" />{a.fileName}<ExternalLink aria-hidden className="ml-auto size-3.5 text-brand" />
-              </a>
-            ))}
+            {assignment.attachments.map((attachment, index) => renderAttachment(attachment, index, "resource"))}
           </div>
         ) : null}
         <span className="text-xs font-semibold text-fg-subtle">{t("assignment.rules")}</span>
@@ -127,12 +186,7 @@ export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted
           ) : null}
           {work.content ? <p className="m-0 whitespace-pre-line text-sm font-medium leading-relaxed text-fg-muted">{work.content}</p> : null}
           <div className="flex flex-col gap-1.5">
-            {(work.attachments ?? []).map((a, i) => {
-              const body = <><FileText aria-hidden className="size-[15px] text-fg-subtle" /><span className="min-w-0 truncate">{a.fileName}</span><em className="ml-auto text-xs font-semibold not-italic text-fg-subtle">{size(a.fileSize)}</em></>;
-              return "attachmentUrl" in a && a.attachmentUrl
-                ? <a key={i} href={a.attachmentUrl} target="_blank" rel="noreferrer" className="flex h-[38px] items-center gap-2 rounded-[10px] bg-canvas px-3 text-[13px] font-bold hover:bg-soft">{body}</a>
-                : <span key={i} className="flex h-[38px] items-center gap-2 rounded-[10px] bg-canvas px-3 text-[13px] font-bold">{body}</span>;
-            })}
+            {(work.attachments ?? []).map((attachment, index) => renderAttachment(attachment, index, "submission"))}
           </div>
         </div>
       ) : (

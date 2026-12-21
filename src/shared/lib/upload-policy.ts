@@ -19,7 +19,7 @@ export const COURSE_ASSIGNMENT_ATTACHMENT_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ] as const;
 
-export const LEARNER_ASSIGNMENT_ATTACHMENT_TYPES = ["application/pdf", ...COURSE_IMAGE_TYPES] as const;
+export const LEARNER_ASSIGNMENT_ATTACHMENT_TYPES = COURSE_ASSIGNMENT_ATTACHMENT_TYPES;
 export const PROFILE_AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export const ASSISTANT_MATERIAL_TYPES = [
   "application/pdf",
