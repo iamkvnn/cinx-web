@@ -23,7 +23,7 @@ import { StateCard } from "@/shared/ui/learn/StateCard";
 import type { LearningPathDraftPayload, LearningPathProposalResponse, ProposalOperation } from "@/shared/types";
 import type { FeaturedPath } from "@/shared/types/featured";
 import { useCourseCovers, useFeaturedPaths, useInvalidatePaths, usePath } from "../lib/paths-data";
-import { applyOperation, applyPhaseOperation, phasesFromCourses, coursesNeeded, draftKeys, draftTypeOf, fillPhases, editsPath, lessonsOfCourses, placeInPhase, toProposal, useSessionDraft, type DraftAction } from "../workspace/assistant-draft";
+import { applyOperation, applyPhaseOperation, phasesFromCourses, coursesNeeded, draftKeys, draftTypeOf, fillPhases, editsPath, lessonsOfFeaturedPath, placeInPhase, toProposal, useSessionDraft, type DraftAction } from "../workspace/assistant-draft";
 import { QuietWriter } from "../workspace/quiet-writer";
 import { PhaseList } from "../workspace/PhaseList";
 import { DraftCanvas } from "../workspace/DraftCanvas";
@@ -345,7 +345,7 @@ export function PathWorkspacePage() {
     const lessonsOf = await lessonsFor(ids);
     const base = draft?.payload ?? emptyPayload(path.name);
     const have = new Set(base.items.map((i) => i.lessonId));
-    const items = [...base.items, ...lessonsOfCourses(ids, lessonsOf).filter((i) => !have.has(i.lessonId))];
+    const items = [...base.items, ...lessonsOfFeaturedPath(ids, path.items, lessonsOf).filter((i) => !have.has(i.lessonId))];
     await save({ ...base, title: base.items.length ? base.title : path.name, items }, true);
   };
 
