@@ -9,6 +9,7 @@ import { useToastStore } from "@/shared/stores/toast-store";
 import type { AssignmentLessonResponse } from "@/shared/types/course";
 import type { AssignmentSubmissionResponse } from "@/shared/types/learning";
 import { localeOf } from "@/shared/i18n";
+import { acceptFileTypes, hasAllowedFileType, LEARNER_ASSIGNMENT_ATTACHMENT_TYPES } from "@/shared/lib/upload-policy";
 
 interface AssignmentLessonProps {
   lessonId: string;
@@ -57,7 +58,7 @@ export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted
 
   function pick(list: FileList | null) {
     const next = Array.from(list ?? []);
-    const allowed = next.filter((f) => f.type === "application/pdf" || f.type.startsWith("image/"));
+    const allowed = next.filter((f) => hasAllowedFileType(f.type, LEARNER_ASSIGNMENT_ATTACHMENT_TYPES));
     const fits = allowed.filter((f) => f.size <= MAX_BYTES);
     setMessage(allowed.length !== next.length ? t("assignment.onlyPdfImages") : fits.length !== allowed.length ? t("assignment.tooBig") : undefined);
     setFiles((current) => [...current, ...fits]);
@@ -151,7 +152,7 @@ export function AssignmentLesson({ lessonId, assignment, submission, onSubmitted
           >
             <UploadCloud aria-hidden className="size-[22px] text-brand" />
             <span><b className="text-fg">{t("assignment.drop")}</b> · {t("assignment.dropHint")}</span>
-            <input type="file" multiple accept="application/pdf,image/*" className="sr-only" onChange={(e) => { pick(e.target.files); e.currentTarget.value = ""; }} />
+            <input type="file" multiple accept={acceptFileTypes(LEARNER_ASSIGNMENT_ATTACHMENT_TYPES)} className="sr-only" onChange={(e) => { pick(e.target.files); e.currentTarget.value = ""; }} />
           </label>
           {files.length ? (
             <div className="flex flex-col gap-1.5">

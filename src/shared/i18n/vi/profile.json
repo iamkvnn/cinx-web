@@ -192,7 +192,7 @@
     "title": "Hồ sơ cá nhân",
     "sub": "Tên và ảnh này hiện trên chứng chỉ và câu hỏi bạn đăng.",
     "photo": "Ảnh đại diện",
-    "photoHint": "JPG hoặc PNG, tối đa 1 MB, ảnh vuông đẹp nhất",
+    "photoHint": "JPG, PNG hoặc WebP, tối đa 1 MB, ảnh vuông đẹp nhất",
     "changePhoto": "Đổi ảnh",
     "uploading": "Đang tải ảnh…",
     "name": "Họ và tên",
@@ -220,7 +220,7 @@
       "name": "Họ và tên không được để trống",
       "phone": "Số điện thoại chưa đúng",
       "bio": "Giới thiệu tối đa 2000 ký tự",
-      "photo": "Ảnh cần là JPG/PNG, tối đa 1 MB",
+      "photo": "Ảnh cần là JPG, PNG hoặc WebP, tối đa 1 MB",
       "upload": "Chưa tải được ảnh, thử lại"
     }
   },

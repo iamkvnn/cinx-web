@@ -11,6 +11,7 @@ import { readVideoSeconds } from "../editor-model";
 import { formatMb } from "../lib/format";
 import { percentOf, useUploadJobs } from "../lib/upload-store";
 import { Card } from "../ui/fields";
+import { acceptFileTypes, COURSE_VIDEO_TYPES, hasAllowedFileType } from "@/shared/lib/upload-policy";
 
 /** Video giới thiệu, optional (ew-editor ?cover, ?cover0): live at once, shown on the public hero as "Xem giới thiệu". */
 export function IntroVideoCard() {
@@ -25,7 +26,7 @@ export function IntroVideoCard() {
 
   function pick(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith("video/")) return setError(t("editor.video.badType"));
+    if (!hasAllowedFileType(file.type, COURSE_VIDEO_TYPES)) return setError(t("editor.video.badType"));
     setError(null);
     uploads.start({
       file,
@@ -63,7 +64,7 @@ export function IntroVideoCard() {
 
   return (
     <Card title={t("editor.intro.video")} note={t("editor.intro.optional")}>
-      <input ref={pickRef} type="file" accept="video/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={pickRef} type="file" accept={acceptFileTypes(COURSE_VIDEO_TYPES)} hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
       <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-stretch">
         {poster(Boolean(url) && !job)}
         <div className="min-w-0 flex-1">
