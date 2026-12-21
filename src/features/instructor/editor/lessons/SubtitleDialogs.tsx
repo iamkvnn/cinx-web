@@ -13,6 +13,8 @@ import { Field } from "../ui/fields";
 import { Select } from "../ui/settings";
 import { SUBTITLE_LANGS } from "./subtitle-langs";
 
+const MAX_SUBTITLE_BYTES = 5 * 1024 * 1024;
+
 interface TranslateDialogProps {
   lessonId: string;
   source: SubtitleTrackResponse;
@@ -106,6 +108,10 @@ export function UploadSubtitleDialog({ lessonId, tracks, onUploaded, onClose }: 
 
   async function upload() {
     if (!file || percent !== null) return;
+    if (!file.size || file.size > MAX_SUBTITLE_BYTES) {
+      toasts.push({ text: t(file.size ? "editor.sub.fileTooLarge" : "editor.sub.fileEmpty"), tone: "error" });
+      return;
+    }
     const language = SUBTITLE_LANGS.find((l) => l.code === code) ?? SUBTITLE_LANGS[0];
     const contentType = file.type || "text/vtt";
     setPercent(0);

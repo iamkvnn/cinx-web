@@ -1,6 +1,7 @@
 import { useRef, type Ref } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { acceptFileTypes, PROFILE_AVATAR_TYPES } from "@/shared/lib/upload-policy";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/Button";
 import type { ProfileTab } from "../lib/profile-data";
@@ -61,7 +62,7 @@ export function ProfileView({ data, tab, hasTab, onTab, onHome, headingRef }: Pr
 
   return (
     <div className="grid gap-8 pb-16 pt-8 max-sm:gap-6 max-sm:pt-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-      <input ref={picker} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => { void editor.pick(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={picker} type="file" accept={acceptFileTypes(PROFILE_AVATAR_TYPES)} hidden onChange={(e) => { void editor.pick(e.target.files?.[0]); e.target.value = ""; }} />
       <aside className={cn("flex flex-col gap-5", hasTab && "max-lg:hidden")}>
         <StudentCard
           data={data}

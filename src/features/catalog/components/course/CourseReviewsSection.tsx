@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, MessageSquareText, Pencil, RefreshCw, Star, ThumbsUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +27,7 @@ const card = "rounded-[18px] bg-surface px-[18px] py-4 shadow-[0_1px_2px_rgba(20
 /** "Học viên đánh giá": the summary, the paged list, and for owners writing and editing their own review. */
 export function CourseReviewsSection({ courseId, canWrite, currentUserId }: CourseReviewsSectionProps) {
   const { t, i18n } = useTranslation("course");
+  const { hash } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
@@ -36,6 +37,12 @@ export function CourseReviewsSection({ courseId, canWrite, currentUserId }: Cour
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState<Set<string>>(new Set());
   const [liked, setLiked] = useState<Map<string, boolean>>(new Map());
+
+  useEffect(() => {
+    if (hash !== "#reviews") return;
+    const frame = window.requestAnimationFrame(() => document.getElementById("reviews")?.scrollIntoView({ block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash]);
 
   const stats = useQuery({
     queryKey: ["reviews", courseId, "stats"],
@@ -163,7 +170,7 @@ export function CourseReviewsSection({ courseId, canWrite, currentUserId }: Cour
   };
 
   return (
-    <section className="mt-[30px]">
+    <section id="reviews" className="mt-[30px] scroll-mt-24">
       <h2 className="m-0 mb-3.5 text-2xl font-extrabold leading-tight tracking-[-0.02em] text-fg">
         {t("reviews.title")}
         {count ? <small className="ml-2.5 text-sm font-semibold tracking-normal text-fg-subtle">{t("reviews.count", { c: formatNumber(count) })}</small> : null}

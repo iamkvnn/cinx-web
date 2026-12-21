@@ -10,6 +10,7 @@ import { pinchGesture } from "../lib/pinch";
 import type { BannedUser, CampusLink, LinkEvents, NetSessionRow } from "../net/link";
 import { useVoice } from "../net/voice";
 import { pick, rand } from "./rand";
+import { resetRemotePlayers } from "./remotePlayers";
 
 export interface QuizQuestion { question: string; options: [string, string, string, string]; answer: number }
 /** The seat ids the campus service uses, in the world's seat order (15 lecture cushions, then 4 stools per table). */
@@ -884,8 +885,7 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
           // a hop within the zone stays in its room, so voice and the connection carry on
           if (otherRoom) link.travel(pending.area, pending.area === "zone" ? zoneId : null, { x: pending.x, z: pending.z }, pendingRoom ?? undefined);
           else link.teleport(pending.x, pending.z);
-          remotes.forEach((r) => scene.remove(r.a.root));
-          if (otherRoom) remotes.clear();
+          resetRemotePlayers(remotes, (r) => scene.remove(r.a.root), otherRoom);
         }
         pendingRoom = null;
         pendingEnter = false;

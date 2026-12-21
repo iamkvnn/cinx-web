@@ -21,6 +21,7 @@ import { InVideoQuestionDialog } from "./InVideoQuestionDialog";
 import { VideoPlayer } from "./VideoPlayer";
 import { KIND_TINT } from "../ui/kind-tint";
 import { studioKeys } from "../../lib/studio-keys";
+import { acceptFileTypes, COURSE_VIDEO_TYPES, hasAllowedFileType } from "@/shared/lib/upload-policy";
 
 interface VideoEditorProps {
   lesson: FlatLesson;
@@ -47,7 +48,7 @@ export function VideoEditor({ lesson, second, playerRef }: VideoEditorProps) {
   }, [qc, courseId, lesson.id]);
 
   function pick(file: File) {
-    if (!file.type.startsWith("video/")) {
+    if (!hasAllowedFileType(file.type, COURSE_VIDEO_TYPES)) {
       toasts.push({ text: t("editor.video.badType"), tone: "error" });
       return;
     }
@@ -101,11 +102,11 @@ export function VideoEditor({ lesson, second, playerRef }: VideoEditorProps) {
           onAction={() => replaceRef.current?.click()}
           disabled={locked || Boolean(job)}
         />
-        <input ref={replaceRef} type="file" accept="video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }} />
+        <input ref={replaceRef} type="file" accept={acceptFileTypes(COURSE_VIDEO_TYPES)} hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }} />
       </>
     );
   } else if (!job) {
-    media = <DropZone icon={Video} title={t("editor.video.drop")} hint={t("editor.video.dropHint")} action={t("editor.video.choose")} accept="video/*" onFile={pick} />;
+    media = <DropZone icon={Video} title={t("editor.video.drop")} hint={t("editor.video.dropHint")} action={t("editor.video.choose")} accept={acceptFileTypes(COURSE_VIDEO_TYPES)} onFile={pick} />;
   }
 
   return (

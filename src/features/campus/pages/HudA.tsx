@@ -261,7 +261,14 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
             <button type="button" aria-label={t("hud.map")} onClick={() => setMapOpen(true)} className="grid size-9 place-items-center rounded-full text-fg-muted hover:bg-soft hover:text-fg"><MapIcon aria-hidden className="size-4" /></button>
           </Tooltip>
           {/* modal, so a click beside it does not walk the avatar; closed under a confirm, as two focus traps fight */}
-          <Popover modal open={peopleOpen && !confirmOpen} onOpenChange={setPeopleOpen}>
+          <Popover
+            modal
+            open={peopleOpen && !confirmOpen}
+            onOpenChange={(open) => {
+              setPeopleOpen(open);
+              if (open) void friends.refetch();
+            }}
+          >
             <Tooltip content={t("hud.people")}>
               <PopoverTrigger asChild>
                 <button type="button" aria-label={t("hud.people")} className="relative grid size-9 place-items-center rounded-full text-fg-muted hover:bg-soft hover:text-fg">

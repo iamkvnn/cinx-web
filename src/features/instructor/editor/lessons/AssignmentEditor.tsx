@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AssignmentLessonApi } from "@/shared/api/endpoints/course-api";
 import type { AssignmentLessonResponse } from "@/shared/types";
 import { btn } from "../../ui/classes";
+import { acceptFileTypes, COURSE_ASSIGNMENT_ATTACHMENT_TYPES, hasAllowedFileType } from "@/shared/lib/upload-policy";
 import { studioKeys } from "../../lib/studio-keys";
 import { useEditor } from "../editor-context";
 import { orNull404 } from "../editor-data";
@@ -71,7 +72,10 @@ function AssignmentBody({ lesson, data, basics }: { lesson: FlatLesson; data: As
   });
 
   function add(files: FileList | null) {
-    for (const file of Array.from(files ?? [])) {
+    const picked = Array.from(files ?? []);
+    const allowed = picked.filter((file) => hasAllowedFileType(file.type, COURSE_ASSIGNMENT_ATTACHMENT_TYPES));
+    if (allowed.length !== picked.length) toasts.push({ text: t("editor.assignment.unsupportedAttachment"), tone: "error" });
+    for (const file of allowed) {
       uploads.start({
         file,
         kind: "attachment",
@@ -138,7 +142,7 @@ function AssignmentBody({ lesson, data, basics }: { lesson: FlatLesson; data: As
           ))}
           {locked ? null : (
             <div className="flex items-center gap-3">
-              <input ref={pickRef} type="file" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+              <input ref={pickRef} type="file" accept={acceptFileTypes(COURSE_ASSIGNMENT_ATTACHMENT_TYPES)} multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
               <button type="button" disabled={!canWrite} onClick={() => pickRef.current?.click()} className={btn("ghost", "sm")}><FileUp aria-hidden />{t("editor.assignment.addFile")}</button>
               {canWrite ? null : <small className="text-xs text-fg-subtle">{t("editor.assignment.needBrief")}</small>}
             </div>

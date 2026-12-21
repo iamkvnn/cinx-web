@@ -11,6 +11,7 @@ import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Textarea } from "@/shared/ui/Field";
 import { AiAssistedChip } from "@/shared/ui/learn/AiAssistedChip";
+import { Markdown } from "@/shared/ui/Markdown";
 import { Skeleton } from "@/shared/ui/learn/Skeleton";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { createAnswerAction, deleteAnswerAction, deleteQuestionAction, upvoteAnswerAction, upvoteQuestionAction } from "../api/social";
@@ -197,7 +198,9 @@ function AnswerItem({ answer: a, question, courseId, currentUserId, compact, onR
         {a.isInstructorAnswer ? <Badge tone="ok" size="sm">{t("qna.instructor")}</Badge> : null}
         {a.aiAssisted ? <AiAssistedChip /> : null}
       </Byline>
-      <p className="m-0 mt-1.5 whitespace-pre-line text-base leading-relaxed text-fg-muted">{a.content}</p>
+      <div className="mt-1.5 text-base leading-relaxed text-fg-muted [&_p]:!m-0 [&_p]:!text-base [&_p]:!leading-relaxed [&_p]:!text-fg-muted">
+        <Markdown text={a.content ?? ""} />
+      </div>
       <div className="-ml-2 mt-1.5 flex flex-wrap gap-1">
         <PostAction aria-pressed={Boolean(a.hasUpvoted)} aria-label={t("qna.upvoteLabel")} onClick={() => a.id && void upvoteAnswerAction(a.id).then(onChanged)}><ThumbsUp aria-hidden />{a.upvoteCount ?? 0}</PostAction>
         {asker && (
@@ -227,7 +230,7 @@ function AnswerItem({ answer: a, question, courseId, currentUserId, compact, onR
               <Byline user={r.user} fallback={t("qna.anonymous")} when={ago(t, lang, r.createdAt)} title={exactTime(lang, r.createdAt)} compact>
                 {r.isInstructorAnswer ? <Badge tone="ok" size="sm">{t("qna.instructor")}</Badge> : null}
               </Byline>
-              <p className="m-0 whitespace-pre-line text-sm leading-relaxed text-fg-muted">{r.content}</p>
+              <div className="text-sm leading-relaxed text-fg-muted [&_p]:!m-0 [&_p]:!text-sm [&_p]:!leading-relaxed [&_p]:!text-fg-muted"><Markdown text={r.content ?? ""} /></div>
               <div className="-ml-2 flex gap-1">
                 <PostAction aria-pressed={Boolean(r.hasUpvoted)} aria-label={t("qna.upvoteLabel")} onClick={() => r.id && void upvoteAnswerAction(r.id).then(() => replies.refetch())}><ThumbsUp aria-hidden />{r.upvoteCount ?? 0}</PostAction>
                 {currentUserId && r.userId === currentUserId ? (
