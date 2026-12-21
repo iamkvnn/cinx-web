@@ -36,7 +36,7 @@ export function SubmissionViewer({ submission, comments, onAddComment, onDeleteC
   const active = submission.attachments.find((a) => a.id === tab) ?? submission.attachments[0];
 
   return (
-    <div className="min-h-0 overflow-y-auto px-[22px] py-[18px]">
+    <div className="min-h-0 overflow-y-auto scrollbar-thin px-[22px] py-[18px]">
       <div className="mb-3 flex items-center gap-2.5">
         <Avatar src={submission.learnerAvatarUrl} name={submission.learnerName} size={34} />
         <div className="min-w-0">
@@ -51,7 +51,7 @@ export function SubmissionViewer({ submission, comments, onAddComment, onDeleteC
       ) : null}
       {active ? (
         <div className="overflow-hidden rounded-xl bg-ink text-[#e7e6ff]">
-          <div role="tablist" aria-label={t("grade.files")} className="flex gap-0.5 overflow-x-auto bg-[#211e52] p-1.5">
+          <div role="tablist" aria-label={t("grade.files")} className="flex gap-0.5 overflow-x-auto scrollbar-thin bg-[#211e52] p-1.5">
             {submission.attachments.map((a) => {
               const Icon = isImage(a) ? ImageIcon : a.textReadable ? FileCode : FileText;
               const current = a.id === active.id;
@@ -151,7 +151,7 @@ function TextFile({ submissionId, attachment, comments, onAddComment, onDeleteCo
   for (const c of comments) byLine.set(c.line, [...(byLine.get(c.line) ?? []), c]);
 
   return (
-    <div className="overflow-x-auto py-3.5 font-code text-[12.5px] leading-[1.7]">
+    <div className="overflow-x-auto scrollbar-thin py-3.5 font-code text-[12.5px] leading-[1.7]">
       {lines.map((content, i) => {
         const n = i + 1;
         const notes = byLine.get(n) ?? [];

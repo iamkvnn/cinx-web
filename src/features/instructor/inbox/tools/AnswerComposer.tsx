@@ -8,6 +8,7 @@ import { selectCanUseInstructorAssistant, useAuthStore } from "@/features/auth";
 import { CourseApi } from "@/shared/api/endpoints/course-api";
 import type { BatchAnswerResult, InstructorPastAnswer, QnaDraftPayload, Suggestion } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
+import { Field, Select, SelectItem } from "@/shared/ui/Field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/Popover";
 import { agoLabel, mmss, parseMmss } from "../../lib/studio-format";
 import { btn, chip, field } from "../../ui/classes";
@@ -145,7 +146,7 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
   }
 
   return (
-    <div className="grid min-w-0 gap-2.5 rounded-[14px] bg-surface p-3.5 shadow-[inset_0_0_0_1.5px_var(--color-brand),0_-12px_30px_-18px_rgba(20,20,40,.3)]">
+    <div className="grid min-w-0 gap-2.5 rounded-xl bg-surface p-3.5 shadow-[inset_0_0_0_1.5px_var(--color-brand),0_-12px_30px_-18px_rgba(20,20,40,.3)]">
       <div aria-live="polite">
         <b className="text-sm font-extrabold">{n === 0 ? t("questions.pickFirst") : n === 1 ? t("questions.answerOne") : t("questions.answerTogether", { n })}</b>
         {n ? <span className="mt-0.5 block text-xs font-medium text-fg-subtle">{t("questions.composerHint", { n: notifyCount })}</span> : null}
@@ -184,12 +185,12 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
             {t("questions.reuse")}
             {pastAnswers.length ? <b className="text-brand">{pastAnswers.length}</b> : null}
           </PopoverTrigger>
-          <PopoverContent side="top" className="w-[380px] max-w-[calc(100vw-24px)] rounded-[14px] border-line p-2 font-learn shadow-[0_18px_50px_-12px_rgba(20,20,40,.28)]">
+          <PopoverContent side="top" className="w-[380px] max-w-[calc(100vw-24px)] rounded-xl border-line p-2 font-learn shadow-[0_18px_50px_-12px_rgba(20,20,40,.28)]">
             <div className="mx-1.5 mb-1 mt-1 flex justify-between text-[11px] font-extrabold uppercase tracking-[.06em] text-fg-subtle">
               {t("questions.reuseTitle", { lesson: lessonLink.title })}
               <span>{pastAnswers.length}</span>
             </div>
-            <div className="max-h-72 overflow-y-auto">
+            <div className="max-h-72 overflow-y-auto scrollbar-thin">
               {pastAnswers.map((a) => (
                 <button
                   key={a.answerId}
@@ -218,7 +219,7 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
             <LinkIcon aria-hidden />
             {t("questions.insertLink")}
           </PopoverTrigger>
-          <PopoverContent side="top" className="w-[340px] max-w-[calc(100vw-24px)] rounded-[14px] border-line p-3 font-learn">
+          <PopoverContent side="top" className="w-[340px] max-w-[calc(100vw-24px)] rounded-xl border-line p-3 font-learn">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -226,21 +227,21 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
               }}
               className="grid gap-2"
             >
-              <label className="grid gap-1 text-xs font-bold text-fg-muted">
-                {t("questions.linkLesson")}
-                <select
+              <Field label={t("questions.linkLesson")}>
+                <Select
                   value={selectedLesson?.id ?? lessonLink.lessonId}
-                  onChange={(e) => { setLinkLessonId(e.target.value); setAt(""); }}
+                  onValueChange={(value) => { setLinkLessonId(value); setAt(""); }}
                   aria-label={t("questions.linkLesson")}
-                  className={cn(field, "h-9 py-1")}
+                  size="sm"
+                  className="h-9"
                 >
                   {linkLessons.map((lesson) => (
-                    <option key={lesson.id} value={lesson.id}>
+                    <SelectItem key={lesson.id} value={lesson.id}>
                       {lesson.section ? `${lesson.section} · ` : ""}{lesson.title}{lesson.type === "VIDEO" ? ` · ${t("questions.linkVideo")}` : ""}
-                    </option>
+                    </SelectItem>
                   ))}
-                </select>
-              </label>
+                </Select>
+              </Field>
               {selectedIsVideo ? (
                 <label className="grid gap-1 text-xs font-bold text-fg-muted">
                   {t("questions.linkSecond")}

@@ -19,9 +19,9 @@ export function DoneAssignmentView({ lessonId }: { lessonId: string }) {
   const selected = submissions.find((submission) => submission.id === selectedId) ?? submissions[0];
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <section className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-thin">
       <div className="border-b border-line px-6 py-4 max-sm:px-4">
-        <Link to="/instructor/inbox/done" className="mb-2 inline-flex items-center gap-1.5 text-[13px] font-bold text-fg-muted hover:text-fg">
+        <Link to="/instructor/inbox/done" className="mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-fg-muted hover:text-fg">
           <ArrowLeft aria-hidden className="size-4" />{t("done.title")}
         </Link>
         <h1 className="m-0 text-lg font-extrabold">{t("done.assignmentTitle", { title: grading.data?.title ?? "" })}</h1>
@@ -46,7 +46,7 @@ export function DoneAssignmentView({ lessonId }: { lessonId: string }) {
         </div>
       ) : (
         <>
-          <div role="group" aria-label={t("done.assignmentLearners")} className="flex gap-2 overflow-x-auto border-b border-line bg-surface px-6 py-2.5 max-sm:px-4">
+          <div role="group" aria-label={t("done.assignmentLearners")} className="flex gap-2 overflow-x-auto scrollbar-thin border-b border-line bg-surface px-6 py-2.5 max-sm:px-4">
             {submissions.map((submission) => {
               const current = submission.id === selected?.id;
               return (
@@ -65,7 +65,7 @@ export function DoneAssignmentView({ lessonId }: { lessonId: string }) {
             })}
           </div>
           {selected ? (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
               <div className="mx-6 mt-4 rounded-xl bg-ok-subtle p-3.5 max-sm:mx-4">
                 <div className="flex items-baseline justify-between gap-3">
                   <b className="text-sm font-extrabold text-ok-strong">{t("done.assignmentScore", { score: score(selected.score!, i18n.language) })}</b>
