@@ -6,6 +6,7 @@ import { btn } from "@/features/instructor/ui/classes";
 import { UserApi } from "@/shared/api/endpoints/user-api";
 import { formatNumber } from "@/shared/i18n";
 import { openSignedLink } from "@/shared/lib/open-signed-link";
+import { acceptFileTypes, PROFILE_AVATAR_TYPES } from "@/shared/lib/upload-policy";
 import { cn } from "@/shared/lib/utils";
 import { useToastStore } from "@/shared/stores/toast-store";
 import type { UserDto } from "@/shared/types";
@@ -90,7 +91,7 @@ export function PublicSection({ draft, errors, disabled, avatarUrl, photoPreview
             <input
               ref={fileRef}
               type="file"
-              accept="image/png,image/jpeg"
+              accept={acceptFileTypes(PROFILE_AVATAR_TYPES)}
               aria-label={t("profile.public.changePhoto")}
               className="hidden"
               onChange={(event) => {

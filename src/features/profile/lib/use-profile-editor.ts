@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { UserApi } from "@/shared/api/endpoints/user-api";
 import { setLanguage, type Language } from "@/shared/i18n";
 import { uploadFileWithPresignedUrl } from "@/shared/lib/presigned-upload";
+import { hasAllowedFileType, PROFILE_AVATAR_TYPES } from "@/shared/lib/upload-policy";
 import type { UserDto } from "@/shared/types";
 import { profileKeys } from "../api/queries";
 import { draftOf, updateBody, validate, type DraftErrors, type ProfileDraft } from "./profile-data";
@@ -31,7 +32,7 @@ export function useProfileEditor(user: UserDto) {
 
   async function pick(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith("image/") || file.size > MAX_PHOTO) {
+    if (!hasAllowedFileType(file.type, PROFILE_AVATAR_TYPES) || file.size > MAX_PHOTO) {
       setPhoto((p) => ({ ...p, error: t("form.errors.photo") }));
       return;
     }

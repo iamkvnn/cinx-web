@@ -9,6 +9,7 @@ import { btn } from "../../ui/classes";
 import { useEditor } from "../editor-context";
 import { percentOf, useUploadJobs } from "../lib/upload-store";
 import { Card } from "../ui/fields";
+import { acceptFileTypes, COURSE_IMAGE_TYPES, hasAllowedFileType } from "@/shared/lib/upload-policy";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -37,9 +38,10 @@ export function IntroGallery({ images }: { images: CourseImageResponse[] }) {
 
   function accept(files: FileList | File[] | null): File[] {
     const picked = Array.from(files ?? []);
-    const bad = picked.find((f) => !f.type.startsWith("image/") || f.size > MAX_IMAGE_BYTES);
-    setError(bad ? t(bad.type.startsWith("image/") ? "editor.intro.imageTooBig" : "editor.intro.imageType") : null);
-    return picked.filter((f) => f.type.startsWith("image/") && f.size <= MAX_IMAGE_BYTES);
+    const hasUnsupported = picked.some((file) => !hasAllowedFileType(file.type, COURSE_IMAGE_TYPES));
+    const tooLarge = picked.some((file) => hasAllowedFileType(file.type, COURSE_IMAGE_TYPES) && file.size > MAX_IMAGE_BYTES);
+    setError(hasUnsupported ? t("editor.intro.imageType") : tooLarge ? t("editor.intro.imageTooBig") : null);
+    return picked.filter((file) => hasAllowedFileType(file.type, COURSE_IMAGE_TYPES) && file.size <= MAX_IMAGE_BYTES);
   }
 
   function add(files: FileList | File[] | null) {
@@ -108,8 +110,8 @@ export function IntroGallery({ images }: { images: CourseImageResponse[] }) {
 
   const pickers = (
     <>
-      <input ref={addRef} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-      <input ref={replaceRef} type="file" accept="image/*" hidden onChange={(e) => { replace(e.target.files); e.target.value = ""; }} />
+      <input ref={addRef} type="file" accept={acceptFileTypes(COURSE_IMAGE_TYPES)} multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+      <input ref={replaceRef} type="file" accept={acceptFileTypes(COURSE_IMAGE_TYPES)} hidden onChange={(e) => { replace(e.target.files); e.target.value = ""; }} />
     </>
   );
 

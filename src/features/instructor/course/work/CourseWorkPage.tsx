@@ -11,13 +11,14 @@ import { parseKindCode, type KindCode } from "../../lib/kinds";
 import { useInbox } from "../../lib/studio-keys";
 import { useNow } from "../../lib/use-now";
 import { useCourse } from "../course-context";
+import { DoneAssignmentView } from "../../inbox/DoneAssignmentView";
 
 /** Case- and accent-insensitive, as Hộp việc's search. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d").replaceAll("Đ", "D").toLowerCase();
 
 /**
- * Việc of one course (kz-course ?work, "Nhúng công cụ Hộp việc"): Hộp việc's queue locked to the course (330px) and
- * the tool of the open group, exactly as built. URL: ?kind=<g|q|r|c|b>&q=<text>&group=<key>, as Hộp việc.
+ * Work of one course (kz-course ?work): the queue locked to the course, an open group, or a read-only ?done=<lessonId>
+ * assignment history opened from the handled log.
  */
 export function CourseWorkPage() {
   const { t } = useTranslation("studio");
@@ -34,6 +35,7 @@ export function CourseWorkPage() {
   const kind = parseKindCode(params.get("kind"));
   const query = params.get("q") ?? "";
   const groupParam = params.get("group");
+  const doneLessonId = params.get("done");
   const needle = fold(query.trim());
 
   const live = (data?.groups ?? []).filter((g) => g.courseId === course.id && !finished.has(g.key));
@@ -83,6 +85,8 @@ export function CourseWorkPage() {
     const next = visible.slice(at + 1)[0] ?? visible.slice(0, Math.max(0, at)).find((g) => g.key !== done);
     update({ group: next?.key ?? null });
   }
+
+  if (doneLessonId) return <DoneAssignmentView lessonId={doneLessonId} />;
 
   let main = null;
   if (data && selected) main = renderTool({ group: selected, now, onFinished });

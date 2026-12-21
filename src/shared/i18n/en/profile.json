@@ -193,7 +193,7 @@
     "title": "Personal info",
     "sub": "Your name and photo appear on certificates and on the questions you post.",
     "photo": "Profile photo",
-    "photoHint": "JPG or PNG, up to 1 MB; square works best",
+    "photoHint": "JPG, PNG or WebP, up to 1 MB; square works best",
     "changePhoto": "Change photo",
     "uploading": "Uploading…",
     "name": "Full name",
@@ -221,7 +221,7 @@
       "name": "Full name is required",
       "phone": "That phone number doesn't look right",
       "bio": "About can be at most 2000 characters",
-      "photo": "Use a JPG/PNG up to 1 MB",
+      "photo": "Use a JPG, PNG or WebP image up to 1 MB",
       "upload": "Couldn't upload the photo, try again"
     }
   },

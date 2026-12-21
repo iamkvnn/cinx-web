@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link as LinkIcon, LoaderCircle, RotateCcw, Send, WandSparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQnaDraft } from "@/features/assistant/instructor/useQnaDraft";
 import { useSuggestionOutcome } from "@/features/assistant";
 import { selectCanUseInstructorAssistant, useAuthStore } from "@/features/auth";
+import { CourseApi } from "@/shared/api/endpoints/course-api";
 import type { BatchAnswerResult, InstructorPastAnswer, QnaDraftPayload, Suggestion } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
+import { Field, Select, SelectItem } from "@/shared/ui/Field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/Popover";
 import { agoLabel, mmss, parseMmss } from "../../lib/studio-format";
 import { btn, chip, field } from "../../ui/classes";
@@ -43,6 +46,7 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
   const [reuseOpen, setReuseOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [at, setAt] = useState("");
+  const [linkLessonId, setLinkLessonId] = useState(lessonLink.lessonId);
   const localRef = useRef<HTMLTextAreaElement | null>(null);
   const n = questionIds.length;
   const canAskAssistant = useAuthStore(selectCanUseInstructorAssistant);
@@ -50,6 +54,29 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
   // the background draft that went into this answer, to report whether it was sent as is or edited
   const [background, setBackground] = useState<{ id: string; answer: string } | null>(null);
   const backgroundOutcome = useSuggestionOutcome("QNA_DRAFT", questionIds[0] ?? "");
+  const curriculum = useQuery({
+    queryKey: ["studio", "qna-link-lessons", lessonLink.courseId],
+    queryFn: async () => (await CourseApi.getReadableCurriculum(lessonLink.courseId)).data ?? null,
+    enabled: linkOpen,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const lessons = (curriculum.data?.sections ?? []).flatMap((section) =>
+    (section.lessons ?? []).filter((lesson) => Boolean(lesson.id)).map((lesson) => ({
+      id: lesson.id!,
+      title: lesson.title || lessonLink.title,
+      type: lesson.lessonType,
+      section: section.title ?? "",
+    })),
+  );
+  const currentLessonListed = lessons.some((lesson) => lesson.id === lessonLink.lessonId);
+  const linkLessons = currentLessonListed
+    ? lessons
+    : [{ id: lessonLink.lessonId, title: lessonLink.title, type: undefined, section: "" }, ...lessons];
+  const selectedLesson = linkLessons.find((lesson) => lesson.id === linkLessonId) ?? linkLessons[0];
+  const selectedIsVideo = selectedLesson?.type === "VIDEO";
+
+  useEffect(() => setLinkLessonId(lessonLink.lessonId), [lessonLink.lessonId]);
 
   useEffect(() => {
     if (focusSignal) localRef.current?.focus();
@@ -74,8 +101,9 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
 
   function insertLink() {
     const seconds = at.trim() ? parseMmss(at) : null;
-    const href = `/learning/${lessonLink.courseId}?lessonId=${lessonLink.lessonId}${seconds !== null ? `&t=${mmss(seconds)}` : ""}`;
-    const label = seconds !== null ? `${lessonLink.title} · ${mmss(seconds)}` : lessonLink.title;
+    const target = selectedLesson ?? { id: lessonLink.lessonId, title: lessonLink.title };
+    const href = `/learning/${encodeURIComponent(lessonLink.courseId)}?lessonId=${encodeURIComponent(target.id)}${selectedIsVideo && seconds !== null ? `&t=${seconds}` : ""}`;
+    const label = selectedIsVideo && seconds !== null ? `${target.title} · ${mmss(seconds)}` : target.title;
     insert(`[${label}](${href})`);
     setAt("");
     setLinkOpen(false);
@@ -118,7 +146,7 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
   }
 
   return (
-    <div className="grid min-w-0 gap-2.5 rounded-[14px] bg-surface p-3.5 shadow-[inset_0_0_0_1.5px_var(--color-brand),0_-12px_30px_-18px_rgba(20,20,40,.3)]">
+    <div className="grid min-w-0 gap-2.5 rounded-xl bg-surface p-3.5 shadow-[inset_0_0_0_1.5px_var(--color-brand),0_-12px_30px_-18px_rgba(20,20,40,.3)]">
       <div aria-live="polite">
         <b className="text-sm font-extrabold">{n === 0 ? t("questions.pickFirst") : n === 1 ? t("questions.answerOne") : t("questions.answerTogether", { n })}</b>
         {n ? <span className="mt-0.5 block text-xs font-medium text-fg-subtle">{t("questions.composerHint", { n: notifyCount })}</span> : null}
@@ -157,12 +185,12 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
             {t("questions.reuse")}
             {pastAnswers.length ? <b className="text-brand">{pastAnswers.length}</b> : null}
           </PopoverTrigger>
-          <PopoverContent side="top" className="w-[380px] max-w-[calc(100vw-24px)] rounded-[14px] border-line p-2 font-learn shadow-[0_18px_50px_-12px_rgba(20,20,40,.28)]">
+          <PopoverContent side="top" className="w-[380px] max-w-[calc(100vw-24px)] rounded-xl border-line p-2 font-learn shadow-[0_18px_50px_-12px_rgba(20,20,40,.28)]">
             <div className="mx-1.5 mb-1 mt-1 flex justify-between text-[11px] font-extrabold uppercase tracking-[.06em] text-fg-subtle">
               {t("questions.reuseTitle", { lesson: lessonLink.title })}
               <span>{pastAnswers.length}</span>
             </div>
-            <div className="max-h-72 overflow-y-auto">
+            <div className="max-h-72 overflow-y-auto scrollbar-thin">
               {pastAnswers.map((a) => (
                 <button
                   key={a.answerId}
@@ -191,7 +219,7 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
             <LinkIcon aria-hidden />
             {t("questions.insertLink")}
           </PopoverTrigger>
-          <PopoverContent side="top" className="w-[300px] rounded-[14px] border-line p-3 font-learn">
+          <PopoverContent side="top" className="w-[340px] max-w-[calc(100vw-24px)] rounded-xl border-line p-3 font-learn">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -199,11 +227,31 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
               }}
               className="grid gap-2"
             >
-              <label className="grid gap-1 text-xs font-bold text-fg-muted">
-                {t("questions.linkSecond")}
-                <input value={at} onChange={(e) => setAt(e.target.value)} placeholder="03:10" className={cn(field, "h-8 py-1")} />
-              </label>
-              <small className="text-[11.5px] font-medium text-fg-subtle">{t("questions.linkHint", { lesson: lessonLink.title })}</small>
+              <Field label={t("questions.linkLesson")}>
+                <Select
+                  value={selectedLesson?.id ?? lessonLink.lessonId}
+                  onValueChange={(value) => { setLinkLessonId(value); setAt(""); }}
+                  aria-label={t("questions.linkLesson")}
+                  size="sm"
+                  className="h-9"
+                >
+                  {linkLessons.map((lesson) => (
+                    <SelectItem key={lesson.id} value={lesson.id}>
+                      {lesson.section ? `${lesson.section} · ` : ""}{lesson.title}{lesson.type === "VIDEO" ? ` · ${t("questions.linkVideo")}` : ""}
+                    </SelectItem>
+                  ))}
+                </Select>
+              </Field>
+              {selectedIsVideo ? (
+                <label className="grid gap-1 text-xs font-bold text-fg-muted">
+                  {t("questions.linkSecond")}
+                  <input value={at} onChange={(e) => setAt(e.target.value)} placeholder="03:10" inputMode="numeric" className={cn(field, "h-8 py-1")} />
+                </label>
+              ) : null}
+              {curriculum.isPending ? <small className="text-[11.5px] font-medium text-fg-subtle">{t("questions.linkLessonsLoading")}</small> : null}
+              {curriculum.isError ? <small role="status" className="text-[11.5px] font-medium text-fg-subtle">{t("questions.linkLessonsUnavailable")}</small> : null}
+              <small className="text-[11.5px] font-medium text-fg-subtle">{t("questions.linkHint")}</small>
+              {selectedIsVideo ? <small className="text-[11.5px] font-medium text-fg-subtle">{t("questions.linkTimeHint")}</small> : null}
               <button type="submit" disabled={Boolean(at.trim()) && parseMmss(at) === null} className={btn("primary", "sm", "justify-self-end")}>{t("questions.insert")}</button>
             </form>
           </PopoverContent>

@@ -48,6 +48,19 @@ const LabAgentPage = lazy(() => import("../components/lab/LabAgentPage").then((m
 
 const NOTE_INPUT = "player-note-input";
 
+/** Seconds as a number, with compatibility for older Q&A links that stored mm:ss in `t`. */
+function secondsFromLink(value: string | null): number | null {
+  if (value === null || !value.trim()) return null;
+  const raw = value.trim();
+  const numeric = Number(raw);
+  if (Number.isFinite(numeric) && numeric >= 0) return Math.floor(numeric);
+  const time = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/.exec(raw);
+  if (!time) return null;
+  return time[3] === undefined
+    ? Number(time[1]) * 60 + Number(time[2])
+    : Number(time[1]) * 3600 + Number(time[2]) * 60 + Number(time[3]);
+}
+
 type Tab = "notes" | "qna" | "transcript";
 
 const WIDE = "(min-width: 1024px)";
@@ -102,7 +115,7 @@ export function PlayerPage() {
   const [finishedBefore] = useState(() => { try { return !!localStorage.getItem(`cinx:finished-shown:${courseId}`); } catch { return false; } });
   const userId = useAuthStore(selectUserId) ?? null;
   const [slimSaved, setSlim] = useStoredFlag("cinx.player.slim");
-  const [tab, setTab] = useState<Tab>("notes");
+  const [tab, setTab] = useState<Tab>(() => params.get("tab") === "qna" ? "qna" : "notes");
   const [qnaCount, setQnaCount] = useState<number | null>(null);
   const wide = useWide();
   // the outline sheet on narrow screens
@@ -111,6 +124,10 @@ export function PlayerPage() {
   const [finishedOpen, setFinishedOpen] = useState(false);
   const [certificateOverride, setCertificateOverride] = useState<CertificateRequestResponse | undefined>();
   const [markingRead, setMarkingRead] = useState(false);
+
+  useEffect(() => {
+    if (params.get("tab") === "qna") setTab("qna");
+  }, [params]);
   const videoControl = useRef<VideoControl | null>(null);
   // the video's place in the page; once most of it has scrolled up out of view the player shrinks into a corner
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
@@ -139,13 +156,19 @@ export function PlayerPage() {
     ?? outline.lessons.find((l) => !outline.completed.has(l.id))?.id ?? outline.lessons[0]?.id;
   const currentId = lessonParam && byId.has(lessonParam) ? lessonParam : fallbackId;
   // a deep link's moment (?t=, from the assistant's card): the video starts there; anything not a second is ignored
-  const startParam = Number(params.get("t") ?? Number.NaN);
-  const startAt = lessonParam && lessonParam === currentId && Number.isFinite(startParam) && startParam >= 0 ? Math.floor(startParam) : null;
+  const startParam = secondsFromLink(params.get("t"));
+  const startAt = lessonParam && lessonParam === currentId ? startParam : null;
   const lesson = currentId ? byId.get(currentId) : undefined;
   const index = lesson ? outline.lessons.findIndex((l) => l.id === lesson.id) : -1;
   const prev = index > 0 ? outline.lessons[index - 1] : undefined;
   const next = index >= 0 ? outline.lessons[index + 1] : undefined;
   const content = useLessonContent(courseId, lesson);
+
+  useEffect(() => {
+    if (params.get("tab") !== "qna" || !content.isSuccess) return;
+    const frame = window.requestAnimationFrame(() => document.getElementById("player-qna")?.scrollIntoView({ block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [params, content.isSuccess, lesson?.id]);
 
   const open = useCallback((id: string) => setParams({ lessonId: id }), [setParams]);
 
@@ -482,7 +505,7 @@ export function PlayerPage() {
             </button>
           ) : null}
           {!isLocked ? (
-            <section className={cn(data?.kind === "LAB" ? "mt-6 w-full" : media, data?.kind !== "LAB" && "mt-[26px]")}>
+            <section id="player-qna" className={cn("scroll-mt-20", data?.kind === "LAB" ? "mt-6 w-full" : media, data?.kind !== "LAB" && "mt-[26px]")}>
               <Tabs value={shownTab} onValueChange={(next) => { if (next !== shownTab) emitOwlCue("peek"); setTab(next as Tab); }}>
                 <TabsList look="segmented">
                   <TabsTrigger value="notes"><NotebookPen aria-hidden />{t("notes.title")}</TabsTrigger>

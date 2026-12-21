@@ -1,4 +1,5 @@
 import type { UpdateProfileRequest, UserDto } from "@/shared/types";
+import { hasAllowedFileType, PROFILE_AVATAR_TYPES } from "@/shared/lib/upload-policy";
 
 export const BIO_MAX = 2000;
 export const PHOTO_MAX_BYTES = 1024 * 1024;
@@ -46,7 +47,7 @@ export function isDirty(saved: ProfileDraft, draft: ProfileDraft) {
 
 /** The photo problem for a file picked in the form, or undefined when it is fine. */
 export function photoProblem(file: File): "photoSize" | "photoType" | undefined {
-  if (!file.type.startsWith("image/")) return "photoType";
+  if (!hasAllowedFileType(file.type, PROFILE_AVATAR_TYPES)) return "photoType";
   if (file.size > PHOTO_MAX_BYTES) return "photoSize";
   return undefined;
 }

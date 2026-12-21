@@ -4,8 +4,8 @@
   "friendsOnline": {
     "title": "Bạn bè đang online",
     "count": "{{count}} bạn đang ở Campus",
-    "emptyTitle": "Chưa có bạn nào ở Campus lúc này",
-    "empty": "Kết bạn với người bạn gặp ở Campus để thấy họ ở đây",
+    "emptyTitle": "Chưa có bạn bè nào đang hiển thị ở Campus",
+    "empty": "Danh sách chỉ hiện bạn bè đang ở Campus và không ẩn trạng thái online.",
     "error": "Không tải được bạn bè đang online. Có thể mạng đang chập chờn.",
     "retry": "Thử lại",
     "join": "Tham gia",

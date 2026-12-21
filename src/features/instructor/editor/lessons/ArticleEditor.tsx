@@ -22,7 +22,7 @@ const ACCEPT = ".pdf,application/pdf";
 /** Bài đọc (ew-editor ?art): a PDF the learner reads on the lesson page (the server refuses any other type); the instructor can open it here. */
 export function ArticleEditor({ lesson }: { lesson: FlatLesson }) {
   const { t, i18n } = useTranslation("studio");
-  const { courseId, locked, uploads, refreshReadiness } = useEditor();
+  const { courseId, locked, uploads, toasts, refreshReadiness } = useEditor();
   const qc = useQueryClient();
   const meta = useLessonMeta(lesson);
   const article = useQuery({
@@ -37,6 +37,10 @@ export function ArticleEditor({ lesson }: { lesson: FlatLesson }) {
   const data = article.data;
 
   function pick(file: File) {
+    if (file.type !== "application/pdf") {
+      toasts.push({ text: t("editor.article.badType"), tone: "error" });
+      return;
+    }
     uploads.start({
       file,
       kind: "article",
