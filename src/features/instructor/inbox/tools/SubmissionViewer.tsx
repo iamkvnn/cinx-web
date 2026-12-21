@@ -15,20 +15,22 @@ interface SubmissionViewerProps {
   /** shown under their line */
   comments: SubmissionLineComment[];
   /** clicking a line number opens the editor; resolves when saved */
-  onAddComment: (c: { attachmentId: string; line: number; text: string }) => Promise<void>;
+  onAddComment?: (c: { attachmentId: string; line: number; text: string }) => Promise<void>;
   onDeleteComment?: (commentId: string) => void;
+  readOnly?: boolean;
   /** comments by this user can be deleted */
   myUserId?: string | null;
   now: number;
 }
 
 const isImage = (a: GradingAttachment) => a.fileType.startsWith("image/");
+const isPdf = (a: GradingAttachment) => a.fileType.toLowerCase().includes("pdf") || a.fileName.toLowerCase().endsWith(".pdf");
 
 /**
  * The submission itself (sg-studio .viewer): the learner's note, one tab per attachment. Text files come through
- * the /text endpoint with line numbers as buttons that open a line comment; images inline; the rest as a download.
+ * the /text endpoint with line numbers as buttons that open a line comment; images and PDFs inline; other files download.
  */
-export function SubmissionViewer({ submission, comments, onAddComment, onDeleteComment, myUserId, now }: SubmissionViewerProps) {
+export function SubmissionViewer({ submission, comments, onAddComment, onDeleteComment, readOnly = false, myUserId, now }: SubmissionViewerProps) {
   const { t } = useTranslation("studio");
   const [tab, setTab] = useState<string | null>(submission.attachments[0]?.id ?? null);
   const active = submission.attachments.find((a) => a.id === tab) ?? submission.attachments[0];
@@ -42,7 +44,7 @@ export function SubmissionViewer({ submission, comments, onAddComment, onDeleteC
           <small className="text-xs font-medium text-fg-subtle">{t("grade.submitted", { when: agoLabel(submission.submissionTime, now, t), n: submission.attempt })}</small>
         </div>
         <span className="flex-1" />
-        {active?.textReadable ? <small className="text-[11px] font-bold text-fg-subtle max-sm:hidden">{t("grade.lineHint")}</small> : null}
+        {active?.textReadable && !readOnly ? <small className="text-[11px] font-bold text-fg-subtle max-sm:hidden">{t("grade.lineHint")}</small> : null}
       </div>
       {submission.content ? (
         <p className="m-0 mb-3 whitespace-pre-wrap rounded-[10px] bg-surface px-3 py-2.5 text-[13.5px] font-medium leading-relaxed text-fg shadow-[inset_0_0_0_1px_var(--color-line)]">{submission.content}</p>
@@ -77,11 +79,24 @@ export function SubmissionViewer({ submission, comments, onAddComment, onDeleteC
                 comments={comments.filter((c) => c.attachmentId === active.id)}
                 onAddComment={onAddComment}
                 onDeleteComment={onDeleteComment}
+                readOnly={readOnly}
                 myUserId={myUserId}
               />
             ) : isImage(active) ? (
               <div className="grid place-items-center bg-[#0f0d2b] p-3">
                 <img src={active.attachmentUrl} alt={active.fileName} className="max-h-[520px] max-w-full rounded-lg object-contain" />
+              </div>
+            ) : isPdf(active) ? (
+              <div className="bg-white">
+                <iframe
+                  title={t("grade.pdfPreview", { file: active.fileName })}
+                  src={active.attachmentUrl}
+                  className="h-[min(72vh,850px)] min-h-[420px] w-full border-0"
+                />
+                <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-2 text-xs font-medium text-fg-muted">
+                  <span className="truncate">{active.fileName}</span>
+                  <a href={active.attachmentUrl} target="_blank" rel="noreferrer" className="shrink-0 font-bold text-brand hover:underline">{t("grade.pdfOpen")}</a>
+                </div>
               </div>
             ) : (
               <FileLink attachment={active} />
@@ -111,12 +126,13 @@ interface TextFileProps {
   submissionId: string;
   attachment: GradingAttachment;
   comments: SubmissionLineComment[];
-  onAddComment: SubmissionViewerProps["onAddComment"];
+  onAddComment?: SubmissionViewerProps["onAddComment"];
   onDeleteComment?: (commentId: string) => void;
+  readOnly?: boolean;
   myUserId?: string | null;
 }
 
-function TextFile({ submissionId, attachment, comments, onAddComment, onDeleteComment, myUserId }: TextFileProps) {
+function TextFile({ submissionId, attachment, comments, onAddComment, onDeleteComment, readOnly = false, myUserId }: TextFileProps) {
   const { t } = useTranslation("studio");
   const text = useAttachmentText(submissionId, attachment.id, true);
   const [editing, setEditing] = useState<number | null>(null);
@@ -142,15 +158,19 @@ function TextFile({ submissionId, attachment, comments, onAddComment, onDeleteCo
         return (
           <Fragment key={n}>
             <div className={cn("flex min-w-max pr-4", notes.length && "bg-[rgba(132,204,22,.14)] shadow-[inset_3px_0_0_#84cc16]")}>
-              <button
-                type="button"
-                onClick={() => setEditing(editing === n ? null : n)}
-                aria-label={t("grade.commentLine", { n })}
-                aria-expanded={editing === n}
-                className="mr-3.5 w-[42px] shrink-0 select-none text-right text-[#5d5a99] hover:text-[#d9f99d] focus-visible:text-[#d9f99d] focus-visible:outline-none"
-              >
-                {n}
-              </button>
+              {readOnly ? (
+                <span className="mr-3.5 w-[42px] shrink-0 select-none text-right text-[#5d5a99]">{n}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditing(editing === n ? null : n)}
+                  aria-label={t("grade.commentLine", { n })}
+                  aria-expanded={editing === n}
+                  className="mr-3.5 w-[42px] shrink-0 select-none text-right text-[#5d5a99] hover:text-[#d9f99d] focus-visible:text-[#d9f99d] focus-visible:outline-none"
+                >
+                  {n}
+                </button>
+              )}
               <code className="whitespace-pre">{content || " "}</code>
             </div>
             {notes.map((c) => (
@@ -166,7 +186,7 @@ function TextFile({ submissionId, attachment, comments, onAddComment, onDeleteCo
                 ) : null}
               </div>
             ))}
-            {editing === n ? (
+            {editing === n && onAddComment ? (
               <LineCommentEditor
                 line={n}
                 onCancel={() => setEditing(null)}
