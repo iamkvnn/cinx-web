@@ -26,16 +26,16 @@ interface DoneLogProps {
   now: number;
 }
 
-/** Where "Xem" opens the item: the old course tabs, the certificates page or the editor. */
+/** Where "Xem" opens the lesson, review list, certificate history or the rejected course. */
 function viewHref(a: InstructorActivity) {
-  const course = `/instructor/courses/${a.courseId}`;
+  const course = `/instructor/courses/${encodeURIComponent(a.courseId)}`;
   const map: Record<InboxKind, string> = {
-    GRADING: `${course}?tab=assignments`,
-    QUIZ_ESSAYS: `${course}?tab=quizzes`,
-    QUESTIONS: `${course}?tab=engagement`,
-    REVIEWS: `${course}?tab=engagement`,
-    CERTIFICATES: "/instructor/certificates",
-    COURSE_REJECTED: `/instructor/courses/edit/${a.courseId}`,
+    GRADING: `${course}/work?done=${encodeURIComponent(a.targetId)}`,
+    QUIZ_ESSAYS: `${course}/quizzes?quiz=${encodeURIComponent(a.targetId)}`,
+    QUESTIONS: `/learning/${encodeURIComponent(a.courseId)}?lessonId=${encodeURIComponent(a.targetId)}&tab=qna`,
+    REVIEWS: `/courses/${encodeURIComponent(a.courseId)}#reviews`,
+    CERTIFICATES: `/instructor/certificates?course=${encodeURIComponent(a.courseId)}${a.action === "CERTIFICATE_APPROVED" ? "&status=APPROVED" : a.action === "CERTIFICATE_REJECTED" ? "&status=REJECTED" : ""}`,
+    COURSE_REJECTED: `${course}/edit`,
   };
   return map[a.kind] ?? course;
 }

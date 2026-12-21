@@ -11,7 +11,7 @@ import { Button } from "@/shared/ui/Button";
 import { StateCard } from "@/shared/ui/learn/StateCard";
 import type { LearningPathDraftPayload } from "@/shared/types";
 import { useInvalidatePaths } from "../lib/paths-data";
-import { draftTypeOf, lessonsOfCourses } from "../workspace/assistant-draft";
+import { draftTypeOf, lessonsOfFeaturedPath } from "../workspace/assistant-draft";
 import { curriculumQuery } from "../workspace/workspace-data";
 
 /**
@@ -35,17 +35,22 @@ export function NewPathRoute() {
     const start = params.get("start") ?? "ai";
     const template = params.get("template");
     const path = params.get("path");
-    const lessonsOf = async (courseIds: string[]) => {
+    const lessonsOf = async (courseIds: string[], items?: { courseId: string; lessonId: string; orderIndex: number; phase?: string | null }[]) => {
       const lists = await Promise.all(courseIds.map((id) => queryClient.fetchQuery(curriculumQuery(id))));
       const byCourse = new Map(courseIds.map((id, i) => [id, lists[i]]));
-      return lessonsOfCourses(courseIds, (id) => byCourse.get(id));
+      return lessonsOfFeaturedPath(courseIds, items, (id) => byCourse.get(id));
     };
 
     async function seed(): Promise<LearningPathDraftPayload | null> {
       if (start === "template" && template) {
         const featured = (await FeaturedApi.getFeaturedPath(template)).data;
         if (!featured) throw new Error("template not found");
-        return { title: featured.name, description: featured.description ?? null, items: await lessonsOf(featured.courses.map((c) => c.id!).filter(Boolean)) };
+        const courseIds = featured.courses.map((course) => course.id!).filter(Boolean);
+        return {
+          title: featured.name,
+          description: featured.description ?? null,
+          items: await lessonsOf(courseIds, featured.items),
+        };
       }
       if ((start === "edit" || start === "copy") && path) {
         const existing = (await LearningPathApi.getLearningPath(path)).data;

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import { toApiError } from "@/shared/api/errors";
 import { uploadFileWithPresignedUrl } from "@/shared/lib/presigned-upload";
+import { ASSISTANT_MATERIAL_TYPES, hasAllowedFileType } from "@/shared/lib/upload-policy";
 import { useConfirmStore } from "@/shared/stores/confirm-store";
 import { useToastStore } from "@/shared/stores/toast-store";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/shared/ui/DropdownMenu";
@@ -34,8 +35,14 @@ export function MaterialsMenu({ courseId }: { courseId: string }) {
   });
 
   async function upload(file: File) {
+    if (!hasAllowedFileType(file.type, ASSISTANT_MATERIAL_TYPES)) {
+      addToast(t("instructor.materials.unsupported"), "error");
+      if (input.current) input.current.value = "";
+      return;
+    }
     if (file.size > MAX_BYTES) {
       addToast(t("instructor.materials.tooLarge"), "error");
+      if (input.current) input.current.value = "";
       return;
     }
     setBusy(true);

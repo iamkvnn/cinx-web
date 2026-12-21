@@ -116,6 +116,7 @@ export function mmss(totalSeconds: number) {
 export function parseMmss(text: string) {
   const parts = text.trim().split(":").map((p) => p.trim());
   if (!parts.length || parts.some((p) => !/^\d+$/.test(p)) || parts.length > 3) return null;
+  if (parts.length > 1 && parts.slice(1).some((part) => Number(part) >= 60)) return null;
   return parts.reduce((total, p) => total * 60 + Number(p), 0);
 }
 
