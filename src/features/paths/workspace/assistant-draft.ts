@@ -216,6 +216,29 @@ export function lessonsOfCourses(courseIds: string[], lessonsOf: (courseId: stri
   return courseIds.flatMap((courseId) => (lessonsOf(courseId) ?? []).map((l) => ({ courseId, lessonId: l.lessonId })));
 }
 
+/** The lessons explicitly chosen for a featured template; old paths without selections keep all course lessons. */
+export function lessonsOfFeaturedPath(
+  courseIds: string[],
+  items: { courseId: string; lessonId: string; orderIndex: number; phase?: string | null }[] | null | undefined,
+  lessonsOf: (courseId: string) => CurriculumLesson[] | undefined,
+) {
+  if (!items?.length) return lessonsOfCourses(courseIds, lessonsOf);
+  const includedCourses = new Set(courseIds);
+  const available = new Map(
+    courseIds.flatMap((courseId) => (lessonsOf(courseId) ?? []).map((lesson) => [
+      JSON.stringify([courseId, lesson.lessonId]),
+      { courseId, lessonId: lesson.lessonId },
+    ] as const)),
+  );
+  return [...items]
+    .sort((a, b) => a.orderIndex - b.orderIndex)
+    .flatMap((item) => {
+      if (!includedCourses.has(item.courseId)) return [];
+      const lesson = available.get(JSON.stringify([item.courseId, item.lessonId]));
+      return lesson ? [{ ...lesson, ...(item.phase ? { phase: item.phase } : {}) }] : [];
+    });
+}
+
 export function draftTypeOf(payload: LearningPathDraftPayload): LearningPathDraftType {
   return payload.pathId ? "learning_path.replace_items" : "learning_path.create";
 }
