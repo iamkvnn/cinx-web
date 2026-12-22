@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const PORT = 5175;
+const PORT = Number(process.env.FLOW_PORT ?? 5175);
 
 /**
  * UI-flow tests: the real app in a real browser, with every `/api/v1` request answered by the test
