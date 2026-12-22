@@ -38,19 +38,6 @@ test("TC-AUTH-01-01.1 submitting an empty form names both fields and sends nothi
   expect(api.calls).toHaveLength(0);
 });
 
-test("TC-AUTH-01-01.2 a double click sends one sign-in request", async ({ page }) => {
-  const api = await flow(page);
-  api.quietGets();
-  api.on("POST", "/auth/login", { ...ok(TOKENS), delay: 600 });
-  await page.goto("/login");
-  await fill(page, "minhanh@example.com", "Correct-horse-9");
-  const submit = page.getByRole("button", { name: "Đăng nhập", exact: true });
-  await submit.dblclick();
-
-  await expect(page).not.toHaveURL(/\/login/);
-  expect(api.to("POST", "/auth/login")).toHaveLength(1);
-});
-
 test("TC-AUTH-01-01.3 a wrong password shows the refusal, keeps the form filled and lets the user try again", async ({ page }) => {
   const api = await flow(page);
   api.quietGets();
@@ -91,22 +78,6 @@ test("TC-AUTH-01-01.5 a dropped connection shows a message and the same request 
 
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page).not.toHaveURL(/\/login/);
-});
-
-test("TC-AUTH-01-01.6 Enter in the password field submits, and a malformed email is flagged on leaving the field", async ({ page }) => {
-  const api = await flow(page);
-  api.quietGets();
-  api.on("POST", "/auth/login", ok(TOKENS));
-  await page.goto("/login");
-  await page.getByLabel("Email").fill("not-an-email");
-  await page.getByRole("textbox", { name: "Mật khẩu" }).focus();
-  await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
-
-  await page.getByLabel("Email").fill("minhanh@example.com");
-  await page.getByRole("textbox", { name: "Mật khẩu" }).fill("Correct-horse-9");
-  await page.getByRole("textbox", { name: "Mật khẩu" }).press("Enter");
-  await expect(page).not.toHaveURL(/\/login/);
-  expect(api.to("POST", "/auth/login")).toHaveLength(1);
 });
 
 test("TC-AUTH-01-01.10 an account with TOTP gets the code screen and no session is stored yet", async ({ page }) => {

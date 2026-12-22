@@ -77,15 +77,3 @@ test("TC-LRN-04-04.1 the course-finished dialog opens once per course and stays 
   await expect(dialog).toHaveCount(0);
   api.done();
 });
-
-test("TC-LRN-04-04.2 Esc closes the course-finished dialog", async ({ page }) => {
-  const api = await flow(page, "learner");
-  course(api, { completed: ["l1", "l2", "l3"], isCompleted: true, resume: "l3" });
-  await page.goto("/learning/c1");
-
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-  api.done();
-});

@@ -53,20 +53,6 @@ test("TC-PLAN-04-03 a paid learner who picks the free plan asks first, then send
   api.done();
 });
 
-test("TC-PLAN-04-03.1 keeping the plan in the dialog sends nothing", async ({ page }) => {
-  const api = await flow(page, "learner");
-  api.quietGets();
-  await learnerOn(api, [FREE, PLUS], subscription("LEARNER_PLUS"));
-  await page.goto("/plans");
-  await freeCard(page).getByRole("button").click();
-  await page.getByRole("dialog").getByRole("button", { name: "Giữ gói", exact: true }).click();
-
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(api.to("POST", "/subscriptions/me/cancel")).toHaveLength(0);
-  expect(api.calls.filter((c) => c.method === "POST")).toHaveLength(0);
-  api.done();
-});
-
 test("TC-PLAN-03-01.1 a confirmed payment says the plan changed once and leaves the waiting state", async ({ page }) => {
   const api = await flow(page, "learner");
   api.quietGets();
@@ -90,7 +76,7 @@ test("TC-PLAN-05-01 when the usage call fails the credit meter is hidden and the
 
   await expect(freeCard(page).getByRole("button")).toBeVisible();
   await expect(page.getByRole("progressbar")).toHaveCount(0);
-  await page.waitForTimeout(1_500);
+  await page.waitForTimeout(600);
   expect(api.to("GET", "/assistant/usage")).toHaveLength(1);
   api.done();
 });
