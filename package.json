@@ -15,6 +15,7 @@
     "ui:check": "playwright test",
     "ui:shots": "playwright test --project=m390 --project=t768 --project=d1440 --project=d1920",
     "e2e:system": "playwright test -c playwright.system.config.ts",
+    "e2e:system:full": "node e2e/system/full.mjs",
     "e2e:flow": "playwright test -c playwright.flow.config.ts"
   },
   "packageManager": "pnpm@11.18.0",
