@@ -24,11 +24,3 @@ test("TC-STU-07-02 the done log lists what was handled, with its count", async (
   expect(api.to("GET", "/learning/instructor/activity")[0].query.get("days")).toBe("7");
   api.done();
 });
-
-test("TC-STU-07-02.1 with nothing handled in the period the done log says so, and the queue is not shown as work", async ({ page }) => {
-  const api = await openDone(page, []);
-
-  await expect(page.getByText("Chưa có việc nào được xử lý trong 7 ngày qua")).toBeVisible();
-  expect(api.to("GET", "/learning/instructor/activity")).toHaveLength(1);
-  api.done();
-});

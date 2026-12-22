@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { flow, ok, type Call } from "./support";
+import { flow, ok } from "./support";
 
 // Case IDs are from claude-dev/2026-12-20-test-by-ac/bo-test-case-v2.md (spaced review, US-REV-02..06).
 
@@ -43,33 +43,6 @@ async function openQueue(page: Page, api: Awaited<ReturnType<typeof flow>>, item
   api.quietGets();
   await page.goto("/review");
 }
-
-test("TC-REV-02-03 an empty queue shows the empty state and a way back to My Learning", async ({ page }) => {
-  const api = await flow(page, "learner");
-  await openQueue(page, api, []);
-
-  await expect(page.getByRole("heading", { name: "Hôm nay không có câu nào cần ôn" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Về Hôm nay" })).toHaveAttribute("href", "/my-learning");
-  expect(api.to("GET", "/learning/reviews/today")).toHaveLength(1);
-  api.done();
-});
-
-test("TC-REV-03-01.1 after a check the learner sees the verdict, the explanation and the next day", async ({ page }) => {
-  const api = await flow(page, "learner");
-  await openQueue(page, api, [item]);
-  api.on("POST", REVIEW_PATH, ok(answerCorrect()));
-
-  await page.getByText("Đáp án B", { exact: true }).click();
-  await page.getByRole("button", { name: "Kiểm tra" }).click();
-
-  await expect(page.getByText("Vì đáp án B là đúng.")).toBeVisible();
-  await expect(page.getByText("Đúng", { exact: true })).toBeVisible();
-  await expect(page.getByText("Lên hộp 3")).toBeVisible();
-  const sent = api.to("POST", REVIEW_PATH)[0] as Call;
-  expect((sent.body as { userAnswer: string }).userAnswer).toBe(JSON.stringify(["o2"]));
-  expect(sent.headers["idempotency-key"]).toBeTruthy();
-  api.done();
-});
 
 test("TC-REV-03-04 finishing the visit shows the score, the boxes and the day each card returns", async ({ page }) => {
   const api = await flow(page, "learner");

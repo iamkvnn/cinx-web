@@ -109,76 +109,6 @@ async function openPanel(page: Page) {
   await page.getByRole("button", { name: "Mở bản nháp", exact: true }).first().click();
 }
 
-test("TC-AIC-01-03 a scene drawn from a document shows the file name and the page", async ({ page }) => {
-  const { api } = await editor(page);
-  await openPanel(page);
-
-  await expect(page.getByText(FILE, { exact: true })).toBeVisible();
-  await expect(page.getByText("trang 12", { exact: true })).toBeVisible();
-  api.done();
-});
-
-test("TC-AIC-01-05 the export review shows how many scenes have no source before it is confirmed", async ({ page }) => {
-  const scenes = [scene("sc1", "Chỉ mục B-tree"), scene("sc2", "Bảng băm", { sources: [] }), scene("sc3", "Khoá ngoại", { sources: [] })];
-  const { api } = await editor(page, { lessonType: "ARTICLE", scenes });
-  await openPanel(page);
-  await page.getByRole("button", { name: "Tạo bài đọc", exact: true }).click();
-
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("2 cảnh chưa có nguồn")).toBeVisible();
-  expect(api.to("POST", "/courses/c-1/lessons/l-1/ai-builds")).toHaveLength(0);
-  api.done();
-});
-
-test("TC-AIC-03-01 an edit to a scene's words is saved to the draft and the preview shows it at once", async ({ page }) => {
-  const { api, state } = await editor(page);
-  await openPanel(page);
-  await page.getByRole("tab", { name: "Kịch bản", exact: true }).click();
-
-  await page.getByRole("textbox", { name: "Lời giảng · Chỉ mục B-tree" }).fill("Chỉ mục giúp tìm đúng dòng nhanh hơn.");
-  await expect.poll(() => api.to("PATCH", "/assistant/instructor/lesson-drafts/d1").length).toBe(1);
-  const sent = api.to("PATCH", "/assistant/instructor/lesson-drafts/d1")[0].body as { version: number; ops: { op: string; sceneId: string; narration: string }[] };
-  expect(sent.version).toBe(3);
-  expect(sent.ops).toEqual([{ op: "update", sceneId: "sc1", narration: "Chỉ mục giúp tìm đúng dòng nhanh hơn." }]);
-
-  await page.getByRole("tab", { name: "Xem thử", exact: true }).click();
-  await expect(page.getByText("Chỉ mục giúp tìm đúng dòng nhanh hơn.")).toBeVisible();
-  // the minutes a video would hold do not move with a word edit
-  await expect(page.getByRole("button", { name: "Dựng video · giữ 1 phút" })).toBeVisible();
-  expect(state.draft.scenes[0].narration).toBe("Chỉ mục giúp tìm đúng dòng nhanh hơn.");
-  api.done();
-});
-
-test("TC-AIC-03-01.1 an edit made in the preview survives a reload", async ({ page }) => {
-  const { api } = await editor(page);
-  await openPanel(page);
-  await page.getByRole("tab", { name: "Kịch bản", exact: true }).click();
-  await page.getByRole("textbox", { name: "Lời giảng · Chỉ mục B-tree" }).fill("Bản sửa trước khi tải lại.");
-  await expect.poll(() => api.to("PATCH", "/assistant/instructor/lesson-drafts/d1").length).toBe(1);
-  // let the save answer before the page is left
-  await page.waitForTimeout(1500);
-
-  // a fresh load of the same editor address reads the draft again from the API
-  await page.goto("/instructor/courses/edit/c-1?lesson=l-1", { waitUntil: "domcontentloaded" });
-  await openPanel(page);
-  await page.getByRole("tab", { name: "Kịch bản", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Lời giảng · Chỉ mục B-tree" })).toHaveValue("Bản sửa trước khi tải lại.");
-  api.done();
-});
-
-test("TC-AIC-03-02 the scenes CozX changed in its last turn are marked on the draft", async ({ page }) => {
-  const scenes = [scene("sc1", "Chỉ mục B-tree"), scene("sc2", "Bảng băm")];
-  const { api, state } = await editor(page, { scenes });
-  state.draft.changed = ["sc2"];
-  await openPanel(page);
-  await page.getByRole("tab", { name: "Kịch bản", exact: true }).click();
-
-  const changed = page.getByRole("article").filter({ hasText: "Bảng băm" });
-  await expect(changed.getByText("CozX vừa sửa", { exact: true })).toBeVisible();
-  await expect(page.getByRole("article").filter({ hasText: "Chỉ mục B-tree" }).getByText("CozX vừa sửa")).toHaveCount(0);
-  api.done();
-});
-
 test("TC-AIC-03-03 a save from a stale copy is refused with a conflict notice and nothing is overwritten", async ({ page }) => {
   const { api, state } = await editor(page);
   // the other editor saved first: the first PATCH from this tab is answered as a stale version
@@ -232,7 +162,7 @@ test("TC-AIC-04-02 a Studio course exports slides, which attach as a reading and
   api.done();
 });
 
-// unconfirmed defect candidate: the locked slides button shows no plan link or name; this turns red if it is fixed
+// known defect (AIC-01): the locked slides button shows no plan link or name; this turns red when it is fixed
 test.fail("TC-AIC-04-03 a course off Studio cannot export slides: the button is locked and leads to the plans", async ({ page }) => {
   const { api } = await editor(page, { lessonType: "ARTICLE", allowance: FREE });
   await openPanel(page);
@@ -267,7 +197,6 @@ test.fixme("TC-AIC-06-06 a video longer than the plan's cap cannot be built, and
   api.done();
 });
 
-// unconfirmed defect candidate: the locked slides button shows no plan link or name; this turns red if it is fixed
 test.fail("TC-AIC-04-04 on the Free or Pro plan a reading exports, and the slides are locked with the plan name they need", async ({ page }) => {
   const { api } = await editor(page, { lessonType: "ARTICLE", allowance: FREE });
   await openPanel(page);

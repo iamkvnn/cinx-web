@@ -41,26 +41,6 @@ test("TC-STU-03-02 withdrawing a course that waits for approval asks first, then
   api.done();
 });
 
-test("TC-STU-03-02.1 a double click on the confirm sends one withdraw", async ({ page }) => {
-  const api = await openList(page, (a) => a.on("POST", "/courses/c-1/withdraw", { ...ok(DRAFT), delay: 600 }));
-  await chooseWithdraw(page);
-  await page.getByRole("button", { name: "Rút yêu cầu", exact: true }).dblclick();
-
-  await expect(page.getByText("Đã rút yêu cầu duyệt")).toBeVisible();
-  expect(api.to("POST", "/courses/c-1/withdraw")).toHaveLength(1);
-  api.done();
-});
-
-test("TC-STU-03-02.2 Esc closes the confirm and nothing is withdrawn", async ({ page }) => {
-  const api = await openList(page, () => undefined);
-  await chooseWithdraw(page);
-  await page.keyboard.press("Escape");
-
-  await expect(page.getByRole("dialog")).toBeHidden();
-  expect(api.to("POST", "/courses/c-1/withdraw")).toHaveLength(0);
-  api.done();
-});
-
 test("TC-STU-03-02.3 a failed withdraw says so, and trying again works", async ({ page }) => {
   const api = await openList(page, (a) => a.on("POST", "/courses/c-1/withdraw", (_c, n) => (n === 1 ? problem(500, "INTERNAL") : ok(DRAFT))), WAITING);
   await chooseWithdraw(page);

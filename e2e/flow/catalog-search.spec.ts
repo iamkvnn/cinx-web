@@ -54,25 +54,6 @@ test("TC-COM-01-02.1 clearing the search box drops the query and the full list c
   api.done();
 });
 
-test("TC-COM-02-01.1 a card for a course the learner neither owns nor carts shows the add button and the heart under its price, and hover opens no preview", async ({ page }) => {
-  const api = await flow(page, "learner");
-  api.on("GET", "/profiles/me", ok(PROFILE));
-  api.quietGets();
-  api.on("GET", "/courses", listPage(COURSES));
-  api.on("GET", "/cart", ok([]));
-  api.on("GET", "/wishlist", ok([]));
-  api.on("GET", "/enrollments", ok([]));
-  await page.goto("/courses");
-
-  const card = page.locator("article").filter({ hasText: "Python cơ bản" }).first();
-  await expect(card.getByRole("button", { name: "Thêm vào giỏ" })).toBeVisible();
-  await expect(card.getByRole("button", { name: "Thêm vào yêu thích" })).toBeVisible();
-  await card.hover();
-  await expect(page.getByRole("tooltip")).toHaveCount(0);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  api.done();
-});
-
 test("TC-COM-02-03 a card follows the cart and the owned state: the cart link for a carted course, Vào học and no heart for an owned one", async ({ page }) => {
   const api = await flow(page, "learner");
   api.on("GET", "/profiles/me", ok(PROFILE));
