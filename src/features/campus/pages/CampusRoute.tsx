@@ -74,6 +74,31 @@ function previewStart(): { phase: "lobby" | "world"; start?: CampusOptions["star
 // standing on pad B (the second answer) of the arena
 const ARENA_PAD = { x: ZX - 13 + 3.2, z: -3 - 3.2 };
 
+/** From the player's "Học cùng ở campus": the lesson to pin once the viewer is in the zone. */
+function usePendingLesson(params: URLSearchParams) {
+  const [pending, setPending] = useState(() => {
+    const courseId = params.get("course"), lessonId = params.get("lesson");
+    return courseId && lessonId ? { courseId, lessonId } : null;
+  });
+  const done = useCallback(() => setPending(null), []);
+  return [pending, done] as const;
+}
+
+/** The live rooms: joined in the app unless the Plaza refused; previews stay offline unless they ask (`cmp-live`). */
+function useCampusRooms(clubs: { id: string }[], pickedRoom: string | undefined) {
+  const [offline, setOffline] = useState(false);
+  const wantsLive = !offline && (isPreviewFrame() ? import.meta.env.DEV && previewProposal("cmp-live") : !!getAccessToken());
+  const clubIds = useMemo(() => new Set(clubs.map((c) => c.id)), [clubs]);
+  // joining a friend from the lobby enters their Plaza channel
+  const [friendRoom, setFriendRoom] = useState<string | undefined>();
+  const live = useMemo(() => (wantsLive ? {
+    token: () => (isPreviewFrame() ? (window as Window & { __campusToken?: string }).__campusToken : getAccessToken()),
+    isClub: (id: string) => clubIds.has(id),
+    plazaRoom: () => friendRoom ?? pickedRoom,
+  } : undefined), [wantsLive, clubIds, pickedRoom, friendRoom]);
+  return { setOffline, clubIds, setFriendRoom, live };
+}
+
 /** 2D or 3D: the viewer's choice, else the device's, stepping down when 3D runs slowly. */
 function useCampusView() {
   const [{ view, auto }, setViewState] = useState(initialView);
@@ -170,12 +195,7 @@ export function CampusRoute() {
   const [snap, setSnap] = useState<CampusSnapshot | null>(null);
   const [handle, setHandle] = useState<CampusHandle | null>(null);
   const [startZone, setStartZone] = useState<string | undefined>(params.get("zone") ?? undefined);
-  // from the player's "Học cùng ở campus": the lesson to pin once the viewer is in the zone
-  const [pendingLesson, setPendingLesson] = useState(() => {
-    const courseId = params.get("course"), lessonId = params.get("lesson");
-    return courseId && lessonId ? { courseId, lessonId } : null;
-  });
-  const pendingDone = useCallback(() => setPendingLesson(null), []);
+  const [pendingLesson, pendingDone] = usePendingLesson(params);
   const [action, setAction] = useState<Hotspot | null>(null);
   // `&thread=` (a reply's notification) opens the board on that thread once the viewer is in the place
   useBoardDeepLink(params.get("thread"), params.get("zone"), snap);
@@ -188,19 +208,9 @@ export function CampusRoute() {
   // the zone the viewer is in (the world reports it once they pass a gate), else the one they were sent to
   const clubsQuery = useCampusClubs();
   const clubs = useMemo(() => clubsQuery.data ?? [], [clubsQuery.data]);
-  // live in the service's rooms in the app; previews stay offline unless they ask (`cmp-live`, a token from the harness)
-  const [offline, setOffline] = useState(false);
-  const wantsLive = !offline && (isPreviewFrame() ? import.meta.env.DEV && previewProposal("cmp-live") : !!getAccessToken());
-  const clubIds = useMemo(() => new Set(clubs.map((c) => c.id)), [clubs]);
   // the channel picked in the lobby is joined by its room id; without a pick matchmaking seats the viewer
   const pickedRoom = picked === null ? undefined : openChannels.find((c) => c.channel === picked)?.roomId;
-  // joining a friend from the lobby enters their Plaza channel
-  const [friendRoom, setFriendRoom] = useState<string | undefined>();
-  const live = useMemo(() => (wantsLive ? {
-    token: () => (isPreviewFrame() ? (window as Window & { __campusToken?: string }).__campusToken : getAccessToken()),
-    isClub: (id: string) => clubIds.has(id),
-    plazaRoom: () => friendRoom ?? pickedRoom,
-  } : undefined), [wantsLive, clubIds, pickedRoom, friendRoom]);
+  const { setOffline, clubIds, setFriendRoom, live } = useCampusRooms(clubs, pickedRoom);
   const friends = useOnlineFriends();
   const toast = useToastStore((s) => s.addToast);
   const [creating, setCreating] = useState(false);

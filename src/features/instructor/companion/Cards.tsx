@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { studioKeys } from "../lib/studio-keys";
 import { BuildFailure } from "./BuildFailure";
@@ -211,6 +211,69 @@ function PermitNote({ failure, limit, left, need, cap, live }: {
   return t(live ? "companion.permitNoteLive" : "companion.permitNote");
 }
 
+/** The build this card started: the one it tracks, else the one of its chat turn. */
+function permittedBuild(builds: NonNullable<ReturnType<typeof useAiBuilds>["data"]>["builds"] | undefined, draftId: string, tracked?: string, chatTurnId?: string) {
+  return builds?.find((b) => b.kind === "VIDEO" && b.draftId === draftId &&
+    (tracked ? b.id === tracked : Boolean(chatTurnId) && b.chatTurnId === chatTurnId));
+}
+
+/** Allow is off while another build runs, the card cannot start one, or the draft has moved on. */
+function permitBlocked({ others, asked, allowed, started, draft, draftId }: {
+  others?: { status: string }[]; asked: boolean; allowed: boolean; started: boolean;
+  draft: ReturnType<typeof useLessonDraft>["data"]; draftId: string;
+}) {
+  if (others?.some((b) => b.status === "RUNNING" || b.status === "QUEUED")) return true;
+  if (!asked || !allowed || started) return true;
+  return draft?.id !== draftId || draft.status !== "OPEN";
+}
+
+function BuildRetry({ build, courseId, lessonId, draft, voice }: {
+  build: ComponentProps<typeof BuildFailure>["build"]; courseId: string; lessonId: string;
+  draft: ReturnType<typeof useLessonDraft>["data"]; voice: string;
+}) {
+  const { t } = useTranslation("studio");
+  const again = () => {
+    if (draft) useCompanion.getState().requestBuild({ courseId, lessonId, draftId: draft.id, seconds: draft.seconds, voice });
+  };
+  return (
+    <>
+      <BuildFailure build={build} />
+      <CardAction icon={Video} disabled={!draft || draft.status !== "OPEN"} onClick={again}>{t("lessonAi.buildAgain")}</CardAction>
+    </>
+  );
+}
+
+type Build = NonNullable<ReturnType<typeof permittedBuild>>;
+
+/** What follows the card: the steps while it builds, then the video, or why there is none. */
+function BuildOutcome({ builds, build, view, tracked, courseId, lessonId, draft, voice, courseStyle, minutes, length, onStop, onWatch, attaching, onAttach, onDismiss }: {
+  builds: ReturnType<typeof useAiBuilds>; build?: Build; view: ReturnType<typeof videoBuildView>; tracked?: string; courseId: string; lessonId: string;
+  draft: ReturnType<typeof useLessonDraft>["data"]; voice: string; courseStyle: ReturnType<typeof useCourseStyle>["data"]; minutes: number; length: string;
+  onStop: (id: string) => void; onWatch: () => void; attaching: ReturnType<typeof useAttachBuild>["state"]; onAttach: (build: Build) => void; onDismiss?: () => void;
+}) {
+  const { t } = useTranslation("studio");
+  return (
+    <>
+      {builds.isError ? <CardAction onClick={() => void builds.refetch()}>{t("lessonAi.buildLoadError")}</CardAction> : null}
+      {tracked && !build ? <span role="status">{t("lessonAi.buildSync")}</span> : null}
+      {view?.state === "running" ? <BuildSteps percent={build?.percent ?? 0} voice={voice} scenes={draft?.scenes.length ?? 0} onStop={() => build && onStop(build.id)} /> : null}
+      {view?.state === "failed" ? <BuildRetry build={view.build} courseId={courseId} lessonId={lessonId} draft={draft} voice={voice} /> : null}
+      {build?.status === "READY" || build?.status === "ATTACHED" ? (
+        <BuildResult attached={build.status === "ATTACHED"} stale={view?.state === "stale"} meta={t("companion.resultMeta", { length, minutes })}
+          preview={firstScene(draft, courseStyle)} onWatch={onWatch} attaching={attaching} onAttach={() => onAttach(build)} />
+      ) : null}
+      {build?.status === "CANCELLED" ? <p role="status">{t("lessonAi.buildCancelDone")}</p> : null}
+      {onDismiss && build && view?.state !== "running" ? <CardAction onClick={onDismiss}>{t("lessonAi.buildDismiss")}</CardAction> : null}
+    </>
+  );
+}
+
+function firstScene(draft: ReturnType<typeof useLessonDraft>["data"], courseStyle: ReturnType<typeof useCourseStyle>["data"]) {
+  const first = draft?.scenes[0];
+  if (!first) return undefined;
+  return <SceneView scene={first} style={courseStyle?.style} lessonSet={draft?.layoutSet} assets={courseStyle?.assets} still />;
+}
+
 function BuildPermit({ plan, need, length, exact, voice, onVoice, note, allowedAt, blocked, onAllow, onLater }: {
   plan: ReturnType<typeof planOf>; need: number; length: string; exact: boolean; voice: string; onVoice: (voice: string) => void;
   note: ReactNode; allowedAt?: string; blocked?: boolean; onAllow: () => void; onLater: () => void;
@@ -298,9 +361,7 @@ export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseI
   const [folded, setFolded] = useState(false);
   const [failure, setFailure] = useState<"busy" | "minutes" | "failed" | null>(null);
   const plan = planOf(builds.data?.allowance);
-  const build = builds.data?.builds.find((b) => b.kind === "VIDEO" && b.draftId === permission.draftId &&
-    (tracked ? b.id === tracked : Boolean(chatTurnId) && b.chatTurnId === chatTurnId))
-    ?? actions.start.data;
+  const build = permittedBuild(builds.data?.builds, permission.draftId, tracked, chatTurnId) ?? actions.start.data;
   const exportedVoice = build?.voice;
   const seconds = build?.estimatedSeconds ?? (draft?.id === permission.draftId ? draft.seconds : permission.seconds);
   const need = build?.heldMinutes ?? Math.ceil(seconds / 60);
@@ -308,8 +369,6 @@ export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseI
   const voice = knownVoice(exportedVoice) ? exportedVoice : selectedVoice;
   const view = videoBuildView(build ? [build] : [], draft ?? undefined);
   const allowedAt = build ? hhmm(build.createdAt, i18n.language) : undefined;
-  const scenes = draft?.scenes.length ?? 0;
-  const first = draft?.scenes[0];
 
   const watch = () => {
     useCompanion.getState().set({ art: "closed" });
@@ -336,40 +395,21 @@ export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseI
   const note = build ? null : <PermitNote failure={failure} limit={limit} left={plan.minutesLeft} need={need} cap={plan.known ? plan.maxVideoMinutes : 0} live={row?.lifecycle === "LIVE"} />;
 
   if (folded && !allowedAt) return <p className="m-0 rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-fg-muted">{t("companion.permitLater")}</p>;
-  const minutes = build?.chargedMinutes ?? build?.heldMinutes ?? need;
-  const busy = builds.data?.builds.some((b) => b.status === "RUNNING" || b.status === "QUEUED");
-  const notHere = (!local && !chatTurnId) || !plan.known || Boolean(limit) || builds.isError;
-  const started = actions.start.isPending || Boolean(tracked);
+  const blocked = permitBlocked({
+    others: builds.data?.builds, asked: Boolean(local) || Boolean(chatTurnId), allowed: plan.known && !limit && !builds.isError,
+    started: actions.start.isPending || Boolean(tracked), draft, draftId: permission.draftId,
+  });
   return (
     <div ref={card} tabIndex={local ? -1 : undefined} className="flex flex-col gap-3 rounded-xl outline-none focus:ring-2 focus:ring-brand/60">
       <BuildPermit
         plan={plan} need={need} length={clock(build?.durationSeconds ?? seconds)} exact={build?.durationSeconds != null}
         voice={voice} onVoice={setVoice} note={note} allowedAt={allowedAt}
-        blocked={busy || notHere || started || draft?.id !== permission.draftId || draft.status !== "OPEN"}
+        blocked={blocked}
         onAllow={() => void allow()} onLater={later}
       />
-      {builds.isError ? <CardAction onClick={() => void builds.refetch()}>{t("lessonAi.buildLoadError")}</CardAction> : null}
-      {tracked && !build ? <span role="status">{t("lessonAi.buildSync")}</span> : null}
-      {view?.state === "running" ? <BuildSteps percent={build?.percent ?? 0} voice={voice} scenes={scenes} onStop={() => build && actions.cancel.mutate(build.id)} /> : null}
-      {view?.state === "failed" ? (
-        <>
-          <BuildFailure build={view.build} />
-          <CardAction icon={Video} disabled={!draft || draft.status !== "OPEN"} onClick={() => {
-            if (draft) useCompanion.getState().requestBuild({
-              courseId, lessonId: permission.lessonId, draftId: draft.id, seconds: draft.seconds, voice,
-            });
-          }}>{t("lessonAi.buildAgain")}</CardAction>
-        </>
-      ) : null}
-      {build?.status === "READY" || build?.status === "ATTACHED" ? (
-        <BuildResult attached={build.status === "ATTACHED"} stale={view?.state === "stale"} meta={t("companion.resultMeta", { length: clock(build?.durationSeconds ?? seconds), minutes })}
-          preview={first ? <SceneView scene={first} style={courseStyle?.style} lessonSet={draft?.layoutSet} assets={courseStyle?.assets} still /> : undefined}
-          onWatch={watch} attaching={attaching} onAttach={() => void attach(build)} />
-      ) : null}
-      {build?.status === "CANCELLED" ? <p role="status">{t("lessonAi.buildCancelDone")}</p> : null}
-      {local && build && view?.state !== "running" ? (
-        <CardAction onClick={later}>{t("lessonAi.buildDismiss")}</CardAction>
-      ) : null}
+      <BuildOutcome builds={builds} build={build} view={view} tracked={tracked} courseId={courseId} lessonId={permission.lessonId} draft={draft} voice={voice}
+        courseStyle={courseStyle} minutes={build?.chargedMinutes ?? build?.heldMinutes ?? need} length={clock(build?.durationSeconds ?? seconds)}
+        onStop={(id) => actions.cancel.mutate(id)} onWatch={watch} attaching={attaching} onAttach={(made) => void attach(made)} onDismiss={local ? later : undefined} />
     </div>
   );
 }
