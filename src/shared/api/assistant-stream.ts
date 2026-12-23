@@ -69,9 +69,18 @@ function refused(error: unknown) {
   return Boolean(status && status < 500 && status !== 408);
 }
 
+/** Redraws the turn from a newer snapshot; returns the last frame now shown. */
+function applySnapshot(options: FollowOptions, snapshot: Awaited<ReturnType<FollowOptions["snapshot"]>>, turnId: string, seq: number) {
+  if (snapshot.turnId !== turnId || snapshot.lastSeq < seq) throw new Error("Stale snapshot");
+  if (snapshot.lastSeq === seq && snapshot.status === "RUNNING") return seq;
+  options.reset(snapshot);
+  for (const event of snapshot.events) options.onEvent(event);
+  return snapshot.lastSeq;
+}
+
 /** Once the log cannot be read, polls the turn's snapshot until it stops running. */
 async function pollSnapshot(options: FollowOptions, seen: number) {
-  const { signal, current, onEvent, reconnecting } = options;
+  const { signal, current, reconnecting } = options;
   const { turnId, phase } = current();
   if (signal.aborted || phase !== "streaming" || !turnId) return;
   let seq = seen;
@@ -82,12 +91,7 @@ async function pollSnapshot(options: FollowOptions, seen: number) {
     try {
       const snapshot = await options.snapshot(turnId, signal);
       if (signal.aborted) return;
-      if (snapshot.turnId !== turnId || snapshot.lastSeq < seq) throw new Error("Stale snapshot");
-      if (snapshot.lastSeq > seq || snapshot.status !== "RUNNING") {
-        options.reset(snapshot);
-        seq = snapshot.lastSeq;
-        for (const event of snapshot.events) onEvent(event);
-      }
+      seq = applySnapshot(options, snapshot, turnId, seq);
       if (snapshot.status !== "RUNNING") return;
       failures = 0;
     } catch (error) {

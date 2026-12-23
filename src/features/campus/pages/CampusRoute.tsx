@@ -74,6 +74,33 @@ function previewStart(): { phase: "lobby" | "world"; start?: CampusOptions["star
 // standing on pad B (the second answer) of the arena
 const ARENA_PAD = { x: ZX - 13 + 3.2, z: -3 - 3.2 };
 
+/** 2D or 3D: the viewer's choice, else the device's, stepping down when 3D runs slowly. */
+function useCampusView() {
+  const [{ view, auto }, setViewState] = useState(initialView);
+  const [switched, setSwitched] = useState(false);
+  // a 3D view that runs slowly on this device steps down to 2D, unless the viewer chose the view themselves
+  const onSlow = useCallback(() => {
+    if (!auto) return;
+    setViewState({ view: "flat", auto: true });
+    setSwitched(true);
+  }, [auto]);
+  useEffect(() => {
+    if (!switched) return;
+    const id = window.setTimeout(() => setSwitched(false), 6000);
+    return () => window.clearTimeout(id);
+  }, [switched]);
+  const onView = (v: CampusView) => {
+    setViewState({ view: v, auto: false });
+    setSwitched(false);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      // storage blocked: the view lasts for this visit
+    }
+  };
+  return { view, switched, onSlow, onView };
+}
+
 /** What the rooms answer: a refusal or ejection sends the viewer back to the Plaza and says why. */
 function useCampusLink({ snap, handle, clubs, clubIds, setOffline }: {
   snap: CampusSnapshot | null; handle: CampusHandle | null; clubs: { id: string; title?: string }[];
@@ -128,19 +155,7 @@ export function CampusRoute() {
 
   const [phase, setPhase] = useState<"lobby" | "world">(params.get("zone") ? "world" : initial.phase);
   const [start, setStart] = useState<CampusOptions["start"]>(params.get("zone") ? { area: "zone", x: ZX, z: 12, yaw: Math.PI } : initial.start);
-  const [{ view, auto }, setViewState] = useState(initialView);
-  const [switched, setSwitched] = useState(false);
-  // a 3D view that runs slowly on this device steps down to 2D, unless the viewer chose the view themselves
-  const onSlow = useCallback(() => {
-    if (!auto) return;
-    setViewState({ view: "flat", auto: true });
-    setSwitched(true);
-  }, [auto]);
-  useEffect(() => {
-    if (!switched) return;
-    const id = window.setTimeout(() => setSwitched(false), 6000);
-    return () => window.clearTimeout(id);
-  }, [switched]);
+  const { view, switched, onSlow, onView } = useCampusView();
   // the world keeps its bottom for the chat bar and controls: toasts drop from the top while it is open
   useEffect(() => {
     document.body.dataset.toastTop = "";
@@ -213,15 +228,6 @@ export function CampusRoute() {
     document.title = `${t("title")} | Cinx`;
   }, [t]);
 
-  const onView = (v: CampusView) => {
-    setViewState({ view: v, auto: false });
-    setSwitched(false);
-    try {
-      localStorage.setItem(VIEW_KEY, v);
-    } catch {
-      // storage blocked: the view lasts for this visit
-    }
-  };
   const onReady = useCallback((h: CampusHandle | null) => setHandle(h), []);
   const enterZone = (id: string) => {
     setStartZone(id);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
 import type { TFunction } from "i18next";
 import { CircleCheck, Download, FileText, Hourglass, LoaderCircle, Presentation, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -213,21 +213,45 @@ function SceneWarning({ found, text, hint, onShowScene }: { found: { scene: Scen
   );
 }
 
+/** The voice of a video: the draft's, else the default; the own voice only while it is ready. */
+function useExportVoice(format: ExportFormat, initial: string) {
+  const [voice, setVoice] = useState<string>(knownVoice(initial) ? initial : DEFAULT_VOICE);
+  const [recording, setRecording] = useState(() => previewView("voice"));
+  const ownVoice = useInstructorVoice(format === "video");
+  const gone = voice === OWN_VOICE && !(ownVoice.data?.allowed && ownVoice.data.status === "READY");
+  return { voice: gone ? DEFAULT_VOICE : voice, setVoice, recording, setRecording, ownVoice };
+}
+
+/** Why the plan refuses this video: over its per-video cap, or more minutes than are left. */
+function videoLimits(format: ExportFormat, plan: PlanAllowance, seconds: number) {
+  if (format !== "video" || !plan.known) return { overCap: false, blocked: false };
+  const overCap = plan.maxVideoMinutes > 0 && seconds > plan.maxVideoMinutes * 60;
+  return { overCap, blocked: overCap || Math.ceil(seconds / 60) > plan.minutesLeft };
+}
+
+function ExportFooter({ done, blocked, working, waiting, disabled, keepRunning, action, hide, onDone, onClose, onConfirm }: {
+  done: boolean; blocked: boolean; working: boolean; waiting: boolean; disabled: boolean; keepRunning: boolean; action: string;
+  hide: RefObject<HTMLButtonElement | null>; onDone: () => void; onClose: () => void; onConfirm: () => void;
+}) {
+  const { t } = useTranslation("studio");
+  if (done) return <button type="button" data-export-first onClick={onDone} className={btn("primary", "md")}>{t("lessonAi.done")}</button>;
+  return (
+    <>
+      <button ref={hide} type="button" data-export-first={blocked || undefined} onClick={onClose} className={btn("ghost", "md")}>{t(keepRunning ? "lessonAi.keepInBackground" : "lessonAi.cancel")}</button>
+      <button type="button" data-export-first={blocked ? undefined : true} disabled={disabled || working} onClick={onConfirm} className={btn("primary", "md")}>{waiting ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : null}{action}</button>
+    </>
+  );
+}
+
 /** What an export will make and cost, before it starts: the voice and the minutes for a video, where the file goes for slides and a reading. */
 export function ExportDialog({ format, courseId, lessonId, lessonTitle, lessonType, scenes, style, lessonSet, assets, plan, voice: initialVoice, readingLessons, phase, made = false, busy, onShowScene, onConfirm, onClose, onDone }: ExportDialogProps) {
   const { t } = useTranslation("studio");
-  const [voice, setVoice] = useState<string>(knownVoice(initialVoice) ? initialVoice : DEFAULT_VOICE);
-  const [recording, setRecording] = useState(() => previewView("voice"));
-  const ownVoice = useInstructorVoice(format === "video");
-  // the own voice is only offered while it is ready; a deleted one falls back to the default
-  const chosenVoice = voice === OWN_VOICE && !(ownVoice.data?.allowed && ownVoice.data.status === "READY") ? DEFAULT_VOICE : voice;
+  const { voice: chosenVoice, setVoice, recording, setRecording, ownVoice } = useExportVoice(format, initialVoice);
   const seconds = totalSeconds(scenes);
   const need = Math.ceil(seconds / 60);
   const { overflowed, markOverflow } = useOverflow(scenes);
   const unsourced = numbered(scenes).filter(({ scene }) => isUnsourced(scene));
-  const overCap = format === "video" && plan.known && plan.maxVideoMinutes > 0 && seconds > plan.maxVideoMinutes * 60;
-  const short = format === "video" && plan.known && !overCap && need > plan.minutesLeft;
-  const blocked = overCap || short;
+  const { overCap, blocked } = videoLimits(format, plan, seconds);
   const working = phase.kind === "working";
   const done = phase.kind === "done";
   // the confirm button locks while working: focus left on the page would let Esc close the draft panel too
@@ -248,14 +272,9 @@ export function ExportDialog({ format, courseId, lessonId, lessonTitle, lessonTy
       onClose={done ? onDone : onClose}
       initialFocus="[data-export-first]"
       footer={
-        done ? (
-          <button type="button" data-export-first onClick={onDone} className={btn("primary", "md")}>{t("lessonAi.done")}</button>
-        ) : (
-          <>
-            <button ref={hide} type="button" data-export-first={blocked || undefined} onClick={onClose} className={btn("ghost", "md")}>{t(working && format !== "video" ? "lessonAi.keepInBackground" : "lessonAi.cancel")}</button>
-            <button type="button" data-export-first={blocked ? undefined : true} disabled={blocked || waiting || destination.incomplete} onClick={() => onConfirm({ voice: chosenVoice, destination: destination.value })} className={btn("primary", "md")}>{waiting ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : null}{action}</button>
-          </>
-        )
+        <ExportFooter done={done} blocked={blocked} working={working} waiting={waiting} disabled={blocked || waiting || destination.incomplete}
+          keepRunning={working && format !== "video"} action={action} hide={hide} onDone={onDone} onClose={onClose}
+          onConfirm={() => onConfirm({ voice: chosenVoice, destination: destination.value })} />
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-5">

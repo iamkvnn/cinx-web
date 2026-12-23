@@ -140,7 +140,7 @@ function LectureTab({ clubId, snap, allowed, send }: { clubId?: string; snap: Ca
     lecture.start({ title: lessons.find((l) => l.id === lesson)?.label ?? "", courseId, lessonId });
   };
   if (!allowed) return <LectureLocked clubId={clubId} />;
-  const hintKey = lessonsQ.isError ? "host.lessonsError" : !lessonsQ.isPending && !lessons.length ? (clubId ? "host.noLessonsClub" : "host.noLessons") : (clubId ? "host.lessonHintClub" : "host.lessonHint");
+  const hintKey = lessonsHint({ error: lessonsQ.isError, empty: !lessonsQ.isPending && !lessons.length, club: !!clubId });
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <Field label={t("host.lesson")} hint={t(hintKey)}>
@@ -159,6 +159,12 @@ function LectureTab({ clubId, snap, allowed, send }: { clubId?: string; snap: Ca
       )}
     </div>
   );
+}
+
+function lessonsHint({ error, empty, club }: { error: boolean; empty: boolean; club: boolean }) {
+  if (error) return "host.lessonsError";
+  if (empty) return club ? "host.noLessonsClub" : "host.noLessons";
+  return club ? "host.lessonHintClub" : "host.lessonHint";
 }
 
 /** The lecture as it stands, and the host's controls: online the room is the truth, offline the panel plays a demo. */
