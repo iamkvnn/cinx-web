@@ -112,7 +112,7 @@ export function visibleTurns<T extends {
 
 export function historyView(turn: AssistantTurn) {
   const { events, status, errorCode } = turn;
-  const steps = events.reduce<TurnStep[]>(applyStep, []);
+  const steps = events.reduce<TurnStep[]>((steps, event) => applyStep(steps, event), []);
   const phase = status === "COMPLETED" ? "done" : errorCode === "CANCELLED" ? "stopped" : "failed";
   return {
     key: turn.id, turnId: turn.id, retryOfTurnId: turn.retryOfTurnId, message: turn.message, text: turn.answer ?? "",
