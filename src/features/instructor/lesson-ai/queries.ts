@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { AiBuildApi, type AiBuildsView, type AttachAiBuild, type StartAiBuild } from "@/shared/api/endpoints/ai-build-api";
-import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import { LessonDraftApi, type DraftPatch, type DraftRevision, type DraftRevisionView, type LessonDraft, type LessonDraftSummary, type Scene, type SceneChanges, type SceneContent, type SceneKind, type SceneOp } from "@/shared/api/endpoints/lesson-draft-api";
 import { toApiError } from "@/shared/api/errors";
 import { applyOps, isActive, pushOp, textOf, totalSeconds } from "./model";
@@ -130,15 +129,6 @@ export function useRetryDraft(courseId: string, lessonId: string) {
   });
 }
 
-/** The course's materials, as CozX reads them; polled while one is still being read. */
-export function useCourseMaterials(courseId: string) {
-  return useQuery({
-    queryKey: lessonAiKeys.materials(courseId),
-    queryFn: ({ signal }) => AssistantApi.materials(courseId, { signal }),
-    refetchInterval: (query) => (query.state.data?.items.some((item) => item.status === "PENDING") ? 4000 : false),
-    retry: false,
-  });
-}
 
 /** The plan view and the lesson's builds, newest first; polled every 5 s while one is queued or running. */
 export function aiBuildsOptions(courseId: string, lessonId: string, trackedId?: string) {

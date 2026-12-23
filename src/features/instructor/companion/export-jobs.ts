@@ -17,6 +17,9 @@ export interface ExportJob {
 type ExportJobs = {
   /** by the lesson the draft belongs to */
   jobs: Record<string, ExportJob>;
+  /** the lesson whose export dialog is open: it says the result itself */
+  shown: string | null;
+  show: (lessonId: string | null) => void;
   put: (job: ExportJob) => void;
   settle: (job: ExportJob, state: ExportJob["state"]) => void;
   drop: (lessonId: string) => void;
@@ -24,6 +27,8 @@ type ExportJobs = {
 
 export const useExportJobs = create<ExportJobs>()((set) => ({
   jobs: {},
+  shown: null,
+  show: (shown) => set({ shown }),
   put: (job) => set(({ jobs }) => ({ jobs: { ...jobs, [job.lessonId]: job } })),
   // a job replaced meanwhile keeps its own state
   settle: (job, state) => set(({ jobs }) => (jobs[job.lessonId]?.buildId === job.buildId

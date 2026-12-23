@@ -11,8 +11,7 @@
     "titleInstructor": "CozX · Teaching assistant",
     "on": "On {{page}}",
     "close": "Close CozX",
-    "tabs": "CozX sections",
-    "chatHint": "Every change waits for your approval"
+    "tabs": "CozX sections"
   },
   "disclosure": {
     "tutor": "You are chatting with AI. CozX reads the lesson's subtitles to answer and can be wrong.",
@@ -446,9 +445,7 @@
     "dismiss": "Dismiss",
     "approved": "Approved",
     "dismissed": "Dismissed",
-    "needsApproval": "Needs your approval",
     "placeholder": "Ask, or have CozX do it…",
-    "askBar": "Ask CozX about this page…",
     "creditShort": "{{pct}}% credits",
     "creditMeter": "CozX credits {{pct}}% left",
     "creditTip": "{{left}} of {{limit}} credits left this month, refreshing {{date}}.",
@@ -472,7 +469,6 @@
     "draftCreditLimit": "This course has no drafting credits left. Credits renew on {{date}}.",
     "historyTitle": "Conversations",
     "open": "Open CozX",
-    "stepsIn": "{{count}} steps done · {{seconds}} s",
     "greeting": "How can I help on this page?",
     "greetingText": "I can read the page you have open. Every change waits for your approval.",
     "startNew": "Start a new one",
@@ -485,7 +481,6 @@
     "disclaimer": "CozX can make mistakes",
     "lessonMeta": "Next lesson · {{m}} min",
     "study": "Study",
-    "untilApproved": "Nothing changes until you approve",
     "back": "Back",
     "collapse": "Collapse",
     "resize": "Drag to resize",
@@ -494,7 +489,6 @@
     "compact": "Compact the conversation",
     "nearFull": "Context nearly full ({{pct}}%)",
     "compacted": "{{count}} earlier messages compacted",
-    "summaryText": "You study 5 days a week and are 2 days behind. You asked how to catch up; CozX suggested adding Saturday and the lesson Route, layout and loader.",
     "contextHelp": "Context: this page and up to 2 items",
     "attachLeft": "Attach to the question · {{count}} left",
     "ready": "Ready to help",

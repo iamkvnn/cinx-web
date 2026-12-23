@@ -143,6 +143,7 @@ test("TC-AIC-04-01 an article draft exported as a reading is attached to the les
 
   // the dialog stays open to offer the file and says the reading is attached
   await expect(dialog.getByText("Đã gắn bài đọc vào bài.")).toBeVisible();
+  await expect(page.getByText("Đã gắn bài đọc vào bài.")).toHaveCount(1);
   await dialog.getByRole("button", { name: "Xong", exact: true }).click();
   const start = api.to("POST", "/courses/c-1/lessons/l-1/ai-builds");
   expect(start).toHaveLength(1);

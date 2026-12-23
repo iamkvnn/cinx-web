@@ -23,11 +23,15 @@ function Follow({ job }: { job: ExportJob }) {
   const actions = useBuildActions(courseId, lessonId);
   const settle = useExportJobs((s) => s.settle);
 
+  const say = (text: string, tone: "info" | "error") => {
+    if (useExportJobs.getState().shown !== lessonId) toast(text, tone);
+  };
+
   const attach = async (ready: AiLessonBuild) => {
     // read from the store: a second effect run must not attach twice
     if (useExportJobs.getState().jobs[lessonId]?.state.kind !== "working") return;
     if (job.destination.mode === "download") {
-      toast(t("lessonAi.fileReady"), "info");
+      say(t("lessonAi.fileReady"), "info");
       settle(job, { kind: "done", attached: false, pdfUrl: ready.files.pdfUrl, pptxUrl: ready.files.pptxUrl });
       return;
     }
@@ -43,10 +47,10 @@ function Follow({ job }: { job: ExportJob }) {
       // what attaching changed: the lesson's media, the curriculum, the readiness ring
       await Promise.all([queryClient.invalidateQueries({ queryKey: studioKeys.editor(courseId) }), refreshCurriculum()]);
       refreshReadiness();
-      toast(t(job.format === "pdf" ? "lessonAi.attachedPdf" : "lessonAi.attachedSlides"), "info");
+      say(t(job.format === "pdf" ? "lessonAi.attachedPdf" : "lessonAi.attachedSlides"), "info");
       settle(job, { kind: "done", attached: true, pdfUrl: attached?.files.pdfUrl ?? ready.files.pdfUrl, pptxUrl: attached?.files.pptxUrl ?? ready.files.pptxUrl });
     } catch {
-      toast(t("lessonAi.attachFailed"), "error");
+      say(t("lessonAi.attachFailed"), "error");
       settle(job, { kind: "failed", reason: "attach" });
     }
   };

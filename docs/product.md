@@ -31,7 +31,7 @@ screen instead of showing a page state.
   `/learning-paths/workspace/:sessionId` with CozX inline.
 - **Meet:** `/campus` (Plaza, zones, clubs, events; 2D or 3D) and, for instructors, `/instructor/campus`.
 - **Teach:** `/instructor/inbox` (Hộp việc) → `/instructor/courses` →
-  `/instructor/courses/:id/edit` (Soạn khoá) → per-course work, learners, quizzes, team, settings.
+  `/instructor/courses/:courseId/edit` (Soạn khoá) → per-course work, learners, quizzes, team, settings.
 
 ## Glossary: Vietnamese term → route → folder
 

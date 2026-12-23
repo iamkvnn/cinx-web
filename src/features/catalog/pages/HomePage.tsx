@@ -17,7 +17,7 @@ export function HomePage() {
   return <LearnerHomePage />;
 }
 
-/** The landing page with its own title; WeekPage sets the learner's, so HomePage sets none. */
+/** The landing page with its own title; the learner home sets its own, so HomePage sets none. */
 function Landing() {
   const { t } = useTranslation("home");
   usePageTitle(t("pageTitle"));

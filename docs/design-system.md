@@ -213,7 +213,7 @@ owl's corner on the left (the egg warming in a ring that fills with the six step
 descriptor and a key number, then a simulation of what the answer changes (`Simulations.tsx`); Enter moves on. The
 welcome scene hatches the egg at the finish.
 
-**Trang giảng viên** (`/instructors/:id`, `features/instructors/components/InstructorCard.tsx`): one wide profile card
+**Trang giảng viên** (`/instructors/:instructorId`, `features/instructors/components/InstructorCard.tsx`): one wide profile card
 across the top (ringed round portrait with the verified mark, the partner credential under it, the name, the bio's
 first sentence, the figures as icon-led lines in `InstructorMetaLines`), a brand wash with pale arcs on its right. A
 pinned bar under LearnNav holds the tabs and, once the card has scrolled away, the face and name. Courses use the

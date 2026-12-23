@@ -29,7 +29,7 @@ function models(): AssistantModels {
 
 const sse = (events: AssistantEvent[]): FixtureReply => ({
   contentType: "text/event-stream",
-  body: events.map((e, i) => `id: ${i}\nevent: ${e.event}\ndata: ${JSON.stringify(e.data)}\n\n`).join(""),
+  body: events.map((e, i) => `id: ${i}\nevent: ${e.event}\ndata: ${JSON.stringify({ v: 2, turnId: "t-preview", seq: i, data: e.data })}\n\n`).join(""),
 });
 
 let sent = 0;

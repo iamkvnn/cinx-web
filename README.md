@@ -34,7 +34,13 @@ pnpm dev        # http://localhost:5174
 |---|---|
 | `pnpm dev` | starts the dev server on port 5174 |
 | `pnpm build` | type-checks (`tsc -b`) and builds for production into `dist/` |
-| `pnpm lint` | runs ESLint |
+| `pnpm build:remotion` | builds the scene bundle the render worker loads into `dist/remotion/` |
+| `pnpm typecheck` | type-checks only |
+| `pnpm lint` | runs ESLint and the design-token ratchet (`tokens:update` locks in a lower count) |
+| `pnpm test` | unit tests (Vitest) with coverage |
+| `pnpm e2e:flow` | browser tests with the API faked, no backend needed |
+| `pnpm e2e:system:full` | resets the local E2E stack, seeds it and runs the system tests |
+| `pnpm ui:check` | visual and accessibility checks of the design previews |
 | `pnpm preview` | serves the production build on port 5174 |
 
 ## Docker
@@ -46,6 +52,7 @@ docker build -t cinx-web \
 docker run -p 8080:80 cinx-web
 ```
 
+The image also builds the Remotion bundle and fails without it.
 The `VITE_*` values are baked in at build time, so they are passed as build
 arguments. nginx serves the SPA with an `index.html` fallback and a `/healthz`
 endpoint.
@@ -57,8 +64,12 @@ src/
 ├── app/        router, providers, layouts, route guards
 ├── features/   one folder per domain (auth, catalog, cart, checkout, learning, …)
 │   └── <name>/ api/ · components/ · pages/
-└── shared/     api (HTTP client, errors), config (env), ui, components, lib, stores, types
+├── print/      the print page the render worker turns into PDFs
+├── remotion/   video compositions
+├── dev/        design previews and fixtures (development only)
+├── styles/     design tokens
+└── shared/     api (HTTP client, errors), config (env), i18n, analytics, ui, components, lib, stores, types
 ```
 
-A feature may import from `shared/` and from another feature's `index.ts`.
+A feature may import from `shared/` and from other features, through their `index.ts` where one exists.
 `shared/` never imports a feature.

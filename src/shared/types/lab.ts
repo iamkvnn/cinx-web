@@ -275,19 +275,6 @@ export interface LabAiJob {
   createdAt?: string;
 }
 
-/** `POST /api/v1/assistant/lab-drafts`; `fix` asks for a revision of the current draft from its check errors. */
-export interface LabAiRequest {
-  courseId: string;
-  lessonId: string;
-  prompt: string;
-  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
-  runtimeId?: LabRuntimeId;
-  mode?: LabMode;
-  stackId?: string;
-  imageId?: string;
-  fix?: { draft: object; errors: string };
-}
-
 /** CozX's proposal for a CODE lab; nothing is written until the author applies it. */
 export interface LabAiDraft extends LabAiJob {
   mode: LabMode;

@@ -11,8 +11,7 @@
     "titleInstructor": "CozX · Trợ lý giảng dạy",
     "on": "Trên trang {{page}}",
     "close": "Đóng CozX",
-    "tabs": "Phần của CozX",
-    "chatHint": "Mọi thay đổi chờ bạn duyệt"
+    "tabs": "Phần của CozX"
   },
   "disclosure": {
     "tutor": "Bạn đang trò chuyện với AI. CozX đọc phụ đề của bài để trả lời và có thể nhầm.",
@@ -445,9 +444,7 @@
     "dismiss": "Bỏ qua",
     "approved": "Đã duyệt",
     "dismissed": "Đã bỏ qua",
-    "needsApproval": "Cần bạn duyệt",
     "placeholder": "Hỏi, hoặc nhờ CozX làm giúp…",
-    "askBar": "Hỏi CozX về trang này…",
     "creditShort": "{{pct}}% credit",
     "creditMeter": "Credit CozX còn {{pct}}%",
     "creditTip": "Còn {{left}} trên {{limit}} credit tháng này, làm mới {{date}}.",
@@ -471,7 +468,6 @@
     "draftCreditLimit": "Khóa học đã hết credit soạn bài. Ngày cấp lại là {{date}}.",
     "historyTitle": "Cuộc trò chuyện",
     "open": "Mở CozX",
-    "stepsIn": "Đã xong {{count}} bước · {{seconds}} giây",
     "greeting": "Mình giúp gì ở trang này?",
     "greetingText": "Mình đọc được trang bạn đang mở. Mọi thay đổi đều chờ bạn duyệt.",
     "startNew": "Bắt đầu mới",
@@ -484,7 +480,6 @@
     "disclaimer": "CozX có thể nhầm",
     "lessonMeta": "Bài kế tiếp · {{m}} phút",
     "study": "Học",
-    "untilApproved": "Chưa đổi gì cho đến khi bạn duyệt",
     "back": "Quay lại",
     "collapse": "Thu gọn",
     "resize": "Kéo để đổi bề rộng",
@@ -493,7 +488,6 @@
     "compact": "Tóm gọn cuộc trò chuyện",
     "nearFull": "Ngữ cảnh sắp đầy ({{pct}}%)",
     "compacted": "Đã tóm gọn {{count}} tin nhắn trước",
-    "summaryText": "Bạn học 5 ngày/tuần, đang trễ 2 ngày. Đã hỏi cách bắt kịp; CozX gợi ý thêm Thứ Bảy và bài Route, layout và loader.",
     "contextHelp": "Ngữ cảnh: trang này và tối đa 2 mục",
     "attachLeft": "Gắn vào câu hỏi · còn {{count}} chỗ",
     "ready": "Sẵn sàng giúp bạn",

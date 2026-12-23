@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { LessonDraft } from "@/shared/api/endpoints/lesson-draft-api";
 import { DEFAULT_VOICE, knownVoice, planOf, type Scene } from "../lesson-ai/model";
 import { ExportDialog, type Destination, type ExportPhase } from "../lesson-ai/ExportDialog";
@@ -27,6 +27,12 @@ export function useFileExport({ courseId, lessonId, lessonTitle, draft, scenes, 
   const [dialog, setDialog] = useState<{ format: ExportFormat; buildId?: string } | null>(() => (previewView("export-pdf") ? { format: "pdf" } : previewView("export-slides") ? { format: "slides" } : null));
   const [startFailed, setStartFailed] = useState(false);
   const here = lessons.find((lesson) => lesson.id === lessonId);
+  const dialogShown = !!dialog;
+  useEffect(() => {
+    if (!dialogShown) return;
+    useExportJobs.getState().show(lessonId);
+    return () => useExportJobs.getState().show(null);
+  }, [dialogShown, lessonId]);
   const readingLessons = lessons.filter((lesson) => lesson.type === "ARTICLE" && lesson.id !== lessonId).map((lesson) => ({ id: lesson.id, title: lesson.title }));
   const voiceId = knownVoice(draft.voice) ? draft.voice : DEFAULT_VOICE;
   const running = job && (job.state.kind === "working" || job.state.kind === "attaching") ? job : undefined;
