@@ -13,7 +13,7 @@ export const COURSE = { id: COURSE_ID, title: "Khoá thử", description: "Mô t
 export const CURRICULUM = { courseId: COURSE_ID, sections: [{ id: "s-1", title: "Chương 1", orderIndex: 1, lessons: [{ id: LESSON_ID, title: "Bài 1", lessonType: "VIDEO", orderIndex: 1 }] }] };
 
 /** Starts a signed-in instructor on the lesson's editor with the course, curriculum and readiness answered. */
-export async function openLesson(page: Page, extra?: (api: Api) => void): Promise<Api> {
+export async function openLesson(page: Page, extra?: (api: Api) => unknown): Promise<Api> {
   const api = await flow(page, "instructor");
   api.quietGets(problem(404, "NOT_FOUND"));
   api.on("GET", "/profiles/me", ok({ id: "u-instructor", name: "Nguyễn Thu Hà", email: "thuha@example.com", roles: ["LEARNER", "INSTRUCTOR"] }));
@@ -24,7 +24,7 @@ export async function openLesson(page: Page, extra?: (api: Api) => void): Promis
   api.on("GET", `/courses/${COURSE_ID}/collaborators`, ok([]));
   api.on("GET", `/courses/${COURSE_ID}/lessons/${LESSON_ID}/videos`, problem(404, "NOT_FOUND"));
   api.on("GET", `/courses/${COURSE_ID}/lessons/${LESSON_ID}/videos/questions`, ok([]));
-  extra?.(api);
+  await extra?.(api);
   await page.goto(`/instructor/courses/${COURSE_ID}/edit?lesson=${LESSON_ID}`);
   return api;
 }

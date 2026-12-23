@@ -32,7 +32,7 @@ type Frame = [event: string, data: unknown];
 
 /** A server-sent event body; `id` is the event's place in the turn's log. */
 function sse(frames: Frame[]) {
-  return frames.map(([event, data], i) => `event: ${event}\nid: ${i + 1}\ndata: ${JSON.stringify(data)}\n\n`).join("");
+  return frames.map(([event, data], i) => `event: ${event}\nid: ${i}\ndata: ${JSON.stringify({ v: 2, turnId: "t-1", seq: i, data })}\n\n`).join("");
 }
 
 const SESSION: Frame = ["session", { sessionId: SESSION_ID, turnId: "t-1", persona: "learner" }];

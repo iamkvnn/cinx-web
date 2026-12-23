@@ -32,7 +32,7 @@ type Frame = [event: string, data: unknown];
 
 /** A server-sent event body: `id` is the event's place in the turn's log. */
 function sse(frames: Frame[]) {
-  return frames.map(([event, data], i) => `event: ${event}\nid: ${i + 1}\ndata: ${JSON.stringify(data)}\n\n`).join("");
+  return frames.map(([event, data], i) => `event: ${event}\nid: ${i}\ndata: ${JSON.stringify({ v: 2, turnId: "t-1", seq: i, data })}\n\n`).join("");
 }
 
 const SESSION: Frame = ["session", { sessionId: "s-1", turnId: "t-1", persona: "learner" }];
@@ -124,8 +124,9 @@ test("TC-AI-06-02 with the credits used up the composer is locked and says when 
 
 test("TC-AI-01-02.1 stop while CozX is answering ends the turn with \"Đã dừng\" and sends one request", async ({ page }) => {
   const api = await homeApi(page);
-  // the answer is held back so the stop button is on screen while the turn runs
-  await chatStream(page, api, () => ({ body: sse([SESSION, ["text_delta", { delta: "Đang " }], DONE]), delay: 8000 }));
+  // the answer is held back so the stop button is on screen while the turn runs; the server then ends it as cancelled
+  api.on("POST", "/assistant/turns/t-1/cancel", { status: 202, body: {} });
+  await chatStream(page, api, () => ({ body: sse([SESSION, ["text_delta", { delta: "Đang " }], ["error", { code: "CANCELLED", detail: "" }]]), delay: 1500 }));
   await page.goto("/my-learning", { waitUntil: "domcontentloaded" });
   await openDock(page);
 
@@ -139,11 +140,11 @@ test("TC-AI-01-02.1 stop while CozX is answering ends the turn with \"Đã dừn
   api.done();
 });
 
-test("TC-AI-01-02.2 after a failed answer, retrying sends the message again and the answer comes", async ({ page }) => {
+test("TC-AI-01-02.2 after a failed answer, retrying sends the message again as a new turn and the answer comes", async ({ page }) => {
   const api = await homeApi(page);
   await chatStream(page, api, (n) =>
     n === 1
-      ? { body: sse([SESSION, ["error", { code: "UPSTREAM_BUSY", detail: "busy" }]]) }
+      ? { body: sse([SESSION, ["error", { code: "UPSTREAM_BUSY", detail: "busy", retryAllowed: true }]]) }
       : { body: sse([SESSION, DONE]) },
   );
   await page.goto("/my-learning", { waitUntil: "domcontentloaded" });
@@ -153,13 +154,14 @@ test("TC-AI-01-02.2 after a failed answer, retrying sends the message again and 
   await composer.fill("Tóm tắt bài này");
   await composer.press("Enter");
   await expect(page.getByText("CozX chưa trả lời được")).toBeVisible();
-  await page.getByRole("region", { name: "CozX" }).getByRole("button", { name: "Thử lại", exact: true }).click();
+  await page.getByRole("region", { name: "CozX" }).getByRole("button", { name: /^Thử lại/ }).click();
 
   await expect(page.getByText("Chào bạn, mình giúp gì?")).toBeVisible();
   const sent = api.to("POST", "/assistant/chat");
   expect(sent).toHaveLength(2);
   expect(sent[0].headers["idempotency-key"]).toBeTruthy();
-  expect(sent[1].headers["idempotency-key"]).toBe(sent[0].headers["idempotency-key"]);
+  expect(sent[1].headers["idempotency-key"]).not.toBe(sent[0].headers["idempotency-key"]);
+  expect(sent[1].body).toMatchObject({ retryOfTurnId: "t-1" });
   api.done();
 });
 
