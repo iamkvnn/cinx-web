@@ -1,9 +1,11 @@
 import { Braces, Cpu, FlaskConical, Languages, Lightbulb, Trophy, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { StatusDot } from "@/features/player/components/lab/a/marks";
+import { CodeFixButton } from "../cozx/buttons";
 import type { LabStudioSession } from "../use-lab-studio";
 import { callOf, casesSummary, hasSolution, RUNTIME_SHORT, seconds, type CheckKind, type Issue, type Target } from "./model";
 import { CheckChip, LiveLine, ReleaseButton } from "./Status";
+import { btn } from "../../../../ui/classes";
 import { localeOf } from "@/shared/i18n";
 
 interface OverviewProps {
@@ -43,6 +45,7 @@ export function Overview({ s, check, issues, ready, block, releaseOpen, onReleas
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <LiveLine s={s} />
         <CheckChip check={check} issues={issues} next={(s.live?.version ?? 0) + 1} onJump={onJump} onRetry={() => void s.flush()} />
+        <CodeFixButton s={s} buttonClass={btn("ghost", "sm")} />
         {ready ? <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} look="link" /> : null}
       </div>
       <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-sm text-fg-muted">

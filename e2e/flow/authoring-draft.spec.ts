@@ -109,6 +109,12 @@ async function openPanel(page: Page) {
   await page.getByRole("button", { name: "Mở bản nháp", exact: true }).first().click();
 }
 
+/** Opens "Xuất" in the draft panel and returns the menu entry of one format. */
+async function exportEntry(page: Page, format: "Bài đọc PDF" | "Slides") {
+  await page.getByRole("button", { name: "Xuất", exact: true }).click();
+  return page.getByRole("menuitem", { name: new RegExp(`^${format}`) });
+}
+
 test("TC-AIC-03-03 a save from a stale copy is refused with a conflict notice and nothing is overwritten", async ({ page }) => {
   const { api, state } = await editor(page);
   // the other editor saved first: the first PATCH from this tab is answered as a stale version
@@ -129,20 +135,23 @@ test("TC-AIC-03-03 a save from a stale copy is refused with a conflict notice an
 test("TC-AIC-04-01 an article draft exported as a reading is attached to the lesson, which then carries the AI label", async ({ page }) => {
   const { api, state } = await editor(page, { lessonType: "ARTICLE" });
   await openPanel(page);
-  await page.getByRole("button", { name: "Tạo bài đọc", exact: true }).click();
+  await (await exportEntry(page, "Bài đọc PDF")).click();
   const dialog = page.getByRole("dialog");
   // the build finishes on its next read, with the PDF it made
   api.on("GET", "/courses/c-1/lessons/l-1/ai-builds", () => ok({ allowance: state.allowance, builds: state.builds.map((b) => (b.status === "RUNNING" ? { ...b, status: "READY", percent: 100, files: { pdfUrl: "https://files.flow.test/reading.pdf" } } : b)) }));
   await dialog.getByRole("button", { name: "Tạo bài đọc", exact: true }).click();
 
-  // a reading closes the dialog once attached and says so in a notice
-  await expect(page.getByText("Đã gắn bài đọc vào bài.")).toBeVisible();
+  // the dialog stays open to offer the file and says the reading is attached
+  await expect(dialog.getByText("Đã gắn bài đọc vào bài.")).toBeVisible();
+  await expect(page.getByText("Đã gắn bài đọc vào bài.")).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Xong", exact: true }).click();
   const start = api.to("POST", "/courses/c-1/lessons/l-1/ai-builds");
   expect(start).toHaveLength(1);
   expect(start[0].body).toEqual({ kind: "READING_PDF", draftId: "d1" });
   const attach = api.to("POST", "/courses/c-1/lessons/l-1/ai-builds/b1/attach");
   expect(attach).toHaveLength(1);
-  expect(attach[0].body).toEqual({ replace: true });
+  // nothing to replace: the lesson has no file yet
+  expect(attach[0].body).toEqual({});
   await expect(page.getByText("Tệp của bài này do CozX tạo · có AI hỗ trợ")).toBeVisible();
   api.done();
 });
@@ -150,10 +159,11 @@ test("TC-AIC-04-01 an article draft exported as a reading is attached to the les
 test("TC-AIC-04-02 a Studio course exports slides, which attach as a reading and offer a PPTX download", async ({ page }) => {
   const { api, state } = await editor(page, { lessonType: "ARTICLE", allowance: STUDIO });
   await openPanel(page);
-  await page.getByRole("button", { name: "Tạo slides", exact: true }).click();
+  await (await exportEntry(page, "Slides")).click();
   const dialog = page.getByRole("dialog");
   api.on("GET", "/courses/c-1/lessons/l-1/ai-builds", () => ok({ allowance: state.allowance, builds: state.builds.map((b) => (b.status === "RUNNING" ? { ...b, status: "READY", percent: 100, files: { pdfUrl: "https://files.flow.test/slides.pdf", pptxUrl: "https://files.flow.test/slides.pptx" } } : b)) }));
   api.on("POST", "/courses/c-1/lessons/l-1/ai-builds/b1/attach", () => ok({ ...state.builds[0], status: "ATTACHED", files: { pdfUrl: "https://files.flow.test/slides.pdf", pptxUrl: "https://files.flow.test/slides.pptx" } }));
+  await dialog.getByRole("radio", { name: "Gắn vào bài này" }).click();
   await dialog.getByRole("button", { name: "Tạo slides", exact: true }).click();
 
   await expect(dialog.getByText("Đã gắn slides vào bài.")).toBeVisible();
@@ -162,14 +172,14 @@ test("TC-AIC-04-02 a Studio course exports slides, which attach as a reading and
   api.done();
 });
 
-// known defect (AIC-01): the locked slides button shows no plan link or name; this turns red when it is fixed
-test.fail("TC-AIC-04-03 a course off Studio cannot export slides: the button is locked and leads to the plans", async ({ page }) => {
+test("TC-AIC-04-03 a course off Studio cannot export slides: the entry is locked and leads to the plans", async ({ page }) => {
   const { api } = await editor(page, { lessonType: "ARTICLE", allowance: FREE });
   await openPanel(page);
 
-  const slides = page.getByRole("button", { name: "Tạo slides", exact: true });
+  const slides = await exportEntry(page, "Slides");
   await expect(slides).toBeDisabled();
-  await expect(page.getByRole("link", { name: /gói Studio/i })).toHaveAttribute("href", "/plans?tab=creator");
+  await expect(slides).toContainText("Gói Studio");
+  await expect(page.getByRole("menuitem", { name: "Xem gói Studio" })).toHaveAttribute("href", "/plans?tab=creator");
   expect(api.to("POST", "/courses/c-1/lessons/l-1/ai-builds")).toHaveLength(0);
   api.done();
 });
@@ -197,14 +207,14 @@ test.fixme("TC-AIC-06-06 a video longer than the plan's cap cannot be built, and
   api.done();
 });
 
-test.fail("TC-AIC-04-04 on the Free or Pro plan a reading exports, and the slides are locked with the plan name they need", async ({ page }) => {
+test("TC-AIC-04-04 on the Free or Pro plan a reading exports, and the slides are locked with the plan name they need", async ({ page }) => {
   const { api } = await editor(page, { lessonType: "ARTICLE", allowance: FREE });
   await openPanel(page);
 
-  await expect(page.getByRole("button", { name: "Tạo bài đọc", exact: true })).toBeEnabled();
-  await expect(page.getByRole("button", { name: "Tạo slides", exact: true })).toBeDisabled();
-  // the lock names the plan the slides need, next to the button
-  await expect(page.getByText(/gói Studio/)).toBeVisible();
+  await expect(await exportEntry(page, "Bài đọc PDF")).toBeEnabled();
+  const slides = page.getByRole("menuitem", { name: /^Slides/ });
+  await expect(slides).toBeDisabled();
+  await expect(slides).toContainText("Gói Studio");
   expect(api.to("POST", "/courses/c-1/lessons/l-1/ai-builds")).toHaveLength(0);
   api.done();
 });

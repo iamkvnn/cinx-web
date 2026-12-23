@@ -1,4 +1,4 @@
-import type { LabAttemptPurpose, LabAttemptStatus, LabCheckStatus, LabRelease, LabView } from "./lab";
+import type { LabAiJob, LabAttemptPurpose, LabAttemptStatus, LabCheckStatus, LabRelease, LabView } from "./lab";
 import type { LabEnvironmentView } from "./lab-environment";
 
 /**
@@ -149,6 +149,14 @@ export interface LabProjectDraft {
   hints: string[];
   files: LabDraftFile[];
   draftHash: string;
+}
+
+/** CozX's proposal for a project lab. */
+export interface LabProjectAiDraft extends LabAiJob {
+  statement: string;
+  files: LabDraftFile[];
+  hints: string[];
+  estimatedMinutes: number;
 }
 
 /** The project check: the solution must pass every test, the starter must fail at least one. */

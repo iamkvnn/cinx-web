@@ -47,7 +47,7 @@ export interface SessionsProps {
   onAnswer: (accept: boolean) => void;
   /** The owner or the room's host takes a member out of a public session. */
   onRemove: (memberId: string) => void;
-  /** The viewer stands in the arena or the lecture hall: the panel folds so the activity card has the corner. */
+  /** The viewer stands in the arena or the lecture hall: the panel folds on the way in. */
   busy: boolean;
   /** A lesson's frame covers the world, or no longer does. */
   onLessonShown?: (shown: boolean) => void;
@@ -71,7 +71,12 @@ export function SessionsHud(p: SessionsProps) {
   const [lessonId, setLessonId] = useState<string | null>(p.initial?.lesson ?? null);
   const lesson = session?.pins.find((x) => x.lessonId === lessonId) ?? null;
   const [wide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
-  const open = p.open && !(wide && p.busy);
+  // walking into the arena or the hall folds the panel once; opening it again from there is the viewer's choice
+  const busy = wide && p.busy;
+  useEffect(() => {
+    if (busy) onOpen(false);
+  }, [busy, onOpen]);
+  const open = p.open;
   const shown = !!(lesson && session);
   const { onLessonShown } = p;
   useEffect(() => {

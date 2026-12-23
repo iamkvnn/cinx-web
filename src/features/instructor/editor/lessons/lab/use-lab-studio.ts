@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LabAuthoringApi, type LabContent } from "@/shared/api/endpoints/lab-api";
 import { toApiError } from "@/shared/api/errors";
-import type { LabAiDraft, LabAuthoring, LabDraft, LabRelease, LabRuntimeId, LabValidation } from "@/shared/types/lab";
+import type { LabAuthoring, LabDraft, LabRelease, LabRuntimeId, LabValidation } from "@/shared/types/lab";
 import { useEditor } from "../../editor-context";
 import { useManualSave } from "../../lib/use-manual-save";
 import { DEFAULT_SIGNATURE } from "./s3/model";
-import { labAuthoringKeys, newCaseId, problemsOf } from "./lab-model";
+import { labAuthoringKeys, problemsOf } from "./lab-model";
 import { checkDone, settledCheck, useLabRelease } from "./lab-release";
 
 // a FUNCTION lab saved without a signature is refused, and the editor shows the default one: make it real
@@ -76,15 +76,11 @@ function fieldErrorsOf(error: unknown, sent: LabContent): LabFieldError[] {
 /** Where the automatic check stands for what is on screen. */
 export type LabCheckState = "unsaved" | "checking" | "passed" | "failed" | "none";
 
-/** Why CozX gave no proposal. */
-export interface LabAiProblem { code: string; reason: string | null }
-
 /**
  * A LAB lesson in the Studio, solution first: the author edits the statement, the solutions and the cases' inputs;
  * every save (the author asks for it) has the server fill the expected outputs from the reference solution, derive
  * starters and check the whole lab. The check is polled while it runs, and the draft is read again once the server has
- * filled the expected outputs (that changes its hash). Release is one call on a passed check. CozX can propose a whole
- * lab from a description; nothing changes until it is applied.
+ * filled the expected outputs (that changes its hash). Release is one call on a passed check.
  */
 export function useLabStudio(lessonId: string) {
   const { courseId, locked, tracker } = useEditor();
@@ -255,60 +251,6 @@ export function useLabStudio(lessonId: string) {
         ? "unsaved"
         : validation.status === "FAILED" ? "failed" : "passed";
 
-  // ---------- CozX ----------
-  const [aiId, setAiId] = useState<string | null>(null);
-  const [aiStarting, setAiStarting] = useState(false);
-  const [aiRefused, setAiRefused] = useState<LabAiProblem | null>(null);
-  // a request or a poll that finished after the author dropped the draft or asked again is ignored
-  const aiRun = useRef(0);
-  const ai = useQuery({
-    queryKey: [...key, "ai", aiId],
-    enabled: Boolean(aiId),
-    queryFn: () => LabAuthoringApi.aiDraftJob(aiId!),
-    refetchInterval: (q) => (checkDone(q.state.data?.status) ? false : 900),
-    retry: false,
-  });
-  const askAi = useCallback(async (prompt: string, runtimeId: LabRuntimeId) => {
-    const run = ++aiRun.current;
-    setAiId(null);
-    setAiRefused(null);
-    setAiStarting(true);
-    const mode = runtimes.data?.find((r) => r.id === runtimeId)?.functionMode === false ? "PROGRAM" : local?.mode;
-    try {
-      const d = await LabAuthoringApi.aiDraft({ courseId, lessonId, prompt, runtimeId, ...(mode ? { mode } : {}) });
-      if (aiRun.current === run) setAiId(d.id);
-    } catch (error) {
-      if (aiRun.current !== run) return;
-      const e = toApiError(error);
-      const code = e?.code ?? (e?.status === 429 ? "QUOTA_EXCEEDED" : e?.status === 403 ? "CAPABILITY_DISABLED" : "ERROR");
-      setAiRefused({ code, reason: e?.body.detail ?? null });
-    } finally {
-      if (aiRun.current === run) setAiStarting(false);
-    }
-  }, [courseId, lessonId, runtimes.data, local?.mode]);
-  const dismissProposal = useCallback(() => {
-    aiRun.current += 1;
-    setAiId(null);
-    setAiStarting(false);
-    setAiRefused(null);
-  }, []);
-  const proposal = ai.data?.status === "PASSED" ? ai.data : null;
-  const aiProblem: LabAiProblem | null = aiRefused ?? (ai.data?.status === "FAILED" ? { code: ai.data.error ?? "ERROR", reason: ai.data.reason ?? null } : ai.isError ? { code: "ERROR", reason: null } : null);
-  const applyProposal = (p: LabAiDraft) => {
-    edit((d) => ({
-      ...d,
-      statement: p.statement,
-      mode: p.mode,
-      signature: p.signature,
-      comparator: p.mode === "FUNCTION" ? "VALUE" : d.comparator === "VALUE" ? "TOKENS" : d.comparator,
-      hints: p.hints,
-      referenceRuntimeId: p.runtimeId,
-      languages: [{ runtimeId: p.runtimeId, starterCode: "", solutionCode: p.solutionCode }, ...d.languages.filter((l) => l.runtimeId !== p.runtimeId)],
-      cases: p.cases.map((c) => ({ id: newCaseId(), name: c.name ?? "", input: c.input, expected: "", visible: c.visible, weight: 1 })),
-    }));
-    dismissProposal();
-  };
-
   // ---------- release ----------
   // Flush what is waiting, wait for the check that save started, then release the content that check passed.
   const release = useLabRelease<LabValidation>({
@@ -329,8 +271,6 @@ export function useLabStudio(lessonId: string) {
     data, runtimes: runtimes.data ?? [], locked,
     content: local, edit, contentHash, saveState: manual.state, flush: manual.flush, runCheck, checking: starting,
     validation, checkState, fieldErrors,
-    askAi, aiWorking: aiStarting || (Boolean(aiId) && !checkDone(ai.data?.status) && !ai.isError),
-    proposal, aiProblem, applyProposal, dismissProposal,
     releases, live, release: () => release.mutate(), releasing: release.isPending,
     /** The draft differs from what learners get now. */
     changedSinceRelease: !live || live.contentHash !== contentHash,

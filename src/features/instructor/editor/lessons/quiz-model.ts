@@ -50,6 +50,8 @@ export interface QuestionDraft {
   options: OptionDraft[];
   /** ESSAY only */
   reference: string;
+  /** why the answer is right; learners see it on review */
+  explanation: string;
 }
 
 let seq = 0;
@@ -57,13 +59,14 @@ let seq = 0;
 const startOptions = (type: QuestionType) => (kindOf(type).mode ? [newOption(), newOption()] : []);
 
 export function blankDraft(type: QuestionType = "SINGLE_CHOICE"): QuestionDraft {
-  return { key: `q${++seq}`, type, text: "", scoring: "ALL_OR_NOTHING", options: startOptions(type), reference: "" };
+  return { key: `q${++seq}`, type, text: "", scoring: "ALL_OR_NOTHING", options: startOptions(type), reference: "", explanation: "" };
 }
 
 export function toDraft(q: QuizQuestionResponse): QuestionDraft {
   const type = q.questionType ?? "SINGLE_CHOICE";
   const options = [...(q.options ?? [])];
-  if (type === "ORDERING") options.sort((a, b) => (a.optionOrder ?? 0) - (b.optionOrder ?? 0));
+  // the server keeps no order of its own, so every type is read back by optionOrder
+  options.sort((a, b) => (a.optionOrder ?? 0) - (b.optionOrder ?? 0));
   return {
     key: q.id ?? `q${++seq}`,
     id: q.id,
@@ -72,6 +75,7 @@ export function toDraft(q: QuizQuestionResponse): QuestionDraft {
     scoring: q.scoringMethod ?? "ALL_OR_NOTHING",
     options: options.map((o) => newOption({ id: o.id, text: o.optionText ?? "", correct: Boolean(o.isCorrect), match: o.matchText ?? "" })),
     reference: q.referenceAnswer ?? "",
+    explanation: q.explanation ?? "",
   };
 }
 
@@ -108,7 +112,7 @@ function optionsOf(d: QuestionDraft) {
     optionText: o.text.trim(),
     // short answers, orderings and pairs have no wrong option: every row is part of the answer
     isCorrect: kindOf(d.type).ticks ? o.correct : true,
-    ...(d.type === "ORDERING" ? { optionOrder: i + 1 } : {}),
+    optionOrder: i + 1,
     ...(d.type === "MATCHING" ? { matchText: o.match.trim() } : {}),
   }));
 }
@@ -116,13 +120,14 @@ function optionsOf(d: QuestionDraft) {
 const scoringOf = (d: QuestionDraft): Scoring => (kindOf(d.type).scored ? d.scoring : "ALL_OR_NOTHING");
 
 export function toCreate(d: QuestionDraft): CreateQuizQuestionRequest {
-  const body: CreateQuizQuestionRequest = { questionText: d.text.trim(), questionType: d.type, scoringMethod: scoringOf(d) };
+  const body: CreateQuizQuestionRequest = { questionText: d.text.trim(), questionType: d.type, scoringMethod: scoringOf(d), explanation: d.explanation.trim() || null };
   if (d.type === "ESSAY") return { ...body, referenceAnswer: d.reference.trim() || null };
   return { ...body, options: optionsOf(d).map(({ id: _id, ...o }) => o) };
 }
 
 export function toUpdate(d: QuestionDraft): UpdateQuizQuestionRequest {
-  const body: UpdateQuizQuestionRequest = { questionText: d.text.trim(), scoringMethod: scoringOf(d) };
+  // the server replaces the whole question: leaving the explanation out erases it
+  const body: UpdateQuizQuestionRequest = { questionText: d.text.trim(), scoringMethod: scoringOf(d), explanation: d.explanation.trim() || null };
   if (d.type === "ESSAY") return { ...body, referenceAnswer: d.reference.trim() || null };
   return { ...body, options: optionsOf(d) };
 }

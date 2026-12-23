@@ -39,7 +39,12 @@ export function useWorkspaceState(s: LabEnvSession, issues: Issue[], initial: Ta
       return;
     }
     setTab(tg.kind !== "setup" ? "tasks" : "machine");
-    if (tg.kind === "setup") { setSel({ kind: "setup" }); return; }
+    if (tg.kind === "setup") {
+      setSel({ kind: "setup" });
+      // the machine tab may already be open, so the section itself has to come into view
+      requestAnimationFrame(() => document.querySelector(`[data-section="${tg.section ?? "profile"}"]`)?.scrollIntoView({ block: "nearest" }));
+      return;
+    }
     setSel({ kind: "task", id: tg.id });
     if (tg.script) setScript(tg.script);
   }, []);

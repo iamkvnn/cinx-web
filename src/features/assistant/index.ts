@@ -10,6 +10,7 @@ export { PracticePanel } from "./instructor/PracticePanel";
 export { OutlinePlanCard } from "./instructor/OutlinePlanCard";
 export { AgentPage } from "./agent/AgentPage";
 export { AGENT_SESSION_KEY, useAgentStore } from "./agent/store";
+export { ResizeHandle } from "./agent/ResizeHandle";
 export { quickAsksFor, type QuickAsk } from "./agent/asks";
 export { useAgentChanges, useAgentMark, MARK_MS, type AgentChange } from "./agent/changes";
 export { AgentBadge } from "./agent/AgentMark";

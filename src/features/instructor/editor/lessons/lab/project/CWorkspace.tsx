@@ -7,6 +7,7 @@ import { baseOf } from "./model";
 import { BottomPanel, type PanelState } from "./BottomPanel";
 import { EditorTabs } from "./EditorTabs";
 import { CodePane, FileFacts, MarkerNote, StarterState, ViewSwitch } from "./FileEditor";
+import type { CodeEditorHandle } from "@/shared/ui/CodeEditor";
 import { cleanPath, dirOf, isBlank, join, resultsOf, roleOfPath, starterOf, testsOf, type FileView, type Issue, type Target } from "./model";
 import { RoleChip, RoleIcon } from "./Roles";
 import { reveal } from "./reveal";
@@ -44,6 +45,7 @@ export function CWorkspace(props: Props) {
   const { t } = useTranslation("studio");
   const { s, issues, initial, ...shell } = props;
   const ops = useFileOps(s);
+  const codeEditor = useRef<CodeEditorHandle>(null);
   const c = s.content!;
   const scroller = useRef<HTMLDivElement>(null);
   const first = () => {
@@ -161,6 +163,7 @@ export function CWorkspace(props: Props) {
 
   return (
     <Shell {...shell} s={s} issues={issues} onJump={jump} onAddFile={addHere} onPanel={() => setPanel((p) => ({ ...p, open: !p.open }))} lead={<TabSwitch tab={tab} onTab={setTab} />} initialFocus={blank ? "[role=tab][aria-selected=true]" : "#sp-statement-text, [role=tab][aria-selected=true]"}>
+      <>
       {blank ? (
         <p className="m-0 min-h-0 flex-1 bg-canvas p-6 text-sm text-fg-muted">{t("editor.labProject.editor.empty")}</p>
       ) : tab === "statement" ? (
@@ -201,11 +204,11 @@ export function CWorkspace(props: Props) {
                 </div>
                 {editable ? (
                   <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-2">
-                    {view === "solution" ? <MarkerNote file={file} ops={ops} locked={s.locked} /> : <StarterState file={file} ops={ops} locked={s.locked} />}
+                    {view === "solution" ? <MarkerNote file={file} editor={codeEditor} locked={s.locked} /> : <StarterState file={file} ops={ops} locked={s.locked} />}
                   </div>
                 ) : null}
                 {starterIssue ? <p role="alert" className="m-0 mx-4 mb-2 shrink-0 rounded-sm bg-bad-subtle px-3 py-2 text-sm text-bad-strong">{t("editor.labProject.file.starterPasses")}</p> : null}
-                <div className="min-h-0 flex-1 px-4 max-lg:h-96"><CodePane s={s} file={file} view={view} ops={ops} fill /></div>
+                <div className="min-h-0 flex-1 px-4 max-lg:h-96"><CodePane s={s} file={file} view={view} ops={ops} editorRef={codeEditor} fill /></div>
                 <div className="shrink-0 px-4 py-2"><FileFacts file={file} code={code} /></div>
               </>
             ) : <p className="m-0 flex-1 p-6 text-sm text-fg-muted">{t("editor.labProject.editor.none")}</p>}
@@ -213,6 +216,7 @@ export function CWorkspace(props: Props) {
           </div>
         </div>
       )}
+      </>
     </Shell>
   );
 }

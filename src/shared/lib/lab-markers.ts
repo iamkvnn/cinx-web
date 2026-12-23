@@ -41,10 +41,25 @@ export function deriveStarter(solution: string, path: string): string {
   return out.join("\n");
 }
 
-/** The solution with a marker pair added at its end, for the author to move around the part learners write. */
-export function withMarkers(code: string, path: string): string {
-  const { begin, end } = markerOf(path);
-  return `${code.trimEnd()}\n${begin}\n${end}\n`;
+/** Where the author is in the editor: 0-based lines of the selection, or of the cursor when nothing is selected. */
+export interface LineRange { from: number; to: number; selected: boolean }
+
+/**
+ * The text with a marker pair added: around the selected lines, else under the cursor's line (in its place when it is
+ * blank), else at the end when the author has not put the cursor anywhere yet.
+ */
+export function insertMarkers(code: string, { begin, end }: { begin: string; end: string }, at: LineRange | null): string {
+  if (!at) return `${code.trimEnd()}\n${begin}\n${end}\n`;
+  const lines = code.split("\n");
+  const indentOf = (line: string) => line.slice(0, line.length - line.trimStart().length);
+  const blank = !at.selected && !lines[at.from]?.trim();
+  const near = at.selected ? lines.slice(at.from, at.to + 1).find((l) => l.trim()) : blank ? lines.slice(0, at.from).reverse().find((l) => l.trim()) : lines[at.from];
+  const indent = indentOf(near ?? "");
+  const start = at.selected || blank ? at.from : at.from + 1;
+  const length = at.selected ? at.to - at.from + 1 : blank ? 1 : 0;
+  const body = at.selected ? lines.slice(at.from, at.to + 1) : [];
+  lines.splice(start, length, indent + begin, ...body, indent + end);
+  return lines.join("\n");
 }
 
 /** Per line of a text: the CSS class that tints the marker lines and, fainter, the part between them. */

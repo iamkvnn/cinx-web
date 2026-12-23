@@ -10,6 +10,8 @@ import { newIdempotencyKey } from "@/shared/api/idempotency";
 export function useQnaDraft() {
   const [drafting, setDrafting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // what CozX told the instructor when the course does not cover the question; it is not an answer to send
+  const [note, setNote] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   const draft = useCallback(async (ask: string, context: { courseId: string; lessonId?: string; questionId: string }) => {
@@ -18,7 +20,8 @@ export function useQnaDraft() {
     abort.current = controller;
     setDrafting(true);
     setError(null);
-    const result: { answer: string | null } = { answer: null };
+    setNote(null);
+    const result: { answer: string | null; covered: boolean } = { answer: null, covered: true };
     try {
       await streamAssistantTurn({
         message: ask,
@@ -28,6 +31,7 @@ export function useQnaDraft() {
         signal: controller.signal,
         onEvent: (event) => {
           if (event.event === "done") result.answer = event.data.answer;
+          else if (event.event === "tool_start" && event.data.name === "qna_not_covered") result.covered = false;
           else if (event.event === "error") setError(event.data.code);
         },
       });
@@ -37,9 +41,11 @@ export function useQnaDraft() {
       abort.current = null;
       setDrafting(false);
     }
-    return result.answer;
+    if (result.covered) return result.answer;
+    setNote(result.answer);
+    return null;
   }, []);
 
   const stop = useCallback(() => abort.current?.abort(), []);
-  return { draft, stop, drafting, error };
+  return { draft, stop, drafting, error, note };
 }

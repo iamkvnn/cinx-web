@@ -45,7 +45,7 @@ export function TypeSelect({ value, onChange, label, className, disabled, bare }
 
 const MODES: LabMode[] = ["FUNCTION", "PROGRAM"];
 
-/** "Hàm | Chương trình": how learners' code is run; switching keeps the tests and can be undone. */
+/** "Hàm | Chương trình": how learners' code is run; switching keeps the tests. */
 export function ModeSwitch({ s }: { s: LabStudioSession }) {
   const { t } = useTranslation("studio");
   const c = s.content!;
@@ -53,13 +53,11 @@ export function ModeSwitch({ s }: { s: LabStudioSession }) {
   const last = useRef<LabSignature | null>(c.signature);
   const set = (mode: LabMode) => {
     if (mode === c.mode || s.locked) return;
-    const before = { mode: c.mode, signature: c.signature };
     if (c.signature) last.current = c.signature;
     s.edit((d) => ({ ...d, mode, signature: mode === "FUNCTION" ? (last.current ?? DEFAULT_SIGNATURE) : null }));
     toasts.push({
       text: t(mode === "FUNCTION" ? "editor.lab.signature.toFunction" : "editor.lab.signature.toProgram"),
       tone: "info",
-      action: { label: t("editor.lab.common.undo"), onClick: () => s.edit((d) => ({ ...d, ...before })) },
     });
   };
   return (

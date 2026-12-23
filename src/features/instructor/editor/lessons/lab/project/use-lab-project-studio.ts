@@ -159,6 +159,7 @@ export function useLabProjectStudio(lessonId: string) {
   const stack = catalog.find((x) => x.id === local?.stackId);
 
   return {
+    courseId, lessonId,
     data, locked, toasts, stacks: catalog, stack,
     content: local, edit, contentHash, saveState: manual.state, flush: manual.flush, runCheck, checking: starting,
     pending: local !== null && baseJson !== null && asJson(local) !== baseJson,

@@ -1,25 +1,26 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { QueryClient } from "@tanstack/react-query";
+import { describe, expect, it, vi } from "vitest";
+import { applyAgentChanges } from "./changes";
 
-let changes: Awaited<ReturnType<typeof loadChanges>>;
-const loadChanges = () => import("./changes");
+// the real modules read the browser session when imported
+vi.mock("@/shared/config/preview", () => ({ previewProposal: () => false }));
+vi.mock("../queries", () => ({ assistantKeys: { memories: ["assistant", "memories"] } }));
 
-// the module reads window at load (preview frames); the node runner has none, so a stub stands in for a plain page
-beforeAll(async () => {
-  vi.stubGlobal("window", { name: "", location: { href: "http://localhost/", origin: "http://localhost", pathname: "/" } });
-  changes = await loadChanges();
-});
+const stale = (client: QueryClient, key: readonly unknown[]) => client.getQueryState(key)?.isInvalidated;
 
-describe("agent change marks", () => {
-  // TC-AI-03-01.2 the page marks what the agent changed, keyed by entity and id, for the six seconds the design shows it
-  it("TC-AI-03-01.2 a change from the agent marks its entity and the lesson keys it touched", () => {
-    const { MARK_MS, useAgentChanges } = changes;
-    useAgentChanges.setState({ marks: {} });
-    useAgentChanges.getState().mark([{ entity: "learning_path", id: "p9", op: "updated", keys: ["l6", "l7"] } as never]);
+describe("applyAgentChanges", () => {
+  it("refreshes every page that shows a course the agent wrote to", () => {
+    const client = new QueryClient();
+    const keys = [["studio", "editor", "c1", "draft"], ["studio", "course", "c1"], ["studio", "courses", "{}"], ["studio", "overview", "a", "b", "c1"]];
+    for (const key of keys) client.setQueryData(key, {});
+    applyAgentChanges(client, [{ entity: "course", id: "c1", op: "updated" }]);
+    expect(keys.map((key) => stale(client, key))).toEqual([true, true, true, true]);
+  });
 
-    const mark = useAgentChanges.getState().marks["learning_path:p9"];
-    expect(mark?.op).toBe("updated");
-    expect([...(mark?.keys ?? [])].sort()).toEqual(["l6", "l7"]);
-    expect(useAgentChanges.getState().marks["learning_path:other"]).toBeUndefined();
-    expect(MARK_MS).toBe(6000);
+  it("leaves other features alone", () => {
+    const client = new QueryClient();
+    client.setQueryData(["learning-paths", "list"], {});
+    applyAgentChanges(client, [{ entity: "course", id: "c1", op: "updated" }]);
+    expect(stale(client, ["learning-paths", "list"])).toBe(false);
   });
 });

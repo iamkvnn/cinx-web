@@ -106,6 +106,8 @@ export interface CampusSnapshot {
   quiz: {
     /** "idle" online while no game runs (the host has not started one, or it ended). */
     index: number; total: number; question: string; options: string[]; phase: "idle" | "question" | "reveal";
+    /** false until the room has been read online: "idle" then says nothing about a game */
+    read: boolean;
     left: number; myPad: number; answer: number; myScore: number;
     /** The pad the viewer was judged on for the current question at its reveal, -1 when it did not answer it. */
     myAnswer: number;
@@ -117,7 +119,7 @@ export interface CampusSnapshot {
     cancelled: number;
   };
   /** `videoUrl` is empty for a slides-only lecture and offline; `position` is the room's playback second. */
-  lecture: { live: boolean; slide: number; total: number; title: string; viewers: number; hands: number; videoUrl: string; playing: boolean; position: number };
+  lecture: { live: boolean; slide: number; total: number; title: string; viewers: number; hands: number; videoUrl: string; hasVideo: boolean; locked: boolean; courseId: string; courseTitle: string; playing: boolean; position: number };
   /** The room's last refusal of a host command; `n` grows with each one. */
   denied: { what: "quiz" | "lecture"; reason: string; limit: number | null; n: number } | null;
   /** The zone's scheduled event while it is live or due within the hour (online only); times are ISO strings. */
@@ -536,6 +538,7 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
   // lecture slides from the server are images: loaded once, then drawn on the screen
   const slideImages = new Map<string, HTMLImageElement>();
   let slideDrawn = -1;
+  let lockDrawn = false;
   let snapIn = 0;
   let paused = false;
   let walking = false;
@@ -545,6 +548,8 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
   const curQ = () => {
     const nq = link?.quiz();
     if (nq) return { question: nq.question, options: nq.options, answer: nq.answer, index: nq.index, total: nq.total, phase: nq.phase, left: nq.left };
+    // online with the room not read yet: no game, never the demo's, which is always running
+    if (link) return { question: "", options: [] as string[], answer: -1, index: 0, total: 0, phase: "idle", left: 0 };
     const q = opts.quiz[quiz.index];
     return { question: q.question, options: q.options as string[], answer: q.answer, index: quiz.index, total: opts.quiz.length, phase: quiz.phase as string, left: quiz.left };
   };
@@ -566,6 +571,8 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
     world.board((ctx, w, h) => {
       ctx.fillStyle = C.screen;
       ctx.fillRect(0, 0, w, h);
+      // no game yet (or none read): an empty screen, not "question 1 of 0"
+      if (!q.total) return;
       ctx.fillStyle = "rgba(255,255,255,0.6)";
       ctx.font = font(700, 34);
       ctx.fillText(text.question(q.index + 1, q.total), 40, 62);
@@ -615,7 +622,7 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
       }
       ctx.fillStyle = "#ffffff";
       ctx.font = font(800, 54);
-      if (!img?.naturalWidth) wrap(ctx, l?.live ? l.title : "", w - 100, 2).forEach((line, i) => ctx.fillText(line, 50, 170 + i * 66));
+      if (!img?.naturalWidth) wrap(ctx, l?.live ? `${l.locked ? "🔒 " : ""}${l.title}` : "", w - 100, 2).forEach((line, i) => ctx.fillText(line, 50, 170 + i * 66));
       if (l?.live && l.slides.length) {
         ctx.fillStyle = "rgba(0,0,0,0.45)";
         roundRect(ctx, w - 170, h - 70, 140, 44, 22);
@@ -1038,8 +1045,10 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
     }
     const ll = link?.lecture();
     const slide = link ? (ll?.live ? ll.slide : -2) : Math.floor(elapsed / 10) % opts.slides.length;
-    if (slide !== slideDrawn && area === "zone") {
+    const locked = !!ll?.live && ll.locked;
+    if ((slide !== slideDrawn || locked !== lockDrawn) && area === "zone") {
       slideDrawn = slide;
+      lockDrawn = locked;
       drawScreen(slide);
     }
 
@@ -1169,7 +1178,7 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
         canSit: !me.isSitting && !!nearestSeat(),
         hand: me.hand,
         quiz: {
-          index: q.index, total: q.total, question: q.question, options: q.options, phase: q.phase === "reveal" || q.phase === "question" ? q.phase : "idle",
+          read: !link || Boolean(link.quiz()), index: q.index, total: q.total, question: q.question, options: q.options, phase: q.phase === "reveal" || q.phase === "question" ? q.phase : "idle",
           left: Math.max(0, q.left), myPad, answer: q.answer, myScore: scores.get(myId) ?? 0,
           myAnswer: q.phase === "reveal" ? (quiz.answers.get(q.index) ?? -1) : -1,
           leaderboard: board.map(([id, score]) => ({ name: nameOf(id), score, me: id === myId })),
@@ -1184,11 +1193,12 @@ export function createCampus(container: HTMLElement, opts: CampusOptions): Campu
           viewers: world.seats.filter((s) => s.kind === "lecture" && s.taken).length,
           hands: crowd().filter((a) => a.hand).length + (me.hand ? 1 : 0),
           videoUrl: ll?.live ? ll.videoUrl : "", playing: !!ll?.live && ll.playing, position: ll?.live ? ll.position : 0,
+          hasVideo: !!ll?.live && ll.hasVideo, locked: !!ll?.live && ll.locked, courseId: ll?.courseId ?? "", courseTitle: ll?.courseTitle ?? "",
         } : {
           live: true, slide, total: opts.slides.length, title: opts.slides[slide].title,
           viewers: world.seats.filter((s) => s.kind === "lecture" && s.taken).length,
           hands: me.hand ? 1 : 0,
-          videoUrl: "", playing: false, position: 0,
+          videoUrl: "", playing: false, position: 0, hasVideo: false, locked: false, courseId: "", courseTitle: "",
         },
         event,
       });

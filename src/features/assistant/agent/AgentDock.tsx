@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
-import { useTranslation } from "react-i18next";
-import { selectCanUseAssistant, selectCanUseInstructorAssistant, useAuthStore } from "@/features/auth";
+import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
+import { toApiError } from "@/shared/api/errors";
+import { selectUserId, selectCanUseAssistant, selectCanUseInstructorAssistant, useAuthStore } from "@/features/auth";
 import { isPreviewFrame, previewProposal } from "@/shared/config/preview";
+import { ResizeHandle } from "./ResizeHandle";
 import { CourseScope, type CourseExtras } from "@/features/instructor/companion/CourseScope";
 import { cn } from "@/shared/lib/utils";
 import type { AssistantPlacement } from "@/shared/types";
@@ -19,38 +21,10 @@ import { useTurnWatcher } from "./watch";
 // pages with no assistant: checkout and sign-in stay focused, the workspace carries its own chat, the campus world
 // fills the window, dev tools have none
 const NONE = ["/checkout", "/cart", "/login", "/register", "/auth", "/onboarding", "/learning-paths/workspace", "/campus", "/dev"];
-const MIN_W = 340;
-const MAX_W = 560;
-const WIDTH_KEY = "cinx.assistant.width";
-const SESSION_KEY = AGENT_SESSION_KEY;
 
-function read(key: string): string | null {
+function storedSession(key: string): string | null {
   try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // storage blocked: the choice lasts for this page view
-  }
-}
-
-function forgetSession() {
-  try {
-    window.sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    // storage blocked: nothing was kept
-  }
-}
-
-function storedSession(): string | null {
-  try {
-    return window.sessionStorage.getItem(SESSION_KEY);
+    return window.sessionStorage.getItem(key);
   } catch {
     return null;
   }
@@ -110,16 +84,14 @@ export function AgentDock({ children }: { children: ReactNode }) {
 }
 
 function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) {
-  const { t } = useTranslation("assistant");
   const wide = useMedia("(min-width: 768px)");
   // below xl the page keeps its own layout (its breakpoints follow the screen, not the space left), so the column floats
   const floats = useMedia("(max-width: 1279px)");
   const bottomNav = useBottomNav();
   const open = useAgentStore((s) => s.open);
   const setOpenSaved = useAgentStore((s) => s.setOpen);
-  const [width, setWidth] = useState(() => Math.min(MAX_W, Math.max(MIN_W, Number(read(WIDTH_KEY)) || 400)));
+  const width = useAgentStore((s) => s.width);
   const [dragging, setDragging] = useState(false);
-  const start = useRef<{ x: number; w: number } | null>(null);
   const pendingAsk = useAgentStore((s) => s.pendingAsk);
   const pendingAttach = useAgentStore((s) => s.pendingAttach);
   const host = useAgentStore((s) => s.host);
@@ -145,40 +117,78 @@ function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) 
     isVisible: () => useAgentStore.getState().open,
   });
 
-  // the learner and the instructor are two assistants: crossing between them starts a new conversation
   const persona = placement.startsWith("instructor_") ? "instructor" : "learner";
+  const userId = useAuthStore(selectUserId);
+  const pageContext = page.context();
+  const courseId = persona === "instructor" || placement === "lesson_player" ? pageContext.courseId : undefined;
+  const scopeId = placement === "lab_player" || placement === "instructor_lesson_draft" ? pageContext.lessonId
+    : placement === "instructor_grading" ? pageContext.submissionId
+    : placement === "instructor_qna" ? pageContext.questionId : undefined;
+  const scope = JSON.stringify([userId, persona, courseId || scopeId || persona === "instructor" ? placement : "general", courseId, scopeId]);
+  const storageKey = AGENT_SESSION_KEY + "." + scope;
   const { newSession, openSession, sessionId } = turn;
-  const lastPersona = useRef(persona);
-  useEffect(() => {
-    if (lastPersona.current === persona) return;
-    lastPersona.current = persona;
-    newSession();
-  }, [persona, newSession]);
-
-  // the conversation in progress outlives a reload of the tab; a preview frame starts from its flag instead
   const preview = import.meta.env.DEV && isPreviewFrame();
-  useEffect(() => {
-    const id = preview ? (previewProposal("assistant-thread") ? "s-agent" : null) : storedSession();
-    // gone or someone else's (another sign-in in this tab): forget it
-    if (id) openSession(id, preview ? undefined : persona).catch(() => { if (!preview) forgetSession(); });
-  }, [preview, openSession, persona]);
-  // a finished turn's toast asked to show its conversation
-  const pendingSession = useAgentStore((s) => s.pendingSession);
-  useEffect(() => {
-    if (pendingSession) openSession(pendingSession.sessionId).catch(() => undefined);
-  }, [pendingSession, openSession]);
-  // written only on a change: the first render's null must not erase the id the restore above is still opening
+  const restore = useRef<AbortController | null>(null);
+  const activeScope = useRef<string | null>(null);
   const savedSession = useRef<string | null>(null);
+  const coursePlacement = courseId || scopeId ? placement : undefined;
+  const pendingSession = useAgentStore((s) => s.pendingSession);
+
   useEffect(() => {
-    if (preview || sessionId === savedSession.current) return;
+    if (preview) {
+      if (previewProposal("assistant-thread")) void openSession("s-agent");
+      return;
+    }
+    const controller = new AbortController();
+    restore.current = controller;
+    const { signal } = controller;
+    newSession();
+    const resume = async () => {
+      const saved = storedSession(storageKey);
+      if (saved) {
+        try {
+          await openSession(saved, persona, courseId, signal);
+          return;
+        } catch (error) {
+          if (signal.aborted || toApiError(error)?.status !== 404) throw error;
+        }
+      }
+      if (!coursePlacement || signal.aborted) return;
+      const { items } = await AssistantApi.sessions({ placement: coursePlacement, courseId, scopeId, limit: 1, signal });
+      if (!signal.aborted && items[0]) await openSession(items[0].id, persona, courseId, signal);
+    };
+    void resume().catch(() => {
+      // Preserve the selection on network failure; history can retry the lookup.
+    });
+    return () => controller.abort();
+  }, [storageKey, courseId, scopeId, coursePlacement, persona, preview, openSession, newSession]);
+
+  useEffect(() => {
+    if (!pendingSession) return;
+    restore.current?.abort();
+    useAgentStore.setState({ pendingSession: null });
+    void openSession(pendingSession.sessionId, persona, courseId).catch(() => undefined);
+  }, [pendingSession, openSession, persona, courseId]);
+
+  useEffect(() => {
+    if (preview) return;
+    if (activeScope.current !== storageKey) {
+      activeScope.current = storageKey;
+      savedSession.current = null;
+      return; // The previous scope's id is still visible during this render.
+    }
+    if (sessionId === savedSession.current) return;
     savedSession.current = sessionId;
     try {
-      if (sessionId) window.sessionStorage.setItem(SESSION_KEY, sessionId);
-      else window.sessionStorage.removeItem(SESSION_KEY);
+      if (sessionId) window.sessionStorage.setItem(storageKey, sessionId);
+      else window.sessionStorage.removeItem(storageKey);
     } catch {
-      // storage blocked: a reload starts a new conversation
+      // Storage disabled. The server still has the conversation.
     }
-  }, [preview, sessionId]);
+  }, [preview, sessionId, storageKey]);
+  useEffect(() => {
+    if (turn.running) restore.current?.abort();
+  }, [turn.running]);
 
   // below md the tab bar's "Trợ lý" opens it (lib/launcher-store)
   useEffect(() => {
@@ -198,35 +208,17 @@ function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) 
     };
   }, [wide, open, width]);
 
-  const clamp = (w: number) => Math.min(MAX_W, Math.max(MIN_W, w));
-  const resizeTo = (w: number) => {
-    setWidth(w);
-    write(WIDTH_KEY, String(w));
-  };
-  const onPointerDown = (ev: PointerEvent<HTMLDivElement>) => {
-    ev.currentTarget.setPointerCapture(ev.pointerId);
-    start.current = { x: ev.clientX, w: width };
-    setDragging(true);
-  };
-  const onPointerMove = (ev: PointerEvent<HTMLDivElement>) => {
-    if (start.current) setWidth(clamp(start.current.w + start.current.x - ev.clientX));
-  };
-  const onPointerUp = () => {
-    start.current = null;
-    setDragging(false);
-    write(WIDTH_KEY, String(width));
-  };
-  const onKeyDown = (ev: KeyboardEvent<HTMLDivElement>) => {
-    if (ev.key === "ArrowLeft") resizeTo(clamp(width + 24));
-    if (ev.key === "ArrowRight") resizeTo(clamp(width - 24));
-  };
-
-  const courseId = placement === "instructor_course" ? page.context().courseId : undefined;
   const lessonId = placement === "instructor_course" ? page.context().lessonId : undefined;
   const attachable = useAttachable(page, open && !placement.startsWith("instructor_"));
   const chat = (extras: CourseExtras | null, dismiss: "collapse" | "close") => (
     <AgentChat
+      key={storageKey}
       turn={turn}
+      onNewSession={() => { restore.current?.abort(); newSession(); }}
+      onPickSession={(id) => {
+        restore.current?.abort();
+        void openSession(id, persona, courseId).catch(() => undefined);
+      }}
       placement={placement}
       pageName={extras?.pageName ?? page.pageName}
       quickAsks={extras ? [] : quickAsksFor(placement)}
@@ -240,6 +232,7 @@ function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) 
       prefill={extras?.prefill}
       companion={extras?.companion}
       courseId={courseId}
+      scopeId={scopeId}
       autoFocus={open}
     />
   );
@@ -248,7 +241,7 @@ function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) 
   // button; the page's own wrapper stays as it is, or the page would remount and hand over a new host
   const hosted = wide && host;
   // where the draft panel must stop: the panel's own left edge
-  const columnRight = !open ? 12 : hosted ? 424 : floats ? width + 16 : width;
+  const columnRight = !open ? 12 : hosted ? width + 24 : floats ? width + 16 : width;
 
   const render = (extras: CourseExtras | null) => {
     const placed = hosted ? createPortal(chat(extras, "close"), host) : null;
@@ -287,25 +280,10 @@ function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) 
             inert={!open}
             aria-hidden={!open || undefined}
             style={{ width: open ? width : 0 }}
-            className={cn("sticky top-0 h-dvh shrink-0 overflow-hidden", !dragging && "transition-[width] duration-slow ease-standard motion-reduce:transition-none")}
+            className={cn("sticky top-0 h-dvh shrink-0 overflow-hidden bg-canvas", !dragging && "transition-[width] duration-slow ease-standard motion-reduce:transition-none")}
           >
             <div className="relative h-full py-2 pl-3 pr-2" style={{ width }}>
-              <div
-                role="separator"
-                aria-orientation="vertical"
-                aria-label={t("agent.resize")}
-                aria-valuenow={width}
-                aria-valuemin={MIN_W}
-                aria-valuemax={MAX_W}
-                tabIndex={open ? 0 : -1}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onKeyDown={onKeyDown}
-                className="group absolute inset-y-0 left-0 flex w-3 cursor-col-resize items-center justify-center outline-none"
-              >
-                <span className={cn("h-12 w-1 rounded-full bg-line-strong opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100", dragging && "opacity-100")} />
-              </div>
+              <ResizeHandle enabled={open} onDrag={setDragging} />
               <div className="h-full overflow-hidden rounded-xl shadow-md ring-1 ring-line">{shown ? chat(extras, "collapse") : null}</div>
             </div>
           </aside>}
@@ -316,7 +294,7 @@ function Dock({ page, children }: { page: AgentPageInfo; children: ReactNode }) 
   };
 
   return (
-    <CourseScope turn={turn} courseId={courseId} lessonId={lessonId} pendingAsk={pendingAsk} phone={!wide} columnRight={columnRight}>
+    <CourseScope turn={turn} courseId={placement === "instructor_course" ? courseId : undefined} lessonId={lessonId} pendingAsk={pendingAsk} phone={!wide} columnRight={columnRight}>
       {render}
     </CourseScope>
   );

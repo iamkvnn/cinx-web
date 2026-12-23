@@ -2298,6 +2298,8 @@ function scoreboard(f: FlatFrame) {
   const { ctx, colors: C, state, cam } = f;
   const q = state.quiz;
   const b = boardRect(f, ARENA.x - 5.1, ARENA.x + 5.1, ARENA.z - 11.55, 2.3, 7.5);
+  // no game yet (or none read): an empty board, not "question 1 of 0"
+  if (!q.total) return;
   const pad = b.w * 0.05, px = clamp(cam.scale * 0.8, 11, 30);
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";

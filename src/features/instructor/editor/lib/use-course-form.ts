@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CourseApi } from "@/shared/api/endpoints/course-api";
 import type { CourseResponse } from "@/shared/types";
-import { fromCourse, hasFormErrors, toPayload, validateForm, type CourseForm } from "./course-form";
+import { adoptServer, fromCourse, hasFormErrors, toPayload, validateForm, type CourseForm } from "./course-form";
 import type { SaveTracker } from "./save-tracker";
 import { useAutosave } from "./use-autosave";
 
@@ -43,6 +43,17 @@ export function useCourseForm({ courseId, course, draftExists, duration, duratio
     },
   });
   const { rebase } = autosave;
+
+  // the course can change while the page is open: without this the old form stays, and its next autosave undoes the change
+  const server = useRef(form);
+  useEffect(() => {
+    const next = fromCourse(course);
+    const moved = adoptServer(server.current, form, next);
+    server.current = next;
+    if (!moved.adopted) return;
+    rebase({ form: next, duration: course.duration ?? 0 });
+    setForm(moved.form);
+  }, [course, form, rebase]);
 
   const set = useCallback((patch: Partial<CourseForm>) => setForm((f) => ({ ...f, ...patch })), []);
 

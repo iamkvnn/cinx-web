@@ -11,7 +11,7 @@ import { isPreviewFrame, previewProposal } from "@/shared/config/preview";
 import { getAccessToken } from "@/shared/api/http";
 import { useCurrentUser } from "@/features/profile/api/queries";
 import { useCampusLobby, useCampusSeason, useMyCampusZone } from "../api/queries";
-import { useCampusClubs } from "../api/clubs";
+import { useCampusClubs, useMyClubs } from "../api/clubs";
 import { useOnlineFriends } from "../api/presence";
 import { besideFriend } from "../lib/friends";
 import type { OnlineFriend } from "@/shared/types/campus-presence";
@@ -74,6 +74,93 @@ function previewStart(): { phase: "lobby" | "world"; start?: CampusOptions["star
 // standing on pad B (the second answer) of the arena
 const ARENA_PAD = { x: ZX - 13 + 3.2, z: -3 - 3.2 };
 
+/** From the player's "Học cùng ở campus": the lesson to pin once the viewer is in the zone. */
+function usePendingLesson(params: URLSearchParams) {
+  const [pending, setPending] = useState(() => {
+    const courseId = params.get("course"), lessonId = params.get("lesson");
+    return courseId && lessonId ? { courseId, lessonId } : null;
+  });
+  const done = useCallback(() => setPending(null), []);
+  return [pending, done] as const;
+}
+
+/** The live rooms: joined in the app unless the Plaza refused; previews stay offline unless they ask (`cmp-live`). */
+function useCampusRooms(clubs: { id: string }[], pickedRoom: string | undefined) {
+  const [offline, setOffline] = useState(false);
+  const wantsLive = !offline && (isPreviewFrame() ? import.meta.env.DEV && previewProposal("cmp-live") : !!getAccessToken());
+  const clubIds = useMemo(() => new Set(clubs.map((c) => c.id)), [clubs]);
+  // joining a friend from the lobby enters their Plaza channel
+  const [friendRoom, setFriendRoom] = useState<string | undefined>();
+  const live = useMemo(() => (wantsLive ? {
+    token: () => (isPreviewFrame() ? (window as Window & { __campusToken?: string }).__campusToken : getAccessToken()),
+    isClub: (id: string) => clubIds.has(id),
+    plazaRoom: () => friendRoom ?? pickedRoom,
+  } : undefined), [wantsLive, clubIds, pickedRoom, friendRoom]);
+  return { setOffline, clubIds, setFriendRoom, live };
+}
+
+/** 2D or 3D: the viewer's choice, else the device's, stepping down when 3D runs slowly. */
+function useCampusView() {
+  const [{ view, auto }, setViewState] = useState(initialView);
+  const [switched, setSwitched] = useState(false);
+  // a 3D view that runs slowly on this device steps down to 2D, unless the viewer chose the view themselves
+  const onSlow = useCallback(() => {
+    if (!auto) return;
+    setViewState({ view: "flat", auto: true });
+    setSwitched(true);
+  }, [auto]);
+  useEffect(() => {
+    if (!switched) return;
+    const id = window.setTimeout(() => setSwitched(false), 6000);
+    return () => window.clearTimeout(id);
+  }, [switched]);
+  const onView = (v: CampusView) => {
+    setViewState({ view: v, auto: false });
+    setSwitched(false);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      // storage blocked: the view lasts for this visit
+    }
+  };
+  return { view, switched, onSlow, onView };
+}
+
+/** What the rooms answer: a refusal or ejection sends the viewer back to the Plaza and says why. */
+function useCampusLink({ snap, handle, clubs, clubIds, setOffline }: {
+  snap: CampusSnapshot | null; handle: CampusHandle | null; clubs: { id: string; title?: string }[];
+  clubIds: Set<string>; setOffline: (offline: boolean) => void;
+}) {
+  const { t } = useTranslation("campus");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [bounce, setBounce] = useState(false);
+  // the bounce ends once the trip back has landed in the Plaza; until then it waits out any running transition
+  if (bounce && snap?.area === "plaza" && snap.going === "plaza") setBounce(false);
+  useEffect(() => {
+    if (bounce && snap?.area === "zone" && !snap.transition) handle?.leaveZone();
+  }, [bounce, snap, handle]);
+  const tell = (copy: AccessCopy, zoneId: string | null) => {
+    setNotice({ text: t(copy.key), next: copy.next && zoneId ? { kind: copy.next, zoneId } : undefined });
+    setBounce(true);
+  };
+  const retry = (zoneId: string) => {
+    setNotice(null);
+    setBounce(false);
+    handle?.enterZone(zoneId, clubs.find((c) => c.id === zoneId)?.title);
+  };
+  const onLink = (e: LinkNews) => {
+    if ("status" in e) {
+      // the Plaza could not be joined: the world carries on offline, with bots, and says so
+      if (e.status === "offline") { setOffline(true); setBounce(false); setNotice({ text: t("live.offline") }); }
+      return;
+    }
+    if ("refused" in e) return tell(refusalCopy(clubIds.has(e.refused.zoneId ?? ""), e.refused.reason), e.refused.zoneId);
+    if ("ejected" in e) return tell(ejectionCopy(clubIds.has(e.ejected.zoneId ?? ""), e.ejected.why), e.ejected.zoneId);
+    if (e.sitDenied.reason === "taken" || e.sitDenied.reason === "reach") setNotice({ text: t(`access.sit.${e.sitDenied.reason}`) });
+  };
+  return { notice, setNotice, onLink, retry };
+}
+
 /**
  * /campus: the lobby, then the world with its HUD, in the "Sân chơi ấm" direction. `?zone=<id>` (from a notification
  * or the Studio's "Mở khu") goes straight into that zone; `&thread=<id>` then opens its board on that thread.
@@ -93,19 +180,7 @@ export function CampusRoute() {
 
   const [phase, setPhase] = useState<"lobby" | "world">(params.get("zone") ? "world" : initial.phase);
   const [start, setStart] = useState<CampusOptions["start"]>(params.get("zone") ? { area: "zone", x: ZX, z: 12, yaw: Math.PI } : initial.start);
-  const [{ view, auto }, setViewState] = useState(initialView);
-  const [switched, setSwitched] = useState(false);
-  // a 3D view that runs slowly on this device steps down to 2D, unless the viewer chose the view themselves
-  const onSlow = useCallback(() => {
-    if (!auto) return;
-    setViewState({ view: "flat", auto: true });
-    setSwitched(true);
-  }, [auto]);
-  useEffect(() => {
-    if (!switched) return;
-    const id = window.setTimeout(() => setSwitched(false), 6000);
-    return () => window.clearTimeout(id);
-  }, [switched]);
+  const { view, switched, onSlow, onView } = useCampusView();
   // the world keeps its bottom for the chat bar and controls: toasts drop from the top while it is open
   useEffect(() => {
     document.body.dataset.toastTop = "";
@@ -120,12 +195,7 @@ export function CampusRoute() {
   const [snap, setSnap] = useState<CampusSnapshot | null>(null);
   const [handle, setHandle] = useState<CampusHandle | null>(null);
   const [startZone, setStartZone] = useState<string | undefined>(params.get("zone") ?? undefined);
-  // from the player's "Học cùng ở campus": the lesson to pin once the viewer is in the zone
-  const [pendingLesson, setPendingLesson] = useState(() => {
-    const courseId = params.get("course"), lessonId = params.get("lesson");
-    return courseId && lessonId ? { courseId, lessonId } : null;
-  });
-  const pendingDone = useCallback(() => setPendingLesson(null), []);
+  const [pendingLesson, pendingDone] = usePendingLesson(params);
   const [action, setAction] = useState<Hotspot | null>(null);
   // `&thread=` (a reply's notification) opens the board on that thread once the viewer is in the place
   useBoardDeepLink(params.get("thread"), params.get("zone"), snap);
@@ -138,22 +208,9 @@ export function CampusRoute() {
   // the zone the viewer is in (the world reports it once they pass a gate), else the one they were sent to
   const clubsQuery = useCampusClubs();
   const clubs = useMemo(() => clubsQuery.data ?? [], [clubsQuery.data]);
-  // live in the service's rooms in the app; previews stay offline unless they ask (`cmp-live`, a token from the harness)
-  const [offline, setOffline] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
-  // a zone or club that refused or ended the visit sends the viewer back to the Plaza
-  const [bounce, setBounce] = useState(false);
-  const wantsLive = !offline && (isPreviewFrame() ? import.meta.env.DEV && previewProposal("cmp-live") : !!getAccessToken());
-  const clubIds = useMemo(() => new Set(clubs.map((c) => c.id)), [clubs]);
   // the channel picked in the lobby is joined by its room id; without a pick matchmaking seats the viewer
   const pickedRoom = picked === null ? undefined : openChannels.find((c) => c.channel === picked)?.roomId;
-  // joining a friend from the lobby enters their Plaza channel
-  const [friendRoom, setFriendRoom] = useState<string | undefined>();
-  const live = useMemo(() => (wantsLive ? {
-    token: () => (isPreviewFrame() ? (window as Window & { __campusToken?: string }).__campusToken : getAccessToken()),
-    isClub: (id: string) => clubIds.has(id),
-    plazaRoom: () => friendRoom ?? pickedRoom,
-  } : undefined), [wantsLive, clubIds, pickedRoom, friendRoom]);
+  const { setOffline, clubIds, setFriendRoom, live } = useCampusRooms(clubs, pickedRoom);
   const friends = useOnlineFriends();
   const toast = useToastStore((s) => s.addToast);
   const [creating, setCreating] = useState(false);
@@ -163,53 +220,24 @@ export function CampusRoute() {
   const isHost = !club && !!zone && (zone.ownerId === userId || previewProposal("cmp-host"));
   const mine = useMyCampusZone();
   const plan = mine.data?.plan;
+  // a club runs on its own allowance: quizzes per day instead of the zone's per month
+  const ownClubs = useMyClubs(!!club?.mine);
+  const clubPlan = ownClubs.data?.plan;
   const liveEvent = events.find((e) => e.live && e.zoneId === zone?.id) ?? null;
   const me = useMemo(() => ({ name: name || t("look.title"), look }), [name, look, t]);
 
   const lobby = useMemo(() => ({ ...lobbyQueries, refetch: () => { void lobbyQueries.presence.refetch(); void lobbyQueries.zones.refetch(); void lobbyQueries.events.refetch(); } }), [lobbyQueries]);
 
-  // the bounce ends once the trip back has landed in the Plaza; until then it waits out any running transition
-  if (bounce && snap?.area === "plaza" && snap.going === "plaza") setBounce(false);
-  useEffect(() => {
-    if (bounce && snap?.area === "zone" && !snap.transition) handle?.leaveZone();
-  }, [bounce, snap, handle]);
-  const tell = (copy: AccessCopy, zoneId: string | null) => {
-    setNotice({ text: t(copy.key), next: copy.next && zoneId ? { kind: copy.next, zoneId } : undefined });
-    setBounce(true);
-  };
+  const { notice, setNotice, onLink, retry } = useCampusLink({ snap, handle, clubs, clubIds, setOffline });
   const coursesOf = (zoneId: string) => {
     const owner = zones.find((z) => z.id === zoneId)?.ownerId;
     return owner ? `/instructors/${owner}` : "/courses";
-  };
-  const retry = (zoneId: string) => {
-    setNotice(null);
-    setBounce(false);
-    handle?.enterZone(zoneId, clubs.find((c) => c.id === zoneId)?.title);
-  };
-  const onLink = (e: LinkNews) => {
-    if ("status" in e) {
-      // the Plaza could not be joined: the world carries on offline, with bots, and says so
-      if (e.status === "offline") { setOffline(true); setBounce(false); setNotice({ text: t("live.offline") }); }
-      return;
-    }
-    if ("refused" in e) return tell(refusalCopy(clubIds.has(e.refused.zoneId ?? ""), e.refused.reason), e.refused.zoneId);
-    if ("ejected" in e) return tell(ejectionCopy(clubIds.has(e.ejected.zoneId ?? ""), e.ejected.why), e.ejected.zoneId);
-    if (e.sitDenied.reason === "taken" || e.sitDenied.reason === "reach") setNotice({ text: t(`access.sit.${e.sitDenied.reason}`) });
   };
 
   useEffect(() => {
     document.title = `${t("title")} | Cinx`;
   }, [t]);
 
-  const onView = (v: CampusView) => {
-    setViewState({ view: v, auto: false });
-    setSwitched(false);
-    try {
-      localStorage.setItem(VIEW_KEY, v);
-    } catch {
-      // storage blocked: the view lasts for this visit
-    }
-  };
   const onReady = useCallback((h: CampusHandle | null) => setHandle(h), []);
   const enterZone = (id: string) => {
     setStartZone(id);
@@ -261,8 +289,10 @@ export function CampusRoute() {
     snap, handle, view, onView, onLeave: () => (isHostEmbed() ? closeHost() : navigate("/my-learning")), zoneTitle: club?.title ?? zone?.title ?? copy.zoneTitle, channel: snap?.channel || channel,
     liveEvent, streakDays: streak.data?.currentStreak ?? 0, forceSummary: previewProposal("cmp-summary"),
     isHost, hostOpen: previewProposal("cmp-hostopen"),
-    quizLeft: plan ? (plan.quizSessions === null ? null : Math.max(0, plan.quizSessions - (mine.data?.usage.quizSessions ?? 0))) : null,
-    lectureHall: plan?.lectureHall ?? false,
+    quizLeft: club
+      ? (clubPlan && clubPlan.quizPerDay !== null ? Math.max(0, clubPlan.quizPerDay - (ownClubs.data?.usage.quizToday ?? 0)) : null)
+      : plan ? (plan.quizSessions === null ? null : Math.max(0, plan.quizSessions - (mine.data?.usage.quizSessions ?? 0))) : null,
+    lectureHall: club ? (clubPlan?.lecture ?? false) : (plan?.lectureHall ?? false),
     copy, mapOpen: previewProposal("cmp-map"), zones, events, action, onAction: setAction, channels: lobbyQueries.presence.data?.plaza.length ?? 1, club, clubs, onCreateClub: () => setCreating(true),
     friends, onJoinFriend: joinFriend, pendingLesson, onPendingLessonDone: pendingDone,
   };

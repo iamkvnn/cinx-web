@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleCheck, Loader, MonitorSmartphone, Play, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNow } from "@/features/instructor/lib/use-now";
-import type { LabAiDraft, LabRuntimeId } from "@/shared/types/lab";
+import type { LabRuntimeId } from "@/shared/types/lab";
 import { btn } from "../../../../ui/classes";
 import { StudioDialog } from "../../../../ui/StudioDialog";
 import { Kbd } from "../../../ui/Kbd";
+import { CodeFixButton } from "../cozx/buttons";
 import type { LabStudioSession } from "../use-lab-studio";
 import { CasesCard } from "./CasesCard";
 import { inCode, isBlank, isTyping, MAX_CASES, newCase, reducedMotion, tokenMs, type CheckKind, type CodeView, type Issue, type Target } from "./model";
@@ -52,7 +53,6 @@ export function Workspace({ s, lessonTitle, wide, saved, check, issues, ready, b
   const c = s.content!;
   const scroller = useRef<HTMLDivElement>(null);
   const [manual, setManual] = useState(false);
-  const [epoch, setEpoch] = useState(0);
   // the tab that opens: the first language the check found at fault, else the reference solution
   const [tab, setTab] = useState<LabRuntimeId | null>(() => {
     const bad = s.checkState === "failed" ? s.validation?.languages.find((l) => (l.solution && !l.solution.ok) || (l.starter && !l.starter.ok))?.runtimeId : undefined;
@@ -107,13 +107,17 @@ export function Workspace({ s, lessonTitle, wide, saved, check, issues, ready, b
     setFocusCase(k.id);
   };
 
-  const apply = (p: LabAiDraft) => {
-    s.applyProposal(p);
-    setTab(p.runtimeId);
+  // the language picked on the start panel opens as a tab; its template is not a solution until the author types
+  const blank = (runtimeId: LabRuntimeId) => {
+    const program = s.runtimes.find((r) => r.id === runtimeId)?.functionMode === false;
+    s.edit((d) => ({
+      ...d,
+      ...(program ? { mode: "PROGRAM" as const, signature: null } : {}),
+      languages: d.languages.some((l) => l.runtimeId === runtimeId) ? d.languages : [{ runtimeId, starterCode: "", solutionCode: null }, ...d.languages],
+    }));
+    setTab(runtimeId);
     setView("solution");
-    setEpoch((n) => n + 1);
     setManual(true);
-    scroller.current?.scrollTo({ top: 0 });
   };
 
   // the keys live on the window: a click on plain text leaves focus on the dialog itself, outside any React handler
@@ -140,7 +144,6 @@ export function Workspace({ s, lessonTitle, wide, saved, check, issues, ready, b
   }, []);
 
   const sep = <span aria-hidden className="mx-2 h-3 w-px bg-line-strong" />;
-  const delay = (i: number) => (epoch ? ({ "--d": `${i * 110}ms` } as React.CSSProperties) : undefined);
 
   return (
     <StudioDialog
@@ -165,6 +168,7 @@ export function Workspace({ s, lessonTitle, wide, saved, check, issues, ready, b
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-5 py-2.5 max-sm:px-4">
           <CheckChip check={check} issues={issues} next={next} onJump={wide ? jump : undefined} onRetry={() => void s.flush()} />
+          {wide ? <CodeFixButton s={s} /> : null}
           <LiveLine s={s} className="max-sm:hidden" />
           <span className="ml-auto flex items-center gap-x-3">
             {s.locked ? null : (
@@ -200,12 +204,12 @@ export function Workspace({ s, lessonTitle, wide, saved, check, issues, ready, b
               </section>
             </div>
           ) : start ? (
-            <StartPanel s={s} onApply={apply} onBlank={() => setManual(true)} />
+            <StartPanel s={s} onBlank={blank} />
           ) : (
-            <div key={epoch} className="grid gap-4 p-5 lg:grid-cols-5">
-              <StatementCard s={s} className={epoch ? "s3-rise flex flex-col lg:col-span-2" : "flex flex-col lg:col-span-2"} style={delay(0)} />
-              <SolutionCard s={s} active={tab} view={view} epoch={epoch} onTab={setTab} onView={setView} onJumpCase={(id) => jump({ kind: "case", caseId: id })} className={epoch ? "s3-rise lg:col-span-3" : "lg:col-span-3"} style={delay(1)} />
-              <CasesCard s={s} savedInput={saved.savedInput} fill={saved.fill} expanded={expanded} onExpand={setExpanded} onAdd={addCase} className={epoch ? "s3-rise lg:col-span-5" : "lg:col-span-5"} style={delay(2)} />
+            <div className="grid gap-4 p-5 lg:grid-cols-5">
+              <StatementCard s={s} className="flex flex-col lg:col-span-2" />
+              <SolutionCard s={s} active={tab} view={view} onTab={setTab} onView={setView} onJumpCase={(id) => jump({ kind: "case", caseId: id })} className="lg:col-span-3" />
+              <CasesCard s={s} savedInput={saved.savedInput} fill={saved.fill} expanded={expanded} onExpand={setExpanded} onAdd={addCase} className="lg:col-span-5" />
             </div>
           )}
         </div>

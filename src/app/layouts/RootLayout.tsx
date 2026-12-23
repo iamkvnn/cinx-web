@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation, type Location } from "react-rou
 import { AgentDock, useAgentStore } from "@/features/assistant";
 import { WelcomeScene } from "@/features/auth";
 import { CourseCardActions } from "@/features/catalog/components/CourseCardActions";
+import { ExportJobs } from "@/features/instructor/companion/ExportJobs";
 import { OwlCelebration, OwlPop } from "@/features/owl";
 import { useCurrentUser } from "@/features/profile/api/queries";
 import { isEmbedded } from "@/shared/config/embed";
@@ -38,6 +39,7 @@ export function RootLayout() {
     <>
       <ScrollRestoration getKey={scrollKey} />
       <AgentDock>{learner ? <CourseCardActions><Outlet /></CourseCardActions> : <Outlet />}</AgentDock>
+      <ExportJobs />
       <OwlCelebration />
       <WelcomeScene />
       <CornerOwl />

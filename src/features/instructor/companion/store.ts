@@ -9,10 +9,14 @@ export const ART_EXPANDED = 10_000;
 /** A build CozX asked leave for from the panel's foot: the permission card in the chat, until the instructor decides. */
 export interface LocalPermit {
   id: number;
+  courseId: string;
+  buildId?: string;
   draftId: string;
   lessonId: string;
   seconds: number;
   voice: string;
+  /** redrawn from the server after a reload: it must not take the focus */
+  restored?: boolean;
 }
 
 type CompanionState = {
@@ -34,10 +38,11 @@ type CompanionState = {
   /** a request typed into the composer without sending ("Tạo bằng AI" on an empty lesson, "Nhờ sửa" on a plan) */
   prefill: { id: number; text: string } | null;
   permit: LocalPermit | null;
-  set: (patch: Partial<Omit<CompanionState, "set" | "prefill" | "permit" | "ask" | "requestBuild" | "clearPermit" | "openDraft">>) => void;
+  set: (patch: Partial<Omit<CompanionState, "set" | "prefill" | "permit" | "ask" | "requestBuild" | "trackBuild" | "clearPermit" | "openDraft">>) => void;
   /** opens the panel with the text in its composer */
   ask: (text: string) => void;
   requestBuild: (permit: Omit<LocalPermit, "id">) => void;
+  trackBuild: (id: number, buildId: string) => void;
   clearPermit: () => void;
   /** opens the panel on the open lesson's draft, at a scene when one is named */
   openDraft: (sceneId?: string) => void;
@@ -64,8 +69,11 @@ export const useCompanion = create<CompanionState>()((set) => ({
   },
   requestBuild: (permit) => {
     openDock();
-    set({ permit: { ...permit, id: Date.now() } });
+    set({ artWidth: ART_WIDTH, art: window.matchMedia("(max-width: 767px)").matches ? "closed" : "side",
+      permit: { ...permit, id: Date.now() } });
   },
+  trackBuild: (id, buildId) => set((state) => state.permit?.id === id
+    ? { permit: { ...state.permit, buildId } } : state),
   clearPermit: () => set({ permit: null }),
   openDraft: (sceneId) => {
     openDock();

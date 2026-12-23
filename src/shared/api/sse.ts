@@ -20,11 +20,8 @@ export async function readEventStream(body: ReadableStream<Uint8Array>, onEvent:
         const line = raw.replace(/\r$/, "");
         if (line === "") {
           if (name && data) {
-            try {
-              onEvent(name, JSON.parse(data), id);
-            } catch {
-              // a malformed event is dropped; the turn's done or error event still arrives
-            }
+            // Parsing and sequence errors must reach the caller so it can resume.
+            onEvent(name, JSON.parse(data), id);
           }
           name = "";
           data = "";
@@ -34,10 +31,13 @@ export async function readEventStream(body: ReadableStream<Uint8Array>, onEvent:
         } else if (line.startsWith("event:")) {
           name = line.slice(6).trim();
         } else if (line.startsWith("data:")) {
-          data += line.slice(5).trim();
+          data += (data ? "\n" : "") + line.slice(5).replace(/^ /, "");
         }
       }
     }
+  } catch (error) {
+    await reader.cancel().catch(() => undefined);
+    throw error;
   } finally {
     reader.releaseLock();
   }

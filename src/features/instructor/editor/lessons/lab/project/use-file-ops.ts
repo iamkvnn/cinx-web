@@ -1,4 +1,3 @@
-import { withMarkers } from "@/shared/lib/lab-markers";
 import type { LabDraftFile, LabFileRole } from "@/shared/types/lab-project";
 import { copyPath, newFile, starterOf, withRole } from "./model";
 import type { LabProjectSession } from "./use-lab-project-studio";
@@ -14,7 +13,6 @@ export function useFileOps(s: LabProjectSession) {
     takeOver: (path: string) => set(path, (f) => ({ ...f, starter: starterOf(f), starterEdited: true })),
     regenerate: (path: string) => set(path, (f) => ({ ...f, starterEdited: false })),
     role: (path: string, role: LabFileRole) => set(path, (f) => withRole(f, role)),
-    markers: (path: string) => set(path, (f) => ({ ...f, solution: withMarkers(f.solution, f.path) })),
     add: (path: string, role?: LabFileRole) => s.edit((d) => ({ ...d, files: [...d.files, newFile(path, role)] })),
     rename: (from: string, to: string) => set(from, (f) => ({ ...f, path: to })),
     /** A folder renamed: every file under it moves with it. */

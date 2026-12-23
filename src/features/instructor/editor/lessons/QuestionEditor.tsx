@@ -11,6 +11,7 @@ import { draftProblems, kindOf, QUESTION_TYPES, SCORINGS, withType, type DraftPr
 const REFERENCE_MAX = 4000;
 // the server takes up to 2,000 (learning V34), enough for a code snippet or a short case
 const TEXT_MAX = 2000;
+const EXPLANATION_MAX = 2000;
 
 interface QuestionEditorProps {
   n: number;
@@ -102,6 +103,9 @@ export function QuestionEditor({ n, draft, onChange, showProblems, saving, faile
           ) : null}
         </>
       )}
+      <Field id={`q${n}-why`} label={t("editor.quiz.q.explanation")} info={t("editor.quiz.q.explanationNote")} counter={`${draft.explanation.length}/${EXPLANATION_MAX}`} className="mb-0">
+        <textarea id={`q${n}-why`} rows={2} maxLength={EXPLANATION_MAX} value={draft.explanation} onChange={(e) => onChange({ ...draft, explanation: e.target.value })} className={inputClass(false, "min-h-16 resize-y field-sizing-content")} />
+      </Field>
       {failed ? (
         <p role="alert" className="m-0 inline-flex items-center gap-1.5 text-sm font-medium text-bad-strong">
           {t("editor.quiz.q.failed")} ·

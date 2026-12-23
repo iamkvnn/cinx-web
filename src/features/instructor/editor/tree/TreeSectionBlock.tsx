@@ -43,6 +43,7 @@ interface TreeSectionBlockProps {
   onRenameSectionStart: () => void;
   onRenameSectionEnd: (title: string | null) => void;
   onDeleteSection: () => void;
+  onDeleteLesson: (lesson: FlatLesson) => void;
   onComposer: (open: boolean) => void;
   onCreate: (sectionId: string, title: string, type: EditorLessonType) => Promise<void>;
   onPasteList: () => void;
@@ -145,6 +146,7 @@ export function TreeSectionBlock(p: TreeSectionBlockProps) {
                   onRenameEnd={(title) => p.onRenameLessonEnd(lesson, title)}
                   onKeyDown={(e) => p.onRowKeyDown(lesson, e)}
                   onContextMenu={p.onLessonMenu ? (at) => p.onLessonMenu?.(lesson, at) : undefined}
+                  onDelete={() => p.onDeleteLesson(lesson)}
                 />
               </div>
             );

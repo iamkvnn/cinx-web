@@ -17,7 +17,7 @@ ARG VITE_GOOGLE_CLIENT_ID
 ENV VITE_API_URL=$VITE_API_URL \
     VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 
-RUN pnpm build
+RUN pnpm build && pnpm build:remotion && test -s dist/remotion/index.html
 
 # --- serve ------------------------------------------------------------------
 FROM nginx:1.27-alpine
