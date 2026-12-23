@@ -56,13 +56,25 @@ export async function followStream(options: FollowOptions) {
       if (turnId) await resume({ turnId, after: seq, signal, onEvent: receive });
       else await open(signal, receive);
     } catch (error) {
-      const status = toApiError(error)?.status;
-      if (signal.aborted || (status && status < 500 && status !== 408)) throw error;
+      if (signal.aborted || refused(error)) throw error;
     }
   }
 
+  await pollSnapshot(options, seq);
+}
+
+/** An answer the server will give again: retrying cannot help. */
+function refused(error: unknown) {
+  const status = toApiError(error)?.status;
+  return Boolean(status && status < 500 && status !== 408);
+}
+
+/** Once the log cannot be read, polls the turn's snapshot until it stops running. */
+async function pollSnapshot(options: FollowOptions, seen: number) {
+  const { signal, current, onEvent, reconnecting } = options;
   const { turnId, phase } = current();
   if (signal.aborted || phase !== "streaming" || !turnId) return;
+  let seq = seen;
   let failures = 0;
   let wait = 1000;
   while (!signal.aborted && current().phase === "streaming") {
@@ -79,8 +91,7 @@ export async function followStream(options: FollowOptions) {
       if (snapshot.status !== "RUNNING") return;
       failures = 0;
     } catch (error) {
-      const status = toApiError(error)?.status;
-      if (signal.aborted || (status && status < 500 && status !== 408) || ++failures >= 4) throw error;
+      if (signal.aborted || refused(error) || ++failures >= 4) throw error;
     }
     await delay(wait, signal);
     wait = Math.min(wait * 2, 8000);

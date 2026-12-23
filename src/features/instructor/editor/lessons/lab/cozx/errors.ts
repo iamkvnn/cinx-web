@@ -15,22 +15,34 @@ const joined = (lines: (string | false | null | undefined)[]) => lines.filter(Bo
 /** A check the machine could not run says nothing about the lab: there is nothing to fix. */
 const broken = (v: { issues: { code: string }[] }) => v.issues.some((i) => i.code === "RUNNER_ERROR");
 
+function caseLabel(c: LabContent, id: string | null) {
+  const i = c.cases.findIndex((k) => k.id === id);
+  if (i < 0) return "";
+  const name = c.cases[i].name ? ` (${c.cases[i].name})` : "";
+  return `test ${i + 1}${name}, input: ${tail(c.cases[i].input)}`;
+}
+
+/** What the reference solution and the starter did in each language that did not pass. */
+function languageLines(c: LabContent, l: LabValidation["languages"][number]) {
+  const lines: string[] = [];
+  for (const [who, r] of [["solution", l.solution], ["starter", l.starter]] as const) {
+    if (!r || r.ok) continue;
+    lines.push(`${l.runtimeId} ${who}: passed ${r.passed}/${r.total}`);
+    if (r.compileOutput) lines.push(tail(r.compileOutput));
+    if (who === "solution") lines.push(...r.failures.slice(0, 5).map((f) => failureLine(c, f)));
+  }
+  return lines;
+}
+
+function failureLine(c: LabContent, f: { status: string; caseId: string | null; stdout?: string | null }) {
+  const output = f.stdout ? ` · output: ${tail(f.stdout)}` : "";
+  return `${f.status} · ${caseLabel(c, f.caseId)}${output}`;
+}
+
 export function codeErrors(c: LabContent, v: LabValidation | null): string {
   if (!v || broken(v)) return "";
-  const caseOf = (id: string | null) => {
-    const i = c.cases.findIndex((k) => k.id === id);
-    return i < 0 ? "" : `test ${i + 1}${c.cases[i].name ? ` (${c.cases[i].name})` : ""}, input: ${tail(c.cases[i].input)}`;
-  };
-  const lines = v.issues.map((i) => [i.code, i.runtimeId, caseOf(i.caseId), i.caseStatus, tail(i.detail)].filter(Boolean).join(" · "));
-  for (const l of v.languages) {
-    for (const [who, r] of [["solution", l.solution], ["starter", l.starter]] as const) {
-      if (!r || r.ok) continue;
-      lines.push(`${l.runtimeId} ${who}: passed ${r.passed}/${r.total}`);
-      if (r.compileOutput) lines.push(tail(r.compileOutput));
-      if (who === "solution") for (const f of r.failures.slice(0, 5)) lines.push(`${f.status} · ${caseOf(f.caseId)}${f.stdout ? ` · output: ${tail(f.stdout)}` : ""}`);
-    }
-  }
-  return joined(lines);
+  const issues = v.issues.map((i) => [i.code, i.runtimeId, caseLabel(c, i.caseId), i.caseStatus, tail(i.detail)].filter(Boolean).join(" · "));
+  return joined([...issues, ...v.languages.flatMap((l) => languageLines(c, l))]);
 }
 
 export function projectErrors(v: LabProjectValidation | null): string {

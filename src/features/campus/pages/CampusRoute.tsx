@@ -74,6 +74,41 @@ function previewStart(): { phase: "lobby" | "world"; start?: CampusOptions["star
 // standing on pad B (the second answer) of the arena
 const ARENA_PAD = { x: ZX - 13 + 3.2, z: -3 - 3.2 };
 
+/** What the rooms answer: a refusal or ejection sends the viewer back to the Plaza and says why. */
+function useCampusLink({ snap, handle, clubs, clubIds, setOffline }: {
+  snap: CampusSnapshot | null; handle: CampusHandle | null; clubs: { id: string; title?: string }[];
+  clubIds: Set<string>; setOffline: (offline: boolean) => void;
+}) {
+  const { t } = useTranslation("campus");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [bounce, setBounce] = useState(false);
+  // the bounce ends once the trip back has landed in the Plaza; until then it waits out any running transition
+  if (bounce && snap?.area === "plaza" && snap.going === "plaza") setBounce(false);
+  useEffect(() => {
+    if (bounce && snap?.area === "zone" && !snap.transition) handle?.leaveZone();
+  }, [bounce, snap, handle]);
+  const tell = (copy: AccessCopy, zoneId: string | null) => {
+    setNotice({ text: t(copy.key), next: copy.next && zoneId ? { kind: copy.next, zoneId } : undefined });
+    setBounce(true);
+  };
+  const retry = (zoneId: string) => {
+    setNotice(null);
+    setBounce(false);
+    handle?.enterZone(zoneId, clubs.find((c) => c.id === zoneId)?.title);
+  };
+  const onLink = (e: LinkNews) => {
+    if ("status" in e) {
+      // the Plaza could not be joined: the world carries on offline, with bots, and says so
+      if (e.status === "offline") { setOffline(true); setBounce(false); setNotice({ text: t("live.offline") }); }
+      return;
+    }
+    if ("refused" in e) return tell(refusalCopy(clubIds.has(e.refused.zoneId ?? ""), e.refused.reason), e.refused.zoneId);
+    if ("ejected" in e) return tell(ejectionCopy(clubIds.has(e.ejected.zoneId ?? ""), e.ejected.why), e.ejected.zoneId);
+    if (e.sitDenied.reason === "taken" || e.sitDenied.reason === "reach") setNotice({ text: t(`access.sit.${e.sitDenied.reason}`) });
+  };
+  return { notice, setNotice, onLink, retry };
+}
+
 /**
  * /campus: the lobby, then the world with its HUD, in the "Sân chơi ấm" direction. `?zone=<id>` (from a notification
  * or the Studio's "Mở khu") goes straight into that zone; `&thread=<id>` then opens its board on that thread.
@@ -140,9 +175,6 @@ export function CampusRoute() {
   const clubs = useMemo(() => clubsQuery.data ?? [], [clubsQuery.data]);
   // live in the service's rooms in the app; previews stay offline unless they ask (`cmp-live`, a token from the harness)
   const [offline, setOffline] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
-  // a zone or club that refused or ended the visit sends the viewer back to the Plaza
-  const [bounce, setBounce] = useState(false);
   const wantsLive = !offline && (isPreviewFrame() ? import.meta.env.DEV && previewProposal("cmp-live") : !!getAccessToken());
   const clubIds = useMemo(() => new Set(clubs.map((c) => c.id)), [clubs]);
   // the channel picked in the lobby is joined by its room id; without a pick matchmaking seats the viewer
@@ -171,33 +203,10 @@ export function CampusRoute() {
 
   const lobby = useMemo(() => ({ ...lobbyQueries, refetch: () => { void lobbyQueries.presence.refetch(); void lobbyQueries.zones.refetch(); void lobbyQueries.events.refetch(); } }), [lobbyQueries]);
 
-  // the bounce ends once the trip back has landed in the Plaza; until then it waits out any running transition
-  if (bounce && snap?.area === "plaza" && snap.going === "plaza") setBounce(false);
-  useEffect(() => {
-    if (bounce && snap?.area === "zone" && !snap.transition) handle?.leaveZone();
-  }, [bounce, snap, handle]);
-  const tell = (copy: AccessCopy, zoneId: string | null) => {
-    setNotice({ text: t(copy.key), next: copy.next && zoneId ? { kind: copy.next, zoneId } : undefined });
-    setBounce(true);
-  };
+  const { notice, setNotice, onLink, retry } = useCampusLink({ snap, handle, clubs, clubIds, setOffline });
   const coursesOf = (zoneId: string) => {
     const owner = zones.find((z) => z.id === zoneId)?.ownerId;
     return owner ? `/instructors/${owner}` : "/courses";
-  };
-  const retry = (zoneId: string) => {
-    setNotice(null);
-    setBounce(false);
-    handle?.enterZone(zoneId, clubs.find((c) => c.id === zoneId)?.title);
-  };
-  const onLink = (e: LinkNews) => {
-    if ("status" in e) {
-      // the Plaza could not be joined: the world carries on offline, with bots, and says so
-      if (e.status === "offline") { setOffline(true); setBounce(false); setNotice({ text: t("live.offline") }); }
-      return;
-    }
-    if ("refused" in e) return tell(refusalCopy(clubIds.has(e.refused.zoneId ?? ""), e.refused.reason), e.refused.zoneId);
-    if ("ejected" in e) return tell(ejectionCopy(clubIds.has(e.ejected.zoneId ?? ""), e.ejected.why), e.ejected.zoneId);
-    if (e.sitDenied.reason === "taken" || e.sitDenied.reason === "reach") setNotice({ text: t(`access.sit.${e.sitDenied.reason}`) });
   };
 
   useEffect(() => {

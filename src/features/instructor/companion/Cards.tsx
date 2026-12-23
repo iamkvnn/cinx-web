@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { studioKeys } from "../lib/studio-keys";
 import { BuildFailure } from "./BuildFailure";
@@ -174,21 +174,8 @@ function limitOf(plan: ReturnType<typeof planOf>, seconds: number): "plan" | "sh
   return Math.ceil(seconds / 60) > plan.minutesLeft ? "short" : null;
 }
 
-/**
- * CozX asking leave to build the video, and what follows: only this card's button starts the build (BR-AIC-28), then a todo
- * card follows it, and a result card closes it. Nothing is read from the card but the draft and the minutes it names.
- */
-export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseId: string; permission: Pick<AssistantPermission, "draftId" | "lessonId" | "seconds" | "voice">; chatTurnId?: string; local?: LocalPermit }) {
-  const { t, i18n } = useTranslation("studio");
-  const { openLesson, row, refreshCurriculum, refreshReadiness } = useCompanionCourse(courseId);
-  const queryClient = useQueryClient();
-  const actions = useBuildActions(courseId, permission.lessonId);
-  const tracked = local?.buildId ?? actions.start.data?.id;
-  const builds = useAiBuilds(courseId, permission.lessonId, true, tracked);
-  const draft = useLessonDraft(courseId, permission.lessonId).data;
-  const courseStyle = useCourseStyle(courseId).data;
-  const { attach, state: attaching } = useAttachBuild(courseId, permission.lessonId);
-  const [selectedVoice, setVoice] = useState(() => (knownVoice(permission.voice) ? permission.voice : DEFAULT_VOICE));
+/** Brings a card that has just arrived into view and gives it the focus; a restored one stays put. */
+function useCardInView(local?: LocalPermit) {
   const card = useRef<HTMLDivElement>(null);
   const permitId = local?.id;
   const restored = local?.restored;
@@ -200,6 +187,89 @@ export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseI
     });
     return () => cancelAnimationFrame(frame);
   }, [permitId, restored]);
+  return card;
+}
+
+/** The server attached the video while this card was open: the lesson's media is read again. */
+function useRefreshOnAttach(attached: boolean, courseId: string, refresh: () => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  const wasAttached = useRef(attached);
+  useEffect(() => {
+    if (!attached || wasAttached.current) return;
+    wasAttached.current = true;
+    void queryClient.invalidateQueries({ queryKey: studioKeys.editor(courseId) }).then(refresh);
+  }, [attached, courseId, queryClient, refresh]);
+}
+
+/** Why the build did not start, why it cannot, or what allowing it does. */
+function PermitNote({ failure, limit, left, need, cap, live }: {
+  failure: "busy" | "minutes" | "failed" | null; limit: ReturnType<typeof limitOf>; left: number; need: number; cap: number; live: boolean;
+}) {
+  const { t } = useTranslation("studio");
+  if (failure) return <span role="alert" className="font-semibold text-bad-strong">{t(`companion.permit.${failure}`)}</span>;
+  if (limit) return <span role="alert" className="font-semibold text-warn-strong">{t(`companion.permit.limit.${limit}`, { left, need, cap })}</span>;
+  return t(live ? "companion.permitNoteLive" : "companion.permitNote");
+}
+
+function BuildSteps({ percent, voice, scenes, onStop }: { percent: number; voice: string; scenes: number; onStop: () => void }) {
+  const { t } = useTranslation("studio");
+  const after = (done: number, from: number) => (percent >= done ? "done" : percent >= from ? "doing" : "todo");
+  return (
+    <TodoCard
+      title={t("companion.building")}
+      percent={percent}
+      items={[
+        { label: t("companion.buildVoice", { voice: t(`lessonAi.voice.names.${voice}`) }), state: percent >= 40 ? "done" : "doing" },
+        { label: t("companion.buildFrames", { count: scenes }), state: after(80, 40) },
+        { label: t("companion.buildSubs"), state: percent >= 80 ? "doing" : "todo" },
+      ]}
+      onStop={onStop}
+    />
+  );
+}
+
+function BuildResult({ attached, stale, meta, preview, onWatch, attaching, onAttach }: {
+  attached: boolean; stale: boolean; meta: string; preview?: ReactNode; onWatch: () => void;
+  attaching: ReturnType<typeof useAttachBuild>["state"]; onAttach: () => void;
+}) {
+  const { t } = useTranslation("studio");
+  const title = attached ? "companion.resultTitle" : stale ? "lessonAi.buildStale" : "companion.resultReady";
+  return (
+    <ResultCard
+      title={t(title)}
+      meta={meta}
+      preview={attached && preview ? (
+        <button type="button" onClick={onWatch} aria-label={t("companion.resultOpen")} className="block w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60">
+          {preview}
+        </button>
+      ) : preview}
+      actions={attached ? (
+        <CardAction variant="ghost" icon={Video} onClick={onWatch}>{t("companion.resultOpen")}</CardAction>
+      ) : (
+        <>
+          <CardAction variant="primary" icon={Video} disabled={attaching === "running"} onClick={onAttach}>{t("lessonAi.attach")}</CardAction>
+          {attaching === "failed" ? <span role="alert" className="text-xs font-bold text-bad-strong">{t("lessonAi.attachFailed")}</span> : null}
+        </>
+      )}
+    />
+  );
+}
+
+/**
+ * CozX asking leave to build the video, and what follows: only this card's button starts the build (BR-AIC-28), then a todo
+ * card follows it, and a result card closes it. Nothing is read from the card but the draft and the minutes it names.
+ */
+export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseId: string; permission: Pick<AssistantPermission, "draftId" | "lessonId" | "seconds" | "voice">; chatTurnId?: string; local?: LocalPermit }) {
+  const { t, i18n } = useTranslation("studio");
+  const { openLesson, row, refreshCurriculum, refreshReadiness } = useCompanionCourse(courseId);
+  const actions = useBuildActions(courseId, permission.lessonId);
+  const tracked = local?.buildId ?? actions.start.data?.id;
+  const builds = useAiBuilds(courseId, permission.lessonId, true, tracked);
+  const draft = useLessonDraft(courseId, permission.lessonId).data;
+  const courseStyle = useCourseStyle(courseId).data;
+  const { attach, state: attaching } = useAttachBuild(courseId, permission.lessonId);
+  const [selectedVoice, setVoice] = useState(() => (knownVoice(permission.voice) ? permission.voice : DEFAULT_VOICE));
+  const card = useCardInView(local);
   const [folded, setFolded] = useState(false);
   const [failure, setFailure] = useState<"busy" | "minutes" | "failed" | null>(null);
   const plan = planOf(builds.data?.allowance);
@@ -222,14 +292,7 @@ export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseI
     showLessonVideo(permission.lessonId);
   };
 
-  // the server attached it: read the lesson's media again
-  const attached = build?.status === "ATTACHED";
-  const wasAttached = useRef(attached);
-  useEffect(() => {
-    if (!attached || wasAttached.current) return;
-    wasAttached.current = true;
-    void queryClient.invalidateQueries({ queryKey: studioKeys.editor(courseId) }).then(refreshCurriculum).then(refreshReadiness);
-  }, [attached, courseId, queryClient, refreshCurriculum, refreshReadiness]);
+  useRefreshOnAttach(build?.status === "ATTACHED", courseId, () => refreshCurriculum().then(refreshReadiness));
 
   const allow = async () => {
     setFailure(null);
@@ -245,14 +308,14 @@ export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseI
     if (local) useCompanion.getState().clearPermit();
     else setFolded(true);
   };
-  const note = build ? null : failure ? <span role="alert" className="font-semibold text-bad-strong">{t(`companion.permit.${failure}`)}</span>
-    : limit ? <span role="alert" className="font-semibold text-warn-strong">{t(`companion.permit.limit.${limit}`, { left: plan.minutesLeft, need, cap: plan.maxVideoMinutes })}</span>
-    : row?.lifecycle === "LIVE" ? t("companion.permitNoteLive") : t("companion.permitNote");
+  const note = build ? null : <PermitNote failure={failure} limit={limit} left={plan.minutesLeft} need={need} cap={plan.known ? plan.maxVideoMinutes : 0} live={row?.lifecycle === "LIVE"} />;
 
   if (folded && !allowedAt) return <p className="m-0 rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-fg-muted">{t("companion.permitLater")}</p>;
   const length = clock(build?.durationSeconds ?? seconds);
   const minutes = build?.chargedMinutes ?? build?.heldMinutes ?? need;
-  const percent = build?.percent ?? 0;
+  const busy = builds.data?.builds.some((b) => b.status === "RUNNING" || b.status === "QUEUED");
+  const notHere = (!local && !chatTurnId) || !plan.known || Boolean(limit) || builds.isError;
+  const started = actions.start.isPending || Boolean(tracked);
   return (
     <div ref={card} tabIndex={local ? -1 : undefined} className="flex flex-col gap-3 rounded-xl outline-none focus:ring-2 focus:ring-brand/60">
       <PermissionCard
@@ -266,25 +329,13 @@ export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseI
         note={note}
         allowLabel={t("companion.permitAllow", { minutes: need })}
         allowedAt={allowedAt || undefined}
-        allowDisabled={builds.data?.builds.some((b) => b.status === "RUNNING" || b.status === "QUEUED") || (!local && !chatTurnId) || !plan.known || Boolean(limit) || actions.start.isPending || Boolean(tracked) || builds.isError
-          || draft?.id !== permission.draftId || draft.status !== "OPEN"}
+        allowDisabled={busy || notHere || started || draft?.id !== permission.draftId || draft.status !== "OPEN"}
         onAllow={() => void allow()}
         onLater={later}
       />
       {builds.isError ? <CardAction onClick={() => void builds.refetch()}>{t("lessonAi.buildLoadError")}</CardAction> : null}
       {tracked && !build ? <span role="status">{t("lessonAi.buildSync")}</span> : null}
-      {view?.state === "running" ? (
-        <TodoCard
-          title={t("companion.building")}
-          percent={percent}
-          items={[
-            { label: t("companion.buildVoice", { voice: t(`lessonAi.voice.names.${voice}`) }), state: percent >= 40 ? "done" : "doing" },
-            { label: t("companion.buildFrames", { count: scenes }), state: percent >= 80 ? "done" : percent >= 40 ? "doing" : "todo" },
-            { label: t("companion.buildSubs"), state: percent >= 80 ? "doing" : "todo" },
-          ]}
-          onStop={() => build && actions.cancel.mutate(build.id)}
-        />
-      ) : null}
+      {view?.state === "running" ? <BuildSteps percent={build?.percent ?? 0} voice={voice} scenes={scenes} onStop={() => build && actions.cancel.mutate(build.id)} /> : null}
       {view?.state === "failed" ? (
         <>
           <BuildFailure build={view.build} />
@@ -296,25 +347,9 @@ export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseI
         </>
       ) : null}
       {build?.status === "READY" || build?.status === "ATTACHED" ? (
-        <ResultCard
-          title={build.status === "ATTACHED" ? t("companion.resultTitle") : view?.state === "stale" ? t("lessonAi.buildStale") : t("companion.resultReady")}
-          meta={t("companion.resultMeta", { length, minutes })}
-          preview={!first ? undefined : attached ? (
-            <button type="button" onClick={watch} aria-label={t("companion.resultOpen")} className="block w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60">
-              <SceneView scene={first} style={courseStyle?.style} lessonSet={draft?.layoutSet} assets={courseStyle?.assets} still />
-            </button>
-          ) : <SceneView scene={first} style={courseStyle?.style} lessonSet={draft?.layoutSet} assets={courseStyle?.assets} still />}
-          actions={
-            build.status === "ATTACHED" ? (
-              <CardAction variant="ghost" icon={Video} onClick={watch}>{t("companion.resultOpen")}</CardAction>
-            ) : (
-              <>
-                <CardAction variant="primary" icon={Video} disabled={attaching === "running"} onClick={() => void attach(build)}>{t("lessonAi.attach")}</CardAction>
-                {attaching === "failed" ? <span role="alert" className="text-xs font-bold text-bad-strong">{t("lessonAi.attachFailed")}</span> : null}
-              </>
-            )
-          }
-        />
+        <BuildResult attached={build.status === "ATTACHED"} stale={view?.state === "stale"} meta={t("companion.resultMeta", { length, minutes })}
+          preview={first ? <SceneView scene={first} style={courseStyle?.style} lessonSet={draft?.layoutSet} assets={courseStyle?.assets} still /> : undefined}
+          onWatch={watch} attaching={attaching} onAttach={() => void attach(build)} />
       ) : null}
       {build?.status === "CANCELLED" ? <p role="status">{t("lessonAi.buildCancelDone")}</p> : null}
       {local && build && view?.state !== "running" ? (

@@ -297,41 +297,51 @@ function Head({ draft, title, shown, saveState, onRetry }: HeadProps) {
   );
 }
 
+type FootProps = { courseId: string; draft: LessonDraft; title: string; scenes: Scene[]; flush: (requireSaved?: boolean) => Promise<void>; onVoice: (id: string) => void };
+
 /** The foot: what a build costs and the one action this lesson type has; progress while it builds. */
-function Foot({ courseId, draft, title, scenes, flush, onVoice }: { courseId: string; draft: LessonDraft; title: string; scenes: Scene[]; flush: (requireSaved?: boolean) => Promise<void>; onVoice: (id: string) => void }) {
+function Foot(props: FootProps) {
+  if (props.draft.status !== "OPEN") return null;
+  return props.draft.lessonType === "ARTICLE" ? <ArticleFoot {...props} /> : <VideoFoot {...props} />;
+}
+
+function ArticleFoot({ courseId, draft, title, scenes, flush }: FootProps) {
+  const { t } = useTranslation("studio");
+  const builds = useAiBuilds(courseId, draft.lessonId);
+  const exporter = useFileExport({ courseId, lessonId: draft.lessonId, lessonTitle: title, draft, scenes: draft.scenes, flush });
+  const plan = planOf(builds.data?.allowance);
+  const seconds = totalSeconds(scenes);
+  return (
+    <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-surface px-4 py-3">
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas text-fg-muted [&_svg]:size-4"><FileText /></span>
+      <span className="min-w-0 flex-1 truncate text-xs text-fg-muted tabular-nums">{t("companion.draft.factsArticle", { scenes: scenes.length })}</span>
+      {exporter.running ? (
+        <button type="button" className={btn("ghost", "sm")} onClick={() => exporter.open(exporter.running!.format)}>
+          <LoaderCircle aria-hidden className="animate-spin text-brand motion-reduce:animate-none" />{t("companion.draft.building", { percent: exporter.running.percent, context: "article" })}
+        </button>
+      ) : (
+        <>
+          {exporter.made ? (
+            <button type="button" className={btn("ghost", "sm")} onClick={() => exporter.open(exporter.made!.format, exporter.made!.id)}>{t("lessonAi.madeFile")}</button>
+          ) : null}
+          <ExportMenu plan={plan} seconds={seconds} lessonType="ARTICLE" allowanceError={builds.isError}
+            retryAllowance={() => void builds.refetch()} onPick={(format) => exporter.open(format)} />
+        </>
+      )}
+      {exporter.dialog}
+    </footer>
+  );
+}
+
+function VideoFoot({ courseId, draft, scenes, flush, onVoice }: FootProps) {
   const { t } = useTranslation("studio");
   const builds = useAiBuilds(courseId, draft.lessonId);
   const { attach, state: attaching } = useAttachBuild(courseId, draft.lessonId);
-  const exporter = useFileExport({ courseId, lessonId: draft.lessonId, lessonTitle: title, draft, scenes: draft.scenes, flush });
   const plan = planOf(builds.data?.allowance);
   const seconds = totalSeconds(scenes);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const voice = knownVoice(draft.voice) ? draft.voice : DEFAULT_VOICE;
-  if (draft.status !== "OPEN") return null;
-
-  if (draft.lessonType === "ARTICLE") {
-    return (
-      <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-surface px-4 py-3">
-        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas text-fg-muted [&_svg]:size-4"><FileText /></span>
-        <span className="min-w-0 flex-1 truncate text-xs text-fg-muted tabular-nums">{t("companion.draft.factsArticle", { scenes: scenes.length })}</span>
-        {exporter.running ? (
-          <button type="button" className={btn("ghost", "sm")} onClick={() => exporter.open(exporter.running!.format)}>
-            <LoaderCircle aria-hidden className="animate-spin text-brand motion-reduce:animate-none" />{t("companion.draft.building", { percent: exporter.running.percent, context: "article" })}
-          </button>
-        ) : (
-          <>
-            {exporter.made ? (
-              <button type="button" className={btn("ghost", "sm")} onClick={() => exporter.open(exporter.made!.format, exporter.made!.id)}>{t("lessonAi.madeFile")}</button>
-            ) : null}
-            <ExportMenu plan={plan} seconds={seconds} lessonType="ARTICLE" allowanceError={builds.isError}
-              retryAllowance={() => void builds.refetch()} onPick={(format) => exporter.open(format)} />
-          </>
-        )}
-        {exporter.dialog}
-      </footer>
-    );
-  }
 
   const review = async () => {
     setSaving(true);
@@ -347,8 +357,6 @@ function Foot({ courseId, draft, title, scenes, flush, onVoice }: { courseId: st
   };
   const videos = builds.data?.builds.filter((b) => b.kind === "VIDEO" && b.draftId === draft.id) ?? [];
   const view = videoBuildView(videos, draft);
-  const newest = videos[0];
-  const attached = newest?.status === "ATTACHED" && draft.version <= newest.draftVersion;
   return (
     <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-surface px-4 py-3">
       <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas text-fg-muted [&_svg]:size-4"><Clapperboard /></span>
@@ -359,22 +367,33 @@ function Foot({ courseId, draft, title, scenes, flush, onVoice }: { courseId: st
       </span>
       {saveFailed ? <span role="alert" className="text-sm text-bad-strong">{t("lessonAi.buildSaveError")}</span> : null}
       {view?.state === "failed" ? <BuildFailure build={view.build} /> : null}
-      {builds.isError ? (
-        <button type="button" className={btn("ghost", "sm")} onClick={() => void builds.refetch()}>{t("lessonAi.buildLoadError")}</button>
-      ) : builds.isPending ? (
-        <span role="status">{t("lessonAi.buildSync")}</span>
-      ) : view?.state === "running" ? (
-        <span className="inline-flex h-8 items-center gap-2 text-xs font-bold text-brand"><LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />{t("companion.draft.building", { percent: view.build.percent })}</span>
-      ) : attached ? (
-        <span className="inline-flex h-8 items-center gap-1.5 text-xs font-bold text-ok-strong"><Check aria-hidden className="size-4" />{t("companion.resultTitle")}</span>
-      ) : view?.state === "ready" ? (
-        <button type="button" className={btn("primary", "sm")} disabled={attaching === "running"} onClick={() => void attach(view.build)}><Video aria-hidden />{t("lessonAi.attach")}</button>
-      ) : (
-        <button type="button" className={btn("primary", "sm")} disabled={saving} onClick={() => void review()}>
-          <Video aria-hidden />{t(view?.state === "failed" ? "lessonAi.buildAgain" : "lessonAi.buildReview")}
-        </button>
-      )}
+      <BuildAction builds={builds} view={view} draft={draft} saving={saving} attaching={attaching} onAttach={attach} onReview={() => void review()} />
     </footer>
+  );
+}
+
+/** The one action of a video lesson, by where its build stands. */
+function BuildAction({ builds, view, draft, saving, attaching, onAttach, onReview }: {
+  builds: ReturnType<typeof useAiBuilds>; view: ReturnType<typeof videoBuildView>; draft: LessonDraft; saving: boolean;
+  attaching: ReturnType<typeof useAttachBuild>["state"]; onAttach: ReturnType<typeof useAttachBuild>["attach"]; onReview: () => void;
+}) {
+  const { t } = useTranslation("studio");
+  if (builds.isError) return <button type="button" className={btn("ghost", "sm")} onClick={() => void builds.refetch()}>{t("lessonAi.buildLoadError")}</button>;
+  if (builds.isPending) return <span role="status">{t("lessonAi.buildSync")}</span>;
+  if (view?.state === "running") {
+    return <span className="inline-flex h-8 items-center gap-2 text-xs font-bold text-brand"><LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />{t("companion.draft.building", { percent: view.build.percent })}</span>;
+  }
+  const newest = builds.data?.builds.find((b) => b.kind === "VIDEO" && b.draftId === draft.id);
+  if (newest?.status === "ATTACHED" && draft.version <= newest.draftVersion) {
+    return <span className="inline-flex h-8 items-center gap-1.5 text-xs font-bold text-ok-strong"><Check aria-hidden className="size-4" />{t("companion.resultTitle")}</span>;
+  }
+  if (view?.state === "ready") {
+    return <button type="button" className={btn("primary", "sm")} disabled={attaching === "running"} onClick={() => void onAttach(view.build)}><Video aria-hidden />{t("lessonAi.attach")}</button>;
+  }
+  return (
+    <button type="button" className={btn("primary", "sm")} disabled={saving} onClick={onReview}>
+      <Video aria-hidden />{t(view?.state === "failed" ? "lessonAi.buildAgain" : "lessonAi.buildReview")}
+    </button>
   );
 }
 
