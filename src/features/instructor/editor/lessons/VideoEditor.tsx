@@ -79,21 +79,23 @@ export function VideoEditor({ lesson, second, playerRef }: VideoEditorProps) {
     // one player with the questions on its scrubber; the file under it
     media = (
       <>
-        <VideoPlayer
-          src={data.videoUrl}
-          title={lesson.title}
-          seconds={data.duration ?? 0}
-          tracks={tracks}
-          questions={questions.data ?? []}
-          playerRef={playerRef}
-          locked={locked}
-          islandAware
-          onLoadedMetadata={(e) => {
-            setLength(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0);
-            if (second !== null) e.currentTarget.currentTime = Math.min(second, e.currentTarget.duration || second);
-          }}
-          onQuestion={(question, at) => setAsking({ question, second: at })}
-        />
+        <div data-lesson-video={lesson.id}>
+          <VideoPlayer
+            src={data.videoUrl}
+            title={lesson.title}
+            seconds={data.duration ?? 0}
+            tracks={tracks}
+            questions={questions.data ?? []}
+            playerRef={playerRef}
+            locked={locked}
+            islandAware
+            onLoadedMetadata={(e) => {
+              setLength(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0);
+              if (second !== null) e.currentTarget.currentTime = Math.min(second, e.currentTarget.duration || second);
+            }}
+            onQuestion={(question, at) => setAsking({ question, second: at })}
+          />
+        </div>
         <FileCard
           icon={FileVideo}
           name={data.fileName ?? "video"}

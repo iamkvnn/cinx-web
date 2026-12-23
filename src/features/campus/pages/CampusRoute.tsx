@@ -11,7 +11,7 @@ import { isPreviewFrame, previewProposal } from "@/shared/config/preview";
 import { getAccessToken } from "@/shared/api/http";
 import { useCurrentUser } from "@/features/profile/api/queries";
 import { useCampusLobby, useCampusSeason, useMyCampusZone } from "../api/queries";
-import { useCampusClubs } from "../api/clubs";
+import { useCampusClubs, useMyClubs } from "../api/clubs";
 import { useOnlineFriends } from "../api/presence";
 import { besideFriend } from "../lib/friends";
 import type { OnlineFriend } from "@/shared/types/campus-presence";
@@ -163,6 +163,9 @@ export function CampusRoute() {
   const isHost = !club && !!zone && (zone.ownerId === userId || previewProposal("cmp-host"));
   const mine = useMyCampusZone();
   const plan = mine.data?.plan;
+  // a club runs on its own allowance: quizzes per day instead of the zone's per month
+  const ownClubs = useMyClubs(!!club?.mine);
+  const clubPlan = ownClubs.data?.plan;
   const liveEvent = events.find((e) => e.live && e.zoneId === zone?.id) ?? null;
   const me = useMemo(() => ({ name: name || t("look.title"), look }), [name, look, t]);
 
@@ -261,8 +264,10 @@ export function CampusRoute() {
     snap, handle, view, onView, onLeave: () => (isHostEmbed() ? closeHost() : navigate("/my-learning")), zoneTitle: club?.title ?? zone?.title ?? copy.zoneTitle, channel: snap?.channel || channel,
     liveEvent, streakDays: streak.data?.currentStreak ?? 0, forceSummary: previewProposal("cmp-summary"),
     isHost, hostOpen: previewProposal("cmp-hostopen"),
-    quizLeft: plan ? (plan.quizSessions === null ? null : Math.max(0, plan.quizSessions - (mine.data?.usage.quizSessions ?? 0))) : null,
-    lectureHall: plan?.lectureHall ?? false,
+    quizLeft: club
+      ? (clubPlan && clubPlan.quizPerDay !== null ? Math.max(0, clubPlan.quizPerDay - (ownClubs.data?.usage.quizToday ?? 0)) : null)
+      : plan ? (plan.quizSessions === null ? null : Math.max(0, plan.quizSessions - (mine.data?.usage.quizSessions ?? 0))) : null,
+    lectureHall: club ? (clubPlan?.lecture ?? false) : (plan?.lectureHall ?? false),
     copy, mapOpen: previewProposal("cmp-map"), zones, events, action, onAction: setAction, channels: lobbyQueries.presence.data?.plaza.length ?? 1, club, clubs, onCreateClub: () => setCreating(true),
     friends, onJoinFriend: joinFriend, pendingLesson, onPendingLessonDone: pendingDone,
   };

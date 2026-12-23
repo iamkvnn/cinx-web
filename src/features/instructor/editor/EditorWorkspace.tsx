@@ -6,7 +6,7 @@ import type { CourseCurriculumResponse, InstructorCourseRow } from "@/shared/typ
 import { useReviewNotesWhen } from "../courses/courses-data";
 import { studioKeys } from "../lib/studio-keys";
 import { EditorContext, type EditorContextValue } from "./editor-context";
-import { useReadiness, type EditorDraft } from "./editor-data";
+import { useReadiness, curriculumOptions, type EditorDraft } from "./editor-data";
 import { flattenLessons, parseSelection, type EditorPageKey } from "./editor-model";
 import { EditorShell } from "./EditorShell";
 import { useSaveTracker } from "./lib/save-tracker";
@@ -65,11 +65,23 @@ export function EditorWorkspace({ row, draft, curriculum }: EditorWorkspaceProps
   const openLesson = useCallback((lessonId: string, second: number | null = null) => go({ lesson: lessonId, t: second === null ? null : String(second) }), [go]);
   const clearSelection = useCallback(() => go({}), [go]);
 
-  const refreshCurriculum = useCallback(() => qc.invalidateQueries({ queryKey: [...studioKeys.editor(courseId), "curriculum"] }), [qc, courseId]);
   const refreshCourse = useCallback(
     async () => void (await Promise.all([qc.invalidateQueries({ queryKey: studioKeys.editorDraft(courseId) }), qc.invalidateQueries({ queryKey: studioKeys.course(courseId) })])),
     [qc, courseId],
   );
+
+  const refreshCurriculum = useCallback(async () => {
+    // the first edit of a live course makes its draft: read that before the tree, or the published names come back
+    if (draft.published) {
+      await refreshCourse();
+      if (qc.getQueryData<EditorDraft>(studioKeys.editorDraft(courseId))?.published === false) {
+        // fetched, not only invalidated: a caller reads the new tree right after, and the list shows the new draft
+        await Promise.all([qc.fetchQuery({ ...curriculumOptions(courseId, false), staleTime: 0 }), qc.invalidateQueries({ queryKey: studioKeys.coursesAll })]);
+        return;
+      }
+    }
+    await qc.invalidateQueries({ queryKey: [...studioKeys.editor(courseId), "curriculum"] });
+  }, [qc, courseId, draft.published, refreshCourse]);
 
   const value = useMemo<EditorContextValue>(
     () => ({

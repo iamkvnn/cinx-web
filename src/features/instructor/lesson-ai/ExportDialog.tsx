@@ -1,7 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleCheck, Download, FileText, Hourglass, LoaderCircle, Presentation, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { ArticleLessonApi } from "@/shared/api/endpoints/course-api";
 import { cn } from "@/shared/lib/utils";
+import { orNull404 } from "../editor/editor-data";
 import { StudioDialog } from "../ui/StudioDialog";
 import { btn, label } from "../ui/classes";
 import { Select } from "../editor/ui/settings";
@@ -14,13 +17,16 @@ import { VoiceDialog } from "./VoiceDialog";
 import { VoicePicker } from "./VoicePicker";
 import { useInstructorVoice } from "./voice-queries";
 
-export type Destination = { mode: "this" } | { mode: "new" } | { mode: "existing"; lessonId: string };
+/** Where the made file goes; `replace` once the instructor has been told the lesson already has one. */
+export type Destination = { mode: "this"; replace: boolean } | { mode: "new" } | { mode: "existing"; lessonId: string; replace: boolean } | { mode: "download" };
 
 /** What an export is doing once confirmed: waiting on the build, finished, or failed at one of its three requests. */
-export type ExportPhase = { kind: "idle" } | { kind: "working"; percent: number } | { kind: "done"; pptxUrl?: string } | { kind: "failed"; reason: "start" | "build" | "attach" };
+export type ExportPhase = { kind: "idle" } | { kind: "working"; percent: number } | { kind: "done"; attached: boolean; pdfUrl?: string; pptxUrl?: string } | { kind: "failed"; reason: "start" | "build" | "attach" };
 
 interface ExportDialogProps {
   format: ExportFormat;
+  courseId: string;
+  lessonId: string;
   lessonTitle: string;
   lessonType: "VIDEO" | "ARTICLE";
   scenes: Scene[];
@@ -34,6 +40,8 @@ interface ExportDialogProps {
   /** the course's other ARTICLE lessons, where slides or a reading can go */
   readingLessons: { id: string; title: string }[];
   phase: ExportPhase;
+  /** the file is already made: confirming only attaches it */
+  made?: boolean;
   /** the confirm request is on its way */
   busy: boolean;
   onShowScene: (id: string) => void;
@@ -44,15 +52,16 @@ interface ExportDialogProps {
 }
 
 /** What an export will make and cost, before it starts: the voice and the minutes for a video, where the file goes for slides and a reading. */
-export function ExportDialog({ format, lessonTitle, lessonType, scenes, style, lessonSet, assets, plan, voice: initialVoice, readingLessons, phase, busy, onShowScene, onConfirm, onClose, onDone }: ExportDialogProps) {
+export function ExportDialog({ format, courseId, lessonId, lessonTitle, lessonType, scenes, style, lessonSet, assets, plan, voice: initialVoice, readingLessons, phase, made = false, busy, onShowScene, onConfirm, onClose, onDone }: ExportDialogProps) {
   const { t, i18n } = useTranslation("studio");
   const [voice, setVoice] = useState<string>(knownVoice(initialVoice) ? initialVoice : DEFAULT_VOICE);
   const [recording, setRecording] = useState(() => previewView("voice"));
   const ownVoice = useInstructorVoice(format === "video");
   // the own voice is only offered while it is ready; a deleted one falls back to the default
   const chosenVoice = voice === OWN_VOICE && !(ownVoice.data?.allowed && ownVoice.data.status === "READY") ? DEFAULT_VOICE : voice;
-  const choosesDestination = format === "slides" || (format === "pdf" && lessonType === "VIDEO");
-  const [mode, setMode] = useState<"this" | "new" | "existing">(lessonType === "ARTICLE" ? "this" : "new");
+  const choosesDestination = format !== "video";
+  // slides are a handout: they replace a lesson's file only when the instructor asks
+  const [mode, setMode] = useState<Destination["mode"]>(format === "slides" ? "download" : lessonType === "ARTICLE" ? "this" : "new");
   const [existing, setExisting] = useState(readingLessons[0]?.id ?? "");
   const seconds = totalSeconds(scenes);
   const need = Math.ceil(seconds / 60);
@@ -72,14 +81,29 @@ export function ExportDialog({ format, lessonTitle, lessonType, scenes, style, l
   const blocked = overCap || short;
   const working = phase.kind === "working";
   const done = phase.kind === "done";
+  // the confirm button locks while working: focus left on the page would let Esc close the draft panel too
+  const hide = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (working) hide.current?.focus();
+  }, [working]);
   const title = format === "video" ? t("lessonAi.exportVideoTitle") : format === "slides" ? t("lessonAi.exportSlidesTitle") : t("lessonAi.exportPdfTitle");
-  const action = format === "video" ? t("lessonAi.exportVideoAction", { minutes: need }) : format === "slides" ? t("lessonAi.exportSlidesAction") : t("lessonAi.exportPdfAction");
-  const destination: Destination = mode === "existing" ? { mode, lessonId: existing } : { mode };
+  const action = made ? t(mode === "download" ? "lessonAi.getFile" : "lessonAi.attach") : format === "video" ? t("lessonAi.exportVideoAction", { minutes: need }) : format === "slides" ? t("lessonAi.exportSlidesAction") : t("lessonAi.exportPdfAction");
+  const target = !choosesDestination || done ? "" : mode === "this" ? lessonId : mode === "existing" ? existing : "";
+  const targetFile = useQuery({
+    queryKey: ["studio", "export-target", courseId, target],
+    queryFn: ({ signal }) => orNull404(() => ArticleLessonApi.getArticleByLessonId(courseId, target, { signal })),
+    enabled: !!target,
+    gcTime: 0,
+  });
+  const replaces = !!targetFile.data?.articleUrl;
+  const checking = !!target && targetFile.isPending;
+  const destination: Destination = mode === "existing" ? { mode, lessonId: existing, replace: replaces } : mode === "this" ? { mode, replace: replaces } : { mode };
   const noExisting = mode === "existing" && !existing;
   const options = [
     ...(lessonType === "ARTICLE" ? [["this", t("lessonAi.targetThis")] as const] : []),
     ["new", t("lessonAi.targetNew")] as const,
     ["existing", t("lessonAi.targetExisting")] as const,
+    ["download", t("lessonAi.targetDownload")] as const,
   ];
   const failure = phase.kind === "failed" ? (phase.reason === "start" ? t("lessonAi.startBuildFailed") : phase.reason === "attach" ? t("lessonAi.attachFailed") : t("lessonAi.exportFailedText")) : null;
 
@@ -95,13 +119,13 @@ export function ExportDialog({ format, lessonTitle, lessonType, scenes, style, l
           <button type="button" data-export-first onClick={onDone} className={btn("primary", "md")}>{t("lessonAi.done")}</button>
         ) : (
           <>
-            <button type="button" data-export-first={blocked || undefined} onClick={onClose} className={btn("ghost", "md")}>{t("lessonAi.cancel")}</button>
-            <button type="button" data-export-first={blocked ? undefined : true} disabled={blocked || working || busy || noExisting} onClick={() => onConfirm({ voice: chosenVoice, destination })} className={btn("primary", "md")}>{busy || working ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : null}{action}</button>
+            <button ref={hide} type="button" data-export-first={blocked || undefined} onClick={onClose} className={btn("ghost", "md")}>{t(working && format !== "video" ? "lessonAi.keepInBackground" : "lessonAi.cancel")}</button>
+            <button type="button" data-export-first={blocked ? undefined : true} disabled={blocked || working || busy || noExisting || checking} onClick={() => onConfirm({ voice: chosenVoice, destination })} className={btn("primary", "md")}>{busy || working ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : null}{action}</button>
           </>
         )
       }
     >
-      <div className="grid gap-4 p-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-5">
         {blocked ? (
           <div role="alert" className="flex items-start gap-3 rounded-md border border-warn/50 bg-warn-subtle p-3">
             <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-ctl bg-surface text-warn-strong [&_svg]:size-4"><Hourglass /></span>
@@ -119,15 +143,13 @@ export function ExportDialog({ format, lessonTitle, lessonType, scenes, style, l
           </div>
         ) : null}
 
-        {done ? (
+        {phase.kind === "done" ? (
           <div role="status" className="grid gap-2 rounded-md bg-ok-subtle p-3">
-            <span className="flex items-center gap-2 text-sm font-semibold text-fg [&_svg]:size-4 [&_svg]:text-ok-strong"><CircleCheck aria-hidden />{t(format === "slides" ? "lessonAi.attachedSlides" : "lessonAi.attachedPdf")}</span>
-            {phase.pptxUrl ? (
-              <span className="flex flex-wrap items-center gap-3 text-sm text-fg-muted">
-                {t("lessonAi.pptxReady")}
-                <a href={phase.pptxUrl} download className={btn("ghost", "sm")}><Download aria-hidden />{t("lessonAi.downloadPptx")}</a>
-              </span>
-            ) : null}
+            <span className="flex items-center gap-2 text-sm font-semibold text-fg [&_svg]:size-4 [&_svg]:text-ok-strong"><CircleCheck aria-hidden />{t(!phase.attached ? "lessonAi.fileReady" : format === "slides" ? "lessonAi.attachedSlides" : "lessonAi.attachedPdf")}</span>
+            <span className="flex flex-wrap items-center gap-2">
+              {phase.pdfUrl ? <a href={phase.pdfUrl} download target="_blank" rel="noreferrer" className={btn("ghost", "sm")}><Download aria-hidden />{t("lessonAi.downloadPdf")}</a> : null}
+              {phase.pptxUrl ? <a href={phase.pptxUrl} download className={btn("ghost", "sm")}><Download aria-hidden />{t("lessonAi.downloadPptx")}</a> : null}
+            </span>
           </div>
         ) : null}
 
@@ -152,12 +174,12 @@ export function ExportDialog({ format, lessonTitle, lessonType, scenes, style, l
               <div className="overflow-hidden rounded-md shadow-sm ring-1 ring-line"><SceneView scene={scenes[0]} style={style} lessonSet={lessonSet} assets={assets} still /></div>
               <span className="mt-2 flex items-center gap-1.5 text-xs font-medium text-fg-muted [&_svg]:size-3.5">{format === "slides" ? <Presentation aria-hidden /> : <FileText aria-hidden />}{t("lessonAi.pages", { count: scenes.length })}</span>
             </div>
-            <div className="grid content-start gap-3">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
               <p className="m-0 text-sm leading-relaxed text-fg-muted">{format === "slides" ? t("lessonAi.slidesFormat") : t("lessonAi.pdfBody")}</p>
               {choosesDestination ? (
-                <div className="grid gap-2">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
                   <span className={label}>{t("lessonAi.target")}</span>
-                  <div role="radiogroup" aria-label={t("lessonAi.target")} className="grid gap-2">
+                  <div role="radiogroup" aria-label={t("lessonAi.target")} className="grid grid-cols-[minmax(0,1fr)] gap-2">
                     {options.map(([value, text]) => (
                       <button key={value} type="button" role="radio" aria-checked={mode === value} onClick={() => setMode(value)} className={cn("flex h-10 items-center gap-2.5 rounded-md bg-surface px-3 text-left text-sm font-medium text-fg ring-1 transition-shadow duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", mode === value ? "ring-2 ring-brand" : "ring-line hover:ring-line-strong")}>
                         <span aria-hidden className={cn("grid size-4 shrink-0 place-items-center rounded-full ring-1 ring-inset", mode === value ? "bg-brand ring-brand" : "ring-line-strong")}>{mode === value ? <span className="size-1.5 rounded-full bg-surface" /> : null}</span>
@@ -168,6 +190,7 @@ export function ExportDialog({ format, lessonTitle, lessonType, scenes, style, l
                   {mode === "existing" ? (
                     readingLessons.length ? <Select aria-label={t("lessonAi.targetPick")} value={existing} onChange={setExisting} options={readingLessons.map((lesson) => ({ value: lesson.id, label: lesson.title }))} /> : <p className="m-0 text-xs text-fg-muted">{t("lessonAi.noReadingLesson")}</p>
                   ) : null}
+                  {replaces ? <p className="m-0 flex items-center gap-1.5 text-xs font-medium text-warn-strong [&_svg]:size-3.5 [&_svg]:shrink-0"><TriangleAlert aria-hidden />{t("lessonAi.replacesFile")}</p> : null}
                 </div>
               ) : null}
             </div>

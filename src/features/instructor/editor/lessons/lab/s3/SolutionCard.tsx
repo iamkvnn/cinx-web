@@ -12,7 +12,8 @@ import { Select } from "../../../ui/settings";
 import { IconButton, InfoTip, Tip } from "../../../ui/Tip";
 import type { LabStudioSession } from "../use-lab-studio";
 import { ModeSwitch, SignatureEditor } from "./Signature";
-import { codeLanguageOf, hasSolution, isIdent, kb, keepInView, lineCount, markedLines, markerOf, overLimit, referenceOf, RUNTIME_SHORT, runtimeOf, seconds, STARTER, statusLabel, textKey, withMarkers, type CodeView } from "./model";
+import { codeLanguageOf, hasSolution, isIdent, kb, keepInView, lineCount, markedLines, markerOf, overLimit, referenceOf, RUNTIME_SHORT, runtimeOf, seconds, statusLabel, templateOf, textKey, type CodeView } from "./model";
+import { insertMarkers } from "@/shared/lib/lab-markers";
 import { localeOf } from "@/shared/i18n";
 
 const ALL: LabRuntimeId[] = ["python-3.12", "java-21", "cpp-gcc14", "node-22-js", "node-22-ts", "postgres-16"];
@@ -52,8 +53,6 @@ interface SolutionCardProps {
   s: LabStudioSession;
   active: LabRuntimeId | null;
   view: CodeView;
-  /** bumps when the text was replaced from outside (a CozX proposal), so the editors reload it */
-  epoch: number;
   onTab: (id: LabRuntimeId) => void;
   onView: (v: CodeView) => void;
   onJumpCase: (caseId: string) => void;
@@ -65,7 +64,7 @@ interface SolutionCardProps {
  * The reference solutions, one tab per language. The solution is what the author writes; what learners see is derived
  * from it (the part between the markers becomes a TODO), and can be taken over by hand.
  */
-export function SolutionCard({ s, active, view, epoch, onTab, onView, onJumpCase, className, style }: SolutionCardProps) {
+export function SolutionCard({ s, active, view, onTab, onView, onJumpCase, className, style }: SolutionCardProps) {
   const { t } = useTranslation("studio");
   const c = s.content!;
   const editor = useRef<CodeEditorHandle>(null);
@@ -79,7 +78,7 @@ export function SolutionCard({ s, active, view, epoch, onTab, onView, onJumpCase
   const setLang = (id: LabRuntimeId, fn: (l: (typeof c.languages)[number]) => (typeof c.languages)[number]) =>
     s.edit((d) => ({ ...d, languages: d.languages.map((l) => (l.runtimeId === id ? fn(l) : l)) }));
   const add = (id: LabRuntimeId) => {
-    s.edit((d) => ({ ...d, languages: [...d.languages, { runtimeId: id, starterCode: STARTER[id] ?? "", solutionCode: null }] }));
+    s.edit((d) => ({ ...d, languages: [...d.languages, { runtimeId: id, starterCode: "", solutionCode: null }] }));
     onTab(id);
     onView("solution");
   };
@@ -102,7 +101,9 @@ export function SolutionCard({ s, active, view, epoch, onTab, onView, onJumpCase
     const vl = v?.languages.find((x) => x.runtimeId === lang.runtimeId);
     const solved = hasSolution(lang);
     const marked = solved ? markedLines(lang.solutionCode!, lang.runtimeId) : null;
-    const code = view === "solution" ? lang.solutionCode : lang.starterCode;
+    // until the author types, the solution is the template and follows the signature; it is not saved as a solution
+    const template = templateOf(c, rt);
+    const code = view === "solution" ? (lang.solutionCode ?? template) : fn && !lang.starterEdited ? template : lang.starterCode;
     const starterAuto = (fn || solved) && !lang.starterEdited;
 
     const failures = vl?.solution?.failures ?? [];
@@ -139,14 +140,16 @@ export function SolutionCard({ s, active, view, epoch, onTab, onView, onJumpCase
           <span className="inline-flex items-center gap-1.5 text-xs text-fg-subtle"><Code aria-hidden className="size-3.5" /><Trans t={t} i18nKey="editor.lab.solution.wholeClass" components={{ code: <code className="font-code text-fg" /> }} /></span>
         )
       ) : solved ? (
-        marked !== null ? (
+        marked === 0 ? (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-warn-strong"><TriangleAlert aria-hidden className="size-3.5 text-warn" />{t("editor.lab.solution.markedNone")}</span>
+        ) : marked !== null ? (
           <span className="inline-flex items-center gap-1.5 text-xs text-fg-subtle"><Check aria-hidden className="size-3.5 text-ok" />{t("editor.lab.solution.marked", { count: marked })}</span>
         ) : (
           <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             <span className="inline-flex items-center gap-1.5 font-medium text-warn-strong"><TriangleAlert aria-hidden className="size-3.5 text-warn" />{t("editor.lab.solution.noMarkers")}</span>
             {s.locked ? null : (
               <Tip label={t("editor.lab.solution.insertTip", { begin: markerOf(lang.runtimeId).begin })}>
-                <button type="button" onClick={() => editor.current?.setValue(withMarkers(editor.current.getValue(), lang.runtimeId))} className={btn("ghost", "sm")}><Plus aria-hidden />{t("editor.lab.solution.insert")}</button>
+                <button type="button" onClick={() => editor.current?.setValue(insertMarkers(editor.current.getValue(), markerOf(lang.runtimeId), editor.current.lineRange()))} className={btn("ghost", "sm")}><Plus aria-hidden />{t("editor.lab.solution.insert")}</button>
               </Tip>
             )}
           </span>
@@ -183,15 +186,13 @@ export function SolutionCard({ s, active, view, epoch, onTab, onView, onJumpCase
           {code === null ? (
             <div className="grid h-80 place-content-center justify-items-center gap-2 rounded-md border border-dashed border-line-strong px-6 text-center">
               <FileCode aria-hidden className="size-8 text-line-strong" strokeWidth={1.5} />
-              <b className="text-base font-semibold">{t("editor.lab.solution.emptyTitle", { language: name })}</b>
-              <span className="max-w-md text-sm text-fg-muted">{t("editor.lab.solution.emptyBody", { language: name })}</span>
-              {s.locked ? null : <button type="button" onClick={() => setLang(lang.runtimeId, (l) => ({ ...l, solutionCode: l.starterCode }))} className={btn("ghost", "md", "mt-2")}><PencilLine aria-hidden />{t(fn ? "editor.lab.solution.writeFromFunction" : "editor.lab.solution.writeFromStarter")}</button>}
+              <span className="max-w-md text-sm text-fg-muted">{t("editor.lab.solution.noSolutionView")}</span>
             </div>
           ) : (
             // data-audit-skip: a long line makes the text area wider than its frame, and the focus check aims at its far-off centre
             <div data-audit-skip onFocus={(e) => keepInView(e.currentTarget)} className={cn("s3-code overflow-hidden rounded-md ring-1 ring-line transition-shadow duration-fast", readOnly && "bg-canvas")}>
               <CodeEditor
-                key={`${lang.runtimeId}-${view}-${epoch}-${readOnly ? textKey(code) : "w"}`}
+                key={`${lang.runtimeId}-${view}-${readOnly ? textKey(code) : view === "solution" ? textKey(template) : "w"}`}
                 ref={view === "solution" ? editor : undefined}
                 defaultValue={code}
                 language={codeLanguageOf(lang.runtimeId)}

@@ -12,7 +12,9 @@ function inline(text: string): ReactNode[] {
   });
 }
 
-type Block = { kind: "h"; text: string } | { kind: "p"; text: string } | { kind: "ul"; items: string[] } | { kind: "quote"; text: string } | { kind: "code"; text: string };
+type Block = { kind: "h"; text: string } | { kind: "p"; text: string } | { kind: "ul"; items: string[] } | { kind: "quote"; text: string } | { kind: "code"; text: string } | { kind: "table"; head: string[]; rows: string[][] };
+
+const cells = (line: string) => line.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
 
 function blocks(source: string): Block[] {
   const out: Block[] = [];
@@ -27,7 +29,10 @@ function blocks(source: string): Block[] {
     if (line.startsWith("```")) { fence = []; continue; }
     const last = out[out.length - 1];
     if (!line) continue;
-    if (/^#{1,6} /.test(line)) out.push({ kind: "h", text: line.replace(/^#+ /, "") });
+    // the dashes under a line of cells make that line the head of a table
+    if (last?.kind === "p" && last.text.startsWith("|") && /^\|(\s*:?-+:?\s*\|)+$/.test(line)) out[out.length - 1] = { kind: "table", head: cells(last.text), rows: [] };
+    else if (last?.kind === "table" && line.startsWith("|")) last.rows.push(cells(line));
+    else if (/^#{1,6} /.test(line)) out.push({ kind: "h", text: line.replace(/^#+ /, "") });
     else if (/^[-*] /.test(line)) {
       if (last?.kind === "ul") last.items.push(line.slice(2));
       else out.push({ kind: "ul", items: [line.slice(2)] });
@@ -39,7 +44,7 @@ function blocks(source: string): Block[] {
 }
 
 /**
- * The statement's Markdown: headings, paragraphs, bullet lists, fenced code, inline code, bold and the `>` note. The shared
+ * The statement's Markdown: headings, paragraphs, bullet lists, tables, fenced code, inline code, bold and the `>` note. The shared
  * `Markdown` has no quote and draws every list item as its own list, so the lab carries this small one.
  */
 export function LabMarkdown({ text }: { text: string }) {
@@ -54,6 +59,22 @@ export function LabMarkdown({ text }: { text: string }) {
                 <li key={j} className="relative pl-4 before:absolute before:left-1 before:top-2.5 before:size-1.5 before:rounded-full before:bg-brand/60">{inline(item)}</li>
               ))}
             </ul>
+          );
+        }
+        if (b.kind === "table") {
+          return (
+            <div key={i} className="overflow-x-auto scrollbar-thin rounded-md border border-line">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="bg-soft">
+                  <tr>{b.head.map((cell, j) => <th key={j} className="whitespace-nowrap px-3 py-1.5 font-bold">{inline(cell)}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {b.rows.map((row, r) => (
+                    <tr key={r} className="border-t border-line">{b.head.map((_, j) => <td key={j} className="whitespace-nowrap px-3 py-1.5 tabular-nums">{inline(row[j] ?? "")}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         }
         if (b.kind === "code") {

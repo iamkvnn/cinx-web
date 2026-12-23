@@ -1,5 +1,5 @@
 import type { DragEvent, KeyboardEvent, Ref } from "react";
-import { Flag, GripVertical, LoaderCircle, Sparkles } from "lucide-react";
+import { Flag, GripVertical, LoaderCircle, Sparkles, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
 import { TYPE_ICON, type FlatLesson } from "../editor-model";
@@ -29,14 +29,17 @@ interface TreeRowProps {
   onRenameEnd: (title: string | null) => void;
   onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
   onContextMenu?: (at: { x: number; y: number }) => void;
+  /** asks before deleting; the trash button shows on hover, like a chapter's */
+  onDelete?: () => void;
 }
 
 /** One lesson of the tree: grip on hover, type icon, title, "Xem thử" and flag chips, and the status dot. */
-export function TreeRow({ lesson, current, dot, percent, flagged, renaming, tabbable, locked, pending, dragProps, rowRef, onOpen, onRenameStart, onRenameEnd, onKeyDown, onContextMenu }: TreeRowProps) {
+export function TreeRow({ lesson, current, dot, percent, flagged, renaming, tabbable, locked, pending, dragProps, rowRef, onOpen, onRenameStart, onRenameEnd, onKeyDown, onContextMenu, onDelete }: TreeRowProps) {
   const { t } = useTranslation("studio");
   const Icon = TYPE_ICON[lesson.type];
   const label = `${lesson.title}, ${t(`editor.type.${lesson.type}`)}, ${t(dot === "ok" ? "editor.tree.hasContent" : "editor.tree.noContent")}`;
   const ai = useLessonAiStatus(lesson.id);
+  const removable = Boolean(onDelete) && !locked && !renaming && !pending;
   const dotLabel = dot === "uploading" ? t("editor.tray.uploading") : dot === "ok" ? t("editor.tree.hasContent") : dot === "none" ? t("editor.tree.noContent") : t("common.loading");
 
   return (
@@ -85,6 +88,23 @@ export function TreeRow({ lesson, current, dot, percent, flagged, renaming, tabb
         <Tooltip content={t("companion.chip.attached")}><Sparkles tabIndex={0} aria-label={t("companion.chip.attached")} className="size-3.5 shrink-0 text-ai" /></Tooltip>
       ) : null}
       {!renaming && flagged ? <Flag aria-label={t("editor.tree.flagged")} className="size-[13px] shrink-0 text-bad" /> : null}
+      {removable ? (
+        <span className="invisible absolute inset-y-0 right-0 flex items-center bg-linear-to-l from-surface from-75% to-transparent pl-6 pr-1 opacity-0 transition-[opacity,visibility] duration-fast group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100">
+          <button
+            type="button"
+            tabIndex={tabbable ? 0 : -1}
+            aria-label={`${t("editor.tree.menu.deleteLesson")}: ${lesson.title}`}
+            title={t("editor.tree.menu.deleteLesson")}
+            // the row opens on click and Enter: the button keeps both to itself
+            onClick={(e) => { e.stopPropagation(); onDelete?.(); }}
+            onDoubleClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); }}
+            className="grid size-8 place-items-center rounded-lg text-fg-muted hover:bg-bad-subtle hover:text-bad-strong [&_svg]:size-4"
+          >
+            <Trash2 aria-hidden />
+          </button>
+        </span>
+      ) : null}
       {pending ? <LoaderCircle aria-hidden className="size-3.5 shrink-0 animate-spin text-fg-subtle motion-reduce:animate-none" /> : renaming ? null : <LessonDot state={ai?.kind === "attached" ? "ok" : dot} percent={percent} label={dotLabel} />}
     </div>
   );

@@ -21,6 +21,10 @@ export interface AiLessonBuild {
   /** 0 to 100 */
   percent: number;
   draftId: string;
+  chatTurnId?: string;
+  /** the server attaches the finished video itself; cleared when it could not */
+  attachWhenReady?: boolean;
+  voice?: string | null;
   /** the draft's version when the build started; the build is stale once the draft passes it */
   draftVersion: number;
   estimatedSeconds: number;
@@ -53,7 +57,9 @@ export interface AiBuildsView {
 export interface StartAiBuild {
   kind: AiBuildKind;
   draftId: string;
+  chatTurnId?: string;
   voice?: string;
+  attachWhenReady?: boolean;
 }
 
 export interface AttachAiBuild {

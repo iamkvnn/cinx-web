@@ -1,9 +1,11 @@
+import i18n from "i18next";
+import { readFrame } from "@/shared/api/assistant-stream";
 import { apiClient } from "@/shared/api/client";
 import { ApiError, type ProblemDetail } from "@/shared/api/errors";
 import { getAccessToken, renewAfterUnauthorized } from "@/shared/api/http";
 import { readEventStream } from "@/shared/api/sse";
 import { env } from "@/shared/config/env";
-import type {
+import type { MaterialPassage,
   ActionRevision,
   AnswerReport,
   AnswerReportReason,
@@ -66,6 +68,9 @@ export async function streamAssistantTurn(params: {
   /** How much a reasoning model thinks for this message (assistant `ChatRequest.effort`); omitted runs it at its own level. */
   effort?: string;
   idempotencyKey: string;
+  retryOfTurnId?: string;
+  scopeObjectId?: string;
+  scopeCourseId?: string;
   signal?: AbortSignal;
   /** `seq` is the event's place in the turn's log, to resume after. */
   onEvent: (event: AssistantEvent, seq?: number) => void;
@@ -80,9 +85,13 @@ export async function streamAssistantTurn(params: {
     },
     body: JSON.stringify({
       message: params.message,
+      clientRequestId: params.idempotencyKey,
+      retryOfTurnId: params.retryOfTurnId,
+      scopeObjectId: params.scopeObjectId,
+      scopeCourseId: params.scopeCourseId,
       placement: params.placement,
       sessionId: params.sessionId ?? null,
-      context: params.context ?? {},
+      context: { ...params.context, uiLanguage: i18n.language?.startsWith("en") ? "en" : "vi", platform: typeof document === "undefined" ? "mobile" : "web" },
       ...(params.mode ? { mode: params.mode } : {}),
       ...(params.attachments?.length ? { attachments: params.attachments } : {}),
       ...(params.card?.answer ? { answer: params.card.answer } : {}),
@@ -108,18 +117,34 @@ export async function resumeAssistantTurn(params: {
     signal: params.signal,
     headers: { Accept: "text/event-stream" },
   });
-  await readTurn(res, params.onEvent);
+  await readTurn(res, params.onEvent, params.turnId);
 }
 
-async function readTurn(res: Response, onEvent: (event: AssistantEvent, seq?: number) => void) {
+async function readTurn(res: Response, onEvent: (event: AssistantEvent, seq?: number) => void, expected?: string) {
   if (!res.ok || !res.body) {
     const body = (await res.json().catch(() => ({}))) as ProblemDetail;
     throw new ApiError(res.status, body);
   }
-  await readEventStream(res.body, (event, data, id) => onEvent({ event, data } as AssistantEvent, id === undefined ? undefined : Number(id)));
+  await readEventStream(res.body, (event, data, id) => {
+    const frame = readFrame(event, data, id);
+    expected ??= frame.turnId;
+    if (frame.turnId !== expected) throw new Error("Unexpected assistant turn");
+    onEvent(frame.event, frame.seq);
+  });
 }
 
 export const AssistantApi = {
+  snapshot(turnId: string, signal: AbortSignal): Promise<{
+    turnId: string; sessionId: string; status: string; lastSeq: number; answer: string;
+    events: AssistantEvent[]; errorCode?: string | null;
+    jobs: { kind: "action" | "lesson_draft"; id: string; version: number; status: string;
+      errorCode?: string | null; progress?: { done: number; total: number } | null }[];
+  }> {
+    return apiClient.get(`${BASE}/turns/${encodeURIComponent(turnId)}/snapshot`, { signal });
+  },
+  deleteSession(sessionId: string): Promise<void> {
+    return apiClient.delete(`${BASE}/sessions/${encodeURIComponent(sessionId)}`);
+  },
   capabilities(placement: AssistantPlacement, options?: { signal?: AbortSignal }): Promise<AssistantCapabilities> {
     return apiClient.get(`${BASE}/capabilities`, { params: { placement }, signal: options?.signal });
   },
@@ -172,8 +197,8 @@ export const AssistantApi = {
     return apiClient.post(`${BASE}/instructor/courses/${courseId}/practice-jobs`, body);
   },
   /** With a placement, only the conversations that panel can continue (its persona; the learner's tutor or drawer). */
-  sessions(options?: { signal?: AbortSignal; placement?: AssistantPlacement; courseId?: string; limit?: number }): Promise<{ items: AssistantSessionSummary[] }> {
-    return apiClient.get(`${BASE}/sessions`, { params: { ...(options?.placement ? { placement: options.placement } : {}), ...(options?.courseId ? { courseId: options.courseId } : {}), ...(options?.limit ? { limit: options.limit } : {}) }, signal: options?.signal });
+  sessions(options?: { signal?: AbortSignal; placement?: AssistantPlacement; courseId?: string; scopeId?: string; limit?: number }): Promise<{ items: AssistantSessionSummary[] }> {
+    return apiClient.get(`${BASE}/sessions`, { params: { ...(options?.placement ? { placement: options.placement } : {}), ...(options?.scopeId ? { scopeId: options.scopeId } : {}), ...(options?.courseId ? { courseId: options.courseId } : {}), ...(options?.limit ? { limit: options.limit } : {}) }, signal: options?.signal });
   },
   sessionTurns(sessionId: string, options?: { signal?: AbortSignal }): Promise<{ session: AssistantSessionDetail; turns: AssistantTurn[] }> {
     return apiClient.get(`${BASE}/sessions/${sessionId}/messages`, { signal: options?.signal });
@@ -224,6 +249,10 @@ export const AssistantApi = {
   },
   turn(turnId: string, options?: { signal?: AbortSignal }): Promise<AssistantTurnStatus> {
     return apiClient.get(`${BASE}/turns/${turnId}`, { signal: options?.signal });
+  },
+  /** The text of the material excerpts a turn read; the stream carries only where they are from. */
+  getTurnMaterials(turnId: string, options?: { signal?: AbortSignal }): Promise<{ passages: MaterialPassage[] }> {
+    return apiClient.get(`${BASE}/turns/${encodeURIComponent(turnId)}/materials`, { signal: options?.signal });
   },
   /** Stop a running turn on the server; leaving the page no longer does. 409 TURN_FINISHED once it ended. */
   cancelTurn(turnId: string): Promise<void> {

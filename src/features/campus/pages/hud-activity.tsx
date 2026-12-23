@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Armchair, Crown, Flame, Hand, Presentation, Trophy } from "lucide-react";
+import { Armchair, Crown, Flame, Hand, Lock, Presentation, Trophy } from "lucide-react";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Dialog, DialogContent } from "@/shared/ui/Dialog";
@@ -47,6 +47,13 @@ export function LectureCardA({ snap: s, lecture, handle, isHost, onHost, demo, b
       >
         <b className="block text-lg leading-snug">{lecture.live ? lecture.title : t("lecture.idle")}</b>
         <p className="m-0 mt-1 text-sm text-fg-muted">{lecture.live ? meta : isHost ? t("lecture.hostIdleText") : t("lecture.idleText")}</p>
+        {lecture.locked && (
+          <div className="mt-3 rounded-ctl bg-soft p-3">
+            <p className="m-0 flex gap-2 text-sm"><Lock aria-hidden className="mt-0.5 size-4 shrink-0" />{t("lecture.locked", { course: lecture.courseTitle })}</p>
+            {/* a new tab, so the viewer keeps their place in the room */}
+            <Button asChild variant="tactile" size="sm" className="pointer-events-auto mt-2"><a href={`/courses/${lecture.courseId}`} target="_blank" rel="noopener noreferrer">{t("lecture.seeCourse")}</a></Button>
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant={s.sitting || (isHost && !lecture.live) ? "secondary" : "tactile"} size="sm" disabled={!s.sitting && !s.canSit} onClick={() => handle?.toggleSit()}><Armchair aria-hidden />{s.sitting ? t("lecture.stand") : t("lecture.sit")}<Kbd className="ml-1">E</Kbd></Button>
           {isHost ? (

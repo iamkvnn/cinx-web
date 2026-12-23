@@ -73,6 +73,7 @@ export const PREVIEW_ROUTES: PreviewRoute[] = [
   { id: "campus-zone-friends", path: "/campus?zone=z-lan", persona: "learner", states: ["default"], flags: "cmp-a+cmp-people" },
   // the lecture video panel on a poster (no video in the repo), and the host's lecture tab with seek
   { id: "campus-lecture", path: "/campus", persona: "learner", states: ["default"], flags: "cmp-a+cmp-lecture+cmp-video" },
+  { id: "campus-lecture-locked", path: "/campus", persona: "learner", states: ["default"], flags: "cmp-a+cmp-lecture+cmp-locked" },
   { id: "campus-lecture-host", path: "/campus", persona: "instructor", states: ["default"], flags: "cmp-a+cmp-host+cmp-lecture+cmp-video+cmp-hostopen+cmp-hostlecture" },
   // the zone's own event banner: live for a learner (walks to the arena), due later for the host (opens the panel)
   { id: "campus-zone-event", path: "/campus?zone=z-lan", persona: "learner", states: ["default"], flags: "cmp-a+cmp-event" },

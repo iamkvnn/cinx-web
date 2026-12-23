@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { AiBuildApi, type AiBuildsView, type AttachAiBuild, type StartAiBuild } from "@/shared/api/endpoints/ai-build-api";
 import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import { LessonDraftApi, type DraftPatch, type DraftRevision, type DraftRevisionView, type LessonDraft, type LessonDraftSummary, type Scene, type SceneChanges, type SceneContent, type SceneKind, type SceneOp } from "@/shared/api/endpoints/lesson-draft-api";
 import { toApiError } from "@/shared/api/errors";
-import { applyOps, isActive, pushOp, textOf } from "./model";
+import { applyOps, isActive, pushOp, textOf, totalSeconds } from "./model";
 
 export const lessonAiKeys = {
   draftOf: (courseId: string, lessonId: string) => ["lesson-ai", courseId, lessonId, "draft"] as const,
@@ -141,21 +141,30 @@ export function useCourseMaterials(courseId: string) {
 }
 
 /** The plan view and the lesson's builds, newest first; polled every 5 s while one is queued or running. */
-export function aiBuildsOptions(courseId: string, lessonId: string) {
+export function aiBuildsOptions(courseId: string, lessonId: string, trackedId?: string) {
   return {
     queryKey: lessonAiKeys.builds(courseId, lessonId),
-    queryFn: async ({ signal }: { signal?: AbortSignal }): Promise<AiBuildsView> => {
+    queryFn: async ({ signal, client }: { signal?: AbortSignal; client: QueryClient }): Promise<AiBuildsView> => {
       const body = (await AiBuildApi.list(courseId, lessonId, { signal })).data;
       if (!body) throw new Error("Empty ai-builds response");
+      // A stale list must not drop a just-accepted build from the shared panel/card cache.
+      const previous = client.getQueryData<AiBuildsView>(lessonAiKeys.builds(courseId, lessonId));
+      const active = previous?.builds.find(isActive);
+      if (active && !body.builds.some((b) => b.id === active.id)) {
+        throw new Error("Active build missing from the latest response");
+      }
       return body;
     },
-    refetchInterval: (query: { state: { data?: AiBuildsView } }) => ((query.state.data?.builds ?? []).some(isActive) ? BUILD_POLL_MS : false),
+    refetchInterval: (query: { state: { data?: AiBuildsView } }) => {
+      const builds = query.state.data?.builds ?? [];
+      return builds.some((b) => isActive(b) || (b.status === "READY" && b.attachWhenReady)) || (trackedId && !builds.some((b) => b.id === trackedId)) ? BUILD_POLL_MS : false;
+    },
     retry: false,
   };
 }
 
-export function useAiBuilds(courseId: string, lessonId: string, enabled = true) {
-  return useQuery({ ...aiBuildsOptions(courseId, lessonId), enabled, staleTime: 0 });
+export function useAiBuilds(courseId: string, lessonId: string, enabled = true, trackedId?: string) {
+  return useQuery({ ...aiBuildsOptions(courseId, lessonId, trackedId), enabled, staleTime: 0 });
 }
 
 export function useBuildActions(courseId: string, lessonId: string) {
@@ -163,7 +172,19 @@ export function useBuildActions(courseId: string, lessonId: string) {
   const key = lessonAiKeys.builds(courseId, lessonId);
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
   return {
-    start: useMutation({ mutationFn: async (body: StartAiBuild) => (await AiBuildApi.start(courseId, lessonId, body)).data, onSuccess: refresh }),
+    start: useMutation({
+      mutationFn: async (body: StartAiBuild) => (await AiBuildApi.start(courseId, lessonId, body)).data,
+      onSuccess: async (build) => {
+        // The initial queued build must start polling even if the first refresh fails.
+        if (build) {
+          await queryClient.cancelQueries({ queryKey: key });
+          queryClient.setQueryData<AiBuildsView>(key, (old) => old && ({
+            ...old, builds: [build, ...old.builds.filter((item) => item.id !== build.id)],
+          }));
+        }
+        void refresh();
+      },
+    }),
     cancel: useMutation({ mutationFn: async (buildId: string) => (await AiBuildApi.cancel(courseId, lessonId, buildId)).data, onSuccess: refresh }),
     attach: useMutation({ mutationFn: async ({ buildId, ...body }: AttachAiBuild & { buildId: string }) => (await AiBuildApi.attach(courseId, lessonId, buildId, body)).data, onSuccess: refresh }),
   };
@@ -207,7 +228,16 @@ export function useDraftEditor(draft: LessonDraft, blank: () => SceneContent) {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [conflict, setConflict] = useState(false);
 
-  const patchCache = useCallback((change: (value: LessonDraft) => LessonDraft) => queryClient.setQueryData<LessonDraft | null>(key, (value) => (value ? change(value) : value)), [queryClient, key]);
+  const patchCache = useCallback((change: (value: LessonDraft) => LessonDraft) => {
+    queryClient.setQueryData<LessonDraft | null>(key, (value) => {
+      if (!value) return value;
+      const next = change(value);
+      // The export card reads the total while optimistic scene edits are still saving.
+      return next.status === "OPEN" && next.scenes !== value.scenes
+        ? { ...next, seconds: totalSeconds(next.scenes) }
+        : next;
+    });
+  }, [queryClient, key]);
   const scenes = useCallback(() => queryClient.getQueryData<LessonDraft | null>(key)?.scenes ?? [], [queryClient, key]);
   const idle = () => queue.current.length === 0 && voice.current === undefined && !inflight.current && !held.current;
 
@@ -357,9 +387,10 @@ export function useDraftEditor(draft: LessonDraft, blank: () => SceneContent) {
     savedAt,
     conflict,
     /** sends everything waiting, a held delete included */
-    flush: async () => {
+    flush: async (requireSaved = false) => {
       commitHeld();
       await flush();
+      if (requireSaved && failed.current) throw new Error("Draft not saved");
     },
     retry: () => void flush(),
     /** "Giữ nội dung của tôi": the dialog closes, the edit stays on the page unsaved */

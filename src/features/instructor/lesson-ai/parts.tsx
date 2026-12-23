@@ -29,14 +29,20 @@ export function SourceChip({ source }: { source: SceneSource }) {
 export function Provenance({ scene }: { scene: Scene }) {
   const { t } = useTranslation("studio");
   if (scene.origin === "instructor") return <Badge tone="neutral" size="sm">{t("lessonAi.mine")}</Badge>;
-  if (!scene.sources.length) {
-    return (
-      <Tooltip content={<span className="block max-w-64 font-normal leading-snug">{t("lessonAi.noSourceHint")}</span>}>
-        <Badge tone="warn" size="sm" tabIndex={0}>{t("lessonAi.unsourced")}</Badge>
-      </Tooltip>
-    );
-  }
-  return <>{scene.sources.map((source) => <SourceChip key={`${source.materialId}-${source.locator}`} source={source} />)}</>;
+  return (
+    <>
+      {scene.aiContribution && (
+        <small className="text-xs font-medium text-amber-800">{t("lessonAi.aiContribution", { detail: scene.aiContribution })}</small>
+      )}
+      {scene.sources.length ? scene.sources.map((source) => (
+        <SourceChip key={source.materialId + "-" + source.locator} source={source} />
+      )) : (
+        <Tooltip content={<span className="block max-w-64 font-normal leading-snug">{t("lessonAi.noSourceHint")}</span>}>
+          <Badge tone="warn" size="sm" tabIndex={0}>{t("lessonAi.unsourced")}</Badge>
+        </Tooltip>
+      )}
+    </>
+  );
 }
 
 /** Play, the position in the lesson, and the voice. */
@@ -82,13 +88,15 @@ export function MinutesMeter({ plan }: { plan: PlanAllowance }) {
 /** One export control: the three formats, the plan-gated ones locked in place. A reading lesson has no video to make. */
 export type ExportFormat = "pdf" | "slides" | "video";
 
-export function ExportMenu({ plan, seconds, lessonType, open, onPick }: { plan: PlanAllowance; seconds: number; lessonType: "VIDEO" | "ARTICLE"; open?: boolean; onPick: (format: ExportFormat) => void }) {
+export function ExportMenu({ plan, seconds, lessonType, open, onPick, allowanceError = false, retryAllowance }: { allowanceError?: boolean; retryAllowance?: () => void; plan: PlanAllowance; seconds: number; lessonType: "VIDEO" | "ARTICLE"; open?: boolean; onPick: (format: ExportFormat) => void }) {
   const { t } = useTranslation("studio");
   const minutes = String(Math.ceil(seconds / 60));
+  const pending = !plan.known || allowanceError;
+  const unavailable = allowanceError ? t("lessonAi.planFailed") : t("lessonAi.planLoading");
   const rows = [
     { format: "pdf" as const, icon: FileText, label: t("lessonAi.exportPdf"), note: t("lessonAi.exportPdfNote"), locked: false },
-    { format: "slides" as const, icon: Presentation, label: t("lessonAi.exportSlides"), note: t("lessonAi.exportSlidesNote"), locked: !plan.slides },
-    ...(lessonType === "VIDEO" ? [{ format: "video" as const, icon: Clapperboard, label: t("lessonAi.exportVideo"), note: t("lessonAi.exportVideoNote", { minutes }), locked: !plan.video }] : []),
+    { format: "slides" as const, icon: Presentation, label: t("lessonAi.exportSlides"), note: t("lessonAi.exportSlidesNote"), locked: pending || !plan.slides },
+    ...(lessonType === "VIDEO" ? [{ format: "video" as const, icon: Clapperboard, label: t("lessonAi.exportVideo"), note: t("lessonAi.exportVideoNote", { minutes }), locked: pending || !plan.video }] : []),
   ];
   const anyLocked = rows.some((row) => row.locked);
   return (
@@ -102,12 +110,17 @@ export function ExportMenu({ plan, seconds, lessonType, open, onPick }: { plan: 
             <span aria-hidden className={cn("mt-0.5 grid size-8 shrink-0 place-items-center rounded-ctl [&_svg]:size-4", locked ? "bg-soft text-fg-subtle" : "bg-brand-subtle text-brand")}><Icon /></span>
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="text-sm font-semibold">{label}</span>
-              <span className="text-xs text-fg-subtle">{locked ? t("lessonAi.studioOnly") : note}</span>
+              <span className="text-xs text-fg-subtle">{locked ? (pending ? unavailable : t("lessonAi.studioOnly")) : note}</span>
             </span>
             {locked ? <Lock aria-hidden className="mt-1 text-fg-subtle" /> : null}
           </DropdownMenuItem>
         ))}
-        {anyLocked ? (
+        {allowanceError && retryAllowance ? (
+          <DropdownMenuItem onSelect={(event) => { event.preventDefault(); retryAllowance(); }}>
+            {t("lessonAi.retryPlan")}
+          </DropdownMenuItem>
+        ) : null}
+        {anyLocked && !pending ? (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild><Link to={PLANS_PATH} className="font-semibold text-brand">{t("lessonAi.seePlans")}</Link></DropdownMenuItem>

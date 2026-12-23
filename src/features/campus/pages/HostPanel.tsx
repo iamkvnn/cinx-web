@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/Tabs";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { cn } from "@/shared/lib/utils";
 import { SLIDES } from "../demo";
+import { useClubLessons } from "../api/clubs";
 import { useMyZoneLessons } from "../api/queries";
 import { LETTERS, SHAPES, TILE } from "../lib/answers";
 import { playbackTime, useLectureDuration } from "../lib/lecture-media";
@@ -26,28 +27,28 @@ const emptyDraft = (): Draft => ({ question: "", options: ["", "", "", ""], answ
 const DEMO_LENGTH = 45 * 60;
 
 /**
- * The zone owner's controls, in one dialog: write and start a quiz game, run the lecture (lesson video, slides,
+ * The controls of a zone's or a club's owner (`clubId`), in one dialog: write and start a quiz game, run the lecture (lesson video, slides,
  * playback), and remove someone. The room enforces the plan; the panel only shows it.
  */
 /**
  * `send` reaches the room online (the host's commands); offline previews leave it out and only show the panel.
  * `tab` is the tab it opens on (the zone's event banner opens the one its event needs).
  */
-export function HostPanel({ open, onClose, snap, quizLeft, lectureHall, send, tab = "quiz", people }: { open: boolean; onClose: () => void; snap: CampusSnapshot | null; quizLeft: number | null; lectureHall: boolean; send?: (type: string, payload?: unknown) => void; tab?: "quiz" | "lecture" | "people"; people?: ComponentProps<typeof RoomRoster> }) {
+export function HostPanel({ clubId, open, onClose, snap, quizLeft, lectureHall, send, tab = "quiz", people }: { clubId?: string; open: boolean; onClose: () => void; snap: CampusSnapshot | null; quizLeft: number | null; lectureHall: boolean; send?: (type: string, payload?: unknown) => void; tab?: "quiz" | "lecture" | "people"; people?: ComponentProps<typeof RoomRoster> }) {
   const { t } = useTranslation("campus");
   // kept here, above the tabs and the dialog, so a half-written game survives both
   const [drafts, setDrafts] = useState<Draft[]>(() => [emptyDraft()]);
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent size="lg" title={t("host.title")} description={t("host.hint")}>
+      <DialogContent size="lg" title={t(clubId ? "host.titleClub" : "host.title")} description={t("host.hint")}>
         <Tabs defaultValue={tab} className="min-w-0">
           <TabsList look="line">
             <TabsTrigger value="quiz">{t("host.tabQuiz")}</TabsTrigger>
             <TabsTrigger value="lecture">{t("host.tabLecture")}{!lectureHall && <Lock aria-hidden className="size-3.5" />}</TabsTrigger>
             <TabsTrigger value="people">{t("host.tabPeople")}{snap && snap.online > 1 ? <Badge size="sm">{snap.online - 1}</Badge> : null}</TabsTrigger>
           </TabsList>
-          <TabsContent value="quiz" className="pt-4"><QuizTab drafts={drafts} setDrafts={setDrafts} snap={snap} left={quizLeft} onDone={onClose} send={send} /></TabsContent>
-          <TabsContent value="lecture" className="min-w-0 pt-4"><LectureTab snap={snap} allowed={lectureHall} send={send} /></TabsContent>
+          <TabsContent value="quiz" className="pt-4"><QuizTab daily={!!clubId} drafts={drafts} setDrafts={setDrafts} snap={snap} left={quizLeft} onDone={onClose} send={send} /></TabsContent>
+          <TabsContent value="lecture" className="min-w-0 pt-4"><LectureTab clubId={clubId} snap={snap} allowed={lectureHall} send={send} /></TabsContent>
           <TabsContent value="people" className="pt-4"><PeopleTab people={people} /></TabsContent>
         </Tabs>
       </DialogContent>
@@ -55,7 +56,7 @@ export function HostPanel({ open, onClose, snap, quizLeft, lectureHall, send, ta
   );
 }
 
-function QuizTab({ drafts, setDrafts, snap, left, onDone, send }: { drafts: Draft[]; setDrafts: Dispatch<SetStateAction<Draft[]>>; snap: CampusSnapshot | null; left: number | null; onDone: () => void; send?: (type: string, payload?: unknown) => void }) {
+function QuizTab({ daily, drafts, setDrafts, snap, left, onDone, send }: { daily: boolean; drafts: Draft[]; setDrafts: Dispatch<SetStateAction<Draft[]>>; snap: CampusSnapshot | null; left: number | null; onDone: () => void; send?: (type: string, payload?: unknown) => void }) {
   const { t } = useTranslation("campus");
   const confirm = useConfirmStore((s) => s.confirm);
   const out = left !== null && left <= 0;
@@ -108,7 +109,7 @@ function QuizTab({ drafts, setDrafts, snap, left, onDone, send }: { drafts: Draf
       </ol>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" size="sm" disabled={drafts.length >= MAX_QUESTIONS} onClick={() => setDrafts((list) => [...list, emptyDraft()])}><Plus aria-hidden />{t("host.add")}</Button>
-        <span className={cn("ml-auto text-xs", out ? "font-semibold text-bad-strong" : "text-fg-muted")}>{out ? t("host.quizOut") : left === null ? null : t("host.quizLeft", { n: left })}</span>
+        <span className={cn("ml-auto text-xs", out ? "font-semibold text-bad-strong" : "text-fg-muted")}>{out ? t(daily ? "host.quizOutClub" : "host.quizOut") : left === null ? null : t(daily ? "host.quizLeftClub" : "host.quizLeft", { n: left })}</span>
         <Button variant="tactile" disabled={!ready || out || running} onClick={() => {
           // the HUD says "started" once the room runs it, or why the room refused
           send?.("quiz:start", { questions: drafts.map((d) => ({ question: d.question.trim(), options: d.options.map((o) => o.trim()), answer: d.answer })) });
@@ -119,9 +120,12 @@ function QuizTab({ drafts, setDrafts, snap, left, onDone, send }: { drafts: Draf
   );
 }
 
-function LectureTab({ snap, allowed, send }: { snap: CampusSnapshot | null; allowed: boolean; send?: (type: string, payload?: unknown) => void }) {
+function LectureTab({ clubId, snap, allowed, send }: { clubId?: string; snap: CampusSnapshot | null; allowed: boolean; send?: (type: string, payload?: unknown) => void }) {
   const { t } = useTranslation("campus");
-  const lessonsQ = useMyZoneLessons(allowed);
+  // a zone lectures from the courses its host teaches, a club from the ones its owner holds
+  const zoneQ = useMyZoneLessons(allowed && !clubId);
+  const clubQ = useClubLessons(clubId ?? "", allowed && !!clubId);
+  const lessonsQ = clubId ? clubQ : zoneQ;
   // "course:lesson", the pair `lecture:start` takes
   const lessons = (lessonsQ.data?.courses ?? []).flatMap((c) => c.lessons.map((l) => ({ id: `${c.courseId}:${l.lessonId}`, label: `${c.title} · ${l.title}` })));
   const [picked, setLesson] = useState<string | null>(null);
@@ -139,7 +143,7 @@ function LectureTab({ snap, allowed, send }: { snap: CampusSnapshot | null; allo
   const playing = send ? !!room?.playing : demo.playing;
   const position = send ? (room?.position ?? 0) : demo.position;
   const slide = send ? (room?.slide ?? 0) : demo.slide;
-  const hasVideo = send ? !!room?.videoUrl : true;
+  const hasVideo = send ? !!room?.hasVideo : true;
   // known once a lecture panel has loaded the video's metadata; the room does not send it
   const duration = useLectureDuration(room?.videoUrl ?? "") ?? (send ? null : DEMO_LENGTH);
   // where the slider is while it is dragged; the room hears only where it is let go
@@ -172,13 +176,13 @@ function LectureTab({ snap, allowed, send }: { snap: CampusSnapshot | null; allo
       <div className="flex items-center gap-3 rounded-md bg-pop-subtle p-4">
         <Lock aria-hidden className="size-5 shrink-0 text-on-pop" />
         <span className="min-w-0 flex-1 text-sm font-semibold text-on-pop">{t("host.lectureLocked")}</span>
-        <Button asChild size="sm" className="bg-ink text-white hover:bg-ink/90"><Link to="/plans?tab=creator">{t("host.upgrade")}</Link></Button>
+        <Button asChild size="sm" className="bg-ink text-white hover:bg-ink/90"><Link to={clubId ? "/plans" : "/plans?tab=creator"}>{t("host.upgrade")}</Link></Button>
       </div>
     );
   }
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-      <Field label={t("host.lesson")} hint={lessonsQ.isError ? t("host.lessonsError") : !lessonsQ.isPending && !lessons.length ? t("host.noLessons") : t("host.lessonHint")}>
+      <Field label={t("host.lesson")} hint={lessonsQ.isError ? t("host.lessonsError") : !lessonsQ.isPending && !lessons.length ? t(clubId ? "host.noLessonsClub" : "host.noLessons") : t(clubId ? "host.lessonHintClub" : "host.lessonHint")}>
         <Select value={lesson} onValueChange={setLesson} disabled={live || !lessons.length} placeholder={lessonsQ.isPending ? t("host.lessonsLoading") : undefined}>
           {lessons.map((l) => <SelectItem key={l.id} value={l.id}>{l.label}</SelectItem>)}
         </Select>

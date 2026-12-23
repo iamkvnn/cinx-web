@@ -5,7 +5,7 @@ import type { ApiResponse } from "@/shared/types/shared";
 import type { LabProjectAttempt, LabProjectAttemptSummary, LabProjectView } from "@/shared/types/lab-project";
 import type { LabEnvironmentAttempt, LabEnvironmentAttemptSummary, LabEnvironmentAuthoring, LabEnvironmentCatalog, LabEnvironmentDraft, LabEnvironmentId, LabEnvironmentValidation, LabEnvironmentView, LabSession, LabSessionTicket } from "@/shared/types/lab-environment";
 import type { LabProjectAuthoring, LabProjectDraft, LabProjectValidation, LabStack, LabStackId } from "@/shared/types/lab-project";
-import type { LabAiDraft, LabAttempt, LabAttemptSummary, LabAuthoring, LabDraft, LabMode, LabRelease, LabRuntime, LabRuntimeId, LabTemplate, LabValidation, LabView } from "@/shared/types/lab";
+import type { LabAttempt, LabAttemptSummary, LabAuthoring, LabDraft, LabMode, LabRelease, LabRuntime, LabRuntimeId, LabTemplate, LabValidation, LabView } from "@/shared/types/lab";
 
 const BASE = "/api/v1/assessments";
 
@@ -33,8 +33,6 @@ export const LabApi = {
 };
 
 const COURSES = "/api/v1/courses";
-const ASSISTANT = "/api/v1/assistant";
-
 /** What a save sends: the draft without what the server stamps on it. */
 export type LabContent = Omit<LabDraft, "contentHash" | "updatedAt">;
 
@@ -117,13 +115,6 @@ export const LabAuthoringApi = {
   /** 409 EDIT_CONFLICT when the draft changed since `contentHash`, 409 LAB_CHECK_NOT_PASSED when its check did not pass. */
   release(courseId: string, lessonId: string, body: { contentHash: string }): Promise<ApiResponse<LabRelease>> {
     return apiClient.post(`${COURSES}/${courseId}/lessons/${lessonId}/lab/releases`, body);
-  },
-  /** CozX's proposal: 202 with the draft, then poll it. The assistant answers with the bare body (no `ApiResponse`). */
-  aiDraft(body: { courseId: string; lessonId: string; prompt: string; runtimeId: LabRuntimeId; mode?: LabMode }): Promise<LabAiDraft> {
-    return apiClient.post(`${ASSISTANT}/lab-drafts`, body);
-  },
-  aiDraftJob(draftId: string): Promise<LabAiDraft> {
-    return apiClient.get(`${ASSISTANT}/lab-drafts/${draftId}`);
   },
 };
 

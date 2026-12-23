@@ -39,6 +39,7 @@ export interface AssistantPageContext {
 
 /** Something attached to a question with "@", beside the page itself; at most two per question. */
 export interface AssistantContextRef {
+  version?: 1;
   kind: "lesson" | "course" | "learning_path" | "study_plan" | "lab_excerpt";
   id: string;
   label: string;
@@ -52,18 +53,36 @@ export interface AssistantContextRef {
 
 /** How full the model's context window was after a turn (tokens the next turn starts from, and the window). */
 export interface AssistantContextUsage {
+  warnAt?: number;
+  compactAt?: number;
   tokens: number;
   limit: number;
 }
 
 /** A compacted conversation: its summary and how many earlier messages it replaced. */
 export interface AssistantCompaction {
+  warnAt?: number;
+  compactAt?: number;
   summary: string;
   compactedMessages: number;
   /** The last folded turn: the thread shows the divider right after it. */
   summaryTurnId: string;
   contextTokens: number;
   contextLimit: number;
+}
+
+export interface MaterialSource {
+  id: string;
+  file: string;
+  segment: number;
+  total: number | null;
+  locator: string | null;
+}
+
+export interface MaterialPassage {
+  id: string;
+  segment: number;
+  text: string;
 }
 
 export interface CourseMaterial {
@@ -214,6 +233,8 @@ export interface GradingSuggestion {
   submissionId: string;
   criterionScores: { criterionId: string; points: number; reason: string }[];
   feedback: string;
+  /** For the grader only, never saved with the grade. */
+  instructorNote?: string;
 }
 
 /** The lesson learner.progress_coach recommends opening next. */
@@ -254,7 +275,12 @@ export interface AgentChange {
 
 /** A deep link the agent offers instead of navigating: open a path or its draft, or a lesson at a second. */
 export interface AgentLink {
-  kind: "path" | "workspace" | "lesson";
+  kind: "path" | "workspace" | "lesson" | "course";
+  thumbnail?: string | null;
+  rating?: number | null;
+  durationMin?: number | null;
+  price?: number | null;
+  enrolled?: boolean;
   title: string;
   subtitle?: string | null;
   pathId?: string;
@@ -281,6 +307,10 @@ export interface AssistantCardReply {
 
 /** `propose_scene_outline`: the scenes CozX will write, to approve first. */
 export interface AssistantOutline {
+  materialsOnly?: boolean;
+  lessonLanguage?: "vi" | "en";
+  /** The lesson the scenes are for; approving opens it. */
+  lessonId?: string;
   id: string;
   title: string;
   items: { kind: "title" | "bullets" | "code" | "compare" | "takeaway"; title: string; seconds: number }[];
@@ -380,6 +410,8 @@ export type AssistantEvent =
   | { event: "capability_selected"; data: { capabilityId: string; title: string } }
   | { event: "plan"; data: { steps: string[] } }
   | { event: "tool_start"; data: { callId: string; name: string; input: Record<string, unknown> } }
+  | { event: "source_window"; data: { lessonId: string; first?: string; last?: string; truncated: boolean } }
+  | { event: "material_sources"; data: { sources: MaterialSource[] } }
   | { event: "tool_result"; data: { callId: string; name: string; ok: boolean } }
   | { event: "text_delta"; data: { delta: string } }
   | { event: "text_reset"; data: Record<string, never> }
@@ -401,9 +433,10 @@ export type AssistantEvent =
   | { event: "outline_approved"; data: { id: string } }
   | { event: "compacted"; data: AssistantCompaction }
   | { event: "done"; data: { answer: string; capabilityId: string | null; credits: number; billing?: "credits" | "own_key"; context?: AssistantContextUsage } }
-  | { event: "error"; data: { code: string; detail: string; retryable?: boolean; status: number } };
+  | { event: "error"; data: { code: string; detail: string; retryAllowed?: boolean; retryable?: boolean; resetsAt?: string; status: number } };
 
 export interface AssistantSessionSummary {
+  scopeId?: string | null;
   id: string;
   persona: string;
   placement: string;
@@ -415,6 +448,8 @@ export interface AssistantSessionSummary {
 
 /** A conversation's header: its summary and how full the context was after the latest turn. */
 export interface AssistantSessionDetail extends AssistantSessionSummary {
+  warnAt?: number;
+  compactAt?: number;
   summary: string | null;
   compactedMessages: number;
   summaryTurnId: string | null;
@@ -423,6 +458,8 @@ export interface AssistantSessionDetail extends AssistantSessionSummary {
 }
 
 export interface AssistantTurn {
+  errorCode?: string | null;
+  retryOfTurnId?: string | null;
   id: string;
   message: string;
   answer: string | null;
@@ -467,6 +504,8 @@ export interface QnaDraftPayload {
 export interface GradingSuggestionPayload {
   criterionScores: { criterionId: string; points: number; reason: string }[];
   feedback: string;
+  /** For the grader only, never saved with the grade. */
+  instructorNote?: string;
 }
 
 export interface AutomationSetting {

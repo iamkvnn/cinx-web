@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
 import { btn } from "../ui/classes";
-import { clock, type Scene } from "../lesson-ai/model";
+import type { Scene } from "../lesson-ai/model";
 import { OverflowMark } from "../lesson-ai/OverflowMark";
 import { KIND_ICON, Provenance } from "../lesson-ai/parts";
 import { SceneView } from "../lesson-ai/SceneView";
@@ -31,7 +31,7 @@ export function Narration({ scene, readOnly, onChange, className }: { scene: Sce
 }
 
 /** One scene as a paragraph of the script: its frame, its words, where they come from. */
-function SceneBlock({ scene, style, lessonSet, assets, index, active, changed, readOnly, onNarration, onSelect }: { scene: Scene; style?: LessonStyle; lessonSet?: LayoutSet | null; assets?: Record<string, string>; index: number; active: boolean; changed: boolean; readOnly: boolean; onNarration: (id: string, text: string) => void; onSelect: () => void }) {
+function SceneBlock({ scene, style, lessonSet, assets, index, active, changed, readOnly, timed, onNarration, onSelect }: { timed: boolean; scene: Scene; style?: LessonStyle; lessonSet?: LayoutSet | null; assets?: Record<string, string>; index: number; active: boolean; changed: boolean; readOnly: boolean; onNarration: (id: string, text: string) => void; onSelect: () => void }) {
   const { t } = useTranslation("studio");
   const Icon = KIND_ICON[scene.kind];
   const [overflowing, setOverflowing] = useState(false);
@@ -55,7 +55,7 @@ function SceneBlock({ scene, style, lessonSet, assets, index, active, changed, r
           {changed ? <span className="inline-flex shrink-0 items-center gap-1 font-bold text-ai"><Sparkles aria-hidden className="size-3" />{t("companion.draft.justEdited")}</span> : null}
           <ReattachMark scene={scene} />
           {overflowing ? <OverflowMark /> : null}
-          <span className="shrink-0 tabular-nums">{clock(scene.seconds)}</span>
+          {timed ? <span className="shrink-0 tabular-nums">{t("companion.sceneSeconds", { seconds: scene.seconds })}</span> : null}
         </div>
         <Narration scene={scene} readOnly={readOnly} onChange={onNarration} className="mt-1.5" />
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -94,7 +94,7 @@ export function DraftScript({ draft, scenes, readOnly, changed, onNarration }: {
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col">
         {scenes.map((scene, index) => (
-          <SceneBlock key={scene.id} scene={scene} style={courseStyle?.style} lessonSet={draft.layoutSet} assets={courseStyle?.assets} index={index} active={index === active} changed={changed.has(scene.id) && !writing} readOnly={readOnly} onNarration={onNarration} onSelect={() => set({ scene: index })} />
+          <SceneBlock timed={draft.lessonType !== "ARTICLE"} key={scene.id} scene={scene} style={courseStyle?.style} lessonSet={draft.layoutSet} assets={courseStyle?.assets} index={index} active={index === active} changed={changed.has(scene.id) && !writing} readOnly={readOnly} onNarration={onNarration} onSelect={() => set({ scene: index })} />
         ))}
         {writing ? (
           <>
@@ -116,7 +116,7 @@ export function DraftBanner({ lessonId }: { lessonId: string }) {
   const context = status.lessonType === "ARTICLE" ? "article" : undefined;
   const label =
     status.kind === "writing" ? (status.progress ? t("companion.banner.writing", { n: Math.max(1, status.progress.done), total: status.progress.total, context }) : t("companion.banner.writingShort", { context }))
-    : status.kind === "building" ? t("companion.banner.building", { percent: status.percent ?? 0 })
+    : status.kind === "building" ? t("companion.banner.building", { percent: status.percent ?? 0, context })
     : status.kind === "attached" ? t("companion.banner.attached", { context })
     : t("companion.banner.draft", { scenes: status.scenes, context });
   return (

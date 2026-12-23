@@ -15,10 +15,12 @@ interface PanelPriceProps {
   onChange: (patch: Partial<CourseForm>) => void;
   /** minutes */
   duration: number;
+  /** an editor writes content only: the server refuses their change to the price or the certificate */
+  saleLocked?: boolean;
 }
 
 /** Giá bán & chứng chỉ (ew-editor ?price, ?priceerr): the two prices, the certificate, and the buyer's card. */
-export function PanelPrice({ form, errors, onChange, duration }: PanelPriceProps) {
+export function PanelPrice({ form, errors, onChange, duration, saleLocked = false }: PanelPriceProps) {
   const { t, i18n } = useTranslation("studio");
   const { course, lessons } = useEditor();
   const lang = i18n.language;
@@ -35,7 +37,8 @@ export function PanelPrice({ form, errors, onChange, duration }: PanelPriceProps
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-5 max-[1300px]:grid-cols-1">
-      <div>
+      <fieldset disabled={saleLocked} className={`m-0 min-w-0 border-0 p-0 ${saleLocked ? "opacity-60" : ""}`}>
+        {saleLocked ? <p className="m-0 mb-3 text-sm font-medium leading-snug text-fg-muted">{t("editor.price.saleLocked")}</p> : null}
         <Card title={t("editor.price.sale")}>
           <div className="grid grid-cols-2 items-start gap-4 max-sm:grid-cols-1">
             <Field id="price-original" label={t("editor.price.original")} note="₫" error={errors.price ? t("editor.price.originalError") : undefined} className="mb-0">
@@ -88,7 +91,7 @@ export function PanelPrice({ form, errors, onChange, duration }: PanelPriceProps
           ) : null}
           <p className="m-0 mt-2 text-xs font-medium leading-snug text-fg-subtle">{t("editor.price.certificateHint")}</p>
         </Card>
-      </div>
+      </fieldset>
 
       <div>
         <div className="overflow-hidden rounded-[14px] bg-surface shadow-[0_0_0_1px_var(--color-line),0_6px_20px_rgba(20,19,43,.06)]">

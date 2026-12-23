@@ -19,7 +19,10 @@ interface InviteDialogProps {
   onInvited: () => Promise<unknown>;
 }
 
-type Lookup = { state: "idle" } | { state: "looking"; email: string } | { state: "found"; email: string; who: InstructorLookup } | { state: "missing"; email: string };
+// the server refuses anything else, so it is told apart here from "no such instructor"
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+
+type Lookup = { state: "idle" } | { state: "looking"; email: string } | { state: "found"; email: string; who: InstructorLookup } | { state: "missing"; email: string } | { state: "invalid"; email: string };
 
 /**
  * "Mời người cùng dạy" (kz-course ?teaminv): an exact email, looked up on blur or Enter (no directory), then the role.
@@ -42,6 +45,10 @@ export function InviteDialog({ courseId, onClose, onInvited }: InviteDialogProps
     if (!value || (lookup.state !== "idle" && lookup.email === value)) return;
     latest.current = value;
     setConflict(false);
+    if (!EMAIL.test(value)) {
+      setLookup({ state: "invalid", email: value });
+      return;
+    }
     setLookup({ state: "looking", email: value });
     try {
       const who = (await CourseCollaboratorApi.lookup(courseId, value)).data;
@@ -115,7 +122,7 @@ export function InviteDialog({ courseId, onClose, onInvited }: InviteDialogProps
                 }
               }}
               aria-describedby={hintId}
-              aria-invalid={current && lookup.state === "missing" ? true : undefined}
+              aria-invalid={current && (lookup.state === "missing" || lookup.state === "invalid") ? true : undefined}
               className={cn(field, "h-10 py-0 pr-9")}
             />
             {current && lookup.state === "looking" ? <LoaderCircle aria-hidden className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-fg-subtle" /> : null}
@@ -129,6 +136,8 @@ export function InviteDialog({ courseId, onClose, onInvited }: InviteDialogProps
               </span>
             ) : current && lookup.state === "missing" ? (
               <span className="text-bad">{t("course.invite.notFound")}</span>
+            ) : current && lookup.state === "invalid" ? (
+              <span className="text-bad">{t("course.invite.invalidEmail")}</span>
             ) : null}
           </p>
         </div>

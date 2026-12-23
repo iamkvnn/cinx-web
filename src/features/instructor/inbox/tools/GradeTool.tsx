@@ -36,6 +36,7 @@ const isToday = (value: string | null, now: number) => Boolean(value) && serverD
  */
 const NO_DRAFTS: Record<string, GradeDraft> = {};
 const NO_APPLIED: Record<string, { id: string; payload: GradingSuggestionPayload }> = {};
+const NO_NOTES: Record<string, string> = {};
 
 // a plan without lượt says so; any other skip stays silent and grading works as before
 const UPSELL = new Set(["QUOTA", "NOT_IN_PLAN", "DAILY_SHARE"]);
@@ -72,6 +73,7 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
   const gradingOn = Boolean(automation.data?.items.find((i) => i.kind === "GRADING")?.enabled);
   // the background grade that filled a draft, by submission, to report on save whether it was kept or edited
   const [applied, setApplied] = useKeptState("grade:applied", NO_APPLIED);
+  const [notes, setNotes] = useKeptState("grade:notes", NO_NOTES);
 
   const data = grading.data;
   const criteria = data?.criteria ?? [];
@@ -165,8 +167,9 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
     if (suggestion.subjectId !== current.id || drafts[current.id] || applied[current.id] || rubric.length === 0) return;
     const payload = suggestion.payload;
     setApplied((all) => ({ ...all, [current.id]: { id: suggestion.id, payload } }));
+    setNotes((all) => ({ ...all, [current.id]: payload.instructorNote ?? "" }));
     setDrafts((all) => ({ ...all, [current.id]: withSuggestion(initialDraft(current, rubric), rubric, { submissionId: current.id, ...payload }) }));
-  }, [background.data, current, drafts, applied, data, setApplied, setDrafts]);
+  }, [background.data, current, drafts, applied, data, setApplied, setDrafts, setNotes]);
 
   // fills the sheet as a draft; the instructor checks it and saves with the usual button
   async function aiSuggest() {
@@ -174,6 +177,7 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
     const forId = current.id;
     const suggestion = await grader.suggest(t("grade.aiSuggestAsk"), { courseId: data.courseId, lessonId: group.targetId, submissionId: forId });
     if (!suggestion) return;
+    setNotes((all) => ({ ...all, [forId]: suggestion.instructorNote ?? "" }));
     setDrafts((all) => {
       const base = all[forId] ?? initialDraft(subs.find((s) => s.id === forId) ?? current, criteria);
       return { ...all, [forId]: withSuggestion(base, criteria, suggestion) };
@@ -310,6 +314,11 @@ export function GradeTool({ group, now, onFinished }: ToolProps) {
                   {grader.suggesting ? t("grade.aiSuggesting") : t("grade.aiSuggest")}
                 </button>
                 {draft.aiAssisted ? <small className="text-[11.5px] font-medium text-fg-subtle">{t(current && applied[current.id] ? "grade.bg.hint" : "grade.aiSuggestHint")}</small> : null}
+                {draft.aiAssisted && current && notes[current.id] ? (
+                  <small role="note" className="rounded-md bg-warn-subtle px-2 py-1.5 text-xs font-semibold text-warn-strong">
+                    {t("grade.aiNote", { note: notes[current.id] })}
+                  </small>
+                ) : null}
                 {gradingOn && background.data?.status === "SKIPPED" && UPSELL.has(background.data.skipReason ?? "") ? (
                   <small className="text-xs font-medium text-fg-subtle">{t(`grade.bg.skipped.${background.data.skipReason}`)}</small>
                 ) : null}

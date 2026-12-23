@@ -1,26 +1,27 @@
-import { useState } from "react";
-import { ChevronDown, Video } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { studioKeys } from "../lib/studio-keys";
+import { BuildFailure } from "./BuildFailure";
+import { Video } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ChangeCard, CardAction, PermissionCard, PlanCard, QuestionCard, ResultCard, TodoCard, type TurnCard, type TurnView } from "@/features/assistant";
 import { toApiError } from "@/shared/api/errors";
-import { serverTime } from "@/shared/lib/server-date";
 import type { AssistantCardReply, AssistantDraftChange, AssistantOutline, AssistantPermission, AssistantQuestion, AssistantTodo } from "@/shared/types";
 import { useCompanionCourse } from "./use-course";
-import { StudioDialog } from "../ui/StudioDialog";
-import { clock, DEFAULT_VOICE, knownVoice, planOf, videoBuildView } from "../lesson-ai/model";
+import { clock, DEFAULT_VOICE, knownVoice, planOf, totalSeconds, videoBuildView } from "../lesson-ai/model";
 import { KIND_ICON } from "../lesson-ai/parts";
 import { SceneView } from "../lesson-ai/SceneView";
-import { VoiceDialog } from "../lesson-ai/VoiceDialog";
-import { VoicePicker } from "../lesson-ai/VoicePicker";
 import { useAiBuilds, useBuildActions, useLessonDraft } from "../lesson-ai/queries";
-import { useInstructorVoice } from "../lesson-ai/voice-queries";
 import { ArtifactCard } from "./ArtifactPanel";
 import { useCourseStyle } from "./style/queries";
 import { StyleChanged, StyleOptions } from "./style/StyleCards";
 import { hhmm } from "./time";
 import { useRestoreDraft } from "./restore";
-import { useCompanion } from "./store";
+import { showLessonVideo } from "./show-lesson-video";
+import { useCompanion, type LocalPermit } from "./store";
 import { useAttachBuild } from "./use-build";
+import { settleTodo } from "./todo";
+import { VoiceFact } from "../lesson-ai/VoiceFact";
 
 interface CardsProps {
   courseId: string;
@@ -53,11 +54,11 @@ function cardId(card: TurnCard) {
 function Card({ card, courseId, turn, later, all, onAnswer, onStop }: { card: TurnCard; courseId: string; turn: TurnView; later: TurnView[]; all: TurnView[]; onAnswer: (text: string, card?: AssistantCardReply) => void; onStop?: () => void }) {
   switch (card.kind) {
     case "question": return <Question data={card.data} later={later} busy={turn.phase === "streaming"} onAnswer={onAnswer} />;
-    case "outline": return <Outline data={card.data} later={later} busy={turn.phase === "streaming"} onAnswer={onAnswer} />;
-    case "todo": return <Todo data={card.data} onStop={onStop} />;
+    case "outline": return <Outline courseId={courseId} data={card.data} later={later} busy={turn.phase === "streaming"} onAnswer={onAnswer} />;
+    case "todo": return <Todo data={card.data} turn={turn} onStop={onStop} />;
     case "artifact": return <><Writing courseId={courseId} lessonId={card.data.lessonId} /><ArtifactCard courseId={courseId} data={card.data} /></>;
     case "draft_change": return <Change courseId={courseId} data={card.data} all={all} />;
-    case "permission": return <BuildFlow courseId={courseId} permission={card.data} since={turn.createdAt} />;
+    case "permission": return <BuildFlow courseId={courseId} permission={card.data} chatTurnId={turn.turnId} />;
     case "style_options": return <StyleOptions courseId={courseId} data={card.data} later={later} busy={turn.phase === "streaming"} onAnswer={onAnswer} />;
     case "style_changed": return <StyleChanged courseId={courseId} data={card.data} onAnswer={onAnswer} />;
   }
@@ -82,23 +83,32 @@ function Question({ data, later, busy, onAnswer }: { data: AssistantQuestion; la
   );
 }
 
-function Outline({ data, later, busy, onAnswer }: { data: AssistantOutline; later: TurnView[]; busy: boolean; onAnswer: (text: string, card?: AssistantCardReply) => void }) {
+function Outline({ courseId, data, later, busy, onAnswer }: { courseId: string; data: AssistantOutline; later: TurnView[]; busy: boolean; onAnswer: (text: string, card?: AssistantCardReply) => void }) {
   const { t, i18n } = useTranslation("studio");
   const ask = useCompanion((s) => s.ask);
+  const { openLesson, lessons } = useCompanionCourse(courseId);
+  // a reading has no running time
+  const timed = lessons.find((lesson) => lesson.id === data.lessonId)?.type !== "ARTICLE";
   const approve = t("companion.approveMessage");
   const next = later[0];
   const approved = next && (next.answered?.outlines.includes(data.id) || next.message === approve);
-  const seconds = data.items.reduce((sum, item) => sum + item.seconds, 0);
+  const seconds = totalSeconds(data.items);
   return (
-    <PlanCard
-      title={data.title}
-      meta={t("companion.outlineMeta", { scenes: data.items.length, length: clock(seconds) })}
-      groups={[{ items: data.items.map((item) => ({ icon: KIND_ICON[item.kind] ?? KIND_ICON.bullets, title: item.title, meta: clock(item.seconds) })) }]}
-      approvedAt={approved ? hhmm(next.createdAt, i18n.language) : undefined}
-      busy={busy}
-      onApprove={() => onAnswer(approve, { approve: data.id })}
-      onRevise={() => ask(t("companion.reviseQuote", { title: data.title }))}
-    />
+    <div className="flex flex-col gap-2">
+      <small className="text-xs leading-5 text-fg-muted">{t(data.materialsOnly ? "companion.outlineStrict" : "companion.outlineAI")}</small>
+      <PlanCard
+        title={data.title}
+        meta={t("companion.outlineMeta", { scenes: data.items.length, length: clock(seconds), context: timed ? undefined : "article" })}
+        groups={[{ items: data.items.map((item) => ({ icon: KIND_ICON[item.kind] ?? KIND_ICON.bullets, title: item.title, meta: timed ? t("companion.sceneSeconds", { seconds: item.seconds }) : undefined })) }]}
+        approvedAt={approved ? hhmm(next.createdAt, i18n.language) : undefined}
+        busy={busy}
+        onApprove={() => {
+          onAnswer(approve, { approve: data.id });
+          if (data.lessonId) openLesson(data.lessonId);
+        }}
+        onRevise={() => ask(t("companion.reviseQuote", { title: data.title }))}
+      />
+    </div>
   );
 }
 
@@ -111,13 +121,14 @@ function Writing({ courseId, lessonId }: { courseId: string; lessonId: string })
   return (
     <TodoCard
       title={t("companion.writingTitle")}
-      items={draft.planned.map((scene, index) => ({ label: scene.heading, state: !scene.pending ? "done" : index === next ? "doing" : "todo", note: clock(scene.seconds) }))}
+      items={draft.planned.map((scene, index) => ({ label: scene.heading, state: !scene.pending ? "done" : index === next ? "doing" : "todo", note: draft.lessonType === "ARTICLE" ? undefined : t("companion.sceneSeconds", { seconds: scene.seconds }) }))}
     />
   );
 }
 
-function Todo({ data, onStop }: { data: AssistantTodo; onStop?: () => void }) {
-  return <TodoCard title={data.title} percent={data.percent} items={data.items} onStop={onStop} />;
+function Todo({ data, turn, onStop }: { data: AssistantTodo; turn: TurnView; onStop?: () => void }) {
+  const shown = settleTodo(data, turn);
+  return <TodoCard title={shown.title} percent={shown.percent} items={shown.items} onStop={onStop} />;
 }
 
 function Change({ courseId, data, all }: { courseId: string; data: AssistantDraftChange; all: TurnView[] }) {
@@ -163,61 +174,68 @@ function limitOf(plan: ReturnType<typeof planOf>, seconds: number): "plan" | "sh
   return Math.ceil(seconds / 60) > plan.minutesLeft ? "short" : null;
 }
 
-/** "Giọng đọc" in the permission card: its name, and a dialog with the presets and the instructor's own voice. */
-function VoiceFact({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  const { t } = useTranslation("studio");
-  const [open, setOpen] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const own = useInstructorVoice(open);
-  return (
-    <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-6 items-center gap-1 rounded-sm font-semibold text-fg hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&_svg]:size-3.5">
-        {t(`lessonAi.voice.names.${value}`)}<ChevronDown aria-hidden />
-      </button>
-      {open ? (
-        <StudioDialog title={t("lessonAi.voice.label")} closeLabel={t("lessonAi.voice.close")} onClose={() => setOpen(false)} className="w-135" initialFocus="[role=radio]">
-          <div className="p-5">
-            <VoicePicker value={value} onChange={(id) => { onChange(id); setOpen(false); }} own={own.data ?? null} loading={own.isPending} onManage={() => setRecording(true)} />
-          </div>
-          {recording && own.data ? <VoiceDialog voice={own.data} onUse={() => { onChange("own"); setRecording(false); setOpen(false); }} onClose={() => setRecording(false)} /> : null}
-        </StudioDialog>
-      ) : null}
-    </>
-  );
-}
-
 /**
  * CozX asking leave to build the video, and what follows: only this card's button starts the build (BR-AIC-28), then a todo
  * card follows it, and a result card closes it. Nothing is read from the card but the draft and the minutes it names.
  */
-export function BuildFlow({ courseId, permission, since, local }: { courseId: string; permission: Pick<AssistantPermission, "draftId" | "lessonId" | "seconds" | "voice">; since?: string; local?: boolean }) {
+export function BuildFlow({ courseId, permission, chatTurnId, local }: { courseId: string; permission: Pick<AssistantPermission, "draftId" | "lessonId" | "seconds" | "voice">; chatTurnId?: string; local?: LocalPermit }) {
   const { t, i18n } = useTranslation("studio");
-  const { openLesson, row } = useCompanionCourse(courseId);
-  const builds = useAiBuilds(courseId, permission.lessonId);
+  const { openLesson, row, refreshCurriculum, refreshReadiness } = useCompanionCourse(courseId);
+  const queryClient = useQueryClient();
   const actions = useBuildActions(courseId, permission.lessonId);
+  const tracked = local?.buildId ?? actions.start.data?.id;
+  const builds = useAiBuilds(courseId, permission.lessonId, true, tracked);
   const draft = useLessonDraft(courseId, permission.lessonId).data;
   const courseStyle = useCourseStyle(courseId).data;
   const { attach, state: attaching } = useAttachBuild(courseId, permission.lessonId);
-  const [voice, setVoice] = useState(() => (knownVoice(permission.voice) ? permission.voice : DEFAULT_VOICE));
-  const [started, setStarted] = useState<string | null>(null);
+  const [selectedVoice, setVoice] = useState(() => (knownVoice(permission.voice) ? permission.voice : DEFAULT_VOICE));
+  const card = useRef<HTMLDivElement>(null);
+  const permitId = local?.id;
+  const restored = local?.restored;
+  useEffect(() => {
+    if (!permitId || restored) return;
+    const frame = requestAnimationFrame(() => {
+      card.current?.focus({ preventScroll: true });
+      card.current?.scrollIntoView({ block: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [permitId, restored]);
   const [folded, setFolded] = useState(false);
   const [failure, setFailure] = useState<"busy" | "minutes" | "failed" | null>(null);
   const plan = planOf(builds.data?.allowance);
-  const need = Math.ceil(permission.seconds / 60);
-  const limit = limitOf(plan, permission.seconds);
-  const from = since ? serverTime(since) - 2000 : 0;
-  const build = builds.data?.builds.find((b) => b.kind === "VIDEO" && b.draftId === permission.draftId && serverTime(b.createdAt) >= from);
+  const build = builds.data?.builds.find((b) => b.kind === "VIDEO" && b.draftId === permission.draftId &&
+    (tracked ? b.id === tracked : Boolean(chatTurnId) && b.chatTurnId === chatTurnId))
+    ?? actions.start.data;
+  const exportedVoice = build?.voice;
+  const seconds = build?.estimatedSeconds ?? (draft?.id === permission.draftId ? draft.seconds : permission.seconds);
+  const need = build?.heldMinutes ?? Math.ceil(seconds / 60);
+  const limit = limitOf(plan, seconds);
+  const voice = knownVoice(exportedVoice) ? exportedVoice : selectedVoice;
   const view = videoBuildView(build ? [build] : [], draft ?? undefined);
-  const allowedAt = build ? hhmm(build.createdAt, i18n.language) : started;
+  const allowedAt = build ? hhmm(build.createdAt, i18n.language) : undefined;
   const scenes = draft?.scenes.length ?? 0;
   const first = draft?.scenes[0];
+
+  const watch = () => {
+    useCompanion.getState().set({ art: "closed" });
+    openLesson(permission.lessonId);
+    showLessonVideo(permission.lessonId);
+  };
+
+  // the server attached it: read the lesson's media again
+  const attached = build?.status === "ATTACHED";
+  const wasAttached = useRef(attached);
+  useEffect(() => {
+    if (!attached || wasAttached.current) return;
+    wasAttached.current = true;
+    void queryClient.invalidateQueries({ queryKey: studioKeys.editor(courseId) }).then(refreshCurriculum).then(refreshReadiness);
+  }, [attached, courseId, queryClient, refreshCurriculum, refreshReadiness]);
 
   const allow = async () => {
     setFailure(null);
     try {
-      await actions.start.mutateAsync({ kind: "VIDEO", draftId: permission.draftId, voice });
-      setStarted(hhmm(new Date().toISOString(), i18n.language));
-      if (local) useCompanion.getState().clearPermit();
+      const accepted = await actions.start.mutateAsync({ kind: "VIDEO", draftId: permission.draftId, voice, chatTurnId, attachWhenReady: true });
+      if (accepted && local) useCompanion.getState().trackBuild(local.id, accepted.id);
     } catch (error) {
       const status = toApiError(error)?.status;
       setFailure(status === 409 ? "busy" : status === 429 ? "minutes" : "failed");
@@ -227,20 +245,20 @@ export function BuildFlow({ courseId, permission, since, local }: { courseId: st
     if (local) useCompanion.getState().clearPermit();
     else setFolded(true);
   };
-  const note = failure ? <span role="alert" className="font-semibold text-bad-strong">{t(`companion.permit.${failure}`)}</span>
+  const note = build ? null : failure ? <span role="alert" className="font-semibold text-bad-strong">{t(`companion.permit.${failure}`)}</span>
     : limit ? <span role="alert" className="font-semibold text-warn-strong">{t(`companion.permit.limit.${limit}`, { left: plan.minutesLeft, need, cap: plan.maxVideoMinutes })}</span>
     : row?.lifecycle === "LIVE" ? t("companion.permitNoteLive") : t("companion.permitNote");
 
   if (folded && !allowedAt) return <p className="m-0 rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-fg-muted">{t("companion.permitLater")}</p>;
-  const length = clock(build?.durationSeconds ?? build?.estimatedSeconds ?? permission.seconds);
+  const length = clock(build?.durationSeconds ?? seconds);
   const minutes = build?.chargedMinutes ?? build?.heldMinutes ?? need;
   const percent = build?.percent ?? 0;
   return (
-    <>
+    <div ref={card} tabIndex={local ? -1 : undefined} className="flex flex-col gap-3 rounded-xl outline-none focus:ring-2 focus:ring-brand/60">
       <PermissionCard
         title={t("companion.permitTitle")}
         facts={[
-          { label: t("companion.factLength"), value: clock(permission.seconds) },
+          { label: t(build?.durationSeconds == null ? "lessonAi.estimated" : "companion.factLength"), value: length },
           { label: t("companion.factVoice"), value: allowedAt ? t(`lessonAi.voice.names.${voice}`) : <VoiceFact value={voice} onChange={setVoice} /> },
           { label: t("companion.factHold"), value: plan.known ? t("companion.factHoldValue", { hold: need, left: plan.minutesLeft }) : t("companion.factHoldShort", { hold: need }) },
           { label: t("companion.factAttach"), value: t("companion.factAttachValue") },
@@ -248,10 +266,13 @@ export function BuildFlow({ courseId, permission, since, local }: { courseId: st
         note={note}
         allowLabel={t("companion.permitAllow", { minutes: need })}
         allowedAt={allowedAt || undefined}
-        allowDisabled={Boolean(limit) || actions.start.isPending}
+        allowDisabled={builds.data?.builds.some((b) => b.status === "RUNNING" || b.status === "QUEUED") || (!local && !chatTurnId) || !plan.known || Boolean(limit) || actions.start.isPending || Boolean(tracked) || builds.isError
+          || draft?.id !== permission.draftId || draft.status !== "OPEN"}
         onAllow={() => void allow()}
         onLater={later}
       />
+      {builds.isError ? <CardAction onClick={() => void builds.refetch()}>{t("lessonAi.buildLoadError")}</CardAction> : null}
+      {tracked && !build ? <span role="status">{t("lessonAi.buildSync")}</span> : null}
       {view?.state === "running" ? (
         <TodoCard
           title={t("companion.building")}
@@ -265,16 +286,27 @@ export function BuildFlow({ courseId, permission, since, local }: { courseId: st
         />
       ) : null}
       {view?.state === "failed" ? (
-        <TodoCard title={t("companion.buildFailed")} percent={percent} items={[{ label: t("lessonAi.buildFailedText", { minutes: build?.heldMinutes ?? need }), state: "failed" }]} />
+        <>
+          <BuildFailure build={view.build} />
+          <CardAction icon={Video} disabled={!draft || draft.status !== "OPEN"} onClick={() => {
+            if (draft) useCompanion.getState().requestBuild({
+              courseId, lessonId: permission.lessonId, draftId: draft.id, seconds: draft.seconds, voice,
+            });
+          }}>{t("lessonAi.buildAgain")}</CardAction>
+        </>
       ) : null}
       {build?.status === "READY" || build?.status === "ATTACHED" ? (
         <ResultCard
           title={build.status === "ATTACHED" ? t("companion.resultTitle") : view?.state === "stale" ? t("lessonAi.buildStale") : t("companion.resultReady")}
           meta={t("companion.resultMeta", { length, minutes })}
-          preview={first ? <SceneView scene={first} style={courseStyle?.style} lessonSet={draft?.layoutSet} assets={courseStyle?.assets} still /> : undefined}
+          preview={!first ? undefined : attached ? (
+            <button type="button" onClick={watch} aria-label={t("companion.resultOpen")} className="block w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60">
+              <SceneView scene={first} style={courseStyle?.style} lessonSet={draft?.layoutSet} assets={courseStyle?.assets} still />
+            </button>
+          ) : <SceneView scene={first} style={courseStyle?.style} lessonSet={draft?.layoutSet} assets={courseStyle?.assets} still />}
           actions={
             build.status === "ATTACHED" ? (
-              <CardAction variant="ghost" icon={Video} onClick={() => openLesson(permission.lessonId)}>{t("companion.resultOpen")}</CardAction>
+              <CardAction variant="ghost" icon={Video} onClick={watch}>{t("companion.resultOpen")}</CardAction>
             ) : (
               <>
                 <CardAction variant="primary" icon={Video} disabled={attaching === "running"} onClick={() => void attach(build)}>{t("lessonAi.attach")}</CardAction>
@@ -284,6 +316,10 @@ export function BuildFlow({ courseId, permission, since, local }: { courseId: st
           }
         />
       ) : null}
-    </>
+      {build?.status === "CANCELLED" ? <p role="status">{t("lessonAi.buildCancelDone")}</p> : null}
+      {local && build && view?.state !== "running" ? (
+        <CardAction onClick={later}>{t("lessonAi.buildDismiss")}</CardAction>
+      ) : null}
+    </div>
   );
 }

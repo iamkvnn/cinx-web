@@ -43,6 +43,9 @@ type AgentState = {
   pendingAttach: { id: number; ref: AssistantContextRef } | null;
   /** Where a page hosts the panel itself (the lab's CozX tab); null docks it beside the page. */
   host: HTMLElement | null;
+  /** The column's width in px, shared by the dock and the studio's frame. */
+  width: number;
+  setWidth: (width: number) => void;
   /** A conversation to show (a finished turn's toast); the dock opens and loads it. */
   pendingSession: { id: number; sessionId: string } | null;
   setPage: (page: AgentPageInfo | null) => void;
@@ -54,6 +57,19 @@ type AgentState = {
   showSession: (sessionId: string) => void;
 };
 
+export const MIN_W = 340;
+export const MAX_W = 560;
+const WIDTH_KEY = "cinx.assistant.width";
+const clampWidth = (width: number) => Math.min(MAX_W, Math.max(MIN_W, width));
+
+function storedWidth(): number {
+  try {
+    return clampWidth(Number(window.localStorage.getItem(WIDTH_KEY)) || 400);
+  } catch {
+    return 400;
+  }
+}
+
 /** The one assistant's page registry: pages fill it with `AgentPage`; `AgentDock` reads it. */
 export const useAgentStore = create<AgentState>()((set, get) => ({
   page: null,
@@ -61,6 +77,16 @@ export const useAgentStore = create<AgentState>()((set, get) => ({
   pendingAsk: null,
   pendingAttach: null,
   host: null,
+  width: storedWidth(),
+  setWidth: (next) => {
+    const width = clampWidth(next);
+    try {
+      window.localStorage.setItem(WIDTH_KEY, String(width));
+    } catch {
+      // storage blocked: the width lasts for this page view
+    }
+    set({ width });
+  },
   pendingSession: null,
   setPage: (page) => set({ page }),
   setOpen: (open) => {

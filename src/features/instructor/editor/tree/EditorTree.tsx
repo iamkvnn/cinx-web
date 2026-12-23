@@ -361,6 +361,7 @@ export const EditorTree = memo(function EditorTree(props: EditorTreeProps) {
               if (title) props.onRenameChapter(section.id, title);
             }}
             onDeleteSection={() => setConfirm({ section: { id: section.id, title: section.title, lessons: every.filter((l) => l.sectionId === section.id) } })}
+            onDeleteLesson={requestDelete}
             onComposer={(open) => setComposerFor(open ? section.id : null)}
             onCreate={async (sectionId, title, type) => {
               const id = await props.onAdd(sectionId, title, type);

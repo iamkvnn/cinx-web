@@ -1,6 +1,13 @@
+import { CourseSourceNote } from "./CourseSourceNote";
+import { QuizDraftFields, QuizDraftPreview } from "./QuizDraft";
+import { videoTimeProblem } from "./video-time";
+import { VideoQuestionsFields, VideoQuestionsPreview } from "./VideoQuestions";
+import { applyAgentChanges } from "../agent/changes";
+import { useLabReload } from "@/features/instructor/editor/lessons/lab/cozx/reload";
+import { LabDraftPreview } from "./LabDraft";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Captions, Check, FileText, ListTree, Pencil, CircleHelp, TriangleAlert } from "lucide-react";
+import { Captions, Check, FileText, FlaskConical, MessageCircleQuestion, ListTree, ListChecks, Pencil, CircleHelp, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import { toApiError } from "@/shared/api/errors";
@@ -13,7 +20,7 @@ type JobsResult = { started?: number; skipped?: number; failed?: number };
 
 const SUBTITLE_ACTIONS = new Set(["subtitle.generate", "subtitle.translate"]);
 // approved or declined as proposed: no edit form
-const NOT_EDITABLE = new Set(["course.add_outline", ...SUBTITLE_ACTIONS]);
+const NOT_EDITABLE = new Set(["course.add_outline", "lab.write", ...SUBTITLE_ACTIONS]);
 
 interface InstructorActionCardProps {
   action: { id: string; type: string; version: number; preview: Record<string, unknown>; status?: PendingActionStatus };
@@ -24,13 +31,20 @@ interface InstructorActionCardProps {
  * Review, edit and approve what the copilot proposed. An edit is a PATCH of the draft (a new version), so what is
  * approved is exactly what the instructor saw; approving runs it in learning with the instructor's own rights.
  */
+/** One entry per file with its passages: "notes.docx (§1, §25)". */
+function byFile(sources: Source[]): string {
+  const files = new Map<string, string[]>();
+  for (const s of sources) files.set(s.file, [...(files.get(s.file) ?? []), ...(s.locator ? [s.locator] : [])]);
+  return [...files].map(([file, at]) => (at.length ? `${file} (${[...new Set(at)].join(", ")})` : file)).join(" · ");
+}
+
 export function InstructorActionCard({ action, onDecided }: InstructorActionCardProps) {
   const { t } = useTranslation("assistant");
   const [version, setVersion] = useState(action.version);
   const [preview, setPreview] = useState(action.preview);
-  const [state, setState] = useState<"open" | "busy" | "done" | "dismissed" | "failed">(
-    action.status && action.status !== "PENDING" ? (action.status === "EXECUTED" ? "done" : "dismissed") : "open");
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<"open" | "busy" | "done" | "dismissed" | "failed" | "ended">(
+    action.status && action.status !== "PENDING" ? (action.status === "EXECUTED" ? "done" : action.status === "FAILED" ? "ended" : "dismissed") : "open");
+  const [error, setError] = useState<string | null>(action.status === "FAILED" ? t("instructor.ended") : null);
   const [editing, setEditing] = useState(false);
   const [payload, setPayload] = useState<Record<string, unknown> | null>(null);
   const [jobs, setJobs] = useState<JobsResult | null>(null);
@@ -50,6 +64,12 @@ export function InstructorActionCard({ action, onDecided }: InstructorActionCard
 
   async function saveEdit() {
     if (!payload) return;
+    const time = action.type === "video.add_questions" ? videoTimeProblem(payload) : null;
+    if (time) {
+      setError(t(time.key, time));
+      return;
+    }
+    setError(null);
     setState("busy");
     try {
       const next = await AssistantApi.revise(action.id, { version, payload });
@@ -68,17 +88,32 @@ export function InstructorActionCard({ action, onDecided }: InstructorActionCard
     setError(null);
     try {
       const done = approve ? await AssistantApi.approve(action.id, version) : await AssistantApi.reject(action.id, version);
+      if (done.status === "PENDING") {
+        setVersion(done.version);
+        setPreview(done.preview);
+        setState("open");
+        setError(t("instructor.failed"));
+        return;
+      }
       if (!approve) setState("dismissed");
       else if (done.status === "EXECUTED") {
         setState("done");
+        if (action.type === "lab.write") {
+          // the lab editor keeps its own copy: drop what was read and mount it again
+          qc.removeQueries({ queryKey: ["studio", "editor"], predicate: (q) => q.queryKey[3] === "lab" || q.queryKey[3] === "lab-kind" });
+          useLabReload.getState().bump();
+        }
+        // the pages that show what was written read it again
+        if (done.changed) applyAgentChanges(qc, done.changed);
         if (SUBTITLE_ACTIONS.has(action.type)) {
           setJobs(done.result as JobsResult | null);
           // an open subtitle panel reads its jobs again and starts polling the new ones
           void qc.invalidateQueries({ queryKey: ["studio", "editor"] });
         }
       } else {
-        setState("failed");
-        setError(done.errorCode === "DRAFT_CHANGED" ? t("instructor.draftChanged") : done.errorDetail ?? t("instructor.failed"));
+        // the server closed the proposal: it can be neither approved nor dismissed again
+        setState("ended");
+        setError(t(`instructor.errors.${done.errorCode}`, { defaultValue: done.errorDetail ?? t("instructor.ended") }));
       }
       onDecided?.(done.status);
     } catch (e) {
@@ -88,14 +123,17 @@ export function InstructorActionCard({ action, onDecided }: InstructorActionCard
   }
 
   const Icon = action.type === "course.add_outline" ? ListTree : action.type === "quiz.add_question" ? CircleHelp
-    : SUBTITLE_ACTIONS.has(action.type) ? Captions : FileText;
+    : action.type === "quiz.write" ? ListChecks
+    : action.type === "lab.write" ? FlaskConical
+    : action.type === "video.add_questions" ? MessageCircleQuestion : SUBTITLE_ACTIONS.has(action.type) ? Captions : FileText;
   const sources = (preview.sources as Source[] | undefined) ?? [];
   const duplicateOf = (preview as Partial<QuizQuestionPreview>).possibleDuplicateOf;
 
   return (
     <div className="mt-2 flex flex-col gap-2 rounded-xl bg-canvas p-3 text-[13px] shadow-[0_0_0_1px_var(--color-line)]">
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-fg-subtle"><Icon aria-hidden className="size-3.5" />{t(`instructor.kind.${action.type}`)}</span>
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-fg-subtle"><Icon aria-hidden className="size-3.5" />{t(`instructor.${state === "done" ? "kindDone" : "kind"}.${action.type}`)}</span>
 
+      {action.type === "course.update_summary" || action.type === "course.add_outline" ? <CourseSourceNote preview={preview} /> : null}
       {editing && payload ? (
         <EditFields type={action.type} payload={payload} onChange={setPayload} />
       ) : (
@@ -103,7 +141,7 @@ export function InstructorActionCard({ action, onDecided }: InstructorActionCard
       )}
 
       {sources.length ? (
-        <small className="text-xs font-semibold text-fg-subtle">{t("instructor.sources")}: {sources.map((s) => `${s.file} (${s.locator})`).join(" · ")}</small>
+        <small className="text-xs font-semibold text-fg-subtle">{t("instructor.sources")}: {byFile(sources)}</small>
       ) : typeof preview.source === "string" ? (
         <small className="text-xs font-semibold text-fg-subtle">{t("instructor.sources")}: {preview.source}</small>
       ) : null}
@@ -121,12 +159,14 @@ export function InstructorActionCard({ action, onDecided }: InstructorActionCard
         </small>
       ) : state === "dismissed" ? (
         <small role="status" className="text-xs font-bold text-fg-subtle">{t("instructor.dismissed")}</small>
+      ) : state === "ended" ? (
+        <small role="alert" className="text-xs font-bold text-bad">{error}</small>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           {editing ? (
             <>
               <button type="button" disabled={state === "busy"} onClick={() => void saveEdit()} className="h-8 rounded-[10px] bg-brand px-3 text-xs font-extrabold text-on-brand disabled:opacity-60">{t("instructor.saveEdit")}</button>
-              <button type="button" onClick={() => setEditing(false)} className="h-8 rounded-[10px] px-3 text-xs font-extrabold text-fg-muted hover:bg-soft">{t("instructor.cancel")}</button>
+              <button type="button" onClick={() => { setEditing(false); setError(null); }} className="h-8 rounded-[10px] px-3 text-xs font-extrabold text-fg-muted hover:bg-soft">{t("instructor.cancel")}</button>
             </>
           ) : (
             <>
@@ -149,11 +189,17 @@ function Preview({ type, preview }: { type: string; preview: Record<string, unkn
   if (type === "course.update_summary") {
     return (
       <>
+        {preview.newTitle ? (
+          <p className="m-0 font-semibold">{t("instructor.courseName")}: <s className="text-fg-subtle">{String(preview.currentTitle ?? "")}</s> → <b>{String(preview.newTitle)}</b></p>
+        ) : null}
         <p className="m-0 whitespace-pre-wrap font-medium leading-relaxed">{String(preview.description ?? "")}</p>
         <ul className="m-0 list-disc pl-5 font-semibold">{((preview.outcomes as string[]) ?? []).map((o) => <li key={o}>{o}</li>)}</ul>
       </>
     );
   }
+  if (type === "video.add_questions") return <VideoQuestionsPreview preview={preview} />;
+  if (type === "quiz.write") return <QuizDraftPreview preview={preview} />;
+  if (type === "lab.write") return <LabDraftPreview preview={preview} />;
   if (type === "course.add_outline") {
     const sections = (preview.sections as { title: string; lessons: string[] }[]) ?? [];
     return (
@@ -203,6 +249,11 @@ function EditFields({ type, payload, onChange }: { type: string; payload: Record
     const outcomes = (payload.outcomes as string[]) ?? [];
     return (
       <>
+        {typeof payload.newTitle === "string" ? (
+          <label className="text-xs font-bold text-fg-subtle">{t("instructor.courseName")}
+            <input value={payload.newTitle} maxLength={255} onChange={(e) => onChange({ ...payload, newTitle: e.target.value })} className={field} />
+          </label>
+        ) : null}
         <label className="text-xs font-bold text-fg-subtle">{t("instructor.description")}
           <textarea rows={5} value={String(payload.description ?? "")} onChange={(e) => onChange({ ...payload, description: e.target.value })} className={field} />
         </label>
@@ -213,6 +264,8 @@ function EditFields({ type, payload, onChange }: { type: string; payload: Record
       </>
     );
   }
+  if (type === "video.add_questions") return <VideoQuestionsFields payload={payload} onChange={onChange} />;
+  if (type === "quiz.write") return <QuizDraftFields payload={payload} onChange={onChange} />;
   const options = (payload.options as Option[]) ?? [];
   return (
     <>

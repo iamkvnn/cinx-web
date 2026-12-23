@@ -1,4 +1,4 @@
-import type { LabAttemptPurpose, LabAttemptStatus, LabCheckStatus, LabRelease } from "./lab";
+import type { LabAiJob, LabAttemptPurpose, LabAttemptStatus, LabCheckStatus, LabRelease } from "./lab";
 import type { LabLearnerView } from "./lab-project";
 
 /**
@@ -246,6 +246,14 @@ export interface LabEnvironmentDraft {
   passScore: number;
   maxSubmissions: number | null;
   draftHash: string;
+}
+
+/** CozX's proposal for an environment lab (standard profile, no setup script); hints live in the steps. */
+export interface LabEnvironmentAiDraft extends LabAiJob {
+  statement: string;
+  recipe: LabRecipe;
+  steps: LabDraftStep[];
+  estimatedMinutes: number;
 }
 
 /** "Kiểm tra": a fresh machine, setup, every check must fail, every solve script in order, every check must pass. */

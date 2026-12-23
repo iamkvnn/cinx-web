@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { LiveLine, ReleaseButton } from "../s3/Status";
 import { EnvCheckChip, TaskDot } from "./Chip";
 import { ReviewLine } from "./Review";
+import { EnvAiButton } from "../cozx/buttons";
+import { btn } from "../../../../ui/classes";
 import { factsOf, recipeLine, recipeOf, resultOf, setupState, type CheckKind, type Issue, type Target } from "./model";
 import type { LabEnvSession } from "./use-lab-env-studio";
 import { localeOf } from "@/shared/i18n";
@@ -41,6 +43,7 @@ export function Overview({ s, check, issues, ready, block, releaseOpen, onReleas
         <LiveLine s={s} />
         <ReviewLine s={s} />
         <EnvCheckChip check={check} issues={issues} next={s.nextVersion} onJump={onJump} onRetry={() => void s.flush()} />
+        <EnvAiButton s={s} mode="fix" buttonClass={btn("ghost", "sm")} />
         {ready ? <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} look="link" toReview={c.profile === "ROOT"} /> : null}
       </div>
       <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-sm text-fg-muted">

@@ -34,6 +34,22 @@ export function fromCourse(course: CourseResponse): CourseForm {
   };
 }
 
+/**
+ * The form after the server's course changed under it (CozX wrote to the course): every field the instructor has not
+ * touched takes the new value, an edit of theirs stays. `adopted` says whether any field moved.
+ */
+export function adoptServer(base: CourseForm, form: CourseForm, next: CourseForm): { form: CourseForm; adopted: boolean } {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const merged = { ...form };
+  let adopted = false;
+  for (const key of Object.keys(next) as (keyof CourseForm)[]) {
+    if (!same(form[key], base[key]) || same(next[key], form[key])) continue;
+    Object.assign(merged, { [key]: next[key] });
+    adopted = true;
+  }
+  return { form: merged, adopted };
+}
+
 export interface CourseFormErrors {
   title: boolean;
   categoryId: boolean;

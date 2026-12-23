@@ -1,5 +1,7 @@
 import { Cpu, Layers, Lightbulb, Trophy, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { btn } from "../../../../ui/classes";
+import { ProjectAiButton } from "../cozx/buttons";
 import { LiveLine, ReleaseButton } from "../s3/Status";
 import { CheckChip } from "./Status";
 import { TallyLine } from "./Results";
@@ -37,6 +39,7 @@ export function Overview({ s, check, issues, ready, block, releaseOpen, onReleas
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <LiveLine s={s} />
         <CheckChip check={check} issues={issues} next={(s.live?.version ?? 0) + 1} onJump={onJump} onRetry={() => void s.flush()} />
+        <ProjectAiButton s={s} mode="fix" buttonClass={btn("ghost", "sm")} />
         {ready ? <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} look="link" /> : null}
       </div>
       <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-sm text-fg-muted">

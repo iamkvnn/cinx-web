@@ -5,6 +5,7 @@ import { useNow } from "@/features/instructor/lib/use-now";
 import { btn } from "../../../../ui/classes";
 import { StudioDialog } from "../../../../ui/StudioDialog";
 import { Kbd } from "../../../ui/Kbd";
+import { ProjectAiButton } from "../cozx/buttons";
 import { inCode, isTyping } from "../s3/model";
 import { LiveLine, ReleaseButton, VersionList, Versions } from "../s3/Status";
 import { CheckChip, IssueList } from "./Status";
@@ -94,6 +95,12 @@ export function Shell({ s, lessonTitle, wide, check, issues, ready, block, relea
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-5 py-2.5 max-sm:px-4">
           {wide && !blank ? lead : null}
           <CheckChip check={check} issues={issues} next={next} onJump={wide ? onJump : undefined} onRetry={() => void s.flush()} />
+          {wide ? (
+            <>
+              <ProjectAiButton s={s} mode="draft" />
+              <ProjectAiButton s={s} mode="fix" />
+            </>
+          ) : null}
           <LiveLine s={s} className="max-sm:hidden" />
           <span className="ml-auto flex items-center gap-x-3">
             {s.locked || !wide || blank ? null : (

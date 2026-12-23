@@ -33,7 +33,10 @@ function IssueRow({ issue, onJump }: { issue: Issue; onJump?: (t: Target) => voi
   const body = (
     <>
       {issue.tone === "bad" ? <StatusDot status="WRONG_ANSWER" size="sm" /> : <CircleAlert aria-hidden className="size-4 shrink-0 text-warn" />}
-      <span className="min-w-0 flex-1 text-sm leading-snug text-fg">{issue.text}</span>
+      <span className="min-w-0 flex-1 text-sm leading-snug text-fg">
+        {issue.text}
+        {issue.detail ? <span className="mt-0.5 line-clamp-4 font-code text-xs wrap-break-word text-fg-muted">{issue.detail}</span> : null}
+      </span>
     </>
   );
   if (!issue.target || !onJump) return <li className="flex items-start gap-2.5 px-2.5 py-2 [&>span:first-child]:mt-0.5">{body}</li>;

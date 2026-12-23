@@ -179,6 +179,7 @@ export function AnswerComposer({ questionIds, notifyCount, pastAnswers, onSend, 
           </button>
         ) : null}
         {qna.error ? <small role="alert" className="w-full text-xs font-bold text-bad">{t(`questions.aiDraftError.${qna.error}`, { defaultValue: t("questions.aiDraftError.default") })}</small> : null}
+        {qna.note ? <small role="status" className="w-full text-xs font-semibold text-fg-muted">{qna.note}</small> : null}
         <Popover open={reuseOpen} onOpenChange={setReuseOpen}>
           <PopoverTrigger className={chip(reuseOpen, "h-[30px]")} disabled={!pastAnswers.length}>
             <RotateCcw aria-hidden />

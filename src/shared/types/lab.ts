@@ -135,6 +135,10 @@ export interface LabRuntime {
   timeFactor: number;
   /** False: only PROGRAM labs run on it (PostgreSQL). */
   functionMode: boolean;
+  /** The function template and how value types are spelled in it; null or empty without a FUNCTION mode. */
+  stub?: string | null;
+  types?: Record<string, string>;
+  byReference?: string[];
 }
 
 export interface LabDraftLanguage {
@@ -250,10 +254,42 @@ export interface LabAuthoring {
   releases: LabRelease[];
 }
 
-/** CozX's proposal for a lab, from a one-line description; nothing is written until the author applies it. */
-export interface LabAiDraft {
+/** A course material CozX wrote a draft from. */
+export interface LabAiSource {
+  materialId: string;
+  file: string;
+  locator: string | null;
+}
+
+/** What every CozX lab draft job carries, whatever the lab's kind. */
+export interface LabAiJob {
   id: string;
   status: LabCheckStatus;
+  /** Empty when no course material was used. */
+  sources?: LabAiSource[];
+  /** FAILED only: a code (VALIDATION_FAILED, QUOTA_EXCEEDED, CAPABILITY_DISABLED, TIMEOUT or an exception name) and what was wrong. */
+  error?: string | null;
+  reason?: string | null;
+  courseId?: string;
+  lessonId?: string;
+  createdAt?: string;
+}
+
+/** `POST /api/v1/assistant/lab-drafts`; `fix` asks for a revision of the current draft from its check errors. */
+export interface LabAiRequest {
+  courseId: string;
+  lessonId: string;
+  prompt: string;
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  runtimeId?: LabRuntimeId;
+  mode?: LabMode;
+  stackId?: string;
+  imageId?: string;
+  fix?: { draft: object; errors: string };
+}
+
+/** CozX's proposal for a CODE lab; nothing is written until the author applies it. */
+export interface LabAiDraft extends LabAiJob {
   mode: LabMode;
   signature: LabSignature | null;
   statement: string;
@@ -261,12 +297,6 @@ export interface LabAiDraft {
   solutionCode: string;
   cases: { name: string; input: string; visible: boolean }[];
   hints: string[];
-  /** FAILED only: a code (VALIDATION_FAILED, QUOTA_EXCEEDED, CAPABILITY_DISABLED, TIMEOUT or an exception name) and what was wrong. */
-  error?: string | null;
-  reason?: string | null;
-  courseId?: string;
-  lessonId?: string;
-  createdAt?: string;
 }
 
 /** A lab template cinx ships (`GET /courses/lab-templates`); `count` is its tasks, tests or cases. */

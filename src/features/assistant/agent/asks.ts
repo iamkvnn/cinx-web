@@ -22,7 +22,7 @@ const BY_PLACEMENT: Partial<Record<AssistantPlacement, QuickAsk[]>> = {
     { key: "quiz", capability: "learner.lesson_tutor", mode: "CHECK_UNDERSTANDING" },
   ],
   lab_player: [
-    { key: "labError", capability: "learner.lab_tutor", mode: "EXPLAIN" },
+    { key: "labError", capability: "learner.lab_tutor" },
     { key: "labConcept", capability: "learner.lab_tutor" },
     { key: "labReview", capability: "learner.lab_tutor" },
   ],

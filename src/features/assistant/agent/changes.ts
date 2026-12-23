@@ -56,13 +56,15 @@ export function useAgentMark(entity: AgentChange["entity"], id: string | null | 
 
 // the queries that show each entity; other features' keys are named here rather than imported, so the assistant
 // stays a leaf (it is the one place that knows what an agent write touches)
+// what shows one course outside its editor: its own pages, the course list and the studio overview
+const COURSE_PAGES: QueryKey[] = [["studio", "course"], ["studio", "courses"], ["studio", "overview"]];
 const QUERIES: Record<AgentChange["entity"], QueryKey[]> = {
   learning_path: [["learning-paths"], ["study-plan"], ["my-learning", "study-plan"]],
   path_draft: [["assistant", "path-drafts"], ["assistant", "pending-action"]],
   study_plan: [["study-plan"], ["my-learning", "study-plan"], ["my-learning", "activity-summary"]],
   memory: [assistantKeys.memories],
-  practice_question: [["assistant", "practice-queue"], ["studio", "editor"]],
-  course: [["studio", "editor"]],
+  practice_question: [["assistant", "practice-queue"], ["studio", "editor"], ["studio", "course"]],
+  course: [["studio", "editor"], ...COURSE_PAGES],
   lesson_draft: [["lesson-ai"]],
 };
 

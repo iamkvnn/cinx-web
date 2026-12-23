@@ -57,11 +57,31 @@ export function markedLines(code: string, id: LabRuntimeId): number | null {
   return a < 0 || b < 0 ? null : b - a - 1;
 }
 
-/** The solution with the two marker lines added at its end, for the author to move around the part learners write. */
-export function withMarkers(code: string, id: LabRuntimeId) {
-  const { begin, end } = markerOf(id);
-  return `${code.trimEnd()}\n${begin}\n${end}\n`;
+/** The empty function learners start from, filled like the server's {@code LabStarters.function}; null without a template. */
+export function functionStub(sig: LabSignature, rt: LabRuntime): string | null {
+  const types = rt.types ?? {};
+  if (!rt.stub || !Object.keys(types).length) return null;
+  const spell = (type: string, parameter: boolean) => {
+    const depth = type.endsWith("[][]") ? 2 : type.endsWith("[]") ? 1 : 0;
+    const base = type.replaceAll("[]", "");
+    let out = types[base] ?? base;
+    for (let d = 0; d < depth; d++) out = (types.list ?? "{t}[]").replace("{t}", out);
+    return parameter && rt.byReference?.includes(depth ? "list" : base) ? `${out}&` : out;
+  };
+  const nameFirst = rt.language === "python" || rt.language === "typescript";
+  const fill: Record<string, string> = {
+    "{fn}": sig.functionName,
+    "{paramDocs}": sig.params.map((p) => ` * @param {${spell(p.type, true)}} ${p.name}`).join("\n"),
+    "{params}": sig.params.map((p) => (nameFirst ? `${p.name}: ${spell(p.type, true)}` : `${spell(p.type, true)} ${p.name}`)).join(", "),
+    "{names}": sig.params.map((p) => p.name).join(", "),
+    "{ret}": spell(sig.returnType, false),
+  };
+  return Object.entries(fill).reduce((text, [key, value]) => text.replaceAll(key, () => value), rt.stub);
 }
+
+/** What a language shows before the author types: the function in FUNCTION mode, else the program skeleton. */
+export const templateOf = (c: LabContent, rt: LabRuntime): string =>
+  (c.mode === "FUNCTION" ? functionStub(c.signature ?? DEFAULT_SIGNATURE, rt) : null) ?? STARTER[rt.id] ?? "";
 
 export const hasSolution = (l: { solutionCode: string | null }) => l.solutionCode !== null && l.solutionCode.trim() !== "";
 export const referenceOf = (c: LabContent) => c.languages.find((l) => l.runtimeId === c.referenceRuntimeId && hasSolution(l)) ?? c.languages.find(hasSolution) ?? null;

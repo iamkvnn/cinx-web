@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useMatch, useSearchParams } from "react-router";
-import { AgentPage, AssistantFab, useAgentStore } from "@/features/assistant";
+import { AgentPage, AssistantFab, ResizeHandle, useAgentStore } from "@/features/assistant";
 import { useLauncherStore } from "@/features/assistant/lib/launcher-store";
 import { Award, Ellipsis, Inbox, LayoutDashboard, Library, Sparkles, type LucideIcon, Tent } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -91,6 +91,9 @@ export function StudioShell({ active, counts = {}, children }: StudioShellProps)
   const wideEnough = useMediaQuery("(min-width: 1280px)");
   const hostOn = canAssist && wideEnough;
   const agentOpen = useAgentStore((s) => s.open);
+  // the frame is the panel's inner width plus its padding
+  const panel = useAgentStore((s) => s.width) + 24;
+  const [dragging, setDragging] = useState(false);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!hostOn || !host) return;
@@ -111,10 +114,11 @@ export function StudioShell({ active, counts = {}, children }: StudioShellProps)
           <div
             inert={!agentOpen}
             aria-hidden={!agentOpen || undefined}
-            className="sticky shrink-0 overflow-hidden transition-[width] duration-slow ease-standard motion-reduce:transition-none"
-            style={{ top: "var(--studio-header)", height: "calc(100dvh - var(--studio-header))", width: agentOpen ? 424 : 0 }}
+            className={`sticky shrink-0 overflow-hidden motion-reduce:transition-none ${dragging ? "" : "transition-[width] duration-slow ease-standard"}`}
+            style={{ top: "var(--studio-header)", height: "calc(100dvh - var(--studio-header))", width: agentOpen ? panel : 0 }}
           >
-            <div className="h-full w-[424px] p-3">
+            <div className="relative h-full p-3" style={{ width: panel }}>
+              <ResizeHandle enabled={agentOpen} onDrag={setDragging} />
               <div ref={setHost} className="h-full overflow-hidden rounded-xl shadow-md ring-1 ring-line" />
             </div>
           </div>

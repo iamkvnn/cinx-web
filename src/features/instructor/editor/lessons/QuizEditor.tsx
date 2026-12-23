@@ -32,7 +32,7 @@ interface QuizData {
 /** What the quiz is when the first question creates it: one question per session, everything else the usual defaults. */
 const FIRST_SETTINGS = { numberOfQuestionPerQuizSession: 1, isReviewAllowed: true, isShowAnswersOnReview: true, shuffleQuestions: false, shuffleOptions: false, scoringMode: "HIGHEST" } as const;
 
-const snapshot = (d: QuestionDraft) => JSON.stringify({ t: d.type, x: d.text, s: d.scoring, r: d.reference, o: d.options.map((o) => [o.id, o.text, o.correct, o.match]) });
+const snapshot = (d: QuestionDraft) => JSON.stringify({ t: d.type, x: d.text, s: d.scoring, r: d.reference, w: d.explanation, o: d.options.map((o) => [o.id, o.text, o.correct, o.match]) });
 
 /** The quiz only exists once its first question does (POST needs one); questions are written one at a time, before settings. */
 export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
@@ -313,6 +313,8 @@ export function QuizEditor({ lesson }: { lesson: FlatLesson }) {
               onSettings={studioActions.settings}
               onSave={studioActions.save}
               onDuplicate={() => void studioActions.duplicate()}
+              // the server refuses a delete that leaves fewer questions than one attempt asks
+              keptMinimum={quiz?.numberOfQuestionPerQuizSession && questions.length <= quiz.numberOfQuestionPerQuizSession ? quiz.numberOfQuestionPerQuizSession : undefined}
               onRemove={() => {
                 if (pending.current) return;
                 const i = questions.findIndex((q) => q.id === editing?.id);
