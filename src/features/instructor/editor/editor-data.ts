@@ -45,11 +45,17 @@ export function useEditorDraft(courseId: string, row: InstructorCourseRow | unde
   });
 }
 
+export function curriculumOptions(courseId: string, published: boolean) {
+  return {
+    queryKey: studioKeys.editorCurriculum(courseId, published),
+    queryFn: async () => ((published ? await CourseApi.getReadableCurriculum(courseId) : await CourseApi.getEditableDraftCurriculum(courseId)).data ?? { courseId, sections: [] }),
+  };
+}
+
 /** The draft's sections and lessons (or the published ones while there is no draft). */
 export function useEditorCurriculum(courseId: string, published: boolean | undefined) {
   return useQuery({
-    queryKey: studioKeys.editorCurriculum(courseId, Boolean(published)),
-    queryFn: async () => ((published ? await CourseApi.getReadableCurriculum(courseId) : await CourseApi.getEditableDraftCurriculum(courseId)).data ?? { courseId, sections: [] }),
+    ...curriculumOptions(courseId, Boolean(published)),
     enabled: published !== undefined,
     // the first edit of a live course makes a draft and switches the key: keep the tree on screen meanwhile
     placeholderData: keepPreviousData,

@@ -29,6 +29,8 @@ interface QuizStudioProps {
   onSave: () => void;
   onDuplicate: () => void;
   onRemove: () => void;
+  /** Set when every attempt needs all the questions left: the saved one cannot be deleted then. */
+  keptMinimum?: number;
   onRetry: () => void;
   onClose: () => void;
 }
@@ -41,7 +43,7 @@ const mod = (e: KeyboardEvent) => e.metaKey || e.ctrlKey;
  * quiz's settings one click away, and keys for the moves an author repeats (step, add, duplicate, save).
  */
 export function QuizStudio(props: QuizStudioProps) {
-  const { lessonTitle, questions, editing, pane, settings, status, showProblems, locked, onChange, onSelect, onAdd, onSettings, onSave, onDuplicate, onRemove, onRetry, onClose } = props;
+  const { lessonTitle, questions, editing, pane, settings, status, showProblems, locked, onChange, onSelect, onAdd, onSettings, onSave, onDuplicate, onRemove, keptMinimum, onRetry, onClose } = props;
   const { t } = useTranslation("studio");
   const [filter, setFilter] = useState("");
   const filterRef = useRef<HTMLInputElement>(null);
@@ -86,7 +88,7 @@ export function QuizStudio(props: QuizStudioProps) {
     else if (e.code === "KeyN" && !locked) onAdd(editing?.type ?? "SINGLE_CHOICE");
     else if (e.code === "Comma") onSettings();
     else if (e.code === "Slash") filterRef.current?.focus();
-    else if ((e.code === "Delete" || e.code === "Backspace") && editing?.id && !locked) onRemove();
+    else if ((e.code === "Delete" || e.code === "Backspace") && editing?.id && !locked && !keptMinimum) onRemove();
     else return;
     e.preventDefault();
     e.stopPropagation();
@@ -202,11 +204,12 @@ export function QuizStudio(props: QuizStudioProps) {
                       <>
                         <span aria-hidden className="mx-1 h-5 w-px bg-line" />
                         <IconButton label={t("editor.quiz.q.duplicate", { n })} keys="⌘D" icon={Copy} onClick={onDuplicate} />
-                        <IconButton label={t("editor.quiz.q.remove", { n })} keys="Del" icon={Trash2} tone="bad" onClick={onRemove} />
+                        <IconButton label={t("editor.quiz.q.remove", { n })} keys="Del" icon={Trash2} tone="bad" onClick={onRemove} disabled={Boolean(keptMinimum)} />
                       </>
                     )}
                   </span>
                 </div>
+                {editing.id && !locked && keptMinimum ? <p className="-mt-4 mb-4 text-right text-xs text-fg-muted">{t("editor.quiz.q.keptMinimum", { count: keptMinimum })}</p> : null}
                 <fieldset disabled={locked} className="m-0 min-w-0 border-0 p-0">
                   <QuestionEditor key={editing.key} n={n} draft={editing} onChange={onChange} showProblems={showProblems} saving={status === "saving"} failed={status === "failed"} onRetry={onRetry} />
                 </fieldset>

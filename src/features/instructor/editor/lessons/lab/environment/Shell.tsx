@@ -8,6 +8,7 @@ import { btn } from "../../../../ui/classes";
 import { StudioDialog } from "../../../../ui/StudioDialog";
 import { Kbd } from "../../../ui/Kbd";
 import { Tip } from "../../../ui/Tip";
+import { EnvAiButton } from "../cozx/buttons";
 import { inCode, isTyping } from "../s3/model";
 import { LiveLine, ReleaseButton, VersionList, Versions } from "../s3/Status";
 import { EnvCheckChip, IssueList } from "./Chip";
@@ -129,6 +130,8 @@ export function Shell({ s, lessonTitle, wide, check, issues, ready, block, relea
                 </button>
               </Tip>
               {machineButton}
+              <EnvAiButton s={s} mode="draft" />
+              <EnvAiButton s={s} mode="fix" />
             </>
           ) : null}
           <LiveLine s={s} className="max-2xl:hidden" />

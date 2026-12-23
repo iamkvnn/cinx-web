@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Clapperboard, FileText, History, LoaderCircle, Pause, Play, Presentation, RefreshCw, Sparkles, TriangleAlert, Video, VolumeX, X } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Check, ChevronDown, Clapperboard, FileText, History, LoaderCircle, Pause, Play, RefreshCw, Sparkles, TriangleAlert, Video, VolumeX, X } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { useAgentMark } from "@/features/assistant";
 import type { AssistantArtifact } from "@/shared/types";
 import type { LessonDraft } from "@/shared/api/endpoints/lesson-draft-api";
@@ -9,15 +9,17 @@ import { cn } from "@/shared/lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/DropdownMenu";
 import { btn } from "../ui/classes";
 import { IconButton, InfoTip } from "../editor/ui/Tip";
+import { BuildFailure } from "./BuildFailure";
 import { useCompanionCourse } from "./use-course";
 import { LESSON_DRAFT_ENTITY } from "../lesson-ai/agent";
 import { DraftConflict } from "../lesson-ai/Conflict";
 import { blankContent, clock, DEFAULT_VOICE, knownVoice, planOf, totalSeconds, videoBuildView, type Scene } from "../lesson-ai/model";
 import { OverflowMark } from "../lesson-ai/OverflowMark";
-import { Provenance } from "../lesson-ai/parts";
+import { ExportMenu, Provenance } from "../lesson-ai/parts";
 import { SceneView } from "../lesson-ai/SceneView";
 import type { LayoutSet, LessonStyle } from "../lesson-ai/style/spec";
 import { useAiBuilds, useDraftEditor, useDraftRevision, useDraftRevisions, useLessonDraft, useRestoreRevision, useRetryDraft } from "../lesson-ai/queries";
+import { VoiceFact } from "../lesson-ai/VoiceFact";
 import { DraftScript, Narration } from "./DraftScript";
 import { hhmm } from "./time";
 import { useCompanion } from "./store";
@@ -136,7 +138,7 @@ function useWritingTotal(draft: LessonDraft, shown: number) {
 }
 
 /** One scene of the strip under the stage: its frame, its number and length, and the marks CozX's edit and "chữ tràn" put on it. */
-function StripScene({ scene, index, active, changed, style, lessonSet, assets, onPick }: { scene: Scene; index: number; active: boolean; changed: boolean; style?: LessonStyle; lessonSet?: LayoutSet | null; assets?: Record<string, string>; onPick: () => void }) {
+function StripScene({ scene, index, active, changed, style, lessonSet, assets, timed, onPick }: { timed: boolean; scene: Scene; index: number; active: boolean; changed: boolean; style?: LessonStyle; lessonSet?: LayoutSet | null; assets?: Record<string, string>; onPick: () => void }) {
   const { t } = useTranslation("studio");
   const [overflowing, setOverflowing] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -151,7 +153,7 @@ function StripScene({ scene, index, active, changed, style, lessonSet, assets, o
         <span>{index + 1}</span>
         {overflowing ? <OverflowMark compact /> : null}
         {changed ? <Sparkles aria-label={t("companion.draft.justEdited")} className="size-3 text-ai" /> : null}
-        <span>{clock(scene.seconds)}</span>
+        {timed ? <span className="whitespace-nowrap">{t("companion.sceneSeconds", { seconds: scene.seconds })}</span> : null}
       </span>
     </button>
   );
@@ -228,7 +230,7 @@ function Preview({ draft, title, scenes, readOnly, changed, onNarration, wide }:
       <ol aria-label={t("companion.art.scenes")} className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1 scrollbar-thin">
         {scenes.map((s, index) => (
           <li key={s.id} className="shrink-0">
-            <StripScene scene={s} index={index} active={index === active} changed={changed.has(s.id) && !writing} style={courseStyle?.style} lessonSet={draft.layoutSet} assets={courseStyle?.assets} onPick={() => set({ scene: index })} />
+            <StripScene timed={draft.lessonType !== "ARTICLE"} scene={s} index={index} active={index === active} changed={changed.has(s.id) && !writing} style={courseStyle?.style} lessonSet={draft.layoutSet} assets={courseStyle?.assets} onPick={() => set({ scene: index })} />
           </li>
         ))}
         {writing ? Array.from({ length: Math.max(0, total - scenes.length) }, (_, i) => <li key={`s-${i}`} className="aspect-video w-28 shrink-0 animate-pulse rounded-md bg-soft motion-reduce:animate-none" />) : null}
@@ -295,56 +297,109 @@ function Head({ draft, title, shown, saveState, onRetry }: HeadProps) {
   );
 }
 
+type FootProps = { courseId: string; draft: LessonDraft; title: string; scenes: Scene[]; flush: (requireSaved?: boolean) => Promise<void>; onVoice: (id: string) => void };
+
 /** The foot: what a build costs and the one action this lesson type has; progress while it builds. */
-function Foot({ courseId, draft, title, scenes, flush }: { courseId: string; draft: LessonDraft; title: string; scenes: Scene[]; flush: () => Promise<void> }) {
+function Foot(props: FootProps) {
+  if (props.draft.status !== "OPEN") return null;
+  return props.draft.lessonType === "ARTICLE" ? <ArticleFoot {...props} /> : <VideoFoot {...props} />;
+}
+
+function ArticleFoot({ courseId, draft, title, scenes, flush }: FootProps) {
   const { t } = useTranslation("studio");
   const builds = useAiBuilds(courseId, draft.lessonId);
-  const { attach, state: attaching } = useAttachBuild(courseId, draft.lessonId);
   const exporter = useFileExport({ courseId, lessonId: draft.lessonId, lessonTitle: title, draft, scenes: draft.scenes, flush });
   const plan = planOf(builds.data?.allowance);
   const seconds = totalSeconds(scenes);
+  return (
+    <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-surface px-4 py-3">
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas text-fg-muted [&_svg]:size-4"><FileText /></span>
+      <span className="min-w-0 flex-1 truncate text-xs text-fg-muted tabular-nums">{t("companion.draft.factsArticle", { scenes: scenes.length })}</span>
+      {exporter.running ? (
+        <button type="button" className={btn("ghost", "sm")} onClick={() => exporter.open(exporter.running!.format)}>
+          <LoaderCircle aria-hidden className="animate-spin text-brand motion-reduce:animate-none" />{t("companion.draft.building", { percent: exporter.running.percent, context: "article" })}
+        </button>
+      ) : (
+        <>
+          {exporter.made ? (
+            <button type="button" className={btn("ghost", "sm")} onClick={() => exporter.open(exporter.made!.format, exporter.made!.id)}>{t("lessonAi.madeFile")}</button>
+          ) : null}
+          <ExportMenu plan={plan} seconds={seconds} lessonType="ARTICLE" allowanceError={builds.isError}
+            retryAllowance={() => void builds.refetch()} onPick={(format) => exporter.open(format)} />
+        </>
+      )}
+      {exporter.dialog}
+    </footer>
+  );
+}
+
+function VideoFoot({ courseId, draft, scenes, flush, onVoice }: FootProps) {
+  const { t } = useTranslation("studio");
+  const builds = useAiBuilds(courseId, draft.lessonId);
+  const { attach, state: attaching } = useAttachBuild(courseId, draft.lessonId);
+  const plan = planOf(builds.data?.allowance);
+  const seconds = totalSeconds(scenes);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const voice = knownVoice(draft.voice) ? draft.voice : DEFAULT_VOICE;
-  if (draft.status !== "OPEN") return null;
 
-  if (draft.lessonType === "ARTICLE") {
-    return (
-      <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-surface px-4 py-3">
-        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas text-fg-muted [&_svg]:size-4"><FileText /></span>
-        <span className="min-w-0 flex-1 truncate text-xs text-fg-muted tabular-nums">{t("companion.draft.factsArticle", { scenes: scenes.length, length: clock(seconds) })}</span>
-        <button type="button" className={btn("primary", "sm")} onClick={() => exporter.open("pdf")}><FileText aria-hidden />{t("companion.draft.reading")}</button>
-        <button type="button" className={btn("ghost", "sm")} disabled={plan.known && !plan.slides} onClick={() => exporter.open("slides")}><Presentation aria-hidden />{t("companion.draft.slides")}</button>
-        {exporter.dialog}
-      </footer>
-    );
-  }
-
-  const view = videoBuildView(builds.data?.builds ?? [], draft);
-  const newest = builds.data?.builds.find((build) => build.kind === "VIDEO");
-  const attached = newest?.status === "ATTACHED" && draft.version <= newest.draftVersion;
+  const review = async () => {
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      await flush(true);
+      useCompanion.getState().requestBuild({ courseId, draftId: draft.id, lessonId: draft.lessonId, seconds, voice });
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+  const videos = builds.data?.builds.filter((b) => b.kind === "VIDEO" && b.draftId === draft.id) ?? [];
+  const view = videoBuildView(videos, draft);
   return (
     <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-surface px-4 py-3">
       <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas text-fg-muted [&_svg]:size-4"><Clapperboard /></span>
       <span className="min-w-0 flex-1 truncate text-xs text-fg-muted tabular-nums">
-        {plan.known && plan.video
-          ? t("companion.draft.facts", { scenes: scenes.length, length: clock(seconds), voice: t(`lessonAi.voice.names.${voice}`), left: plan.minutesLeft, total: plan.minutesTotal })
-          : t("companion.draft.factsShort", { scenes: scenes.length, length: clock(seconds), voice: t(`lessonAi.voice.names.${voice}`) })}
+        <Trans t={t} i18nKey={plan.known && plan.video ? "companion.draft.facts" : "companion.draft.factsShort"}
+          values={{ scenes: scenes.length, length: clock(seconds), left: plan.minutesLeft, total: plan.minutesTotal }}
+          components={{ voice: <VoiceFact value={voice} onChange={onVoice} /> }} />
       </span>
-      {view?.state === "running" ? (
-        <span className="inline-flex h-8 items-center gap-2 text-xs font-bold text-brand"><LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />{t("companion.draft.building", { percent: view.build.percent })}</span>
-      ) : attached ? (
-        <span className="inline-flex h-8 items-center gap-1.5 text-xs font-bold text-ok-strong"><Check aria-hidden className="size-4" />{t("companion.resultTitle")}</span>
-      ) : view?.state === "ready" ? (
-        <button type="button" className={btn("primary", "sm")} disabled={attaching === "running"} onClick={() => void attach(view.build)}><Video aria-hidden />{t("lessonAi.attach")}</button>
-      ) : (
-        <button type="button" className={btn("primary", "sm")} onClick={() => useCompanion.getState().requestBuild({ draftId: draft.id, lessonId: draft.lessonId, seconds, voice })}><Video aria-hidden />{t("companion.draft.build", { minutes: Math.ceil(seconds / 60) })}</button>
-      )}
+      {saveFailed ? <span role="alert" className="text-sm text-bad-strong">{t("lessonAi.buildSaveError")}</span> : null}
+      {view?.state === "failed" ? <BuildFailure build={view.build} /> : null}
+      <BuildAction builds={builds} view={view} draft={draft} saving={saving} attaching={attaching} onAttach={attach} onReview={() => void review()} />
     </footer>
+  );
+}
+
+/** The one action of a video lesson, by where its build stands. */
+function BuildAction({ builds, view, draft, saving, attaching, onAttach, onReview }: {
+  builds: ReturnType<typeof useAiBuilds>; view: ReturnType<typeof videoBuildView>; draft: LessonDraft; saving: boolean;
+  attaching: ReturnType<typeof useAttachBuild>["state"]; onAttach: ReturnType<typeof useAttachBuild>["attach"]; onReview: () => void;
+}) {
+  const { t } = useTranslation("studio");
+  if (builds.isError) return <button type="button" className={btn("ghost", "sm")} onClick={() => void builds.refetch()}>{t("lessonAi.buildLoadError")}</button>;
+  if (builds.isPending) return <span role="status">{t("lessonAi.buildSync")}</span>;
+  if (view?.state === "running") {
+    return <span className="inline-flex h-8 items-center gap-2 text-xs font-bold text-brand"><LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />{t("companion.draft.building", { percent: view.build.percent })}</span>;
+  }
+  const newest = builds.data?.builds.find((b) => b.kind === "VIDEO" && b.draftId === draft.id);
+  if (newest?.status === "ATTACHED" && draft.version <= newest.draftVersion) {
+    return <span className="inline-flex h-8 items-center gap-1.5 text-xs font-bold text-ok-strong"><Check aria-hidden className="size-4" />{t("companion.resultTitle")}</span>;
+  }
+  if (view?.state === "ready") {
+    return <button type="button" className={btn("primary", "sm")} disabled={attaching === "running"} onClick={() => void onAttach(view.build)}><Video aria-hidden />{t("lessonAi.attach")}</button>;
+  }
+  return (
+    <button type="button" className={btn("primary", "sm")} disabled={saving} onClick={onReview}>
+      <Video aria-hidden />{t(view?.state === "failed" ? "lessonAi.buildAgain" : "lessonAi.buildReview")}
+    </button>
   );
 }
 
 /** The panel's body once the draft is read: the old-version strip, the two views, the foot. */
 function Loaded({ courseId, draft, title, width }: { courseId: string; draft: LessonDraft; title: string; width: number }) {
-  const { t } = useTranslation("studio");
+  const { t, i18n } = useTranslation("studio");
   const artTab = useCompanion((s) => s.artTab);
   const version = useCompanion((s) => s.version);
   const focus = useCompanion((s) => s.focus);
@@ -371,6 +426,27 @@ function Loaded({ courseId, draft, title, width }: { courseId: string; draft: Le
     if (viewing === null) return;
     restore.mutate({ revision: viewing }, { onSuccess: () => set({ version: null }) });
   };
+  function failureText() {
+    switch (draft.error) {
+      case "VALIDATION_FAILED": {
+        const match = /^Scene (\d+):\s*(.+)/i.exec(draft.reason ?? "");
+        if (!match) return t("lessonAi.draftOutline");
+        // the server's reason is the model's feedback, in English: only its source rule means something to the instructor
+        const noSource = /requires (supporting course passages|course materials)/i.test(match[2]);
+        return t(noSource ? "lessonAi.draftNoSource" : "lessonAi.draftValidation", { scene: match[1] });
+      }
+      case "QUOTA_EXCEEDED": return t("lessonAi.retryNoCredits");
+      case "MODEL_KEY_INVALID": return t("lessonAi.draftKeyInvalid");
+      case "MODEL_KEY_LIMIT": return t("lessonAi.draftKeyLimit");
+      case "CAPABILITY_DISABLED": return t("lessonAi.draftDisabled");
+      case "TIMEOUT": return t("lessonAi.draftTimeoutText");
+      default: return t(draft.error?.startsWith("MODEL_KEY_") ? "lessonAi.draftKeyError" : "lessonAi.draftFailedText");
+    }
+  }
+  const retryProblem = toApiError(retry.error);
+  const reset = retryProblem?.body.resetsAt;
+  const resetDate = reset && Number.isFinite(Date.parse(reset))
+    ? new Date(reset).toLocaleDateString(i18n.language, { timeZone: "Asia/Ho_Chi_Minh" }) : null;
   const conflictOnRestore = restore.isError && toApiError(restore.error)?.status === 409;
 
   return (
@@ -387,20 +463,24 @@ function Loaded({ courseId, draft, title, width }: { courseId: string; draft: Le
       ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 scrollbar-thin max-sm:px-3">
         {draft.status === "FAILED" ? (
-          <div className="mx-auto max-w-xl">
-            <p role="alert" className="m-0 mx-auto flex max-w-xl items-start gap-2 text-sm leading-relaxed text-fg-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-bad-strong"><TriangleAlert aria-hidden />{t(draft.error === "TIMEOUT" ? "lessonAi.draftTimeoutText" : "lessonAi.draftFailedText")}</p>
-            <button type="button" disabled={retry.isPending} onClick={() => retry.mutate(draft.id)} className={cn(btn("ghost", "sm"), "mt-3")}><RefreshCw aria-hidden />{t("lessonAi.retry")}</button>
-            {retry.isError ? <p role="alert" className="m-0 mt-2 text-sm font-semibold text-bad-strong">{t(toApiError(retry.error)?.status === 429 ? "lessonAi.retryNoCredits" : "lessonAi.startFailed")}</p> : null}
+          <div className="mx-auto mb-4 max-w-xl">
+            <p role="alert" className="m-0 mx-auto flex max-w-xl items-start gap-2 text-sm leading-relaxed text-fg-muted [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-bad-strong"><TriangleAlert aria-hidden />{failureText()}</p>
+            {scenes.length > 0 ? <p className="m-0 mt-1 text-sm text-fg-muted">{t("lessonAi.draftKept")}</p> : null}
+            <button type="button" disabled={retry.isPending || draft.error === "CAPABILITY_DISABLED"} onClick={() => retry.mutate(draft.id)} className={cn(btn("ghost", "sm"), "mt-3")}><RefreshCw aria-hidden />{t("lessonAi.retry")}</button>
+            {retry.isError ? <p role="alert" className="m-0 mt-2 text-sm font-semibold text-bad-strong">{retryProblem?.code === "QUOTA_EXCEEDED"
+              ? resetDate ? t("lessonAi.creditsReset", { date: resetDate }) : t("lessonAi.retryNoCredits")
+              : t("lessonAi.startFailed")}</p> : null}
           </div>
-        ) : artTab === "preview" ? (
-          <Preview draft={draft} title={title} scenes={scenes} readOnly={viewing !== null} changed={changed} onNarration={editor.ops.narration} wide={width > 900} />
+        ) : null}
+        {draft.status === "FAILED" && scenes.length === 0 ? null : artTab === "preview" ? (
+          <Preview draft={draft} title={title} scenes={scenes} readOnly={viewing !== null || draft.status === "FAILED"} changed={changed} onNarration={editor.ops.narration} wide={width > 900} />
         ) : (
           <div className={cn("mx-auto w-full", width > 900 ? "max-w-4xl" : "max-w-3xl")}>
             <DraftScript draft={draft} scenes={scenes} readOnly={viewing !== null || draft.status !== "OPEN"} changed={changed} onNarration={editor.ops.narration} />
           </div>
         )}
       </div>
-      {viewing === null ? <Foot courseId={courseId} draft={draft} title={title} scenes={scenes} flush={editor.flush} /> : null}
+      {viewing === null ? <Foot courseId={courseId} draft={draft} title={title} scenes={scenes} flush={editor.flush} onVoice={editor.ops.voice} /> : null}
       {editor.conflict ? <DraftConflict onKeep={editor.keep} onReload={() => void editor.reload()} /> : null}
     </div>
   );
@@ -432,10 +512,11 @@ function PanelBody({ courseId, lessonId, width }: { courseId: string; lessonId: 
   );
 }
 
+const MIN_DOCKED_W = 400;
+
 /**
  * The artifact beside CozX's chat: a column between the lesson tree and the chat that covers the lesson while open.
- * A phone gets the whole screen. It shows the
- * open lesson's draft; a lesson with none has no panel.
+ * A phone gets the whole screen. It shows the open lesson's draft; a lesson with none has no panel.
  */
 export function ArtifactLayer({ courseId, lessonId, title, columnRight, left, phone }: { courseId: string; lessonId: string | undefined; title: string; columnRight: number; left: number; phone: boolean }) {
   const art = useCompanion((s) => s.art);
@@ -459,15 +540,16 @@ export function ArtifactLayer({ courseId, lessonId, title, columnRight, left, ph
     return () => window.removeEventListener("keydown", key);
   }, [art, set]);
   if (art === "closed" || !lessonId || (exists.isSuccess && exists.data === null)) return null;
-  if (phone) {
+  // fills the space between the tree and CozX's column, on the same top, bottom and gap as both
+  const width = Math.max(viewport - left - columnRight, 0);
+  // too little room between them (a 1024px screen) reads as a phone: the draft takes the whole screen
+  if (phone || width < MIN_DOCKED_W) {
     return (
       <div role="dialog" aria-modal="true" aria-label={title} data-audit-overlay className="fixed inset-0 z-overlay flex bg-canvas animate-fade-in motion-reduce:animate-none">
         <div className="min-w-0 flex-1"><PanelBody courseId={courseId} lessonId={lessonId} width={viewport} /></div>
       </div>
     );
   }
-  // fills the space between the tree and CozX's column, on the same top, bottom and gap as both
-  const width = Math.max(viewport - left - columnRight, 0);
   return (
     <div data-audit-overlay className="fixed bottom-3 top-17 z-overlay rounded-xl bg-surface shadow-xs ring-1 ring-line animate-drawer-in motion-reduce:animate-none" style={{ left, right: columnRight }}>
       <div className="h-full overflow-hidden rounded-xl"><PanelBody courseId={courseId} lessonId={lessonId} width={width} /></div>

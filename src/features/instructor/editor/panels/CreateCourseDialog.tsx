@@ -52,9 +52,13 @@ export function CreateCourseDialog({ onClose }: { onClose: () => void }) {
   // opened by the URL (?new=1 on load) the dialog can mount before the page holds focus: keep focus and Esc inside it anyway
   useEffect(() => {
     const inside = (node: EventTarget | null) => node instanceof Node && Boolean(titleRef.current?.closest("[role=dialog]")?.contains(node));
+    let placing = false;
     const place = () => {
-      if (confirmingRef.current) return;
+      // another focus trap may answer each move with its own: one try, or the two call each other without end
+      if (confirmingRef.current || placing) return;
+      placing = true;
       if (!inside(document.activeElement)) titleRef.current?.focus();
+      placing = false;
     };
     const onFocusIn = (e: FocusEvent) => {
       if (!confirmingRef.current && !inside(e.target)) place();

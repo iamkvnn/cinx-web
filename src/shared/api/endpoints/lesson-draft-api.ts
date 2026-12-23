@@ -60,6 +60,7 @@ export interface Scene extends SceneContent {
   id: string;
   /** the preview length, estimated from the narration */
   seconds: number;
+  aiContribution?: string;
   sources: SceneSource[];
   /** "ai" until an author edits what the scene shows or says */
   origin: "ai" | "instructor";

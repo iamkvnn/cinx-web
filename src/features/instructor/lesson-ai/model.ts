@@ -51,12 +51,13 @@ export function planOf(allowance: AiBuildAllowance | undefined): PlanAllowance {
   };
 }
 
-export function totalSeconds(scenes: Scene[]) {
+export function totalSeconds(scenes: readonly { seconds: number }[]) {
   return scenes.reduce((sum, scene) => sum + scene.seconds, 0);
 }
 
 export function clock(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
+  const whole = Math.max(0, Math.round(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 /** "dd/MM" of the day minutes come back. */

@@ -204,9 +204,12 @@ function ZoneCarousel({ loading, zones, live, onEnter, onCreateClub }: { loading
   if (loading) return <Skeleton className="h-64 rounded-xl" />;
   if (!zones.length) {
     return (
-      <div className="campus-chunk p-4">
-        <b className="text-base">{t("lobby.emptyZones")}</b>
-        <p className="m-0 mt-1 text-sm text-fg-muted">{t("lobby.emptyZonesText")}</p>
+      <div className="grid gap-3">
+        <div className="campus-chunk p-4">
+          <b className="text-base">{t("lobby.emptyZones")}</b>
+          <p className="m-0 mt-1 text-sm text-fg-muted">{t("lobby.emptyZonesText")}</p>
+        </div>
+        <NewClubCard onCreate={onCreateClub} />
       </div>
     );
   }
@@ -225,15 +228,21 @@ function ZoneCarousel({ loading, zones, live, onEnter, onCreateClub }: { loading
       </div>
       <ul ref={track} data-start={edge.start} data-end={edge.end} onFocus={(e) => e.target.scrollIntoView({ block: "nearest", inline: "nearest" })} className="campus-track m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 pt-1">
         {zones.map((z, i) => <li key={z.id} className="w-60 shrink-0 snap-start"><Postcard zone={z} hue={i % 4} live={live.find((e) => e.zoneId === z.id)} onEnter={onEnter} /></li>)}
-        <li className="w-60 shrink-0 snap-start">
-          <button type="button" onClick={onCreateClub} className="campus-postcard campus-newclub group flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl p-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pop">
-            <span className="grid size-12 place-items-center rounded-full bg-pop text-on-pop shadow-md transition-transform duration-fast group-hover:scale-110"><Plus aria-hidden className="size-6" /></span>
-            <b className="text-base">{t("lobby.createClub")}</b>
-            <span className="text-sm text-fg-muted">{t("lobby.createClubText")}</span>
-          </button>
-        </li>
+        <li className="w-60 shrink-0 snap-start"><NewClubCard onCreate={onCreateClub} /></li>
       </ul>
     </section>
+  );
+}
+
+/** Clubs do not depend on zones, so the card stays when there is none. */
+function NewClubCard({ onCreate }: { onCreate: () => void }) {
+  const { t } = useTranslation("campus");
+  return (
+    <button type="button" onClick={onCreate} className="campus-postcard campus-newclub group flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl p-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pop">
+      <span className="grid size-12 place-items-center rounded-full bg-pop text-on-pop shadow-md transition-transform duration-fast group-hover:scale-110"><Plus aria-hidden className="size-6" /></span>
+      <b className="text-base">{t("lobby.createClub")}</b>
+      <span className="text-sm text-fg-muted">{t("lobby.createClubText")}</span>
+    </button>
   );
 }
 

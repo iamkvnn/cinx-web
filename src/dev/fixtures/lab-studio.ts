@@ -1,5 +1,5 @@
 import { previewProposal } from "@/shared/config/preview";
-import type { LabAiDraft, LabSignature, LabAuthoring, LabCheckResult, LabDraft, LabDraftCase, LabRelease, LabRuntime, LabRuntimeId, LabValidation, LabValidationLanguage } from "@/shared/types/lab";
+import type { LabSignature, LabAuthoring, LabCheckResult, LabDraft, LabDraftCase, LabRelease, LabRuntime, LabRuntimeId, LabValidation, LabValidationLanguage } from "@/shared/types/lab";
 import { ok, problem } from "./envelope";
 import { stubOf } from "./lab-stubs";
 import type { FixtureContext, FixtureRoute } from "./types";
@@ -12,7 +12,7 @@ import type { FixtureContext, FixtureRoute } from "./types";
  * the draft changed since and checked, ready to release v2. Flags: `lab-s-new` a lab just created (empty);
  * `lab-s-checking` a check still running; `lab-s-failed` the check failed; `lab-s-compile` the reference solution does
  * not compile; `lab-s-released` the draft is what v1 published; `lab-s-program` a stdin/stdout lab; `open-lab` opens
- * the workspace. CozX drafts a lab from a description (`/assistant/lab-drafts`, bare JSON).
+ * the workspace.
  */
 export const LAB_STUDIO_LESSON = "l-6-2";
 export const LAB_STUDIO_TITLE = "Lab: xếp hạng sách mượn nhiều nhất";
@@ -364,8 +364,6 @@ function save(sent: Sent, check: boolean) {
 type DraftCase = LabDraftCase;
 
 const PATH = `/courses/c-db/lessons/${LAB_STUDIO_LESSON}/lab`;
-const aiDrafts = new Map<string, LabAiDraft>();
-const aiPolls = new Map<string, number>();
 
 /** The lab authoring endpoints of lesson `l-6-2` while the Studio lab design preview is shown. */
 export function labStudioRoutes(_ctx: FixtureContext): FixtureRoute[] {
@@ -418,47 +416,6 @@ export function labStudioRoutes(_ctx: FixtureContext): FixtureRoute[] {
         const release: LabRelease = { id: `r-${cur.releases.length + 1}`, version: cur.releases.length + 1, contentHash, status: "PUBLISHED", createdAt: at, publishedAt: at, learners: 0 };
         state = { ...cur, releases: [release, ...cur.releases.map((r) => ({ ...r, status: "RETIRED" as const }))] };
         return { status: 201, body: { success: true, data: release } };
-      },
-    },
-    // CozX (assistant): bare JSON, 202 on start, then polled
-    {
-      method: "POST",
-      path: "/assistant/lab-drafts",
-      reply: (req) => {
-        const body = req.body as { courseId: string; lessonId: string; prompt: string; runtimeId: LabRuntimeId; mode?: "FUNCTION" | "PROGRAM" };
-        const fn = body.mode ? body.mode === "FUNCTION" : functionMode();
-        const draft: LabAiDraft = {
-          id: `ai-${Math.random().toString(36).slice(2, 8)}`,
-          status: "QUEUED",
-          statement: fn ? F_STATEMENT : STATEMENT,
-          runtimeId: body.runtimeId,
-          ...(fn
-            ? { mode: "FUNCTION" as const, signature: F_SIGNATURE, solutionCode: body.runtimeId === "java-21" ? F_JAVA : body.runtimeId === "cpp-gcc14" ? F_CPP : F_PY, cases: F_CASES.map((c) => ({ name: "", input: c.input, visible: c.visible })) }
-            : { mode: "PROGRAM" as const, signature: null, solutionCode: body.runtimeId === "java-21" ? JAVA_SOLUTION : body.runtimeId === "cpp-gcc14" ? CPP_SOLUTION : PY_SOLUTION, cases: CASES.map((c) => ({ name: c.name, input: c.input, visible: c.visible })) }),
-          hints: HINTS,
-          courseId: body.courseId,
-          lessonId: body.lessonId,
-          error: null,
-          reason: null,
-          createdAt: new Date().toISOString(),
-        };
-        aiDrafts.set(draft.id, draft);
-        aiPolls.set(draft.id, 0);
-        return { status: 202, body: { ...draft, statement: "", solutionCode: "", signature: null, cases: [], hints: [] } };
-      },
-    },
-    {
-      method: "GET",
-      path: /^\/assistant\/lab-drafts\/([^/]+)$/,
-      reply: (_req, m) => {
-        const d = aiDrafts.get(m![1]);
-        if (!d) return problem(404, "Draft not found");
-        const n = (aiPolls.get(d.id) ?? 0) + 1;
-        aiPolls.set(d.id, n);
-        const empty = { ...d, statement: "", solutionCode: "", signature: null, cases: [], hints: [] };
-        // CozX takes a few seconds: running for three polls, then the proposal
-        if (n < 4) return { body: { ...empty, status: "RUNNING" } };
-        return { body: { ...d, status: "PASSED" } };
       },
     },
   ];

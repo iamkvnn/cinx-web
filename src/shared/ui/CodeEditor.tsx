@@ -6,6 +6,7 @@ import { bracketMatching, HighlightStyle, indentOnInput, StreamLanguage, syntaxH
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { tags } from "@lezer/highlight";
 import { cn } from "@/shared/lib/utils";
+import type { LineRange } from "@/shared/lib/lab-markers";
 
 export type CodeLanguage = "python" | "javascript" | "jsx" | "typescript" | "tsx" | "java" | "cpp" | "sql" | "shell" | "plain";
 
@@ -134,6 +135,8 @@ export interface CodeEditorHandle {
   /** Replaces the whole text (a language switch, "Khôi phục mã ban đầu"); undo can bring the old text back. */
   setValue(text: string): void;
   focus(): void;
+  /** The lines of the selection or of the cursor; null while the cursor still sits untouched at the very start. */
+  lineRange(): LineRange | null;
   /** The selected text, ranges joined by new lines; empty when nothing is selected. */
   getSelection(): string;
 }
@@ -201,6 +204,16 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
       if (v) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: text } });
     },
     focus: () => view.current?.focus(),
+    lineRange: () => {
+      const v = view.current;
+      const sel = v?.state.selection.main;
+      if (!v || !sel || (sel.empty && sel.head === 0)) return null;
+      const from = v.state.doc.lineAt(sel.from);
+      const to = v.state.doc.lineAt(sel.to);
+      // a selection dragged to the start of the next line does not take that line
+      const last = !sel.empty && sel.to === to.from && to.number > from.number ? to.number - 1 : to.number;
+      return { from: from.number - 1, to: last - 1, selected: !sel.empty };
+    },
     getSelection: () => {
       const v = view.current;
       return v ? v.state.selection.ranges.filter((r) => !r.empty).map((r) => v.state.sliceDoc(r.from, r.to)).join("\n") : "";

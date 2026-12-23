@@ -42,7 +42,7 @@ export interface NetQuiz {
 }
 
 /** `position` is the room's playback second; the server advances it once a second while `playing`. */
-export interface NetLecture { live: boolean; title: string; videoUrl: string; slides: string[]; slide: number; playing: boolean; position: number }
+export interface NetLecture { live: boolean; title: string; videoUrl: string; hasVideo: boolean; locked: boolean; courseId: string; courseTitle: string; slides: string[]; slide: number; playing: boolean; position: number }
 /** A zone's live event, or its next one within a day; times are epoch milliseconds. */
 /** `courseTitle` is "" when the event is for all of the owner's learners. */
 export interface NetEvent { id: string; title: string; kind: "quiz" | "lecture" | "meetup"; startsAt: number; endsAt: number; courseTitle: string }
@@ -258,9 +258,26 @@ export function createLink(o: Options): CampusLink {
   };
   const ox = () => (area === "zone" ? ZX : 0);
 
+  // a club does not share the lesson link: each viewer asks, and only a buyer is given it (an empty url means locked)
+  let grant: { round: number; url: string } | null = null;
+  let asked = { round: -1, at: 0 };
+  const myLink = (round: number) => {
+    const mine = grant?.round === round ? grant : null;
+    // asked again while locked, so buying the course opens the video without leaving the room
+    const wait = asked.round !== round ? 0 : mine ? 15_000 : 3_000;
+    if (!mine?.url && Date.now() - asked.at >= wait) {
+      asked = { round, at: Date.now() };
+      room?.send("lecture:watch");
+    }
+    return mine;
+  };
+
   const wire = (r: AnyRoom) => {
     sentMove = null;
     playersCache = null;
+    grant = null;
+    asked = { round: -1, at: 0 };
+    r.onMessage("lecture:video", (m: { round?: unknown; url?: unknown }) => { grant = { round: num(m.round), url: str(m.url) }; });
     r.onStateChange(() => {
       playersCache = null;
     });
@@ -431,6 +448,8 @@ export function createLink(o: Options): CampusLink {
       const scores = new Map<string, number>();
       (q.scores as Schema | undefined)?.forEach?.((v, k) => scores.set(k, num(v)));
       const phase = str(q.phase);
+      // the server always sets a phase: none yet means the room has not been read
+      if (!phase) return null;
       return {
         phase: phase === "question" || phase === "reveal" || phase === "done" ? phase : "idle",
         index: num(q.index), total: num(q.total), question: str(q.question), options: arr(q.options).map(str),
@@ -440,8 +459,11 @@ export function createLink(o: Options): CampusLink {
     lecture() {
       const l = state()?.lecture as Record<string, unknown> | undefined;
       if (!l) return null;
+      const shared = str(l.videoUrl);
+      const mine = l.live && l.hasVideo && !shared ? myLink(num(l.round)) : null;
       return {
-        live: !!l.live, title: str(l.title), videoUrl: str(l.videoUrl), slides: arr(l.slides).map(str), slide: num(l.slide),
+        hasVideo: !!l.hasVideo, locked: !!mine && !mine.url, courseId: str(l.courseId), courseTitle: str(l.courseTitle),
+        live: !!l.live, title: str(l.title), videoUrl: shared || mine?.url || "", slides: arr(l.slides).map(str), slide: num(l.slide),
         playing: !!l.playing, position: num(l.position),
       };
     },

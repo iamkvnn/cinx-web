@@ -1,3 +1,4 @@
+import { selectUserId, useAuthStore } from "@/features/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import type { AssistantPlacement, SuggestionKind, SuggestionOutcome } from "@/shared/types";
@@ -43,7 +44,7 @@ export function useSuggestionOutcome(kind: SuggestionKind, subjectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, outcome }: { id: string; outcome: SuggestionOutcome }) => AssistantApi.suggestionOutcome(id, outcome),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: assistantKeys.suggestion(kind, subjectId) }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: assistantKeys.suggestion(kind, subjectId) }),
   });
 }
 
@@ -69,8 +70,12 @@ export function usePendingActionStatus(actionId: string) {
   return useQuery({
     queryKey: assistantKeys.pendingAction(actionId),
     queryFn: ({ signal }) => AssistantApi.pendingAction(actionId, { signal }),
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === "EXECUTING" || status === "APPROVED" ? 2000 : status === "PENDING" ? 15000 : false;
+    },
     select: (action) => action.status,
-    staleTime: Infinity,
+    staleTime: 2000,
     retry: false,
   });
 }
@@ -80,6 +85,10 @@ export function usePendingAction(actionId: string, enabled = true) {
   return useQuery({
     queryKey: assistantKeys.pendingAction(actionId),
     queryFn: ({ signal }) => AssistantApi.pendingAction(actionId, { signal }),
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === "EXECUTING" || status === "APPROVED" ? 2000 : status === "PENDING" ? 15000 : false;
+    },
     enabled,
     retry: false,
   });
@@ -147,10 +156,11 @@ export function useAssistantUsage(enabled = true, placement?: AssistantPlacement
 }
 
 /** With a placement, only what that panel can continue; without one (the agent chat), every conversation. */
-export function useAssistantSessions(enabled: boolean, placement?: AssistantPlacement) {
+export function useAssistantSessions(enabled: boolean, placement?: AssistantPlacement, courseId?: string, scopeId?: string) {
+  const userId = useAuthStore(selectUserId);
   return useQuery({
-    queryKey: [...assistantKeys.sessions, placement ?? "all"],
-    queryFn: ({ signal }) => AssistantApi.sessions({ signal, placement }),
+    queryKey: [...assistantKeys.sessions, userId, placement ?? "all", courseId ?? null, scopeId ?? null],
+    queryFn: ({ signal }) => AssistantApi.sessions({ signal, placement, courseId, scopeId }),
     enabled,
   });
 }

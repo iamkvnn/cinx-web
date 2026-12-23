@@ -22,6 +22,7 @@ import { Workspace } from "./s3/Workspace";
 import { EnvLabEditor } from "./environment/EnvLabEditor";
 import { ProjectLabEditor } from "./project/ProjectLabEditor";
 import { useLabStudio } from "./use-lab-studio";
+import { useLabReload } from "./cozx/reload";
 import "./s3/s3.css";
 
 /**
@@ -29,6 +30,15 @@ import "./s3/s3.css";
  * release is one button.
  */
 export function LabEditor({ lesson }: { lesson: FlatLesson }) {
+  const { rev, leaving, bump } = useLabReload();
+  const { wanted } = useWorkspaceParam();
+  useEffect(() => {
+    if (leaving && !wanted) bump();
+  }, [leaving, wanted, bump]);
+  return <LabOfKind key={rev} lesson={lesson} />;
+}
+
+function LabOfKind({ lesson }: { lesson: FlatLesson }) {
   const { t } = useTranslation("studio");
   const { courseId, locked } = useEditor();
   // a lab's kind decides the editor; a lesson without a lab yet asks first

@@ -1,3 +1,4 @@
+import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import {
@@ -6,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { toApiError } from "@/shared/api/errors";
 import { serverDate } from "@/shared/lib/server-date";
 import { cn } from "@/shared/lib/utils";
@@ -22,6 +24,7 @@ import { Skeleton } from "@/shared/ui/learn/Skeleton";
 import type { ProposedAction } from "@/shared/types";
 import { AssistantAnswer } from "../components/AssistantAnswer";
 import { MaterialsMenu } from "../instructor/MaterialsMenu";
+import { useMaterialUpload } from "../instructor/useMaterialUpload";
 import { shortDate } from "../lib";
 import { useAcceptAiPolicy, useAssistantCapabilities, useAssistantModels, useAssistantPolicy, useAssistantSessions, useAssistantUsage } from "../queries";
 import { BLOCKING_CODES, type TurnView, type useAssistantTurn } from "../useAssistantTurn";
@@ -31,11 +34,63 @@ import { MODEL_KEYS_PATH, ModelPicker } from "./ModelPicker";
 
 type AgentTurn = ReturnType<typeof useAssistantTurn>;
 
+function MaterialCoverage({ turnId, sources }: { turnId?: string; sources: NonNullable<TurnView["materialSources"]> }) {
+  const { t } = useTranslation("assistant");
+  const [opened, setOpened] = useState(false);
+  const passages = useQuery({
+    queryKey: ["assistant", "turn-materials", turnId],
+    queryFn: ({ signal }) => AssistantApi.getTurnMaterials(turnId!, { signal }),
+    // a running turn has not saved its excerpts yet, so an empty answer is asked again on the next open
+    enabled: opened && !!turnId,
+    staleTime: (query) => (query.state.data?.passages.length ? Infinity : 0),
+  });
+  const byFile = new Map<string, { title: string; total: number | null; parts: Map<number, string | null> }>();
+  for (const source of sources) {
+    const file = byFile.get(source.id) ?? { title: source.file, total: source.total, parts: new Map<number, string | null>() };
+    file.parts.set(source.segment, source.locator);
+    byFile.set(source.id, file);
+  }
+  return (
+    <div className="grid gap-1 text-xs text-fg-muted">
+      {Array.from(byFile, ([id, file]) => (
+        <details key={id} className="rounded-lg bg-soft p-2" onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
+          <summary className="cursor-pointer break-words">
+            {file.title} · {file.total
+              ? t("agent.segments", { used: file.parts.size, total: file.total })
+              : t("agent.sources")}
+          </summary>
+          {file.total && file.parts.size < file.total ? <p>{t("agent.partialSource")}</p> : null}
+          {passages.isFetching && !passages.data ? <p role="status">{t("agent.sourceLoading")}</p> : null}
+          {passages.isError || (passages.data && !passages.data.passages.length) ? <p>{t("agent.sourceUnavailable")}</p> : null}
+          <ul className="m-0 mt-1 grid max-h-72 list-none grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto p-0 scrollbar-thin">
+            {Array.from(file.parts).sort(([a], [b]) => a - b).map(([segment, locator]) => {
+              const text = passages.data?.passages.find((passage) => passage.id === id && passage.segment === segment)?.text;
+              return (
+                <li key={segment}>
+                  {text ? (
+                    <details>
+                      <summary className="flex cursor-pointer gap-2">
+                        <b className="shrink-0 tabular-nums text-fg">{locator ?? segment}</b>
+                        <span className="min-w-0 truncate">{text}</span>
+                      </summary>
+                      <p className="m-0 mt-1 whitespace-pre-wrap break-words rounded-sm bg-surface p-2 text-fg">{text}</p>
+                    </details>
+                  ) : <b className="tabular-nums">{locator ?? segment}</b>}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 const ATTACH_ICON = { lesson: CirclePlay, course: BookOpen, learning_path: Route, study_plan: CalendarClock, lab_excerpt: SquareTerminal } as const;
 // the page plus two attachments: a self-hosted model's window is small, so each question stays focused
-const MAX_CONTEXT = 3;
+const MAX_ATTACHMENTS = 2;
 // the strip offers "Tóm gọn" from here; the server compacts by itself at 85%
-const NEAR_FULL = 75;
+const DEFAULT_WARN_AT = 0.75;
 // the panel's menus match its small type
 const MENU = "min-w-56 p-1";
 const MENU_ITEM = "px-2 py-1.5 text-xs font-semibold [&_svg]:size-3.5 [&_svg]:text-fg-subtle";
@@ -113,13 +168,16 @@ function CreditMeter({ left, limit, resetsAt }: { left: number; limit: number; r
 /** A context item in the composer: small and quiet, so the text field keeps the room. */
 function ContextPill({ icon: Icon, label, removeLabel, onRemove }: { icon: LucideIcon; label: string; removeLabel: string; onRemove: () => void }) {
   return (
-    <span title={label} className="inline-flex h-6 min-w-0 max-w-36 shrink items-center gap-1 rounded-full bg-soft pl-2 text-xs font-semibold text-fg-muted">
+    <span title={label} className="inline-flex h-6 min-w-14 max-w-36 shrink items-center gap-1 rounded-full bg-soft pl-2 text-xs font-semibold text-fg-muted">
       <Icon aria-hidden className="size-3 shrink-0 text-ai" />
       <span className="truncate">{label}</span>
       <Button type="button" variant="ghost" aria-label={removeLabel} onClick={onRemove} className="-my-0.5 size-6 min-h-0 shrink-0 rounded-full p-0 [&_svg]:size-3"><X /></Button>
     </span>
   );
 }
+
+// the request itself was turned down, so sending it again unchanged fails the same way
+const REJECTED = new Set(["VALIDATION_FAILED", "MODE_NOT_ALLOWED"]);
 
 /** A refusal or failure inside the thread: what happened, and the one thing to do about it. */
 function Notice({ tone, icon: Icon, title, text, action }: { tone: "warn" | "bad"; icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
@@ -149,11 +207,15 @@ export interface AgentChatCompanion {
   renderAction?: (action: ProposedAction) => ReactNode | undefined;
   /** after the last turn: cards that belong to no turn */
   tail?: ReactNode;
+  /** A fresh panel request should leave history and reveal its permission card. */
+  tailRequestId?: number;
   /** over the composer: what CozX changed in this course */
   aboveComposer?: ReactNode;
   /** the composer's hint while a turn runs */
   workingPlaceholder?: string;
 }
+
+const PREFILL_FRESH_MS = 3000;
 
 interface AgentChatProps {
   turn: AgentTurn;
@@ -176,6 +238,7 @@ interface AgentChatProps {
   onNewSession?: () => void;
   /** An instructor's course: the materials and practice tabs under the header. */
   courseId?: string;
+  scopeId?: string;
   autoFocus?: boolean;
   /** Text put in the composer without sending (the workspace's "Hỏi trợ lý về …"); a new id puts it again. */
   prefill?: { id: number; text: string } | null;
@@ -188,7 +251,7 @@ interface AgentChatProps {
  * and shows how full the model's context is.
  */
 export function AgentChat({
-  turn, placement, pageName, quickAsks, attachable = [], dismiss, onClose, onSeek, onOpenQnA, ask, attach, onPickSession, onNewSession, courseId, autoFocus,
+  turn, placement, pageName, quickAsks, attachable = [], dismiss, onClose, onSeek, onOpenQnA, ask, attach, onPickSession, onNewSession, courseId, scopeId, autoFocus,
   prefill, companion,
 }: AgentChatProps) {
   const { t } = useTranslation("assistant");
@@ -196,12 +259,18 @@ export function AgentChat({
   const variant = variantFor(placement);
   // an instructor in a course can also give CozX files of their own through "@"
   const instructorFiles = placement === "instructor_course" && Boolean(courseId);
+  const materialUpload = useMaterialUpload(instructorFiles ? courseId : undefined);
   const capabilities = useAssistantCapabilities(placement);
   const policy = useAssistantPolicy();
   const acceptPolicy = useAcceptAiPolicy();
   const usage = useAssistantUsage(true, placement);
   const [history, setHistory] = useState(false);
-  const sessions = useAssistantSessions(history);
+  const [lastRequest, setLastRequest] = useState(companion?.tailRequestId);
+  if (lastRequest !== companion?.tailRequestId) {
+    setLastRequest(companion?.tailRequestId);
+    if (companion?.tailRequestId) setHistory(false);
+  }
+  const sessions = useAssistantSessions(history, placement, courseId, scopeId);
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<TutorMode | null>(null);
   const [pageOn, setPageOn] = useState(true);
@@ -246,11 +315,11 @@ export function AgentChat({
   const composerOff = Boolean(blockedCode) || quota || needsPolicy || Boolean(foreign);
   const failed = last?.phase === "failed" && last.problem && !BLOCKING_CODES.has(last.problem.code) ? last : null;
   // the empty state's big owl plays cues; the header owl does when it is the only one
-  const greets = !history && !needsPolicy && turn.turns.length === 0 && !blockedCode && !quota;
+  const greets = !history && !needsPolicy && turn.turns.length === 0 && !companion?.tail && !blockedCode && !quota;
   useEffect(() => { greetsNow.current = greets; }, [greets]);
-  const used = (pageOn ? 1 : 0) + attached.length;
+  const used = attached.length;
   const excerpt = attached.find((a) => a.kind === "lab_excerpt");
-  const full = used >= MAX_CONTEXT;
+  const full = used >= MAX_ATTACHMENTS;
   const usageNow = turn.contextUsage;
   const pct = usageNow ? Math.round((usageNow.tokens / Math.max(1, usageNow.limit)) * 100) : 0;
   const placeholder = quota ? t("placeholder.quota") : composerOff ? t("placeholder.off") : excerpt ? t("excerpt.placeholder") : turn.running && companion?.workingPlaceholder ? companion.workingPlaceholder : t("agent.placeholder");
@@ -268,31 +337,32 @@ export function AgentChat({
     </div>
   ) : null;
 
-  // a chat opens on its latest message, as every chat does
+  // a chat opens on its latest message and follows the answer, until the reader scrolls up; a new question follows again
+  const drawn = useRef({ turns: 0, height: 0 });
   useEffect(() => {
     const node = scroller.current;
-    if (node) node.scrollTop = node.scrollHeight;
+    if (!node) return;
+    // measured against the height before this chunk: a scroll event would come too late
+    const atEnd = drawn.current.height - node.scrollTop - node.clientHeight < 48;
+    if (atEnd || drawn.current.turns !== turn.turns.length) node.scrollTop = node.scrollHeight;
+    drawn.current = { turns: turn.turns.length, height: node.scrollHeight };
   }, [turn.turns, history, turn.compaction, quota, blockedCode]);
   useEffect(() => { if (autoFocus) inputRef.current?.focus({ preventScroll: true }); }, [autoFocus]);
   useEffect(() => { if (prefill) inputRef.current?.focus({ preventScroll: true }); }, [prefill]);
   useEffect(() => { if (attach) inputRef.current?.focus({ preventScroll: true }); }, [attach]);
 
   // state that follows a prop is adjusted while rendering, not in an effect
-  const [seen, setSeen] = useState({ prefill: prefill?.id, failed: "", page: pageName, attach: attach?.id ?? 0 });
+  // a prefill just sent is what opened this chat, so it is typed; an older one was typed already
+  const [seen, setSeen] = useState(() => ({ prefill: prefill && Date.now() - prefill.id > PREFILL_FRESH_MS ? prefill.id : undefined, page: pageName, attach: attach?.id ?? 0 }));
   const [liked, setLiked] = useState<Set<string>>(() => new Set());
   // an excerpt from the page replaces the last one: each question is about one place
   if (attach && attach.id !== seen.attach) {
     setSeen({ ...seen, attach: attach.id });
-    setAttached([...attached.filter((a) => a.kind !== "lab_excerpt"), attach.ref].slice(-(MAX_CONTEXT - 1)));
+    setAttached([...attached.filter((a) => a.kind !== "lab_excerpt"), attach.ref].slice(-MAX_ATTACHMENTS));
   }
   if (prefill && prefill.id !== seen.prefill) {
     setSeen({ ...seen, prefill: prefill.id });
     setInput(prefill.text);
-  }
-  // a failed question goes back into the composer, so Thử lại or an edit can resend it
-  if (last?.phase === "failed" && last.key !== seen.failed) {
-    setSeen({ ...seen, failed: last.key });
-    setInput((current) => current || last.message);
   }
   // the server said which model the turn ran on (it may have fallen back): the pick is settled
   const modelKey = last?.model ? last.key : "";
@@ -306,6 +376,21 @@ export function AgentChat({
     setPageOn(true);
     setAttached([]);
   }
+
+  const canRetry = Boolean(failed?.request && failed.turnId && failed.problem?.retryAllowed
+    && failed.request.placement === placement);
+  const recovery = failed && !input.trim() ? (
+    <Button type="button" size="sm" variant="secondary" className="self-start" disabled={turn.running}
+      onClick={() => {
+        if (canRetry) turn.retry(failed);
+        else {
+          setInput(failed.message);
+          inputRef.current?.focus();
+        }
+      }}>
+      <RotateCcw />{t(canRetry ? "agent.retryCost" : "agent.editAsNew")}
+    </Button>
+  ) : undefined;
 
   function send(text: string, withMode: TutorMode | null = mode) {
     if (composerOff || turn.running || !text.trim()) return;
@@ -346,6 +431,20 @@ export function AgentChat({
     else turn.newSession();
   }
 
+  async function removeConversation(id: string) {
+    if (!window.confirm(t("agent.deleteConfirm"))) return;
+    try {
+      await AssistantApi.deleteSession(id);
+      const active = turn.sessionId === id;
+      if (active) startNew();
+      const result = await sessions.refetch();
+      const next = result.data?.items.find((item) => item.id !== id);
+      if (active && next && !result.isError) await pick(next.id);
+    } catch (error) {
+      addToast(t(toApiError(error)?.code === "SESSION_HAS_ACTIONS" ? "agent.deletePending" : "agent.deleteFailed"), "error");
+    }
+  }
+
   async function pick(id: string) {
     setHistory(false);
     const mine = variant === "instructor" ? "instructor" : "learner";
@@ -366,11 +465,18 @@ export function AgentChat({
           <OwlAvatar size={30} state={owlState} outfit={outfit} cue={cued && !cued.greeting ? cued.cue : null} />
         )}
         <span className="min-w-0 flex-1">
-          <b className="block text-sm font-extrabold leading-tight">{history ? t("agent.historyTitle") : title}</b>
-          {history ? null : companion?.status ? (
+          <b className="block truncate text-sm font-extrabold leading-tight">{history ? t("agent.historyTitle") : title}</b>
+          {history ? null : turn.reconnecting ? (
+            <small role="status" className="block truncate text-xs text-warn-strong">{t("agent.reconnecting")}</small>
+          ) : companion?.status ? (
             <small className={cn("block truncate text-xs", companion.status.tone === "work" ? "text-brand" : companion.status.tone === "wait" ? "font-semibold text-warn-strong" : "text-fg-subtle")}>{companion.status.text}</small>
           ) : <small className={cn("block truncate text-xs", turn.running ? "text-ok-strong" : "text-fg-subtle")}>{turn.running ? t(`status.${variant}`) : t("agent.ready")}</small>}
         </span>
+        {history && variant !== "instructor" ? (
+          <Link to="/user-profile?tab=assistant-memory" onClick={onClose} className="text-xs font-semibold text-brand">
+            {t("agent.manageMemory")}
+          </Link>
+        ) : null}
         <IconAction label={t("agent.newChat")} onClick={startNew}><SquarePen /></IconAction>
         <IconAction label={t("panel.history")} onClick={() => setHistory(!history)}><Clock /></IconAction>
         <IconAction label={dismiss === "collapse" ? t("agent.collapse") : t("panel.close")} onClick={onClose}>{dismiss === "collapse" ? <ChevronsRight /> : <X />}</IconAction>
@@ -391,12 +497,15 @@ export function AgentChat({
                   <p className="m-0 py-6 text-center text-sm text-fg-subtle">{t("history.empty")}</p>
                 ) : (
                   sessions.data.items.map((s) => (
-                    <Button key={s.id} type="button" variant="ghost" aria-current={s.id === turn.sessionId || undefined} onClick={() => void pick(s.id)}
-                      className={cn("h-auto w-full justify-start gap-3 px-3 py-2.5 text-left font-medium text-fg", s.id === turn.sessionId && "bg-soft")}>
+                    <div key={s.id} className="flex min-w-0 items-center gap-1">
+                    <Button type="button" variant="ghost" aria-current={s.id === turn.sessionId || undefined} onClick={() => void pick(s.id)}
+                      className={cn("h-auto min-w-0 flex-1 justify-start gap-3 px-3 py-2.5 text-left font-medium text-fg", s.id === turn.sessionId && "bg-soft")}>
                       <span className="min-w-0 flex-1 truncate text-sm">{s.title || t("history.untitled")}</span>
                       {s.persona.toLowerCase() !== (variant === "instructor" ? "instructor" : "learner") ? <span className="shrink-0 rounded-full bg-soft px-2 py-0.5 text-xs text-fg-muted">{t(`history.persona.${s.persona.toLowerCase()}`, { defaultValue: s.persona })}</span> : null}
                       <span className="shrink-0 text-xs text-fg-subtle">{shortDate(serverDate(s.updatedAt).toISOString())}</span>
                     </Button>
+                    <Button type="button" variant="ghost" size="sm" disabled={turn.running} onClick={() => void removeConversation(s.id)}>{t("agent.deleteChat")}</Button>
+                    </div>
                   ))
                 )}
               </div>
@@ -414,9 +523,9 @@ export function AgentChat({
                 </Button>
                 <Link to="/policies" className="inline-flex min-h-6 items-center text-xs font-semibold text-brand hover:underline">{t("policy.read")}</Link>
               </div>
-            ) : turn.turns.length === 0 && !blockedCode && !quota && companion?.empty ? (
+            ) : turn.turns.length === 0 && !companion?.tail && !blockedCode && !quota && companion?.empty ? (
               companion.empty
-            ) : turn.turns.length === 0 && !blockedCode && !quota ? (
+            ) : turn.turns.length === 0 && !companion?.tail && !blockedCode && !quota ? (
               <div className="my-auto flex flex-col items-center gap-2 py-6 text-center">
                 <OwlAvatar size={56} outfit={outfit} cue={cued?.greeting ? cued.cue : null} />
                 <b className="mt-1 text-lg font-extrabold">{excerpt ? t("excerpt.greeting") : t("agent.greeting")}</b>
@@ -439,14 +548,16 @@ export function AgentChat({
                     <div className="flex flex-col gap-2.5">
                       {item.excerpts?.map((x) => <ExcerptBlock key={x.id} excerpt={x} className="ml-auto w-[85%]" />)}
                       <p className="m-0 max-w-[85%] self-end whitespace-pre-wrap rounded-2xl rounded-br-sm bg-soft px-3.5 py-2 text-sm">{item.message}</p>
+                      {item.sourceWindow?.truncated && <p className="text-xs text-fg-muted">{t("agent.partialTranscript", { first: item.sourceWindow.first, last: item.sourceWindow.last })}</p>}
+                      {item.materialSources?.length ? <MaterialCoverage turnId={item.turnId} sources={item.materialSources} /> : null}
                       {item.model?.fellBack ? <p className="m-0 text-xs text-fg-subtle">{t("models.fellBack")}</p> : null}
-                      {item.phase !== "failed" || item.text ? (
+                      {item.phase !== "failed" || item.text || item.steps.length || item.actions.length || item.links.length || item.lesson ? (
                         <>
                           <AssistantAnswer turn={item} variant={variant} sessionId={turn.sessionId} onSeek={onSeek} renderAction={companion?.renderAction} />
                           {item.phase === "done" && (item.text || item.cards.length === 0) ? (
                             <div className="-ml-1.5 -mt-1 flex gap-0.5">
                               <IconAction label={t("agent.copy")} onClick={() => void navigator.clipboard?.writeText(item.text).then(() => addToast(t("agent.copied"), "success"))}><Copy /></IconAction>
-                              <IconAction label={t("retry")} onClick={() => send(item.message)}><RotateCcw /></IconAction>
+                              {!input.trim() && <IconAction label={t("agent.editAsNew")} onClick={() => { setInput(item.message); inputRef.current?.focus(); }}><RotateCcw /></IconAction>}
                               {placement === "lab_player" ? (
                                 <IconAction label={liked.has(item.key) ? t("agent.liked") : t("agent.like")} onClick={() => { if (!liked.has(item.key)) { setLiked(new Set(liked).add(item.key)); addToast(t("agent.likedToast"), "success"); } }}>
                                   <ThumbsUp className={cn(liked.has(item.key) && "fill-current text-ai")} />
@@ -467,17 +578,17 @@ export function AgentChat({
                     <Button size="sm" variant="secondary" className="self-start" asChild><Link to={MODEL_KEYS_PATH}>{t("models.invalid.fix")}</Link></Button>
                   } />
                 ) : failed?.problem?.code === "MODEL_KEY_LIMIT" ? (
-                  <Notice tone="bad" icon={KeyRound} title={t("models.limit.title")} text={[failed.problem.detail, t("models.limit.next")].filter(Boolean).join(" ")} action={
-                    <Button type="button" size="sm" variant="secondary" className="self-start" onClick={() => send(failed.message)}><RotateCcw />{t("retry")}</Button>
-                  } />
+                  <Notice tone="bad" icon={KeyRound} title={t("models.limit.title")} text={[failed.problem.detail, t("models.limit.next")].filter(Boolean).join(" ")} action={recovery} />
+                ) : failed?.problem?.code === "CREDITS_RESERVED" ? (
+                  <Notice tone="warn" icon={Lock} title={t("agent.creditsReserved")} action={recovery} />
+                ) : failed?.problem?.code === "DRAFT_CREDITS_EXHAUSTED" ? (
+                  <Notice tone="warn" icon={Lock} title={failed.problem.resetsAt ? t("agent.draftCreditLimit", { date: shortDate(failed.problem.resetsAt) }) : t("agent.draftCreditEmpty")} />
                 ) : failed ? (
-                  <Notice tone="bad" icon={TriangleAlert} title={t(`errors.failed.${variant}`)} text={t(`errors.failed.text.${variant}`)} action={
-                    <Button type="button" size="sm" variant="secondary" className="self-start" onClick={() => send(failed.message)}><RotateCcw />{t("retry")}</Button>
-                  } />
+                  <Notice tone="bad" icon={TriangleAlert} title={t(`errors.failed.${variant}`)} text={t(REJECTED.has(failed.problem?.code ?? "") ? "errors.failed.rejected" : `errors.failed.text.${variant}`)} action={recovery} />
                 ) : null}
                 {quota ? (
                   <Notice tone="warn" icon={Lock} title={t("errors.quota.title")}
-                    text={`${t("errors.quota.text", { limit: usage.data?.limit ?? 0, date: shortDate(usage.data?.resetsAt) })}${onOpenQnA ? ` ${t("errors.quota.qna")}` : ""}`}
+                    text={`${t("errors.quota.text", { limit: usage.data?.limit ?? 0, date: shortDate(turn.blocked?.resetsAt ?? usage.data?.resetsAt) })}${onOpenQnA ? ` ${t("errors.quota.qna")}` : ""}`}
                     action={onOpenQnA ? <Button type="button" size="sm" variant="secondary" className="self-start" onClick={onOpenQnA}><MessagesSquare />{t("errors.quota.openQnA")}</Button> : undefined} />
                 ) : blockedCode === "FEATURE_NOT_ENTITLED" ? (
                   <Notice tone="warn" icon={Lock} title={t("errors.entitled.title")} action={
@@ -501,7 +612,7 @@ export function AgentChat({
                 </p>
               ) : null}
               {companion?.aboveComposer}
-              {usageNow && pct >= NEAR_FULL && !composerOff ? (
+              {usageNow && usageNow.tokens >= Math.max(1, usageNow.limit) * (usageNow.warnAt ?? DEFAULT_WARN_AT) && !composerOff ? (
                 <div className="mb-2 flex h-8 items-center gap-2 rounded-lg bg-warn-subtle pl-3 pr-1 text-xs font-semibold text-warn-strong">
                   <span className="min-w-0 flex-1 truncate">{t("agent.nearFull", { pct })}</span>
                   <Button type="button" size="sm" variant="ghost" onClick={() => void compact()} className="h-6 gap-1 px-2 text-xs text-warn-strong"><Shrink />{t("agent.compact")}</Button>
@@ -530,6 +641,10 @@ export function AgentChat({
                   className="block max-h-32 min-h-11 w-full resize-none border-0 bg-transparent px-1.5 py-1.5 text-sm shadow-none outline-none ring-0 placeholder:text-fg-subtle focus:ring-0 disabled:cursor-not-allowed"
                 />
                 <div className="flex min-w-0 items-center gap-1">
+                  {materialUpload.picker}
+                  {instructorFiles && materialUpload.busy ? (
+                    <span role="status" className="text-xs text-fg-muted">{t("instructor.materials.uploading")}</span>
+                  ) : null}
                   <DropdownMenu>
                     <Tooltip content={full ? t("agent.contextLimit") : t("agent.contextHelp")}>
                       <DropdownMenuTrigger asChild disabled={full || composerOff}>
@@ -537,7 +652,7 @@ export function AgentChat({
                       </DropdownMenuTrigger>
                     </Tooltip>
                     <DropdownMenuContent align="start" side="top" className={MENU} onCloseAutoFocus={(e) => { returnFocus(e, attachPicked.current ? inputRef.current : attachTrigger.current); attachPicked.current = false; }}>
-                      <p className="m-0 px-2 pb-1 pt-1.5 text-xs text-fg-subtle">{t("agent.attachLeft", { count: MAX_CONTEXT - used })}</p>
+                      <p className="m-0 px-2 pb-1 pt-1.5 text-xs text-fg-subtle">{t("agent.attachLeft", { count: MAX_ATTACHMENTS - used })}</p>
                       {attachable.length === 0 ? <p className="m-0 px-2 pb-1 text-sm text-fg-muted">{t("agent.attachEmpty")}</p> : null}
                       {instructorFiles && attachable.length ? <p className="m-0 px-2 pb-1 text-xs font-semibold text-fg-subtle">{t("agent.attachLessons")}</p> : null}
                       <div className="max-h-52 overflow-y-auto scrollbar-thin">
@@ -546,7 +661,7 @@ export function AgentChat({
                           return <DropdownMenuItem key={`${a.kind}:${a.id}`} className={MENU_ITEM} onSelect={() => { attachPicked.current = true; setAttached([...attached, a]); }}><Icon aria-hidden /><span className="truncate">{a.label}</span></DropdownMenuItem>;
                         })}
                       </div>
-                      {instructorFiles && courseId ? <MaterialsMenu courseId={courseId} /> : null}
+                      {instructorFiles && courseId ? <MaterialsMenu courseId={courseId} busy={materialUpload.busy} pick={materialUpload.pick} /> : null}
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
@@ -554,7 +669,7 @@ export function AgentChat({
                     {attached.filter((a) => a.kind !== "lab_excerpt").map((a) => (
                       <ContextPill key={`${a.kind}:${a.id}`} icon={ATTACH_ICON[a.kind]} label={a.label} removeLabel={t("agent.contextRemove")} onRemove={() => setAttached(attached.filter((x) => x !== a))} />
                     ))}
-                    {mode ? (
+                    {mode && placement === "lesson_player" ? (
                       <Chip type="button" size="sm" onRemove={() => setMode(null)} aria-label={t("mode.clear")} className="h-6 text-xs">{t(`mode.${mode}`)}</Chip>
                     ) : null}
                   </div>

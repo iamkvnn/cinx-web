@@ -316,7 +316,7 @@ export function EditorShell({ readinessLoading, onRetryReadiness, reason }: Edit
     centre =
       selection.page === "info" ? <PanelInfo key={reloadKey} form={form.form} errors={form.errors} onChange={form.set} duration={duration} videoCount={videos.withFile} />
       : selection.page === "intro" ? <PanelIntro key={reloadKey} form={form.form} errors={form.errors} onChange={form.set} />
-      : <PanelPrice key={reloadKey} form={form.form} errors={form.errors} onChange={form.set} duration={duration} />;
+      : <PanelPrice key={reloadKey} form={form.form} errors={form.errors} onChange={form.set} duration={duration} saleLocked={!canSubmit} />;
   } else if (lesson) {
     centre = (
       <>

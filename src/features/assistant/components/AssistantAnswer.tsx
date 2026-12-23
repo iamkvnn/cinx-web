@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/Button";
+import { withoutCardUrls } from "@/shared/api/assistant-stream";
 import { Markdown } from "@/shared/ui/Markdown";
 import type { AgentLink, LessonSuggestion, PendingActionStatus, ProposedAction, StudyPlanChangePreview, StudyPlanSide } from "@/shared/types";
 import { clock, splitCheckQuestion, TIMESTAMP, timestampSeconds } from "../lib";
@@ -42,12 +43,15 @@ export const AssistantAnswer = memo(function AssistantAnswer({ turn, variant, se
   const { body, check } = variant === "tutor" && turn.phase === "done" ? splitCheckQuestion(turn.text) : { body: turn.text, check: null };
   const inline = (text: string): ReactNode[] => withTimestamps(text, onSeek);
   const folded = turn.plan.length > 0 || turn.steps.length > 0;
+  // the draft card already opens the workspace: one card for one draft
+  const hasDraft = turn.actions.some((action) => action.type.startsWith("learning_path."));
+  const links = hasDraft ? turn.links.filter((link) => link.kind !== "workspace") : turn.links;
   // while it works, the plan and every step show as they arrive; between two steps the line says the model is thinking
   const live = streaming && folded;
   const waiting = (live ? undefined : turn.plan[0]) ?? t(body ? `status.${variant}` : "agent.composing");
 
   return (
-    <div aria-busy={streaming || undefined} className="flex flex-col gap-2 text-sm leading-relaxed text-fg">
+    <div aria-busy={streaming || undefined} className="flex min-w-0 max-w-full flex-col gap-2 text-sm leading-relaxed text-fg">
       {streaming ? (
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-subtle">
           <Loader aria-hidden className="size-3.5 animate-spin text-ai motion-reduce:animate-none" />
@@ -75,7 +79,7 @@ export const AssistantAnswer = memo(function AssistantAnswer({ turn, variant, se
         </ol>
       ) : null}
 
-      {body ? <div><Markdown text={body} inline={inline} /></div> : null}
+      {body ? <div><Markdown text={withoutCardUrls(body, turn.links)} inline={inline} /></div> : null}
       {streaming ? (
         <span aria-hidden className="inline-flex gap-1 py-1">
           {[0, 1, 2].map((i) => <i key={i} className="size-[7px] animate-pulse rounded-full bg-fg-subtle/45 motion-reduce:animate-none" style={{ animationDelay: `${i * 150}ms` }} />)}
@@ -84,7 +88,7 @@ export const AssistantAnswer = memo(function AssistantAnswer({ turn, variant, se
       {turn.phase === "stopped" ? <small className="block text-xs font-semibold text-fg-subtle">{t("stopped")}</small> : null}
       {check ? <div className="rounded-xl bg-pop-subtle px-3 py-2 text-sm font-bold leading-snug text-on-pop"><Markdown text={check} inline={inline} /></div> : null}
       {turn.lesson ? <NextLessonLink lesson={turn.lesson} /> : null}
-      {turn.links.length ? <AgentLinks links={turn.links} /> : null}
+      {links.length ? <AgentLinks links={links} /> : null}
       {turn.phase === "done" && turn.turnId && (turn.text || turn.cards.length === 0) ? <ReportAnswer turnId={turn.turnId} /> : null}
       {turn.actions.map((action) =>
         renderAction?.(action) ?? (action.type === "memory.save"
@@ -117,6 +121,7 @@ function NextLessonLink({ lesson }: { lesson: LessonSuggestion }) {
 const LINK_ICON = { path: Route, workspace: PencilRuler, lesson: CirclePlay } as const;
 
 function hrefOf(link: AgentLink) {
+  if (link.kind === "course") return `/${link.enrolled ? "learning" : "courses"}/${encodeURIComponent(link.courseId ?? "")}`;
   if (link.kind === "path") return `/learning-paths?path=${encodeURIComponent(link.pathId ?? "")}`;
   if (link.kind === "workspace") return `/learning-paths/workspace/${encodeURIComponent(link.sessionId ?? "")}`;
   const at = link.seconds ? `&t=${Math.floor(link.seconds)}` : "";
@@ -124,6 +129,30 @@ function hrefOf(link: AgentLink) {
 }
 
 /** The places the agent offers to open, as cards; the agent never moves the page itself. */
+function CourseLink({ link }: { link: AgentLink }) {
+  const { t, i18n } = useTranslation("assistant");
+  const [broken, setBroken] = useState(false);
+  const facts = [
+    link.rating != null && link.rating > 0 && `★ ${Number(link.rating).toFixed(1)}`,
+    link.durationMin != null && link.durationMin > 0 && t("link.courseDuration", { minutes: link.durationMin }),
+    link.enrolled ? t("link.courseEnrolled") : link.price != null && Number(link.price).toLocaleString(i18n.language, { style: "currency", currency: "VND" }),
+  ].filter(Boolean).join(" · ");
+  return (
+    <Link to={hrefOf(link)} className="group flex min-w-0 items-center gap-3 rounded-xl bg-canvas p-2.5 ring-1 ring-line hover:ring-brand/50 focus-visible:ring-2 focus-visible:ring-brand">
+      {link.thumbnail && !broken ? (
+        <img src={link.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-16 w-20 shrink-0 rounded-lg object-cover" />
+      ) : <span className="grid h-16 w-20 shrink-0 place-items-center rounded-lg bg-brand-subtle text-brand"><CirclePlay aria-hidden /></span>}
+      <span className="flex min-w-0 flex-col gap-1">
+        <b className="line-clamp-2 text-sm leading-snug">{link.title}</b>
+        {facts && <small className="text-xs text-fg-muted">{facts}</small>}
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-brand group-hover:underline">
+          {t(link.enrolled ? "link.resumeCourse" : "link.viewCourse")}<ArrowRight aria-hidden className="size-3.5" />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function AgentLinks({ links }: { links: AgentLink[] }) {
   const { t } = useTranslation("assistant");
   const action = (link: AgentLink) =>
@@ -133,6 +162,7 @@ function AgentLinks({ links }: { links: AgentLink[] }) {
   return (
     <div className="flex flex-col gap-1.5">
       {links.map((link, i) => {
+        if (link.kind === "course") return <CourseLink key={link.courseId} link={link} />;
         const Icon = LINK_ICON[link.kind];
         return (
           <Link key={i} to={hrefOf(link)} className="flex items-center gap-3 rounded-xl bg-canvas p-2.5 ring-1 ring-line hover:ring-brand/50">
@@ -166,16 +196,22 @@ function useDecision(action: ProposedAction, onSaved: () => void) {
   const { data: status, isPending } = usePendingActionStatus(action.id);
   const [local, setLocal] = useState<CardState | null>(null);
   const settled = fromStatus(status, isPending);
+  const [version, setVersion] = useState(action.version);
 
   async function decide(save: boolean) {
     setLocal("busy");
     try {
-      const done = save ? await AssistantApi.approve(action.id, action.version) : await AssistantApi.reject(action.id, action.version);
+      const done = save ? await AssistantApi.approve(action.id, version) : await AssistantApi.reject(action.id, version);
       queryClient.setQueryData(key, done);
+      if (done.status === "PENDING") {
+        setVersion(done.version);
+        setLocal("failed");
+        return;
+      }
       // what the approved write changed: refreshed and marked on the page behind
       applyAgentChanges(queryClient, done.changed ?? []);
       setLocal(!save ? "dismissed" : done.status === "EXECUTED" ? "saved" : "closed");
-      if (save) onSaved();
+      if (save && done.status === "EXECUTED") onSaved();
     } catch {
       setLocal("failed");
       // decided elsewhere meanwhile (409): show what it became instead of offering the buttons again
@@ -262,22 +298,26 @@ function dayMonthYear(date: string) {
 function ProposedCard({ action, sessionId }: { action: ProposedAction; sessionId: string | null }) {
   const { t } = useTranslation("assistant");
   const title = typeof action.preview.title === "string" ? action.preview.title : t("proposal.untitled");
-  // proposed as an outline, the draft fills after the card was sent: read it as it is now
-  const building = Array.isArray(action.preview.outline);
-  const preview = usePendingAction(action.id, building).data?.preview ?? action.preview;
+  // the card is older than the draft: it fills, is saved or is dropped after this turn
+  const now = usePendingAction(action.id).data;
+  const preview = now?.preview ?? action.preview;
+  const saved = now?.status === "EXECUTED" && typeof now.result?.learningPathId === "string" ? now.result.learningPathId : null;
+  const gone = now?.status === "REJECTED" || now?.status === "EXPIRED";
   const lessons = typeof preview.lessonCount === "number" ? preview.lessonCount : null;
   const phases = Array.isArray(preview.outline) ? preview.outline.length : null;
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-surface p-3.5 ring-1 ring-ai/30">
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ai"><Route aria-hidden className="size-3.5" />{t("proposal.kicker")}</span>
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ai"><Route aria-hidden className="size-3.5" />{t(saved ? "proposal.saved" : gone ? "proposal.gone" : "proposal.kicker")}</span>
       <b className="text-sm font-extrabold leading-snug">{title}</b>
       {phases !== null ? (
         <small className="text-xs font-semibold text-fg-muted">{t("proposal.building", { count: phases })}</small>
       ) : lessons !== null ? (
         <small className="text-xs font-semibold text-fg-muted">{t("proposal.lessons", { count: lessons })}</small>
       ) : null}
-      {sessionId ? (
-        <Link to={`/learning-paths/workspace/${sessionId}`} className="self-start text-[13px] font-extrabold text-brand hover:underline">{t("proposal.open")}</Link>
+      {saved ? (
+        <Link to={`/learning-paths?path=${encodeURIComponent(saved)}`} className="self-start text-sm font-extrabold text-brand hover:underline">{t("link.openPath")}</Link>
+      ) : sessionId && !gone ? (
+        <Link to={`/learning-paths/workspace/${sessionId}`} className="self-start text-sm font-extrabold text-brand hover:underline">{t("proposal.open")}</Link>
       ) : null}
     </div>
   );

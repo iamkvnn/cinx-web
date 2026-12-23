@@ -97,8 +97,8 @@ export function CourseRow({ course, revenue, selected, onSelect, onAction, now }
           <Link to={href} className="-my-[2.5px] block truncate text-sm font-semibold leading-6 text-fg hover:underline focus-visible:underline focus-visible:outline-none">
             {course.title}
           </Link>
-          <p className="m-0 mt-1 line-clamp-2 text-[12.5px] font-normal leading-normal text-fg-subtle group-focus-within:hidden group-hover:hidden">{course.description}</p>
-          <span className="-ml-2 mt-0.5 hidden items-center gap-0.5 group-focus-within:flex group-hover:flex">
+          <p className="m-0 mt-1 line-clamp-2 text-[12.5px] font-normal leading-normal text-fg-subtle group-focus-within:hidden group-hover:hidden group-has-[[aria-expanded=true]]:hidden">{course.description}</p>
+          <span className="-ml-2 mt-0.5 hidden items-center gap-0.5 group-focus-within:flex group-hover:flex group-has-[[aria-expanded=true]]:flex">
             <Link to={`/instructor/courses/edit/${course.id}`} aria-label={t(editor ? "courses.hover.editContent" : "courses.hover.edit")} title={t(editor ? "courses.hover.editContent" : "courses.hover.edit")} className={icon}>
               <Pencil aria-hidden />
             </Link>
@@ -117,6 +117,9 @@ export function CourseRow({ course, revenue, selected, onSelect, onAction, now }
       </span>
       <span role="cell" className="min-w-0">
         <CourseStatusGlyph lifecycle={course.lifecycle} withLabel />
+        {course.lifecycle === "LIVE" && course.hasPendingChanges ? (
+          <small className="mt-1 block whitespace-nowrap pl-5 text-xs font-semibold leading-tight text-warn-strong">{t("courses.draftPending")}</small>
+        ) : null}
         {owner ? <small className="mt-[5px] block pl-[21px] text-xs font-normal leading-tight text-fg-subtle">{owner}</small> : null}
       </span>
       <span role="cell" className="min-w-0">

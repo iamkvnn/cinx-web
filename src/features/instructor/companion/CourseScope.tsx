@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AssistantApi } from "@/shared/api/endpoints/assistant-api";
-import { AGENT_SESSION_KEY, OutlinePlanCard, useAgentStore, type AgentChatCompanion, type useAssistantTurn } from "@/features/assistant";
+import { OutlinePlanCard, useAgentStore, type AgentChatCompanion, type useAssistantTurn } from "@/features/assistant";
+import { selectUserId, useAuthStore } from "@/features/auth";
 import { isPreviewFrame, previewProposal } from "@/shared/config/preview";
 import type { AssistantCardReply, AssistantContextRef } from "@/shared/types";
 import { ArtifactLayer } from "./ArtifactPanel";
@@ -11,6 +11,7 @@ import { Start } from "./Start";
 import { useCompanion } from "./store";
 import { useAskFromRoute } from "./style/use-ask-from-route";
 import { useCompanionCourse } from "./use-course";
+import { useRestoredBuild } from "./use-restored-build";
 import { useSignals } from "./use-signals";
 
 /** What a preview frame's flags say the conversation looks like: its fixture session (`dev/fixtures/assistant-companion.ts`). */
@@ -18,14 +19,6 @@ function previewSession(): string | null {
   if (!import.meta.env.DEV || !isPreviewFrame()) return null;
   const state = ["style-options", "style-changed", "done", "building", "permit", "draft", "writing", "course", "plan", "q2", "ask"].find((s) => previewProposal(`co-${s}`));
   return state ? `s-co-${state}` : null;
-}
-
-function hasStoredSession(): boolean {
-  try {
-    return Boolean(window.sessionStorage.getItem(AGENT_SESSION_KEY));
-  } catch {
-    return false;
-  }
 }
 
 /** What the dock swaps into `AgentChat` while a course is in context. */
@@ -61,7 +54,11 @@ export function CourseScope({ turn, courseId, lessonId, pendingAsk, phone, colum
   const { lessons, row } = useCompanionCourse(id);
   const signals = useSignals(turn.turns, turn.running, id, lessonId);
   const prefill = useCompanion((s) => s.prefill);
+  const userId = useAuthStore(selectUserId);
   const permit = useCompanion((s) => s.permit);
+  // A local confirmation belongs only to the open editor and conversation.
+  useEffect(() => () => useCompanion.getState().clearPermit(), [userId, courseId, lessonId, turn.sessionId]);
+  useRestoredBuild(courseId, lessonId, turn.sessionId);
   const artLeft = useCompanion((s) => s.artLeft);
   const [asked, setAsked] = useState<{ id: number; text: string; lessonId: string | undefined } | null>(null);
   useAskFromRoute(on);
@@ -69,23 +66,12 @@ export function CourseScope({ turn, courseId, lessonId, pendingAsk, phone, colum
   // a question about a lesson just opened is sent once the page context names it
   const local = asked && (!asked.lessonId || asked.lessonId === lessonId) ? asked : null;
 
-  // the conversation the dock holds goes on; with none, the course's latest one lives on the server
-  const { openSession, sessionId } = turn;
+  // AgentDock restores live sessions. Fixtures only exist in preview frames.
+  const { openSession } = turn;
   useEffect(() => {
-    if (!on) return;
+    if (!on || !import.meta.env.DEV || !isPreviewFrame()) return;
     const fixture = previewSession();
-    if (import.meta.env.DEV && isPreviewFrame()) {
-      if (fixture) openSession(fixture).catch(() => undefined);
-      return;
-    }
-    if (sessionId || hasStoredSession()) return;
-    const controller = new AbortController();
-    AssistantApi.sessions({ placement: "instructor_course", courseId: id, limit: 1, signal: controller.signal })
-      .then(({ items }) => (items[0] ? openSession(items[0].id) : undefined))
-      .catch(() => undefined);
-    return () => controller.abort();
-    // only on entering a course: a later session id must not refetch
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (fixture) openSession(fixture).catch(() => undefined);
   }, [on, id, openSession]);
 
   // one writing progress for the panel, the banner and the cards: the draft's own count
@@ -126,7 +112,8 @@ export function CourseScope({ turn, courseId, lessonId, pendingAsk, phone, colum
           ),
           renderAction: (action) =>
             action.type === "course.add_outline" ? <OutlinePlanCard key={action.id} action={action} onRevise={(title) => useCompanion.getState().ask(t("companion.reviseQuote", { title }))} /> : undefined,
-          tail: permit ? <BuildFlow key={permit.id} courseId={id} permission={permit} since={new Date(permit.id).toISOString()} local /> : null,
+          tailRequestId: permit?.courseId === id ? permit.id : undefined,
+          tail: permit?.courseId === id ? <BuildFlow key={permit.id} courseId={id} permission={permit} local={permit} /> : null,
           aboveComposer: <ChangesTray turns={turn.turns} lessonId={lessonId} courseId={id} />,
         },
       }

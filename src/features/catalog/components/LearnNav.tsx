@@ -110,8 +110,9 @@ export function LearnNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-nav border-b border-line bg-surface/90 font-learn backdrop-blur-md backdrop-saturate-150 [view-transition-name:learn-nav]">
-        <div className="flex h-16 items-center gap-2 px-4 md:gap-3 md:px-6 lg:gap-4 xl:gap-5 xl:px-8">
+      {/* the bar adapts to its own width, not the screen's: a docked CozX column takes 360 to 580px of it */}
+      <header className="@container/nav sticky top-0 z-nav border-b border-line bg-surface/90 font-learn backdrop-blur-md backdrop-saturate-150 [view-transition-name:learn-nav]">
+        <div className="flex h-16 items-center gap-2 px-4 md:gap-3 md:px-6 lg:gap-4 xl:gap-5 xl:px-8 @max-5xl/nav:gap-2 @max-5xl/nav:px-4">
           <LearnMark compact={Boolean(collapsed)} />
           {/* a phone shows the scrolled-away page title in place of the wordmark */}
           {collapsed ? (
@@ -119,7 +120,7 @@ export function LearnNav() {
           ) : null}
           {/* a guest has Khám phá first; a learner gets it after Trang chủ, in the links below */}
           {user ? null : <Tab to="/courses" end>{t("nav.explore")}</Tab>}
-          <form onSubmit={search} role="search" className="flex h-10.5 min-w-37.5 max-w-75 flex-1 items-center gap-2 rounded-md bg-soft px-3.5 max-lg:hidden">
+          <form onSubmit={search} role="search" className={cn("flex h-10.5 min-w-37.5 max-w-75 flex-1 items-center gap-2 rounded-md bg-soft px-3.5 max-lg:hidden", user && "@max-5xl/nav:hidden")}>
             <button type="submit" aria-label={t("nav.searchPlaceholder")} className="-m-2 grid size-8 shrink-0 place-items-center rounded-lg text-fg-subtle hover:text-fg"><Search className="size-4" /></button>
             <input
               value={query}
@@ -132,10 +133,11 @@ export function LearnNav() {
               <Kbd>{modKeyLabel} K</Kbd>
             </button>
           </form>
-          <nav className={cn("flex items-center max-md:hidden", user ? "gap-3.5 lg:gap-5" : "gap-5")}>
+          <nav className={cn("flex items-center whitespace-nowrap max-md:hidden", user ? "gap-3.5 lg:gap-5 @max-5xl/nav:gap-3" : "gap-5")}>
             {user ? (
               <>
-                <Tab to="/" end>{t("nav.home")}</Tab>
+                {/* the logo already leads home */}
+                <Tab to="/" end className="@max-4xl/nav:hidden">{t("nav.home")}</Tab>
                 <Tab to="/courses" end>{t("nav.explore")}</Tab>
                 <Tab to="/my-learning" alsoAt="/week">{t("nav.myLearning")}</Tab>
                 <Tab to="/learning-paths">{t("nav.paths")}</Tab>
@@ -152,12 +154,12 @@ export function LearnNav() {
             <span className="flex-1" />
           )}
           {user && streak.data?.currentStreak ? (
-            <span title={t("nav.streakTitle")} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-pop-subtle px-3 text-sm font-extrabold text-on-pop max-lg:hidden">
+            <span title={t("nav.streakTitle")} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-pop-subtle px-3 text-sm font-extrabold text-on-pop max-lg:hidden @max-6xl/nav:hidden">
               <Flame aria-hidden className="size-4" />
               {t("nav.streakDays", { n: streak.data.currentStreak })}
             </span>
           ) : null}
-          <SearchSheet onSearch={goSearch} commands={user ? commands : undefined} label={t("nav.search")} title={t("nav.searchTitle")} placeholder={t("nav.searchPlaceholder")} submitLabel={t("nav.searchGo")} className={user ? "lg:hidden" : "max-md:hidden lg:hidden"} />
+          <SearchSheet onSearch={goSearch} commands={user ? commands : undefined} label={t("nav.search")} title={t("nav.searchTitle")} placeholder={t("nav.searchPlaceholder")} submitLabel={t("nav.searchGo")} className={user ? "lg:hidden @max-5xl/nav:inline-flex" : "max-md:hidden lg:hidden"} />
           <Link to="/cart" aria-label={t("nav.cart")} className="relative grid size-10 min-w-10 shrink-0 place-items-center rounded-xl text-fg-muted hover:bg-soft">
             <ShoppingCart className="size-5" />
             {counts.cartCount > 0 ? (

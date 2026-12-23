@@ -62,7 +62,7 @@ export function PersonMenu({ trigger, align = "end", ...items }: ItemsProps & { 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent align={align} className="w-60"><PersonItems {...items} /></DropdownMenuContent>
+      <DropdownMenuContent align={align} className="z-float w-60"><PersonItems {...items} /></DropdownMenuContent>
     </DropdownMenu>
   );
 }
@@ -74,7 +74,7 @@ export function PersonMenuAt({ pick, onClose, onReport, host, friend }: { pick: 
       <DropdownMenuTrigger asChild>
         <span aria-hidden className="pointer-events-none fixed size-px" style={{ left: pick?.at.x ?? 0, top: pick?.at.y ?? 0 }} />
       </DropdownMenuTrigger>
-      {pick && <DropdownMenuContent align="start" className="w-60"><PersonItems person={pick.person} onReport={onReport} host={host} friend={friend} /></DropdownMenuContent>}
+      {pick && <DropdownMenuContent align="start" className="z-float w-60"><PersonItems person={pick.person} onReport={onReport} host={host} friend={friend} /></DropdownMenuContent>}
     </DropdownMenu>
   );
 }

@@ -115,6 +115,7 @@ export function WorkspaceE(props: Props) {
       machineButton={<MachineButton s={s} onClick={openMachine} active={showPanel} />}
       initialFocus={FOCUS[ws.tab]}
     >
+      <>
       {ws.tab === "statement" ? (
         <div data-s3-scroller className="min-h-0 flex-1 overflow-y-auto bg-canvas scrollbar-thin"><StatementOnly s={s} /></div>
       ) : (
@@ -162,6 +163,7 @@ export function WorkspaceE(props: Props) {
           )}
         </div>
       )}
+      </>
     </Shell>
   );
 }

@@ -5,6 +5,7 @@ import { useNow } from "@/features/instructor/lib/use-now";
 import { btn } from "../../../../ui/classes";
 import { StudioDialog } from "../../../../ui/StudioDialog";
 import { Kbd } from "../../../ui/Kbd";
+import { ProjectAiButton } from "../cozx/buttons";
 import { inCode, isTyping } from "../s3/model";
 import { LiveLine, ReleaseButton, VersionList, Versions } from "../s3/Status";
 import { CheckChip, IssueList } from "./Status";
@@ -94,6 +95,12 @@ export function Shell({ s, lessonTitle, wide, check, issues, ready, block, relea
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-5 py-2.5 max-sm:px-4">
           {wide && !blank ? lead : null}
           <CheckChip check={check} issues={issues} next={next} onJump={wide ? onJump : undefined} onRetry={() => void s.flush()} />
+          {wide ? (
+            <>
+              <ProjectAiButton s={s} mode="draft" />
+              <ProjectAiButton s={s} mode="fix" />
+            </>
+          ) : null}
           <LiveLine s={s} className="max-sm:hidden" />
           <span className="ml-auto flex items-center gap-x-3">
             {s.locked || !wide || blank ? null : (
@@ -108,26 +115,32 @@ export function Shell({ s, lessonTitle, wide, check, issues, ready, block, relea
             <ReleaseButton s={s} ready={ready} block={block} open={releaseOpen} onOpenChange={onReleaseOpen} />
           </span>
         </div>
-        {!wide ? (
-          <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto bg-canvas p-4 scrollbar-thin">
-            <p className="m-0 flex items-start gap-2 text-sm text-fg-muted">
-              <MonitorSmartphone aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
-              {t("editor.labProject.workspace.narrow")}
-            </p>
-            <section aria-label={t("editor.lab.workspace.status")} className="rounded-md border border-line bg-surface p-1.5">
-              <h3 className="m-0 px-2.5 pb-1 pt-1.5 text-xs font-semibold text-fg-subtle">{issues.length ? t("editor.lab.chip.before", { version: next }) : t("editor.lab.workspace.status")}</h3>
-              {issues.length ? <IssueList issues={issues} /> : (
-                <p className="m-0 flex items-center gap-2 px-2.5 py-2 text-sm"><CircleCheck aria-hidden className="size-4 text-ok" />{ready ? t("editor.lab.workspace.ready", { version: next }) : (block ?? check.text)}</p>
-              )}
-              <p className="m-0 border-t border-line px-2.5 pb-1.5 pt-2"><LiveLine s={s} /></p>
-            </section>
-            <section aria-label={t("editor.lab.versions.label")} className="rounded-md border border-line bg-surface p-1.5">
-              <h3 className="m-0 px-2.5 pb-1 pt-1.5 text-xs font-semibold text-fg-subtle">{t("editor.lab.versions.label")}</h3>
-              <VersionList s={s} now={now} />
-            </section>
-          </div>
-        ) : children}
+        {!wide ? <NarrowView s={s} issues={issues} ready={ready} block={block} check={check} next={next} now={now} /> : children}
       </div>
     </StudioDialog>
+  );
+}
+
+/** Below md there is no room for the editors: what blocks a release, and the versions. */
+function NarrowView({ s, issues, ready, block, check, next, now }: Pick<ShellProps, "s" | "issues" | "ready" | "block" | "check"> & { next: number; now: ReturnType<typeof useNow> }) {
+  const { t } = useTranslation("studio");
+  return (
+    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto bg-canvas p-4 scrollbar-thin">
+      <p className="m-0 flex items-start gap-2 text-sm text-fg-muted">
+        <MonitorSmartphone aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
+        {t("editor.labProject.workspace.narrow")}
+      </p>
+      <section aria-label={t("editor.lab.workspace.status")} className="rounded-md border border-line bg-surface p-1.5">
+        <h3 className="m-0 px-2.5 pb-1 pt-1.5 text-xs font-semibold text-fg-subtle">{issues.length ? t("editor.lab.chip.before", { version: next }) : t("editor.lab.workspace.status")}</h3>
+        {issues.length ? <IssueList issues={issues} /> : (
+          <p className="m-0 flex items-center gap-2 px-2.5 py-2 text-sm"><CircleCheck aria-hidden className="size-4 text-ok" />{ready ? t("editor.lab.workspace.ready", { version: next }) : (block ?? check.text)}</p>
+        )}
+        <p className="m-0 border-t border-line px-2.5 pb-1.5 pt-2"><LiveLine s={s} /></p>
+      </section>
+      <section aria-label={t("editor.lab.versions.label")} className="rounded-md border border-line bg-surface p-1.5">
+        <h3 className="m-0 px-2.5 pb-1 pt-1.5 text-xs font-semibold text-fg-subtle">{t("editor.lab.versions.label")}</h3>
+        <VersionList s={s} now={now} />
+      </section>
+    </div>
   );
 }

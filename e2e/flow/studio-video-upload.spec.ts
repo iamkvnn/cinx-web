@@ -15,16 +15,16 @@ test("TC-STU-02-02 a file that is not a video is refused at once, with the wrong
   api.done();
 });
 
-test("TC-STU-02-02.1 an MKV passes the browser's type check and is refused by the server when its upload URL is asked", async ({ page }) => {
-  const api = await openLesson(page, (a) => a.on("GET", "/courses/upload/presigned-url", problem(400, "CONTENT_TYPE_NOT_ALLOWED", "video/x-matroska is not allowed")));
+test("TC-STU-02-02.1 a video the browser accepts but the server refuses is reported as a failed upload", async ({ page }) => {
+  const api = await openLesson(page, (a) => a.on("GET", "/courses/upload/presigned-url", problem(400, "CONTENT_TYPE_NOT_ALLOWED", "video/mp4 is not allowed")));
   await expect(page.getByText("Kéo video vào đây hoặc chọn tệp")).toBeVisible();
 
-  await page.locator('input[type="file"]').first().setInputFiles({ name: "lecture.mkv", mimeType: "video/x-matroska", buffer: Buffer.from("mkv-bytes") });
+  await page.locator('input[type="file"]').first().setInputFiles({ name: "lecture.mp4", mimeType: "video/mp4", buffer: Buffer.from("mp4-bytes") });
 
   // the tray also says "mạng bị ngắt ở 0%" here, though the server refused the request: recorded as a wording defect
   await expect(page.getByText("Tải lên không thành công", { exact: true })).toBeVisible();
   expect(api.to("GET", "/courses/upload/presigned-url")).toHaveLength(1);
-  expect(api.to("GET", "/courses/upload/presigned-url")[0].query.get("contentType")).toBe("video/x-matroska");
-  expect(api.to("GET", "/courses/upload/presigned-url")[0].query.get("fileName")).toBe("lecture.mkv");
+  expect(api.to("GET", "/courses/upload/presigned-url")[0].query.get("contentType")).toBe("video/mp4");
+  expect(api.to("GET", "/courses/upload/presigned-url")[0].query.get("fileName")).toBe("lecture.mp4");
   api.done();
 });

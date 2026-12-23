@@ -4,15 +4,20 @@ import { cn } from "@/shared/lib/utils";
 
 type InlineRule = (text: string) => React.ReactNode[];
 
-/** `[title](url)` to a page of this app becomes a link; any other address stays as written, since answers are model output. */
+/** `[title](url)` to a page of this app becomes a link; any other address stays as written, since answers are model output.
+ * A policy's address names the public site, so its path is opened in the app whichever address the app runs at. */
 function withLinks(text: string, prefix: string): (string | React.ReactElement)[] {
-  return text.split(/(\[[^[\]\n]+\]\([^()\s]+\))/g).map((sub, n) => {
+  // Replies stored before course cards often contain a standalone catalog URL.
+  return text.split(/(\[[^[\]\n]+\]\([^()\s]+\)|(?:^|(?<=\s))https?:\/\/[^\s/]+\/courses\/[\w-]+\/?(?=\s|$|[.,!?]))/g).map((sub, n) => {
     const match = /^\[([^[\]]+)\]\(([^()\s]+)\)$/.exec(sub);
-    const url = match && URL.parse(match[2], window.location.origin);
-    if (!match || url?.origin !== window.location.origin) return sub;
+    if (!match && n % 2 === 0) return sub;
+    let url: URL;
+    try { url = new URL(match?.[2] ?? sub, window.location.origin); } catch { return sub; }
+    const policy = /^\/policies\/[\w-]+\/?$/.test(url.pathname);
+    if ((url.origin !== window.location.origin && !policy) || !/^https?:$/.test(url.protocol) || url.pathname.startsWith("//")) return sub;
     return (
       <Link key={`${prefix}-${n}`} to={url.pathname + url.search + url.hash} className="font-bold text-brand underline underline-offset-2">
-        {match[1]}
+        {match?.[1] ?? sub}
       </Link>
     );
   });
@@ -66,6 +71,57 @@ function parseInline(text: string, extra?: InlineRule): React.ReactNode[] {
   );
 }
 
+function tableCells(line: string): string[] {
+  const cells = [""];
+  let code = false;
+  const row = line.trim();
+  for (let i = 0; i < row.length; i++) {
+    const ch = row[i];
+    if (ch === "\\" && row[i + 1] === "|") {
+      cells[cells.length - 1] += row[++i];
+    } else if (ch === "|" && !code) {
+      cells.push("");
+    } else {
+      if (ch === "\x60") code = !code;
+      cells[cells.length - 1] += ch;
+    }
+  }
+  if (row.startsWith("|")) cells.shift();
+  if (row.endsWith("|") && cells.at(-1) === "") cells.pop();
+  return cells.map((value) => value.trim());
+}
+
+function readTable(lines: string[], start: number, inline: InlineRule) {
+  if (!lines[start].includes("|") || !lines[start + 1]?.includes("|")) return;
+  const titles = tableCells(lines[start]);
+  const separators = tableCells(lines[start + 1]);
+  if (titles.length < 2 || titles.length !== separators.length || !separators.every((v) => /^:?-+:?$/.test(v))) return;
+  const align = separators.map((v) => v.endsWith(":") ? (v.startsWith(":") ? "text-center" : "text-right") : "text-left");
+  const rows: string[][] = [];
+  let end = start + 2;
+  while (lines[end]?.includes("|")) {
+    const row = tableCells(lines[end]);
+    if (row.length > titles.length || (row.length < 2 && !lines[end].trimStart().startsWith("|"))) break;
+    rows.push(row);
+    end++;
+  }
+  const cell = (value: string) => inline(value.replace(/<br\s*\/?>/gi, "\n"));
+  return { end, node: (
+    <div key={start} tabIndex={0} className="max-w-full scrollbar-thin overflow-x-auto rounded-xl border border-slate-200">
+      <table className="w-full border-collapse whitespace-pre-line text-xs leading-5 [&_th]:min-w-20 [&_th]:p-2 [&_td]:p-2 [&_td]:align-top">
+        <thead className="bg-slate-100"><tr>
+          {titles.map((title, i) => <th key={i} scope="col" className={align[i]}>{cell(title)}</th>)}
+        </tr></thead>
+        <tbody>{rows.map((row, n) => (
+          <tr key={n} className="border-t border-slate-200 even:bg-slate-50">
+            {titles.map((_, i) => <td key={i} className={align[i]}>{cell(row[i] ?? "")}</td>)}
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  ) };
+}
+
 function parseMarkdown(text: string, extra?: InlineRule): React.ReactNode[] {
   if (!text) return [];
   const inline = (line: string) => parseInline(line, extra);
@@ -89,10 +145,17 @@ function parseMarkdown(text: string, extra?: InlineRule): React.ReactNode[] {
       );
     }
 
+    let consumed = 0;
     const lines = part.split("\n");
     return (
       <div key={`block-${idx}`} className="space-y-2">
         {lines.map((line, lIdx) => {
+          if (lIdx < consumed) return null;
+          const table = readTable(lines, lIdx, inline);
+          if (table) {
+            consumed = table.end;
+            return table.node;
+          }
           const trimmed = line.trim();
 
           // Headings
@@ -137,6 +200,8 @@ function parseMarkdown(text: string, extra?: InlineRule): React.ReactNode[] {
             );
           }
 
+          if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(trimmed)) return <hr key={`hr-${lIdx}`} className="my-3 border-line" />;
+
           if (trimmed === "") {
             return <div key={`empty-${lIdx}`} className="h-1" />;
           }
@@ -162,5 +227,5 @@ interface MarkdownProps {
 export const Markdown = React.memo(function Markdown({ text, inline }: MarkdownProps) {
   const nodes = React.useMemo(() => parseMarkdown(text, inline), [text, inline]);
   if (!text) return null;
-  return <div className="space-y-3">{nodes}</div>;
+  return <div className="min-w-0 max-w-full space-y-3 [overflow-wrap:anywhere]">{nodes}</div>;
 });

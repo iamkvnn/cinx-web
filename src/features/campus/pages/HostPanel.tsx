@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/Tabs";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { cn } from "@/shared/lib/utils";
 import { SLIDES } from "../demo";
+import { useClubLessons } from "../api/clubs";
 import { useMyZoneLessons } from "../api/queries";
 import { LETTERS, SHAPES, TILE } from "../lib/answers";
 import { playbackTime, useLectureDuration } from "../lib/lecture-media";
@@ -26,28 +27,28 @@ const emptyDraft = (): Draft => ({ question: "", options: ["", "", "", ""], answ
 const DEMO_LENGTH = 45 * 60;
 
 /**
- * The zone owner's controls, in one dialog: write and start a quiz game, run the lecture (lesson video, slides,
+ * The controls of a zone's or a club's owner (`clubId`), in one dialog: write and start a quiz game, run the lecture (lesson video, slides,
  * playback), and remove someone. The room enforces the plan; the panel only shows it.
  */
 /**
  * `send` reaches the room online (the host's commands); offline previews leave it out and only show the panel.
  * `tab` is the tab it opens on (the zone's event banner opens the one its event needs).
  */
-export function HostPanel({ open, onClose, snap, quizLeft, lectureHall, send, tab = "quiz", people }: { open: boolean; onClose: () => void; snap: CampusSnapshot | null; quizLeft: number | null; lectureHall: boolean; send?: (type: string, payload?: unknown) => void; tab?: "quiz" | "lecture" | "people"; people?: ComponentProps<typeof RoomRoster> }) {
+export function HostPanel({ clubId, open, onClose, snap, quizLeft, lectureHall, send, tab = "quiz", people }: { clubId?: string; open: boolean; onClose: () => void; snap: CampusSnapshot | null; quizLeft: number | null; lectureHall: boolean; send?: (type: string, payload?: unknown) => void; tab?: "quiz" | "lecture" | "people"; people?: ComponentProps<typeof RoomRoster> }) {
   const { t } = useTranslation("campus");
   // kept here, above the tabs and the dialog, so a half-written game survives both
   const [drafts, setDrafts] = useState<Draft[]>(() => [emptyDraft()]);
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent size="lg" title={t("host.title")} description={t("host.hint")}>
+      <DialogContent size="lg" title={t(clubId ? "host.titleClub" : "host.title")} description={t("host.hint")}>
         <Tabs defaultValue={tab} className="min-w-0">
           <TabsList look="line">
             <TabsTrigger value="quiz">{t("host.tabQuiz")}</TabsTrigger>
             <TabsTrigger value="lecture">{t("host.tabLecture")}{!lectureHall && <Lock aria-hidden className="size-3.5" />}</TabsTrigger>
             <TabsTrigger value="people">{t("host.tabPeople")}{snap && snap.online > 1 ? <Badge size="sm">{snap.online - 1}</Badge> : null}</TabsTrigger>
           </TabsList>
-          <TabsContent value="quiz" className="pt-4"><QuizTab drafts={drafts} setDrafts={setDrafts} snap={snap} left={quizLeft} onDone={onClose} send={send} /></TabsContent>
-          <TabsContent value="lecture" className="min-w-0 pt-4"><LectureTab snap={snap} allowed={lectureHall} send={send} /></TabsContent>
+          <TabsContent value="quiz" className="pt-4"><QuizTab daily={!!clubId} drafts={drafts} setDrafts={setDrafts} snap={snap} left={quizLeft} onDone={onClose} send={send} /></TabsContent>
+          <TabsContent value="lecture" className="min-w-0 pt-4"><LectureTab clubId={clubId} snap={snap} allowed={lectureHall} send={send} /></TabsContent>
           <TabsContent value="people" className="pt-4"><PeopleTab people={people} /></TabsContent>
         </Tabs>
       </DialogContent>
@@ -55,7 +56,7 @@ export function HostPanel({ open, onClose, snap, quizLeft, lectureHall, send, ta
   );
 }
 
-function QuizTab({ drafts, setDrafts, snap, left, onDone, send }: { drafts: Draft[]; setDrafts: Dispatch<SetStateAction<Draft[]>>; snap: CampusSnapshot | null; left: number | null; onDone: () => void; send?: (type: string, payload?: unknown) => void }) {
+function QuizTab({ daily, drafts, setDrafts, snap, left, onDone, send }: { daily: boolean; drafts: Draft[]; setDrafts: Dispatch<SetStateAction<Draft[]>>; snap: CampusSnapshot | null; left: number | null; onDone: () => void; send?: (type: string, payload?: unknown) => void }) {
   const { t } = useTranslation("campus");
   const confirm = useConfirmStore((s) => s.confirm);
   const out = left !== null && left <= 0;
@@ -108,7 +109,7 @@ function QuizTab({ drafts, setDrafts, snap, left, onDone, send }: { drafts: Draf
       </ol>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" size="sm" disabled={drafts.length >= MAX_QUESTIONS} onClick={() => setDrafts((list) => [...list, emptyDraft()])}><Plus aria-hidden />{t("host.add")}</Button>
-        <span className={cn("ml-auto text-xs", out ? "font-semibold text-bad-strong" : "text-fg-muted")}>{out ? t("host.quizOut") : left === null ? null : t("host.quizLeft", { n: left })}</span>
+        <span className={cn("ml-auto text-xs", out ? "font-semibold text-bad-strong" : "text-fg-muted")}>{out ? t(daily ? "host.quizOutClub" : "host.quizOut") : left === null ? null : t(daily ? "host.quizLeftClub" : "host.quizLeft", { n: left })}</span>
         <Button variant="tactile" disabled={!ready || out || running} onClick={() => {
           // the HUD says "started" once the room runs it, or why the room refused
           send?.("quiz:start", { questions: drafts.map((d) => ({ question: d.question.trim(), options: d.options.map((o) => o.trim()), answer: d.answer })) });
@@ -119,125 +120,169 @@ function QuizTab({ drafts, setDrafts, snap, left, onDone, send }: { drafts: Draf
   );
 }
 
-function LectureTab({ snap, allowed, send }: { snap: CampusSnapshot | null; allowed: boolean; send?: (type: string, payload?: unknown) => void }) {
+function LectureTab({ clubId, snap, allowed, send }: { clubId?: string; snap: CampusSnapshot | null; allowed: boolean; send?: (type: string, payload?: unknown) => void }) {
   const { t } = useTranslation("campus");
-  const lessonsQ = useMyZoneLessons(allowed);
+  // a zone lectures from the courses its host teaches, a club from the ones its owner holds
+  const zoneQ = useMyZoneLessons(allowed && !clubId);
+  const clubQ = useClubLessons(clubId ?? "", allowed && !!clubId);
+  const lessonsQ = clubId ? clubQ : zoneQ;
   // "course:lesson", the pair `lecture:start` takes
   const lessons = (lessonsQ.data?.courses ?? []).flatMap((c) => c.lessons.map((l) => ({ id: `${c.courseId}:${l.lessonId}`, label: `${c.title} · ${l.title}` })));
   const [picked, setLesson] = useState<string | null>(null);
   const lesson = picked ?? lessons[0]?.id ?? "";
   // the sample slides are an offline demo; online a lecture plays the lesson video
   const slides = send ? [] : SLIDES;
-  // online the room says what runs (a refused start never shows as live, a click shows once the room has it); offline
-  // the panel plays a demo of its own
-  const [demo, setDemo] = useState(() => {
-    const shown = previewProposal("cmp-hostlecture");
-    return { live: shown, playing: true, position: shown ? 754 : 0, slide: 0 };
-  });
-  const room = snap?.lecture;
-  const live = send ? !!room?.live : demo.live;
-  const playing = send ? !!room?.playing : demo.playing;
-  const position = send ? (room?.position ?? 0) : demo.position;
-  const slide = send ? (room?.slide ?? 0) : demo.slide;
-  const hasVideo = send ? !!room?.videoUrl : true;
-  // known once a lecture panel has loaded the video's metadata; the room does not send it
-  const duration = useLectureDuration(room?.videoUrl ?? "") ?? (send ? null : DEMO_LENGTH);
-  // where the slider is while it is dragged; the room hears only where it is let go
-  const [scrub, setScrub] = useState<number | null>(null);
+  const lecture = useLecture(snap, send);
+  const { live, slide, setSlide } = lecture;
   const setLive = (on: boolean) => {
-    setDemo((d) => ({ ...d, live: on }));
-    if (!on) return send?.("lecture:end");
+    if (!on) return lecture.end();
     const [courseId, lessonId] = lesson.split(":");
-    send?.("lecture:start", { title: lessons.find((l) => l.id === lesson)?.label ?? "", courseId, lessonId });
+    lecture.start({ title: lessons.find((l) => l.id === lesson)?.label ?? "", courseId, lessonId });
   };
-  const setPlaying = (on: boolean) => {
-    setDemo((d) => ({ ...d, playing: on }));
-    send?.("lecture:control", { playing: on });
-  };
-  const seek = (to: number) => {
-    const at = Math.round(Math.max(0, duration ? Math.min(duration, to) : to));
-    setDemo((d) => ({ ...d, position: at }));
-    send?.("lecture:control", { position: at });
-  };
-  const setSlide = (i: number) => {
-    setDemo((d) => ({ ...d, slide: i }));
-    send?.("lecture:control", { slide: i });
-  };
-  const commitScrub = () => {
-    if (scrub !== null) seek(scrub);
-    setScrub(null);
-  };
-  if (!allowed) {
-    return (
-      <div className="flex items-center gap-3 rounded-md bg-pop-subtle p-4">
-        <Lock aria-hidden className="size-5 shrink-0 text-on-pop" />
-        <span className="min-w-0 flex-1 text-sm font-semibold text-on-pop">{t("host.lectureLocked")}</span>
-        <Button asChild size="sm" className="bg-ink text-white hover:bg-ink/90"><Link to="/plans?tab=creator">{t("host.upgrade")}</Link></Button>
-      </div>
-    );
-  }
+  if (!allowed) return <LectureLocked clubId={clubId} />;
+  const hintKey = lessonsHint({ error: lessonsQ.isError, empty: !lessonsQ.isPending && !lessons.length, club: !!clubId });
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-      <Field label={t("host.lesson")} hint={lessonsQ.isError ? t("host.lessonsError") : !lessonsQ.isPending && !lessons.length ? t("host.noLessons") : t("host.lessonHint")}>
+      <Field label={t("host.lesson")} hint={t(hintKey)}>
         <Select value={lesson} onValueChange={setLesson} disabled={live || !lessons.length} placeholder={lessonsQ.isPending ? t("host.lessonsLoading") : undefined}>
           {lessons.map((l) => <SelectItem key={l.id} value={l.id}>{l.label}</SelectItem>)}
         </Select>
       </Field>
-      {!!slides.length && <div>
-        <p className="m-0 mb-2 text-sm font-semibold">{t("host.slides")}</p>
-        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-          {slides.map((s, i) => (
-            <li key={s.title} className="shrink-0">
-              <button type="button" onClick={() => setSlide(i)} className={cn("block aspect-video w-32 overflow-hidden rounded-md bg-ink p-2 text-left text-xs text-white", live && slide === i && "ring-2 ring-pop ring-offset-2")}>
-                <span className="line-clamp-3 leading-snug"><span className="text-white/60">{i + 1} </span><b>{s.title}</b></span>
-              </button>
-            </li>
-          ))}
-          <li className="shrink-0">
-            <button type="button" className="grid aspect-video w-32 place-items-center rounded-md bg-soft text-fg-muted hover:text-brand"><span className="grid justify-items-center gap-1 text-xs font-semibold"><ImagePlus aria-hidden className="size-5" />{t("host.upload")}</span></button>
-          </li>
-        </ul>
-      </div>}
+      {!!slides.length && <SlideStrip current={live ? slide : null} onPick={setSlide} />}
       {live ? (
         <div className="grid gap-2 rounded-md bg-soft/70 p-2">
-          {hasVideo ? (
-            <div className="flex min-w-0 items-center gap-1">
-              <Tooltip content={playing ? t("host.pause") : t("host.play")}>
-                <Button size="icon" variant="secondary" aria-label={playing ? t("host.pause") : t("host.play")} onClick={() => setPlaying(!playing)}>{playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
-              </Tooltip>
-              <Tooltip content={t("host.back10")}>
-                <Button size="iconSm" variant="ghost" aria-label={t("host.back10")} disabled={position <= 0} onClick={() => seek(position - 10)}><Rewind aria-hidden /></Button>
-              </Tooltip>
-              <Tooltip content={t("host.ahead10")}>
-                <Button size="iconSm" variant="ghost" aria-label={t("host.ahead10")} disabled={duration !== null && position >= duration} onClick={() => seek(position + 10)}><FastForward aria-hidden /></Button>
-              </Tooltip>
-              <span className="shrink-0 px-1 text-sm font-semibold tabular-nums">
-                {playbackTime(scrub ?? position)}{duration !== null && <span className="font-normal text-fg-muted"> / {playbackTime(duration)}</span>}
-              </span>
-              {duration !== null ? (
-                <input
-                  type="range" min={0} max={Math.floor(duration)} step={1} value={Math.min(scrub ?? position, duration)} aria-label={t("host.seek")}
-                  aria-valuetext={playbackTime(scrub ?? position)}
-                  onChange={(e) => setScrub(Number(e.target.value))}
-                  onPointerUp={commitScrub} onKeyUp={commitScrub} onBlur={commitScrub}
-                  className="h-6 min-w-0 flex-1 cursor-pointer accent-brand"
-                />
-              ) : <span className="min-w-0 flex-1 truncate text-xs text-fg-muted">{t("host.lengthUnknown")}</span>}
-            </div>
-          ) : <p className="m-0 px-1 text-sm text-fg-muted">{t("host.slidesOnly")}</p>}
-          <div className="flex flex-wrap items-center gap-2">
-            {!!slides.length && <>
-              <Tooltip content={t("host.prev")}><Button size="iconSm" variant="ghost" aria-label={t("host.prev")} disabled={slide === 0} onClick={() => setSlide(slide - 1)}><ChevronLeft aria-hidden /></Button></Tooltip>
-              <b className="text-sm tabular-nums">{t("lecture.slide", { n: slide + 1, total: slides.length })}</b>
-              <Tooltip content={t("host.next")}><Button size="iconSm" variant="ghost" aria-label={t("host.next")} disabled={slide === slides.length - 1} onClick={() => setSlide(slide + 1)}><ChevronRight aria-hidden /></Button></Tooltip>
-            </>}
-            <span className="ml-1 inline-flex items-center gap-1 text-sm text-fg-muted"><Hand aria-hidden className="size-4 text-warn" />{t("host.hands", { count: snap?.lecture.hands ?? 0 })}</span>
-            <Button size="sm" variant="dangerSoft" className="ml-auto" onClick={() => setLive(false)}>{t("host.endLecture")}</Button>
-          </div>
+          <LecturePlayer lecture={lecture} />
+          <LectureBar lecture={lecture} slides={slides.length} hands={snap?.lecture.hands ?? 0} onEnd={() => setLive(false)} />
         </div>
       ) : (
         <Button variant="tactile" className="justify-self-end" disabled={!lesson} onClick={() => setLive(true)}><Play aria-hidden />{t("host.startLecture")}</Button>
       )}
+    </div>
+  );
+}
+
+function lessonsHint({ error, empty, club }: { error: boolean; empty: boolean; club: boolean }) {
+  if (error) return "host.lessonsError";
+  if (empty) return club ? "host.noLessonsClub" : "host.noLessons";
+  return club ? "host.lessonHintClub" : "host.lessonHint";
+}
+
+/** The lecture as it stands, and the host's controls: online the room is the truth, offline the panel plays a demo. */
+function useLecture(snap: CampusSnapshot | null, send?: (type: string, payload?: unknown) => void) {
+  const [demo, setDemo] = useState(() => {
+    const shown = previewProposal("cmp-hostlecture");
+    return { live: shown, playing: true, position: shown ? 754 : 0, slide: 0 };
+  });
+  const state = send ? roomState(snap?.lecture) : { ...demo, hasVideo: true };
+  // known once a lecture panel has loaded the video's metadata; the room does not send it
+  const duration = useLectureDuration(snap?.lecture?.videoUrl ?? "") ?? (send ? null : DEMO_LENGTH);
+  // where the slider is while it is dragged; the room hears only where it is let go
+  const [scrub, setScrub] = useState<number | null>(null);
+  const control = (change: { playing?: boolean; position?: number; slide?: number }) => {
+    setDemo((d) => ({ ...d, ...change }));
+    send?.("lecture:control", change);
+  };
+  const seek = (to: number) => control({ position: Math.round(Math.max(0, duration ? Math.min(duration, to) : to)) });
+  return {
+    ...state, duration, scrub, setScrub, seek,
+    setPlaying: (playing: boolean) => control({ playing }),
+    setSlide: (slide: number) => control({ slide }),
+    commitScrub: () => {
+      if (scrub !== null) seek(scrub);
+      setScrub(null);
+    },
+    start: (lecture: { title: string; courseId: string; lessonId: string }) => {
+      setDemo((d) => ({ ...d, live: true }));
+      send?.("lecture:start", lecture);
+    },
+    end: () => {
+      setDemo((d) => ({ ...d, live: false }));
+      send?.("lecture:end");
+    },
+  };
+}
+
+function roomState(room: CampusSnapshot["lecture"] | undefined) {
+  return { live: !!room?.live, playing: !!room?.playing, position: room?.position ?? 0, slide: room?.slide ?? 0, hasVideo: !!room?.hasVideo };
+}
+
+type Lecture = ReturnType<typeof useLecture>;
+
+function LectureLocked({ clubId }: { clubId?: string }) {
+  const { t } = useTranslation("campus");
+  return (
+    <div className="flex items-center gap-3 rounded-md bg-pop-subtle p-4">
+      <Lock aria-hidden className="size-5 shrink-0 text-on-pop" />
+      <span className="min-w-0 flex-1 text-sm font-semibold text-on-pop">{t("host.lectureLocked")}</span>
+      <Button asChild size="sm" className="bg-ink text-white hover:bg-ink/90"><Link to={clubId ? "/plans" : "/plans?tab=creator"}>{t("host.upgrade")}</Link></Button>
+    </div>
+  );
+}
+
+function SlideStrip({ current, onPick }: { current: number | null; onPick: (slide: number) => void }) {
+  const { t } = useTranslation("campus");
+  return (
+    <div>
+      <p className="m-0 mb-2 text-sm font-semibold">{t("host.slides")}</p>
+      <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {SLIDES.map((s, i) => (
+          <li key={s.title} className="shrink-0">
+            <button type="button" onClick={() => onPick(i)} className={cn("block aspect-video w-32 overflow-hidden rounded-md bg-ink p-2 text-left text-xs text-white", current === i && "ring-2 ring-pop ring-offset-2")}>
+              <span className="line-clamp-3 leading-snug"><span className="text-white/60">{i + 1} </span><b>{s.title}</b></span>
+            </button>
+          </li>
+        ))}
+        <li className="shrink-0">
+          <button type="button" className="grid aspect-video w-32 place-items-center rounded-md bg-soft text-fg-muted hover:text-brand"><span className="grid justify-items-center gap-1 text-xs font-semibold"><ImagePlus aria-hidden className="size-5" />{t("host.upload")}</span></button>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+function LecturePlayer({ lecture }: { lecture: Lecture }) {
+  const { t } = useTranslation("campus");
+  const { hasVideo, playing, position, duration, scrub, setScrub, setPlaying, seek, commitScrub } = lecture;
+  if (!hasVideo) return <p className="m-0 px-1 text-sm text-fg-muted">{t("host.slidesOnly")}</p>;
+  return (
+    <div className="flex min-w-0 items-center gap-1">
+      <Tooltip content={playing ? t("host.pause") : t("host.play")}>
+        <Button size="icon" variant="secondary" aria-label={playing ? t("host.pause") : t("host.play")} onClick={() => setPlaying(!playing)}>{playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
+      </Tooltip>
+      <Tooltip content={t("host.back10")}>
+        <Button size="iconSm" variant="ghost" aria-label={t("host.back10")} disabled={position <= 0} onClick={() => seek(position - 10)}><Rewind aria-hidden /></Button>
+      </Tooltip>
+      <Tooltip content={t("host.ahead10")}>
+        <Button size="iconSm" variant="ghost" aria-label={t("host.ahead10")} disabled={duration !== null && position >= duration} onClick={() => seek(position + 10)}><FastForward aria-hidden /></Button>
+      </Tooltip>
+      <span className="shrink-0 px-1 text-sm font-semibold tabular-nums">
+        {playbackTime(scrub ?? position)}{duration !== null && <span className="font-normal text-fg-muted"> / {playbackTime(duration)}</span>}
+      </span>
+      {duration !== null ? (
+        <input
+          type="range" min={0} max={Math.floor(duration)} step={1} value={Math.min(scrub ?? position, duration)} aria-label={t("host.seek")}
+          aria-valuetext={playbackTime(scrub ?? position)}
+          onChange={(e) => setScrub(Number(e.target.value))}
+          onPointerUp={commitScrub} onKeyUp={commitScrub} onBlur={commitScrub}
+          className="h-6 min-w-0 flex-1 cursor-pointer accent-brand"
+        />
+      ) : <span className="min-w-0 flex-1 truncate text-xs text-fg-muted">{t("host.lengthUnknown")}</span>}
+    </div>
+  );
+}
+
+function LectureBar({ lecture, slides, hands, onEnd }: { lecture: Lecture; slides: number; hands: number; onEnd: () => void }) {
+  const { t } = useTranslation("campus");
+  const { slide, setSlide } = lecture;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {slides > 0 && <>
+        <Tooltip content={t("host.prev")}><Button size="iconSm" variant="ghost" aria-label={t("host.prev")} disabled={slide === 0} onClick={() => setSlide(slide - 1)}><ChevronLeft aria-hidden /></Button></Tooltip>
+        <b className="text-sm tabular-nums">{t("lecture.slide", { n: slide + 1, total: slides })}</b>
+        <Tooltip content={t("host.next")}><Button size="iconSm" variant="ghost" aria-label={t("host.next")} disabled={slide === slides - 1} onClick={() => setSlide(slide + 1)}><ChevronRight aria-hidden /></Button></Tooltip>
+      </>}
+      <span className="ml-1 inline-flex items-center gap-1 text-sm text-fg-muted"><Hand aria-hidden className="size-4 text-warn" />{t("host.hands", { count: hands })}</span>
+      <Button size="sm" variant="dangerSoft" className="ml-auto" onClick={onEnd}>{t("host.endLecture")}</Button>
     </div>
   );
 }

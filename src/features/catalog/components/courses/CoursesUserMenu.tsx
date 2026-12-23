@@ -74,7 +74,7 @@ export function CoursesUserMenu({ user }: { user: UserDto }) {
         type="button"
         onClick={() => setIsOpen((value) => !value)}
         onKeyDown={onTriggerKeyDown}
-        className="flex h-12 items-center gap-3 rounded-full border border-line bg-surface p-1 text-left transition hover:border-brand hover:shadow-[0_12px_28px_rgba(67,56,202,0.16)] xl:pr-4"
+        className="flex h-12 items-center gap-3 rounded-full border border-line bg-surface p-1 text-left transition hover:border-brand hover:shadow-[0_12px_28px_rgba(67,56,202,0.16)] xl:pr-4 @max-6xl/nav:pr-1"
         aria-label={t("nav.account", { name })}
         aria-expanded={isOpen}
         aria-haspopup="menu"
@@ -85,7 +85,7 @@ export function CoursesUserMenu({ user }: { user: UserDto }) {
           <span aria-hidden className="absolute inset-0 grid place-items-center text-sm font-extrabold text-brand">{name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join("").toUpperCase()}</span>
           <Image src={avatar} alt={name} fill sizes="40px" className="object-cover" />
         </span>
-        <span className="hidden max-w-[140px] truncate text-sm font-semibold text-fg xl:block">
+        <span className="hidden max-w-[140px] truncate text-sm font-semibold text-fg xl:block @max-6xl/nav:hidden">
           {name}
         </span>
       </button>

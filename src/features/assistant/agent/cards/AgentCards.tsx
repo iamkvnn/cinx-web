@@ -82,8 +82,10 @@ export function QuestionCard({ step, question, options, picked, onPick }: { step
     return (
       <div className="flex items-start gap-2.5 rounded-xl bg-canvas px-3.5 py-2.5 text-sm">
         <MessageCircleQuestion aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
-        <span className="min-w-0 flex-1 text-fg-muted">{question}</span>
-        <b className="shrink-0 font-bold text-fg">{options[picked].label}</b>
+        <div className="min-w-0 flex-1">
+          <span className="block text-fg-muted">{question}</span>
+          <b className="mt-1 block font-bold text-fg">{options[picked].label}</b>
+        </div>
       </div>
     );
   }
@@ -209,7 +211,7 @@ export function TodoCard({ title, items, percent, onStop }: { title: string; ite
               : item.state === "failed" ? <TriangleAlert aria-hidden className="size-3.5 shrink-0 text-bad" />
               : <Circle aria-hidden className="size-3.5 shrink-0 text-line-strong" />}
             <span className={cn("min-w-0 flex-1 truncate", item.state === "doing" && "font-semibold")}>{item.label}</span>
-            {item.note ? <span className="shrink-0 text-xs text-fg-subtle tabular-nums">{item.note}</span> : null}
+            {item.note ? <span title={item.note} className="max-w-[45%] shrink-0 truncate text-xs text-fg-subtle tabular-nums">{item.note}</span> : null}
           </li>
         ))}
       </ul>

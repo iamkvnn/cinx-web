@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { CampusBoardApi } from "@/shared/api/endpoints/campus-board-api";
+import { MyCoursesApi } from "@/shared/api/endpoints/learning-api";
 import { CourseApi } from "@/shared/api/endpoints/course-api";
 import { useToastStore } from "@/shared/stores/toast-store";
 import { useModeration } from "../lib/moderation";
@@ -27,12 +28,15 @@ export interface PendingLesson { courseId: string; lessonId: string }
 
 interface Options {
   /** The zone the viewer is in, for the lessons they may pin; null in a club or the Plaza. */
-  zoneId: string | null;
+  zoneId: string | null; club: boolean;
   /** The viewer hosts the room: they may close any public session and take its pins down. */
   host: boolean;
   pending: PendingLesson | null;
   onPendingDone: () => void;
 }
+
+/** Courses whose lessons a club session can pin; each costs one curriculum read. */
+const CLUB_COURSES = 8;
 
 /**
  * Sessions as the room holds them: what `SessionsHud` shows and the messages its actions send. Null offline, where
@@ -146,7 +150,7 @@ export function useRoomSessions(current: CampusHandle | null, o: Options): (Omit
     }
   }, [pending, handle, listed, sessionId, onPendingDone, t]);
 
-  const lessons = usePinnableLessons(o.zoneId, live && !!session && open);
+  const lessons = usePinnableLessons(o.zoneId, o.club, live && !!session && open);
 
   return useMemo(() => {
     if (!handle?.online) return null;
@@ -190,14 +194,16 @@ export function useRoomSessions(current: CampusHandle | null, o: Options): (Omit
   }, [handle, rows, session, chat, invite, lessons, open, o.host, voice.mic, voice.speaking, voice.toggleMic, t, toast]);
 }
 
-/** The lessons of the zone's courses the viewer holds, read when the session panel first needs them. */
-function usePinnableLessons(zoneId: string | null, enabled: boolean): PinnableLesson[] {
+/** The lessons the viewer holds (in a zone, of its owner's courses), read when the session panel first needs them. */
+function usePinnableLessons(zoneId: string | null, club: boolean, enabled: boolean): PinnableLesson[] {
   const q = useQuery({
-    queryKey: ["campus", "pinnable", zoneId],
-    enabled: enabled && !!zoneId,
+    queryKey: ["campus", "pinnable", club ? "club" : zoneId],
+    enabled: enabled && (club || !!zoneId),
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const courses = ((await CampusBoardApi.zoneCourses(zoneId!)).data ?? []).filter((c) => c.enrolled).slice(0, 4);
+      const courses = club
+        ? ((await MyCoursesApi.list()).data ?? []).slice(0, CLUB_COURSES)
+        : ((await CampusBoardApi.zoneCourses(zoneId!)).data ?? []).filter((c) => c.enrolled).slice(0, 4);
       const outlines = await Promise.all(courses.map(async (c) => ({ c, sections: (await CourseApi.getReadableCurriculum(c.courseId)).data?.sections ?? [] })));
       return outlines.flatMap(({ c, sections }) =>
         sections.flatMap((s) => (s.lessons ?? []).filter((l) => l.id).map((l) => ({

@@ -6,6 +6,7 @@ export type ProblemDetail = {
   title?: string;
   status?: number;
   detail?: string;
+  resetsAt?: string;
   instance?: string;
   code?: string;
   timestamp?: string;

@@ -1,7 +1,7 @@
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
 import { Check, Code, Eye, Lock, PencilLine, RotateCcw, TriangleAlert, Wand } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { markedLines, markerClasses, markerOf } from "@/shared/lib/lab-markers";
+import { insertMarkers, markedLines, markerClasses, markerOf } from "@/shared/lib/lab-markers";
 import { CodeEditor, type CodeEditorHandle } from "@/shared/ui/CodeEditor";
 import type { LabDraftFile } from "@/shared/types/lab-project";
 import { btn } from "../../../../ui/classes";
@@ -16,9 +16,10 @@ import type { LabProjectSession } from "./use-lab-project-studio";
 export type { FileOps } from "./use-file-ops";
 
 /** One code frame: the solution or what the learner sees; the marker lines of an editable file are tinted. */
-export function CodePane({ s, file, view, ops, fill, className, label }: { s: LabProjectSession; file: LabDraftFile; view: FileView; ops: FileOps; /** fill the parent's height and scroll inside */ fill?: boolean; className?: string; label?: string }) {
+export function CodePane({ s, file, view, ops, fill, className, label, editorRef }: { s: LabProjectSession; file: LabDraftFile; view: FileView; ops: FileOps; editorRef?: RefObject<CodeEditorHandle | null>; /** fill the parent's height and scroll inside */ fill?: boolean; className?: string; label?: string }) {
   const { t } = useTranslation("studio");
-  const editor = useRef<CodeEditorHandle>(null);
+  const own = useRef<CodeEditorHandle>(null);
+  const editor = editorRef ?? own;
   const shown = view === "starter" && file.role === "EDITABLE";
   const code = shown ? starterOf(file) : file.solution;
   const readOnly = s.locked || file.role === "STACK" || (shown && !file.starterEdited);
@@ -41,16 +42,22 @@ export function CodePane({ s, file, view, ops, fill, className, label }: { s: La
 }
 
 /** Under the solution of an editable file: how much of it becomes a TODO, or the way to mark it. */
-export function MarkerNote({ file, ops, locked }: { file: LabDraftFile; ops: FileOps; locked: boolean }) {
+export function MarkerNote({ file, editor, locked }: { file: LabDraftFile; editor: RefObject<CodeEditorHandle | null>; locked: boolean }) {
   const { t } = useTranslation("studio");
   const marked = markedLines(file.solution, file.path);
+  // written through the editor, which shows the lines at once and reports the new text back
+  const add = () => {
+    const e = editor.current;
+    if (e) e.setValue(insertMarkers(e.getValue(), markerOf(file.path), e.lineRange()));
+  };
+  if (marked === 0) return <span className="inline-flex items-center gap-1.5 text-xs font-medium text-warn-strong"><TriangleAlert aria-hidden className="size-3.5 text-warn" />{t("editor.labProject.file.markedNone")}</span>;
   if (marked !== null) return <span className="inline-flex items-center gap-1.5 text-xs text-fg-subtle"><Check aria-hidden className="size-3.5 text-ok" />{t("editor.labProject.file.marked", { count: marked })}</span>;
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       <span className="inline-flex items-center gap-1.5 font-medium text-warn-strong"><TriangleAlert aria-hidden className="size-3.5 text-warn" />{t("editor.labProject.file.noMarkers")}</span>
       {locked ? null : (
         <Tip label={t("editor.labProject.file.markersTip", { begin: markerOf(file.path).begin })}>
-          <button type="button" onClick={() => ops.markers(file.path)} className={btn("ghost", "sm")}><Code aria-hidden />{t("editor.labProject.file.addMarkers")}</button>
+          <button type="button" onClick={add} className={btn("ghost", "sm")}><Code aria-hidden />{t("editor.labProject.file.addMarkers")}</button>
         </Tip>
       )}
     </span>

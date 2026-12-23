@@ -16,11 +16,13 @@ export type ScriptKind = "check" | "solve";
 export type Sel = { kind: "setup" } | { kind: "task"; id: string };
 
 /** Where a fix lives: the statement, the settings tab, the setup script, or a task (and its script). */
-export type Target = { kind: "statement" } | { kind: "settings" } | { kind: "setup" } | { kind: "task"; id: string; script?: ScriptKind };
+export type Target = { kind: "statement" } | { kind: "settings" } | { kind: "setup"; section?: "profile" | "scripts" } | { kind: "task"; id: string; script?: ScriptKind };
 
 export interface Issue {
   key: string;
   text: string;
+  /** what the check itself said */
+  detail?: string;
   tone: "bad" | "warn";
   target: Target | null;
 }
@@ -83,7 +85,7 @@ export function issuesOf(s: LabEnvSession, t: T): Issue[] {
     if (i.code === "CHECK_PASSES_BEFORE") out.push({ key: `${i.code}-${id}`, tone: "bad", text: t("editor.labEnv.issue.passesBefore", { name }), target: { kind: "task", id, script: "check" } });
     else if (i.code === "SOLVE_FAILED") out.push({ key: `${i.code}-${id}`, tone: "bad", text: t("editor.labEnv.issue.solveFailed", { name }), target: { kind: "task", id, script: "solve" } });
     else if (i.code === "CHECK_FAILS_AFTER") out.push({ key: `${i.code}-${id}`, tone: "bad", text: t("editor.labEnv.issue.failsAfter", { name }), target: { kind: "task", id, script: "check" } });
-    else if (i.code === "SETUP_FAILED") out.push({ key: i.code, tone: "bad", text: t("editor.labEnv.issue.setupFailed"), target: { kind: "setup" } });
+    else if (i.code === "SETUP_FAILED") out.push({ key: i.code, tone: "bad", text: t("editor.labEnv.issue.setupFailed"), detail: i.detail ?? undefined, target: { kind: "setup", section: "scripts" } });
     else if (i.code === "RUNNER_ERROR") out.push({ key: i.code, tone: "warn", text: t("editor.labEnv.issue.runner"), target: null });
   }
   out.push(...recipeIssues(s, t));

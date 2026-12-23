@@ -1,8 +1,10 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, Crown, Sparkle, Keyboard, Lock, LogOut, Map as MapIcon, MapPin, Maximize2, Send, Sparkles, UserRoundSearch } from "lucide-react";
+import { ArrowLeft, ArrowRight, Crown, Sparkle, Keyboard, Lock, LogOut, Map as MapIcon, MapPin, Maximize2, Send, Sparkles, UserRoundSearch, Tent } from "lucide-react";
 import { Button } from "@/shared/ui/Button";
+import { Dialog, DialogContent } from "@/shared/ui/Dialog";
+import { ClubDirectory } from "../clubs/ClubDirectory";
 import { Kbd } from "@/shared/ui/Kbd";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/Popover";
 import { Tooltip } from "@/shared/ui/Tooltip";
@@ -82,10 +84,15 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
   // the host hears from the room, not from the button: once the game runs, or why the room refused
   const running = snap?.quiz.phase === "question" || snap?.quiz.phase === "reveal";
   // the baseline waits for the first snapshot: a game already running on entry did not just start
-  useOnGrow(!snap ? Infinity : isHost && running ? 1 : 0, () => {
+  // the zone's owner and a club's owner run the room's quiz and lecture
+  const runs = isHost || !!club?.mine;
+  useOnGrow(!snap?.quiz.read ? null : running ? 1 : 0, () => {
+    // asked here, not in the number: learning late that this is your club must not read as a new game
+    if (!runs) return;
     toast(t("host.started"), "success");
     // a game spent one of the month's: the panel's count reloads
     void queries.invalidateQueries({ queryKey: ["campus", "mine"] });
+    void queries.invalidateQueries({ queryKey: ["campus", "clubs", "mine"] });
   });
   const denial = snap?.denied;
   useOnGrow(denial?.n ?? 0, () => {
@@ -100,12 +107,13 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
   const [mapOpen, setMapOpen] = useState(mapOpenAtFirst);
   // a place picked on the map or in a list: walk there or hop there
   const [quick, setQuick] = useState(false);
+  const [clubsOpen, setClubsOpen] = useState(false);
   const [owner, setOwner] = useState(() => previewProposal("cmp-owner"));
   // people: the host's roster and moves, the club's bans, and the report dialog any menu opens
   const viewer = useAuthStore(selectUserId) ?? null;
   const [reporting, setReporting] = useState<CampusPerson | null>(() => (previewProposal("cmp-report") ? PREVIEW_PERSON : null));
   const hostKind = snap?.area !== "zone" ? null : isHost ? "zone" : club?.mine ? "club" : null;
-  const roster = useRoster(handle, (hostPanel && hostKind === "zone") || (owner && hostKind === "club"));
+  const roster = useRoster(handle, (hostPanel && hostKind !== null) || (owner && hostKind === "club"));
   const bans = useBans(handle, owner && hostKind === "club");
   const moves = useHostMoves(handle?.host, hostKind, roster.refresh, handle?.micOf);
   const people = { roster, moves, onReport: setReporting };
@@ -148,10 +156,10 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
   const busiest = busy && places.find((p) => p.id === busy[0]);
   // sessions from the room; the design preview runs them on demo data
   const demoSes = useDemoSessions();
-  const roomSes = useRoomSessions(handle, { zoneId: s?.area === "zone" && !club ? (s.zoneId ?? null) : null, host: isHost || !!club?.mine, pending: pendingLesson, onPendingDone: onPendingLessonDone });
+  const roomSes = useRoomSessions(handle, { zoneId: s?.area === "zone" && !club ? (s.zoneId ?? null) : null, club: !!club, host: isHost || !!club?.mine, pending: pendingLesson, onPendingDone: onPendingLessonDone });
   const ses = demoSes ?? roomSes;
   const activity = s && (s.spot === "arena" || s.spot === "lecture");
-  const docked = !!ses?.open && !activity;
+  const docked = !!ses?.open;
   // the world is not drawn behind a lesson's frame; a rebuilt world (new view) is paused again
   const [covered, setCovered] = useState(false);
   useEffect(() => handle?.setPaused(covered), [handle, covered]);
@@ -177,16 +185,19 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
   const eventSpot = zoneEvent?.kind === "quiz" ? "arena" : zoneEvent?.kind === "lecture" ? "lecture" : null;
   const eventPlace = eventSpot ? places.find((p) => p.id === eventSpot) : undefined;
   const eventAction = !zoneEvent || zoneEvent.kind === "meetup" ? null
-    : isHost ? t(`zoneEvent.host.${zoneEvent.kind}`)
+    : runs ? t(`zoneEvent.host.${zoneEvent.kind}`)
     : s?.spot !== eventSpot && eventPlace ? t(`zoneEvent.go.${zoneEvent.kind}`) : null;
   const actOnEvent = () => {
     if (!zoneEvent || zoneEvent.kind === "meetup") return;
-    if (isHost) return openHost(zoneEvent.kind);
+    if (runs) return openHost(zoneEvent.kind);
     if (eventPlace) walk(eventPlace.go.x, eventPlace.go.z);
   };
   // previews have no video to play: a poster stands in, at a moment of a running lecture
   const demoVideo = previewProposal("cmp-video");
-  const lecture = s && demoVideo ? { ...s.lecture, videoUrl: "demo", playing: true, position: 754 } : s?.lecture;
+  // and one for a viewer who has not bought the lecture's course
+  const demoLocked = previewProposal("cmp-locked");
+  const lecture = s && demoLocked ? { ...s.lecture, locked: true, courseId: "c-demo", courseTitle: "HTML và CSS nền tảng" }
+    : s && demoVideo ? { ...s.lecture, videoUrl: "demo", playing: true, position: 754 } : s?.lecture;
   const closeTip = () => {
     setTipDone(true);
     try {
@@ -244,14 +255,18 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
             {club?.mine && <Button variant="tactile" size="sm" className="bg-ink text-white hover:bg-ink/90" onClick={() => setOwner(true)}><Crown aria-hidden className="text-pop" />{t("hud.clubOwner")}</Button>}
           </span>
         )}
-        {isHost && inZone && (
-          <Button variant="tactile" size="sm" className="pointer-events-auto self-start bg-ink text-white hover:bg-ink/90" onClick={() => openHost()}><Crown aria-hidden className="text-pop" />{t("host.open")}</Button>
+        {runs && inZone && (
+          <Button variant="tactile" size="sm" className="pointer-events-auto self-start bg-ink text-white hover:bg-ink/90" onClick={() => openHost()}><Crown aria-hidden className="text-pop" />{t(club ? "host.openClub" : "host.open")}</Button>
         )}
       </div>
 
       {/* tools */}
       <div className="campus-hud-dim absolute right-4 top-4 flex items-center gap-2 md:right-6 md:top-5">
         <ViewToggle view={view} onView={onView} className="max-sm:hidden" />
+        {/* clubs by name, so joining one does not need the walk to the signpost */}
+        <button type="button" aria-label={t("hud.clubs")} onClick={() => setClubsOpen(true)} className="campus-chunk flex h-11 items-center gap-1.5 px-3 text-sm font-semibold hover:bg-soft">
+          <Tent aria-hidden className="size-4" /><span className="max-md:sr-only">{t("hud.clubs")}</span>
+        </button>
         <div className="campus-chunk flex items-center gap-0.5 p-1">
           <Tooltip content={<span className="flex items-center gap-1.5">{t("hud.quick")}<Kbd>⌘K</Kbd></span>}>
             <button type="button" aria-label={t("hud.quick")} onClick={() => setQuick(true)} className={cn("grid size-9 place-items-center rounded-full text-fg-muted hover:bg-soft hover:text-fg", ses && "max-sm:hidden")}><Sparkle aria-hidden className="size-4" /></button>
@@ -333,8 +348,8 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
       )}
 
       {/* the activity where you stand */}
-      {s && s.spot === "arena" && <QuizCardA snap={s} isHost={isHost} below={!!ses?.session} />}
-      {s && lecture && s.spot === "lecture" && <LectureCardA snap={s} lecture={lecture} handle={handle} isHost={isHost} onHost={() => openHost("lecture")} demo={demoVideo} below={!!ses?.session} />}
+      {s && s.spot === "arena" && <QuizCardA snap={s} isHost={runs} below={!!ses?.session} />}
+      {s && lecture && s.spot === "lecture" && <LectureCardA snap={s} lecture={lecture} handle={handle} isHost={runs} onHost={() => openHost("lecture")} demo={demoVideo} below={!!ses?.session} />}
 
       {/* the interactive place in reach: what E does here */}
       {s?.hotspot && !action && (
@@ -402,6 +417,14 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
           onArchived={() => { setOwner(false); handle?.leaveZone(); }}
         />
       )}
+      <Dialog open={clubsOpen} onOpenChange={setClubsOpen}>
+        <DialogContent size="md" title={t("hud.clubsTitle")} description={t("hud.clubsText")}>
+          <ClubDirectory
+            onEnter={(id) => { setClubsOpen(false); handle?.enterZone(id, clubs.find((c) => c.id === id)?.title); }}
+            onCreate={() => { setClubsOpen(false); onCreateClub(); }}
+          />
+        </DialogContent>
+      </Dialog>
       <HotspotDialog spot={action?.kind === "board" ? null : action} zones={zones} events={events} copy={copy} onCreateClub={() => { onAction(null); onCreateClub(); }} onEnterClub={(c) => { handle?.enterZone(c.id, c.title); onAction(null); }} clubs={clubs} onClose={() => onAction(null)} onWalk={(x, z) => { walk(x, z); onAction(null); }} onEnter={(id) => { handle?.enterZone(id); onAction(null); }} />
       {s && (
         <MapDialog
@@ -428,7 +451,7 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
           onPlaza={() => { setQuick(false); handle?.leaveZone(); }}
         />
       )}
-      {isHost && <HostPanel open={hostPanel} tab={previewProposal("cmp-hostpeople") ? "people" : hostTab} onClose={() => setHostPanel(false)} snap={s} quizLeft={quizLeft} lectureHall={lectureHall} send={handle?.online ? handle.host : undefined} people={people} />}
+      {runs && <HostPanel clubId={club?.id} open={hostPanel} tab={previewProposal("cmp-hostpeople") ? "people" : hostTab} onClose={() => setHostPanel(false)} snap={s} quizLeft={quizLeft} lectureHall={lectureHall} send={handle?.online ? handle.host : undefined} people={people} />}
       <WorldPeople handle={handle} viewer={viewer} moves={moves} onReport={setReporting} />
       <ReportDialog person={reporting} handle={handle} onClose={() => setReporting(null)} />
       <StatusDialog open={statusOpen} onClose={() => setStatusOpen(false)} handle={handle} />
@@ -437,11 +460,12 @@ export function HudA({ snap, handle, view, onView, onLeave, zoneTitle, channel, 
 }
 
 /** Runs `fn` each time `n` grows; the value first seen is the baseline, so nothing fires for what happened before. */
-function useOnGrow(n: number, fn: () => void) {
+function useOnGrow(n: number | null, fn: () => void) {
   const seen = useRef<number | null>(null);
   const fire = useEffectEvent(fn);
   useEffect(() => {
-    if (seen.current !== null && n > seen.current) fire();
+    // null is "not known yet": the next number is only a new starting point
+    if (n !== null && seen.current !== null && n > seen.current) fire();
     seen.current = n;
   }, [n]);
 }
