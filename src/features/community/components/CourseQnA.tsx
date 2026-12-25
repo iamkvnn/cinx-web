@@ -37,13 +37,16 @@ export interface CourseQnAProps {
   compact?: boolean;
   /** After the viewer posted a question. */
   onAsked?: (question: QuestionDto) => void;
+  /** A question named by a link: its thread is shown until `onCloseLinked` drops it. */
+  linkedQuestionId?: string;
+  onCloseLinked?: () => void;
 }
 
 /**
  * A course's Q&A: search, this lesson or the whole course, sort, "awaiting the instructor", ask with similar questions
  * as hints, and a question's thread (answers, their replies, votes, the asker's "helped me", reports).
  */
-export function CourseQnA({ courseId, lessonId, currentUserId, onCount, compact, onAsked }: CourseQnAProps) {
+export function CourseQnA({ courseId, lessonId, currentUserId, onCount, compact, onAsked, linkedQuestionId, onCloseLinked }: CourseQnAProps) {
   const { t, i18n } = useTranslation("player");
   const addToast = useToastStore((s) => s.addToast);
   const [scope, setScope] = useState<"lesson" | "course">(lessonId ? "lesson" : "course");
@@ -57,7 +60,12 @@ export function CourseQnA({ courseId, lessonId, currentUserId, onCount, compact,
   const [busy, setBusy] = useState(false);
   // the open question belongs to the lesson it was opened on; another lesson starts on the list
   const [open, setOpen] = useState<{ q: QuestionDto; lesson?: string } | null>(null);
-  const thread = open && open.lesson === lessonId ? open.q : null;
+  const linked = useQuery({
+    queryKey: ["qna", courseId, "question", linkedQuestionId],
+    enabled: !!linkedQuestionId,
+    queryFn: async () => (await CourseQnAApi.getQuestionById(linkedQuestionId!)).data ?? null,
+  });
+  const thread = (linkedQuestionId ? linked.data : null) ?? (open && open.lesson === lessonId ? open.q : null);
   const [report, setReport] = useState<QnaReportTarget | null>(null);
   const [similarText, setSimilarText] = useState("");
   const lang = i18n.language;
@@ -135,8 +143,12 @@ export function CourseQnA({ courseId, lessonId, currentUserId, onCount, compact,
           courseId={courseId}
           currentUserId={currentUserId}
           compact={compact}
-          onBack={() => setOpen(null)}
-          onQuestion={(q) => { setOpen(q ? { q, lesson: lessonId } : null); void list.refetch(); }}
+          onBack={() => { setOpen(null); onCloseLinked?.(); }}
+          onQuestion={(q) => {
+            setOpen(q ? { q, lesson: lessonId } : null);
+            if (!q) onCloseLinked?.(); else if (linkedQuestionId) void linked.refetch();
+            void list.refetch();
+          }}
           onReport={setReport}
         />
         {reportDialog}

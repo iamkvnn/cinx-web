@@ -3745,6 +3745,8 @@
     "buildingStep": "Scene {{done}}/{{total}}",
     "cancelBuild": "Cancel build",
     "cancelCharge": "Cancelling now charges {{minutes}} min for what is built.",
+    "cancelFree": "Nothing is rendered yet, so cancelling now charges no minutes.",
+    "cancelKeep": "Keep building",
     "buildFailed": "The video could not be built",
     "buildFailedText": "{{minutes}} min returned. The draft is untouched.",
     "exportAgain": "Export again",

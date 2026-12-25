@@ -5,6 +5,7 @@ import { BuildFailure } from "./BuildFailure";
 import { Video } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ChangeCard, CardAction, PermissionCard, PlanCard, QuestionCard, ResultCard, TodoCard, type TurnCard, type TurnView } from "@/features/assistant";
+import { useConfirmStore } from "@/shared/stores/confirm-store";
 import { toApiError } from "@/shared/api/errors";
 import type { AssistantCardReply, AssistantDraftChange, AssistantOutline, AssistantPermission, AssistantQuestion, AssistantTodo } from "@/shared/types";
 import { useCompanionCourse } from "./use-course";
@@ -256,7 +257,8 @@ function BuildOutcome({ builds, build, view, tracked, courseId, lessonId, draft,
     <>
       {builds.isError ? <CardAction onClick={() => void builds.refetch()}>{t("lessonAi.buildLoadError")}</CardAction> : null}
       {tracked && !build ? <span role="status">{t("lessonAi.buildSync")}</span> : null}
-      {view?.state === "running" ? <BuildSteps percent={build?.percent ?? 0} voice={voice} scenes={draft?.scenes.length ?? 0} onStop={() => build && onStop(build.id)} /> : null}
+      {view?.state === "running" ? <BuildSteps percent={build?.percent ?? 0} voice={voice} scenes={draft?.scenes.length ?? 0}
+        seconds={build?.estimatedSeconds ?? 0} held={build?.heldMinutes ?? minutes} onStop={() => build && onStop(build.id)} /> : null}
       {view?.state === "failed" ? <BuildRetry build={view.build} courseId={courseId} lessonId={lessonId} draft={draft} voice={voice} /> : null}
       {build?.status === "READY" || build?.status === "ATTACHED" ? (
         <BuildResult attached={build.status === "ATTACHED"} stale={view?.state === "stale"} meta={t("companion.resultMeta", { length, minutes })}
@@ -299,8 +301,27 @@ function BuildPermit({ plan, need, length, exact, voice, onVoice, note, allowedA
   );
 }
 
-function BuildSteps({ percent, voice, scenes, onStop }: { percent: number; voice: string; scenes: number; onStop: () => void }) {
+// the worker reports this share for the voice; frames, and so charged minutes, start after it
+const SPEECH_PERCENT = 10;
+
+/** The minutes stopping now would cost, estimated from the build's progress: only rendered frames are charged. */
+function chargeOnStop(percent: number, seconds: number, held: number) {
+  if (percent <= SPEECH_PERCENT) return 0;
+  const rendered = (seconds * (percent - SPEECH_PERCENT)) / (99 - SPEECH_PERCENT);
+  return Math.min(held, Math.max(1, Math.ceil(rendered / 60)));
+}
+
+function BuildSteps({ percent, voice, scenes, seconds, held, onStop }: { percent: number; voice: string; scenes: number; seconds: number; held: number; onStop: () => void }) {
   const { t } = useTranslation("studio");
+  const confirm = useConfirmStore((s) => s.confirm);
+  const stop = async () => {
+    const minutes = chargeOnStop(percent, seconds, held);
+    const ok = await confirm({
+      title: t("lessonAi.cancelBuild"), message: minutes ? t("lessonAi.cancelCharge", { minutes }) : t("lessonAi.cancelFree"),
+      confirmText: t("lessonAi.cancelBuild"), cancelText: t("lessonAi.cancelKeep"), type: "warning",
+    });
+    if (ok) onStop();
+  };
   const after = (done: number, from: number) => (percent >= done ? "done" : percent >= from ? "doing" : "todo");
   return (
     <TodoCard
@@ -311,7 +332,7 @@ function BuildSteps({ percent, voice, scenes, onStop }: { percent: number; voice
         { label: t("companion.buildFrames", { count: scenes }), state: after(80, 40) },
         { label: t("companion.buildSubs"), state: percent >= 80 ? "doing" : "todo" },
       ]}
-      onStop={onStop}
+      onStop={() => void stop()}
     />
   );
 }

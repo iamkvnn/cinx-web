@@ -3641,6 +3641,8 @@
     "buildingStep": "Cảnh {{done}}/{{total}}",
     "cancelBuild": "Huỷ dựng",
     "cancelCharge": "Huỷ bây giờ trừ {{minutes}} phút cho phần đã dựng.",
+    "cancelFree": "Chưa dựng khung hình nào nên huỷ bây giờ không trừ phút.",
+    "cancelKeep": "Dựng tiếp",
     "buildFailed": "Dựng video không thành công",
     "buildFailedText": "Đã trả lại {{minutes}} phút. Bản nháp còn nguyên.",
     "exportAgain": "Xuất lại",
