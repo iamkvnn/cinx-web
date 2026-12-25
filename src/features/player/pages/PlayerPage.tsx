@@ -524,7 +524,9 @@ export function PlayerPage() {
                   />
                 </TabsContent>
                 <TabsContent value="qna">
-                  <LessonQnA courseId={courseId} lessonId={lesson.id} currentUserId={userId} onCount={setQnaCount} />
+                  <LessonQnA courseId={courseId} lessonId={lesson.id} currentUserId={userId} onCount={setQnaCount}
+                    linkedQuestionId={params.get("question") ?? undefined}
+                    onCloseLinked={() => { if (params.has("question")) setParams((p) => { p.delete("question"); return p; }, { replace: true }); }} />
                 </TabsContent>
                 {transcriptTracks.length > 0 ? (
                   <TabsContent value="transcript">

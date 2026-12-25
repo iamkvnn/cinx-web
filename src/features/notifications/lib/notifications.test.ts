@@ -7,6 +7,9 @@ describe("mapNotificationUrl (TC-NOTI-02-03)", () => {
     expect(mapNotificationUrl({ type: "ORDER_CREATED", referenceId: "o9" })).toBe("/orders/o9");
     expect(mapNotificationUrl({ type: "COURSE_QUESTION_CREATED" })).toBe("/instructor/inbox");
   });
+  it("TC-QNA-07-01 an answer notification opens the question's thread", () => {
+    expect(mapNotificationUrl({ type: "COURSE_ANSWER_CREATED", metadata: { courseId: "c1", questionId: "q1" } })).toBe("/learning/c1?tab=qna&question=q1");
+  });
   it("TC-NOTI-02-03.1 a missing reference falls back to a list page, not a broken path", () => {
     expect(mapNotificationUrl({ type: "ORDER_CANCELLED" })).toBe("/user-profile?tab=purchase-history");
     expect(mapNotificationUrl({ type: "STUDY_REMINDER" })).toBe("/week");

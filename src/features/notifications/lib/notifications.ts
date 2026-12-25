@@ -86,7 +86,8 @@ export function mapNotificationUrl(n: any): string {
 
     case "COURSE_ANSWER_CREATED":
       if (metadata.courseId) {
-        return `/courses/${metadata.courseId}/watch`;
+        const question = metadata.questionId ? `&question=${metadata.questionId}` : "";
+        return `/learning/${metadata.courseId}?tab=qna${question}`;
       }
       return "/instructor/dashboard";
 
